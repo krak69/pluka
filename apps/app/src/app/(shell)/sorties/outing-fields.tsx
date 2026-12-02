@@ -27,14 +27,13 @@ const EMPTY: OutingScheduleDefaults = {
 type ConditionKey = (typeof OUTING_CONDITION_CHOICES)[number]['value'];
 
 /**
- * Jour, heure de départ, durée visée et conditions — 00_PRODUCT_SPEC §19.1 ;
- * prototype, `sortieNew`.
+ * Jour, heure de départ et durée visée — 00_PRODUCT_SPEC §19.1 ; prototype,
+ * `sortieNew`.
  *
  * Partagés par la création et la modification. Le jour et l'heure sont
  * facultatifs, mais une heure sans jour n'a pas de sens (0120) : le champ
  * d'heure attend qu'un jour soit choisi. La durée est obligatoire : c'est elle
- * que le moteur répartit sur le relief. Les conditions sont celles que le
- * coureur attend, jamais déduites ; « Normal » est l'absence des trois autres.
+ * que le moteur répartit sur le relief.
  */
 export function OutingScheduleFields({
   fieldErrors,
@@ -46,12 +45,6 @@ export function OutingScheduleFields({
   readonly defaults?: OutingScheduleDefaults;
 }) {
   const [day, setDay] = useState(defaults.plannedDate);
-  const [conditions, setConditions] = useState<Readonly<Record<ConditionKey, boolean>>>({
-    hot: defaults.hot,
-    cold: defaults.cold,
-    night: defaults.night,
-  });
-  const normal = !conditions.hot && !conditions.cold && !conditions.night;
 
   const dateError = fieldErrors.plannedDate;
   const durationError = fieldErrors.plannedDurationMinutes;
@@ -152,34 +145,65 @@ export function OutingScheduleFields({
           </p>
         )}
       </fieldset>
+    </>
+  );
+}
 
-      <fieldset className="so-fieldset">
-        <legend className="pk-label">Conditions prévues</legend>
-        <div className="so-chips">
-          <label className="so-chip">
+/**
+ * Les conditions que le coureur attend — jamais déduites. « Normal » est
+ * l'absence des trois autres : il n'est pas envoyé.
+ */
+export type OutingConditions = Readonly<Record<ConditionKey, boolean>>;
+
+export function OutingConditionsFields({
+  defaults = EMPTY,
+  hideLegend = false,
+  onConditionsChange,
+}: {
+  readonly defaults?: Pick<OutingScheduleDefaults, 'hot' | 'cold' | 'night'>;
+  /** La carte qui l'entoure porte déjà le titre. */
+  readonly hideLegend?: boolean;
+  /** Le récapitulatif de la création suit les choix. */
+  readonly onConditionsChange?: (conditions: OutingConditions) => void;
+}) {
+  const [conditions, setConditions] = useState<OutingConditions>({
+    hot: defaults.hot,
+    cold: defaults.cold,
+    night: defaults.night,
+  });
+  const normal = !conditions.hot && !conditions.cold && !conditions.night;
+
+  function choose(next: OutingConditions) {
+    setConditions(next);
+    onConditionsChange?.(next);
+  }
+
+  return (
+    <fieldset className="so-fieldset">
+      <legend className={hideLegend ? 'pk-visually-hidden' : 'pk-label'}>Conditions prévues</legend>
+      <div className="so-chips">
+        <label className="so-chip">
+          <input
+            type="checkbox"
+            checked={normal}
+            onChange={() => choose({ hot: false, cold: false, night: false })}
+          />
+          <span>Normal</span>
+        </label>
+        {OUTING_CONDITION_CHOICES.map((choice) => (
+          <label key={choice.value} className="so-chip">
             <input
               type="checkbox"
-              checked={normal}
-              onChange={() => setConditions({ hot: false, cold: false, night: false })}
+              name={choice.value}
+              checked={conditions[choice.value]}
+              onChange={(event) =>
+                choose({ ...conditions, [choice.value]: event.currentTarget.checked })
+              }
             />
-            <span>Normal</span>
+            <span>{choice.label}</span>
           </label>
-          {OUTING_CONDITION_CHOICES.map((choice) => (
-            <label key={choice.value} className="so-chip">
-              <input
-                type="checkbox"
-                name={choice.value}
-                checked={conditions[choice.value]}
-                onChange={(event) => {
-                  const checked = event.currentTarget.checked;
-                  setConditions((current) => ({ ...current, [choice.value]: checked }));
-                }}
-              />
-              <span>{choice.label}</span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
-    </>
+        ))}
+      </div>
+    </fieldset>
   );
 }

@@ -99,3 +99,31 @@ export function durationParts(seconds: number | null): { hours: string; minutes:
 export function startTimeValue(outing: OutingSummary): string {
   return outing.plannedStartAt === null ? '' : formatClock(outing.plannedStartAt, outing.timezone);
 }
+
+const SHORT_DAY = new Intl.DateTimeFormat('fr-FR', {
+  weekday: 'short',
+  day: 'numeric',
+  month: 'short',
+  timeZone: 'UTC',
+});
+
+/** « sam. 8 mai · 07:30 » — l'en-tête d'une carte de sortie. */
+export function outingShortWhen(outing: OutingSummary): string {
+  if (outing.plannedDate === null) return 'Jour à définir';
+  const day = SHORT_DAY.format(new Date(`${outing.plannedDate}T00:00:00Z`));
+  return outing.plannedStartAt === null
+    ? day
+    : `${day} · ${formatClock(outing.plannedStartAt, outing.timezone)}`;
+}
+
+/** « 3 h 15 », ou ce qui manque. */
+export function outingDuration(outing: OutingSummary): string {
+  return outing.plannedDurationSeconds === null
+    ? '—'
+    : formatDuration(outing.plannedDurationSeconds);
+}
+
+/** « 2 sorties » — un compte en toutes lettres. */
+export function outingCount(count: number): string {
+  return count === 0 ? 'Aucune sortie' : `${String(count)} sortie${count > 1 ? 's' : ''}`;
+}

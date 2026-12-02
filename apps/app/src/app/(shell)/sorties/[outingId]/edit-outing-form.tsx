@@ -4,6 +4,7 @@ import { useActionState, useTransition, type FormEvent } from 'react';
 
 import { updateOutingAction, type OutingFormState } from '@/app/(shell)/sorties/actions';
 import {
+  OutingConditionsFields,
   OutingScheduleFields,
   type OutingScheduleDefaults,
 } from '@/app/(shell)/sorties/outing-fields';
@@ -57,6 +58,7 @@ export function EditOutingForm({
       </div>
 
       <OutingScheduleFields fieldErrors={fieldErrors} idPrefix="so-edit" defaults={defaults} />
+      <OutingConditionsFields defaults={defaults} />
 
       {state.error === undefined ? null : (
         <p className="pk-field-error" role="alert">

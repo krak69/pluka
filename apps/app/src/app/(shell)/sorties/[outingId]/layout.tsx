@@ -1,4 +1,4 @@
-import { Badge } from '@pluka/ui';
+import { TerrainBand } from '@pluka/ui';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
@@ -9,8 +9,8 @@ import { readOuting } from '@/lib/outings';
 
 /**
  * L'espace d'une sortie — 05_ROUTES_FLOWS §5.1 : quatre onglets, quatre
- * routes (`sortieTab` du prototype). L'en-tête vit ici pour ne pas clignoter
- * d'un onglet à l'autre.
+ * routes (`sortieTab` du prototype). La bande de terrain vit ici pour ne pas
+ * clignoter d'un onglet à l'autre.
  */
 export default async function OutingLayout({
   children,
@@ -24,28 +24,34 @@ export default async function OutingLayout({
   const base = `/sorties/${outing.id}`;
 
   return (
-    <div className="ap-page so-page">
+    <div className="so-page">
       <Link href="/sorties" className="so-back">
         <Icon name="ArrowLeft" />
         Mes sorties
       </Link>
 
-      <header className="so-head">
-        <div className="so-head-title">
-          <h1 className="so-title">{outing.name}</h1>
-          <Badge tone="neutral">{OUTING_STATUS_LABELS[outing.status]}</Badge>
-        </div>
-        <p className="so-head-meta">{outingMeta(outing)}</p>
-        {outing.linkedRace === null ? null : (
-          <p className="so-row-link">
-            <Icon name="LinkSimple" />
-            Liée à ta préparation de{' '}
-            <Link href={`/courses/${outing.linkedRace.participantRaceId}`} className="pk-link">
-              {outing.linkedRace.name}
-            </Link>
-          </p>
-        )}
-      </header>
+      <TerrainBand
+        tone="dark"
+        topo
+        eyebrow={`Mes sorties · ${OUTING_STATUS_LABELS[outing.status]}`}
+        title={outing.name}
+        body={
+          outing.linkedRace === null ? (
+            <p className="so-band-text">Sortie libre, sans course associée.</p>
+          ) : (
+            <p className="so-band-text so-band-link">
+              <Icon name="LinkSimple" size={16} />
+              <span>
+                Liée à ta préparation de{' '}
+                <Link href={`/courses/${outing.linkedRace.participantRaceId}`}>
+                  {outing.linkedRace.name}
+                </Link>
+              </span>
+            </p>
+          )
+        }
+        footer={outingMeta(outing)}
+      />
 
       <SubTabs
         label="Sections de la sortie"

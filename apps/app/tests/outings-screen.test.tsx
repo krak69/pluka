@@ -98,10 +98,11 @@ describe('Préparer une sortie', () => {
       <NewOutingForm outingId={OUTING_ID} canCreatePersonal={false} linkOptions={[option()]} />,
     );
 
-    // Une seule course possible : pas de choix à faire, le rattachement est dit.
+    // Une seule course possible : pas de choix à faire, le récapitulatif la nomme.
     expect(markup).not.toContain('type="radio"');
+    expect(markup).not.toContain('Course préparée');
     expect(markup).toContain(`type="hidden" name="link" value="${RACE_ID}"`);
-    expect(markup).toContain('rattachée à ta préparation de Grand Trail du Pilat');
+    expect(markup).toContain('<dt>Course</dt><dd>Grand Trail du Pilat</dd>');
     expect(markup).toContain('Elle compte parmi les 2 sorties incluses avec ta course');
     expect(markup).toContain('ce sera la dernière');
     expect(markup).toContain('Une sortie supprimée ne rend pas sa place');
@@ -144,6 +145,19 @@ describe('Préparer une sortie', () => {
 
     expect(markup).not.toContain('type="radio"');
     expect(markup).toContain('type="hidden" name="link" value="personal"');
+    expect(markup).toContain('<dt>Course</dt><dd>Sortie libre</dd>');
+    expect(markup).not.toContain('so-recap-cost');
+  });
+
+  it('récapitule ce qui manque encore, sans l’inventer', () => {
+    const markup = renderToStaticMarkup(
+      <NewOutingForm outingId={OUTING_ID} canCreatePersonal={false} linkOptions={[option()]} />,
+    );
+
+    expect(markup).toContain('<dt>Trace</dt><dd data-empty="true">À importer</dd>');
+    expect(markup).toContain('<dt>Durée visée</dt><dd data-empty="true">À indiquer</dd>');
+    expect(markup).toContain('<dt>Quand</dt><dd data-empty="true">Jour à définir</dd>');
+    expect(markup).toContain('<dt>Conditions</dt><dd>Normal</dd>');
   });
 
   it('importe la trace par une zone accessible au clavier, et dit que le fichier n’est pas gardé', () => {

@@ -51,53 +51,65 @@ export default async function OutingPlanPage({
   const timed = points.some((point) => point.plannedElapsedSeconds !== null);
 
   return (
-    <div className="so-body">
-      <ol className="so-timeline" aria-label="Points de la sortie">
-        {points.map((point) => {
-          const removable =
-            detail.canEdit && point.pointType !== 'start' && point.pointType !== 'finish';
-          return (
-            <li key={point.id} className="so-step">
-              <Icon name={POINT_ICONS[point.pointType]} />
-              <span className="so-step-main">
-                <span className="so-step-name">{point.name}</span>
-                <span className="so-step-meta">
-                  {OUTING_POINT_LABELS[point.pointType]} · {formatKm(point.distanceKm)}
-                  {point.altitudeM === null ? null : ` · ${formatGain(point.altitudeM)}`}
+    <div className="so-layout">
+      <section className="so-card so-block so-main" aria-labelledby="so-timeline-title">
+        <header className="so-block-head">
+          <h2 id="so-timeline-title" className="so-card-title">
+            Heures de passage
+          </h2>
+          <p className="so-card-sub">{timingNote(timed, outing.plannedStartAt !== null)}</p>
+        </header>
+        <ol className="so-timeline" aria-label="Points de la sortie">
+          {points.map((point) => {
+            const removable =
+              detail.canEdit && point.pointType !== 'start' && point.pointType !== 'finish';
+            return (
+              <li key={point.id} className="so-step">
+                <Icon name={POINT_ICONS[point.pointType]} />
+                <span className="so-step-main">
+                  <span className="so-step-name">{point.name}</span>
+                  <span className="so-step-meta">
+                    {OUTING_POINT_LABELS[point.pointType]} · {formatKm(point.distanceKm)}
+                    {point.altitudeM === null ? null : ` · ${formatGain(point.altitudeM)}`}
+                  </span>
                 </span>
-              </span>
-              <span className="so-step-time">{passage(point, outing.timezone)}</span>
-              {detail.canEdit ? (
-                <span className="so-step-action">
-                  {removable ? (
-                    <form action={removeOutingPointAction}>
-                      <input type="hidden" name="outingId" value={outing.id} />
-                      <input type="hidden" name="pointId" value={point.id} />
-                      <button
-                        type="submit"
-                        className="pk-btn pk-button-ghost"
-                        aria-label={`Retirer ${point.name}`}
-                      >
-                        <Icon name="Trash" />
-                      </button>
-                    </form>
-                  ) : null}
-                </span>
-              ) : null}
-            </li>
-          );
-        })}
-      </ol>
-
-      <p className="so-note">{timingNote(timed, outing.plannedStartAt !== null)}</p>
+                <span className="so-step-time">{passage(point, outing.timezone)}</span>
+                {detail.canEdit ? (
+                  <span className="so-step-action">
+                    {removable ? (
+                      <form action={removeOutingPointAction}>
+                        <input type="hidden" name="outingId" value={outing.id} />
+                        <input type="hidden" name="pointId" value={point.id} />
+                        <button
+                          type="submit"
+                          className="pk-btn pk-button-ghost"
+                          aria-label={`Retirer ${point.name}`}
+                        >
+                          <Icon name="Trash" />
+                        </button>
+                      </form>
+                    ) : null}
+                  </span>
+                ) : null}
+              </li>
+            );
+          })}
+        </ol>
+      </section>
 
       {detail.canEdit ? (
-        <section className="so-panel-open" aria-labelledby="so-add-point">
-          <h2 id="so-add-point" className="so-section-title">
-            Ajouter un point
-          </h2>
-          <AddPointForm outingId={outing.id} distanceKm={outing.distanceKm ?? 0} />
-        </section>
+        <aside className="so-aside" aria-label="Ajouter un point">
+          <section className="so-card so-side" aria-labelledby="so-add-point">
+            <h2 id="so-add-point" className="so-side-title">
+              Ajouter un point
+            </h2>
+            <p className="so-side-text">
+              Un point d’eau, un ravitaillement, un sommet&nbsp;: PLUKA calcule l’heure à laquelle
+              tu y passes.
+            </p>
+            <AddPointForm outingId={outing.id} distanceKm={outing.distanceKm ?? 0} />
+          </section>
+        </aside>
       ) : null}
     </div>
   );

@@ -1,34 +1,138 @@
-import { Badge } from '@pluka/ui';
-import { listMyOutings, type OutingLinkOption } from '@pluka/domain';
+import { Badge, TerrainBand } from '@pluka/ui';
+import { listMyOutings, type OutingLinkOption, type OutingSummary } from '@pluka/domain';
 import Link from 'next/link';
 import { randomUUID } from 'node:crypto';
 
 import { NewOutingForm } from '@/app/(shell)/sorties/new-outing-form';
 import { Icon } from '@/components/icon';
-import { OUTING_STATUS_LABELS, outingMeta } from '@/lib/outing-format';
+import {
+  formatGain,
+  formatKm,
+  OUTING_STATUS_LABELS,
+  outingCount,
+  outingDay,
+  outingDuration,
+  outingShortWhen,
+} from '@/lib/outing-format';
 import { outingContext } from '@/lib/outings';
 import { requireSession } from '@/lib/session';
 
 /**
- * Mes sorties — 00_PRODUCT_SPEC §19 ; 04_ENTITLEMENTS §27 à §30 ;
+ * Mes sorties — 00_PRODUCT_SPEC §19 ; 04_ENTITLEMENTS §27 à §32 ;
  * 05_ROUTES_FLOWS §5.1 ; prototype, écran `sorties`.
  *
- * La liste des sorties du coureur, ce qu'il lui reste de sorties incluses avec
- * sa course, et le formulaire de création (`?nouvelle`, l'état `sortieNew` du
- * prototype : un formulaire, pas une route).
+ * La bande de terrain pose la scène ; les sorties sont des cartes ; à côté, ce
+ * qu'il reste de sorties incluses avec la course, et comment ça marche. Le
+ * formulaire de création est l'état `?nouvelle` (le `sortieNew` du prototype :
+ * un formulaire, pas une route).
  *
  * Lire ses sorties est gratuit ; en préparer une demande le droit de sa course
  * (Race Pass, accès offert : deux sorties liées) ou PLUKA+.
  */
 export const metadata = { title: 'Mes sorties' };
 
-function quotaText(option: OutingLinkOption): string {
-  const quota = option.quota;
-  if (quota === null) return '';
-  return quota.remaining > 0
-    ? `Ta course inclut ${String(quota.max)} sorties de préparation liées à ${option.raceName}. Il t’en reste ${String(quota.remaining)}.`
-    : `Tu as utilisé les ${String(quota.max)} sorties incluses avec ${option.raceName}.`;
+/** Aujourd'hui, en jour civil : une sortie de ce jour est encore « à venir ». */
+function today(): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(new Date());
 }
+
+function bandFooter(outings: readonly OutingSummary[]): string {
+  const day = today();
+  const next = outings
+    .filter((outing) => outing.plannedDate !== null && outing.plannedDate >= day)
+    .sort((a, b) => (a.plannedDate ?? '').localeCompare(b.plannedDate ?? ''))[0];
+  const parts = [outingCount(outings.length)];
+  if (next?.plannedDate != null) parts.push(`prochaine : ${outingDay(next.plannedDate)}`);
+  return parts.join(' · ');
+}
+
+function QuotaCard({ option }: { readonly option: OutingLinkOption }) {
+  const quota = option.quota;
+  if (quota === null) return null;
+  const titleId = `so-quota-${option.participantRaceId}`;
+
+  return (
+    <section className="so-card so-side" aria-labelledby={titleId}>
+      <p className="pk-label">Sorties incluses</p>
+      <h2 id={titleId} className="so-side-title">
+        {option.raceName}
+      </h2>
+      <div
+        className="so-slots"
+        role="img"
+        aria-label={`${String(quota.used)} sortie${quota.used > 1 ? 's' : ''} utilisée${quota.used > 1 ? 's' : ''} sur ${String(quota.max)}`}
+      >
+        {[...Array(quota.max).keys()].map((index) => (
+          <span
+            key={index}
+            className="so-slot"
+            data-used={index < quota.used ? 'true' : undefined}
+          />
+        ))}
+      </div>
+      <p className="so-side-text">
+        {quota.remaining > 0
+          ? `Il t’en reste ${String(quota.remaining)} sur ${String(quota.max)}, à préparer avant la course.`
+          : `Tu as utilisé les ${String(quota.max)} sorties incluses avec ta course.`}
+      </p>
+      <p className="so-side-note">Une sortie supprimée ne rend pas sa place.</p>
+      {option.allowed ? null : (
+        <Link href="/offre" className="pk-btn pk-button-secondary so-side-button">
+          Découvrir PLUKA+
+        </Link>
+      )}
+    </section>
+  );
+}
+
+function OutingCard({ outing }: { readonly outing: OutingSummary }) {
+  return (
+    <Link href={`/sorties/${outing.id}`} className="so-card so-outing">
+      <span className="so-outing-top">
+        <span className="so-outing-when">{outingShortWhen(outing)}</span>
+        <Badge tone="neutral">{OUTING_STATUS_LABELS[outing.status]}</Badge>
+      </span>
+      <span className="so-outing-name">{outing.name}</span>
+      <span className="so-outing-facts">
+        <span className="so-outing-fact">
+          <span className="so-outing-key">Distance</span>
+          <span className="so-outing-value">
+            {outing.distanceKm === null ? '—' : formatKm(outing.distanceKm)}
+          </span>
+        </span>
+        <span className="so-outing-fact">
+          <span className="so-outing-key">D+</span>
+          <span className="so-outing-value">
+            {outing.elevationGainM === null ? '—' : formatGain(outing.elevationGainM)}
+          </span>
+        </span>
+        <span className="so-outing-fact">
+          <span className="so-outing-key">Durée visée</span>
+          <span className="so-outing-value">{outingDuration(outing)}</span>
+        </span>
+      </span>
+      <span className="so-outing-foot">
+        <span className="so-outing-link">
+          {outing.linkedRace === null ? (
+            'Sortie libre'
+          ) : (
+            <>
+              <Icon name="LinkSimple" size={16} />
+              {outing.linkedRace.name}
+            </>
+          )}
+        </span>
+        <Icon name="ArrowRight" />
+      </span>
+    </Link>
+  );
+}
+
+const STEPS = [
+  'Importe la trace GPX de ta sortie.',
+  'Indique la durée que tu vises : PLUKA la répartit sur le relief.',
+  'Pose tes points d’eau et lis tes heures de passage.',
+] as const;
 
 export default async function OutingsPage({
   searchParams,
@@ -42,18 +146,23 @@ export default async function OutingsPage({
 
   if (nouvelle !== undefined && access.canCreate) {
     return (
-      <div className="ap-page so-page">
+      <div className="so-page">
         <Link href="/sorties" className="so-back">
           <Icon name="ArrowLeft" />
           Mes sorties
         </Link>
-        <header className="so-intro">
-          <h1 className="so-title">Préparer une sortie</h1>
-          <p className="so-sub">
-            Une sortie personnelle n’est pas une course&nbsp;: pas de barrières, pas de règlement.
-            Juste ton parcours, ta durée et les conditions que tu attends.
-          </p>
-        </header>
+        <TerrainBand
+          tone="dark"
+          topo
+          eyebrow="Mes sorties · nouvelle sortie"
+          title="Préparer une sortie"
+          body={
+            <p className="so-band-text">
+              Une sortie personnelle n’est pas une course&nbsp;: pas de barrières, pas de règlement.
+              Juste ton parcours, ta durée et les conditions que tu attends.
+            </p>
+          }
+        />
         <NewOutingForm
           outingId={randomUUID()}
           canCreatePersonal={access.canCreatePersonal}
@@ -64,117 +173,121 @@ export default async function OutingsPage({
   }
 
   const counted = access.linkOptions.filter((option) => option.quota !== null);
-  // Un seul renvoi vers PLUKA+ par écran : celui du quota épuisé, sinon celui du bas,
-  // sinon celui de l'état vide (Free).
+  // Un seul renvoi vers PLUKA+ par écran : celui du quota épuisé, sinon la carte
+  // PLUKA+, sinon celui de l'état vide (Free).
   const exhausted = counted.some((option) => !option.allowed);
   const showUpsell =
     !access.canCreatePersonal && !exhausted && (access.canCreate || mine.outings.length > 0);
 
   return (
-    <div className="ap-page so-page">
-      <header className="so-intro so-intro-row">
-        <div className="so-intro-text">
-          <h1 className="so-title">Mes sorties</h1>
-          <p className="so-sub">
-            Prépare tes sorties longues, tes recos et tes week-ends trail comme tu prépares une
-            course — et teste ta préparation avant le jour J.
+    <div className="so-page">
+      <TerrainBand
+        tone="dark"
+        topo
+        eyebrow="Mon espace"
+        title="Mes sorties"
+        body={
+          <p className="so-band-text">
+            Sorties longues, recos, week-ends trail&nbsp;: prépare-les comme une course, et teste ta
+            préparation avant le jour J.
           </p>
-        </div>
-        {access.canCreate ? (
-          <Link href="/sorties?nouvelle" className="pk-btn pk-button-primary so-cta">
-            <Icon name="Plus" />
-            Préparer une sortie
-          </Link>
-        ) : null}
-      </header>
-
-      {counted.map((option) => (
-        <section
-          key={option.participantRaceId}
-          className="so-quota"
-          aria-label={`Sorties incluses avec ${option.raceName}`}
-        >
-          <div className="so-quota-head">
-            <span className="so-quota-title">Sorties de préparation</span>
-            <Badge tone={option.allowed ? 'glacier' : 'neutral'}>
-              {String(option.quota?.used ?? 0)} / {String(option.quota?.max ?? 0)}{' '}
-              {(option.quota?.used ?? 0) > 1 ? 'utilisées' : 'utilisée'}
-            </Badge>
-          </div>
-          <p className="so-quota-text">{quotaText(option)}</p>
-          {option.allowed ? null : (
-            <Link href="/offre" className="pk-btn pk-button-secondary so-quota-cta">
-              Découvrir PLUKA+
+        }
+        footer={bandFooter(mine.outings)}
+        primaryAction={
+          access.canCreate ? (
+            <Link href="/sorties?nouvelle" className="pk-btn pk-button-primary so-cta">
+              <Icon name="Plus" size={18} />
+              Préparer une sortie
             </Link>
-          )}
-        </section>
-      ))}
+          ) : undefined
+        }
+      />
 
-      {mine.outings.length === 0 ? (
-        <div className="so-empty">
-          <Icon name="Mountains" />
-          {access.canCreate ? (
-            <>
-              <p className="so-empty-title">Prépare tes grosses sorties comme tes courses.</p>
-              <p className="so-empty-text">
-                Importe une trace GPX&nbsp;: PLUKA en tire le profil, la distance, le dénivelé et
-                tes heures de passage selon la durée que tu vises.
-              </p>
-            </>
+      <div className="so-layout">
+        <div className="so-main">
+          {mine.outings.length === 0 ? (
+            <section className="so-card so-empty" aria-labelledby="so-empty-title">
+              <span className="so-empty-icon">
+                <Icon name="Mountains" size={28} />
+              </span>
+              {access.canCreate ? (
+                <>
+                  <h2 id="so-empty-title" className="so-card-title">
+                    Ta première sortie
+                  </h2>
+                  <p className="so-card-sub">
+                    Importe la trace d’une sortie longue ou d’une reco&nbsp;: PLUKA en tire le
+                    profil, la distance, le dénivelé et tes heures de passage selon la durée que tu
+                    vises.
+                  </p>
+                  <Link href="/sorties?nouvelle" className="pk-btn pk-button-secondary">
+                    <Icon name="UploadSimple" size={18} />
+                    Importer une trace GPX
+                  </Link>
+                </>
+              ) : (
+                <>
+                  <h2 id="so-empty-title" className="so-card-title">
+                    Tes sorties, préparées comme une course
+                  </h2>
+                  <p className="so-card-sub">
+                    Elles sont incluses avec le Race Pass ou l’accès offert par l’organisation —
+                    deux sorties liées à ta course — et illimitées avec PLUKA+.
+                  </p>
+                  <Link href="/offre" className="pk-btn pk-button-secondary">
+                    Voir les offres
+                  </Link>
+                </>
+              )}
+            </section>
           ) : (
-            <>
-              <p className="so-empty-title">
-                Tes sorties de préparation, préparées comme une course.
-              </p>
-              <p className="so-empty-text">
-                Elles sont incluses avec le Race Pass ou l’accès offert par l’organisation — deux
-                sorties liées à ta course — et illimitées avec PLUKA+.
-              </p>
-              <Link href="/offre" className="pk-btn pk-button-secondary">
-                Voir les offres
-              </Link>
-            </>
+            <ul className="so-outings" aria-label="Mes sorties">
+              {mine.outings.map((outing) => (
+                <li key={outing.id}>
+                  <OutingCard outing={outing} />
+                </li>
+              ))}
+            </ul>
           )}
         </div>
-      ) : (
-        <ul className="so-list" aria-label="Mes sorties">
-          {mine.outings.map((outing) => (
-            <li key={outing.id}>
-              <Link href={`/sorties/${outing.id}`} className="so-row">
-                <span className="so-row-main">
-                  <span className="so-row-head">
-                    <span className="so-row-name">{outing.name}</span>
-                    <Badge tone="neutral">{OUTING_STATUS_LABELS[outing.status]}</Badge>
-                  </span>
-                  <span className="so-row-meta">{outingMeta(outing)}</span>
-                  {outing.linkedRace === null ? null : (
-                    <span className="so-row-link">
-                      <Icon name="LinkSimple" />
-                      Liée à {outing.linkedRace.name}
-                    </span>
-                  )}
-                </span>
-                <Icon name="ArrowRight" />
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
 
-      {showUpsell ? (
-        <aside className="so-upsell">
-          <p className="so-upsell-title">
-            Envie de préparer aussi des sorties sans course associée&nbsp;?
-          </p>
-          <p className="so-upsell-text">
-            PLUKA+ rend tes sorties personnelles illimitées, liées ou non à une course, toute
-            l’année.
-          </p>
-          <Link href="/offre" className="pk-link">
-            Découvrir PLUKA+
-          </Link>
+        <aside className="so-aside" aria-label="Repères">
+          {counted.map((option) => (
+            <QuotaCard key={option.participantRaceId} option={option} />
+          ))}
+
+          <section className="so-card so-side" aria-labelledby="so-how-title">
+            <h2 id="so-how-title" className="so-side-title">
+              Comment ça marche
+            </h2>
+            <ol className="so-how">
+              {STEPS.map((step, index) => (
+                <li key={step}>
+                  <span className="so-how-num" aria-hidden="true">
+                    {String(index + 1)}
+                  </span>
+                  <span>{step}</span>
+                </li>
+              ))}
+            </ol>
+          </section>
+
+          {showUpsell ? (
+            <section className="so-card so-side" aria-labelledby="so-plus-title">
+              <p className="pk-label">PLUKA+</p>
+              <h2 id="so-plus-title" className="so-side-title">
+                Des sorties sans course associée
+              </h2>
+              <p className="so-side-text">
+                PLUKA+ rend tes sorties illimitées, liées ou non à une course, toute l’année.
+              </p>
+              <Link href="/offre" className="pk-link">
+                Découvrir PLUKA+
+              </Link>
+            </section>
+          ) : null}
         </aside>
-      ) : null}
+      </div>
     </div>
   );
 }
