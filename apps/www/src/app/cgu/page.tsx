@@ -57,6 +57,11 @@ export default function TermsPage() {
           une communauté d’échange entre participants d’une même édition. En créant un compte, vous
           les acceptez.
         </p>
+        <p>
+          PLUKA est édité par {LEGAL.editorName ?? TODO} (voir les{' '}
+          <Link href="/mentions-legales">mentions légales</Link>). Vos données sont traitées comme
+          le décrit la <Link href="/confidentialite">politique de confidentialité</Link>.
+        </p>
 
         <h2>Ce que PLUKA n’est pas</h2>
         <ul>
@@ -152,6 +157,10 @@ export default function TermsPage() {
           retour. Si vous supprimez votre compte, ce que vous avez publié reste, sans votre nom ni
           votre photo, pour que les discussions restent lisibles.
         </p>
+        <p>
+          La Communauté d’une édition est effacée douze mois après la fin de celle-ci : sujets,
+          réponses, « utile » et signalements. L’édition suivante a sa propre Communauté.
+        </p>
 
         <h3>Signaler</h3>
         <p>
@@ -172,10 +181,10 @@ export default function TermsPage() {
           enregistrée.
         </p>
         <p>
-          Un contenu masqué disparaît pour les participants. Son auteur le voit encore, marqué
-          «&nbsp;Masqué par la modération&nbsp;», avec le motif retenu et, le cas échéant, une
-          précision de la modération ; il ne peut ni y répondre ni le republier. Si vous pensez
-          qu’un de vos contenus a été masqué à tort, écrivez à{' '}
+          Un contenu masqué disparaît pour les participants. Son auteur en est prévenu par e-mail,
+          avec le motif retenu et, le cas échéant, une précision de la modération ; il voit encore
+          son contenu, marqué «&nbsp;Masqué par la modération&nbsp;», sans pouvoir y répondre ni le
+          republier. Si vous pensez qu’un de vos contenus a été masqué à tort, écrivez à{' '}
           {email === null ? TODO : <a href={`mailto:${email}`}>{email}</a>} : la décision sera
           réexaminée. En cas de manquements graves ou répétés, PLUKA peut suspendre un compte.
         </p>
@@ -214,15 +223,17 @@ export default function TermsPage() {
 
         <h2>Évolution et fin</h2>
         <p>
-          Ces conditions peuvent évoluer ; la date de mise à jour figure en haut de la page. Vous
+          Ces conditions peuvent évoluer ; la date de mise à jour figure en haut de la page. Un
+          changement important vous est annoncé à l’avance, par e-mail ou dans l’application. Vous
           pouvez supprimer votre compte à tout moment depuis votre profil, ou en écrivant à{' '}
           {email === null ? TODO : <a href={`mailto:${email}`}>{email}</a>}.
         </p>
 
         <h2>Droit applicable</h2>
         <p>
-          Ces conditions sont soumises au droit français. En cas de litige, une solution amiable est
-          recherchée d’abord.
+          Ces conditions sont soumises au droit français. En cas de litige, écrivez-nous d’abord :
+          une solution amiable est recherchée. À défaut, vous pouvez saisir le tribunal compétent ;
+          si vous êtes consommateur, c’est notamment celui de votre domicile.
         </p>
       </main>
 

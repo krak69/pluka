@@ -129,8 +129,9 @@ export default function PrivacyPage() {
             votre consentement, que vous retirez en décochant la case.
           </li>
           <li>
-            <strong>Modérer la Communauté</strong> (signalements, masquage) : notre intérêt
-            légitime, et nos obligations d’hébergeur de contenus.
+            <strong>Modérer la Communauté</strong> (signalements, masquage) et{' '}
+            <strong>vous prévenir par e-mail</strong> quand un de vos contenus est masqué, avec le
+            motif : notre intérêt légitime, et nos obligations d’hébergeur de contenus.
           </li>
           <li>
             <strong>Sécuriser le service</strong> (journal) : notre intérêt légitime.
@@ -187,7 +188,10 @@ export default function PrivacyPage() {
         <ul>
           <li>Supabase : base de données, authentification et stockage des fichiers ;</li>
           <li>Vercel : hébergement de l’application et du site ;</li>
-          <li>Resend : envoi des e-mails (connexion, invitations, avis sur une course) ;</li>
+          <li>
+            Resend : envoi des e-mails (connexion, invitations, avis sur une course, avis de
+            modération) ;
+          </li>
           <li>
             Anthropic : lecture des documents officiels des courses (règlements, guides). Aucune
             donnée de votre préparation ne lui est envoyée.
@@ -225,9 +229,11 @@ export default function PrivacyPage() {
             fermez votre compte.
           </li>
           <li>
-            Vos contributions à la Communauté : tant qu’elles sont en ligne. Supprimées par vous,
-            elles disparaissent pour tous ; à la fermeture de votre compte, elles restent sans votre
-            nom ni votre photo. Un signalement est conservé avec le contenu qu’il vise.
+            Vos contributions à la Communauté : tant qu’elles sont en ligne, et au plus 12 mois
+            après la fin de l’édition, quand toute sa Communauté est effacée — signalements et avis
+            de modération compris. Supprimées par vous, elles disparaissent pour tous ; à la
+            fermeture de votre compte, elles restent sans votre nom ni votre photo jusqu’à cette
+            échéance.
           </li>
           <li>
             Votre contact d’urgence : avec la course à laquelle il est rattaché, et vous pouvez le
