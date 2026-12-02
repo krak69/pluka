@@ -11,6 +11,10 @@ import { LEGAL, legalComplete } from '@/content/legal';
  * L'éditeur et son contact viennent de `content/legal.ts` ; l'hébergeur est
  * celui que déclarent ses propres conditions (vérifié le 2026-11-09). Tant que
  * l'éditeur n'est pas renseigné, la page n'est pas indexée.
+ *
+ * 2026-12-02 : PLUKA héberge les messages de la Communauté. La page dit où
+ * signaler un contenu illicite et donne un point de contact ; les crédits
+ * portent l'attribution qu'exige la licence des données météo (CC BY 4.0).
  */
 export function generateMetadata(): Metadata {
   return {
@@ -45,9 +49,20 @@ export default function LegalNoticePage() {
 
         <h2>Hébergement</h2>
         <p>
-          Le site et l’application sont hébergés par Vercel Inc., 440 N Barranca Ave &#35;4133, Covina,
-          CA 91723, États-Unis (vercel.com). Les données sont stockées par Supabase Inc.
+          Le site et l’application sont hébergés par Vercel Inc., 440 N Barranca Ave &#35;4133,
+          Covina, CA 91723, États-Unis (vercel.com). Les données sont stockées par Supabase Inc.
           (supabase.com).
+        </p>
+
+        <h2>Contenus publiés par les utilisateurs</h2>
+        <p>
+          Les participants d’une course peuvent publier des messages dans sa Communauté ; PLUKA les
+          héberge. Pour signaler un contenu que vous estimez illicite, utilisez
+          «&nbsp;Signaler&nbsp;» sous le message, ou écrivez à{' '}
+          {email === null ? TODO : <a href={`mailto:${email}`}>{email}</a>} en suivant les{' '}
+          <Link href="/cgu#contenu-illicite">conditions d’utilisation</Link>. Cette adresse est
+          aussi notre point de contact pour les autorités et les utilisateurs, en français ou en
+          anglais.
         </p>
 
         <h2>Propriété</h2>
@@ -55,6 +70,19 @@ export default function LegalNoticePage() {
           La marque, les textes, les visuels et le code de PLUKA sont protégés. Les informations
           officielles d’une course appartiennent à son organisation, qui les publie ; PLUKA en cite
           la source.
+        </p>
+
+        <h2>Crédits</h2>
+        <p>
+          Données météo&nbsp;:{' '}
+          <a href="https://open-meteo.com/" rel="noopener">
+            Open-Meteo.com
+          </a>
+          , sous licence{' '}
+          <a href="https://creativecommons.org/licenses/by/4.0/deed.fr" rel="noopener">
+            CC BY 4.0
+          </a>
+          .
         </p>
 
         <h2>Données personnelles</h2>

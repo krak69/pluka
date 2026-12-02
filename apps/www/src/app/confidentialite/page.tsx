@@ -12,6 +12,11 @@ import { LEGAL, legalComplete } from '@/content/legal';
  * affirmation correspond à une règle du code ou de la base. Tant que l'éditeur
  * et l'adresse de contact ne sont pas renseignés (`content/legal.ts`), la page
  * n'est pas indexée.
+ *
+ * 2026-12-02 : photo de profil et sexe facultatif (0115, 03 §54.1), contact
+ * d'urgence et son partage choisi (0101, 03 §48), lien des accompagnants
+ * (0100), Communauté et modération (0114 à 0116, 03 §53 à §55), météo
+ * (Open-Meteo, sans donnée personnelle).
  */
 export function generateMetadata(): Metadata {
   return {
@@ -65,12 +70,27 @@ export default function PrivacyPage() {
             <strong>Votre compte :</strong> adresse e-mail, prénom et nom si vous les donnez.
           </li>
           <li>
+            <strong>Votre photo de profil, si vous en déposez une :</strong> nous la recadrons et la
+            réenregistrons avant de la conserver, ce qui en retire les métadonnées, position GPS
+            comprise. Sans photo, une illustration vous représente : celle que vous choisissez, ou
+            celle qui correspond au sexe que vous indiquez si vous l’indiquez. Ce sexe ne sert qu’à
+            cela et n’est montré à personne.
+          </li>
+          <li>
             <strong>Votre profil trailer :</strong> un effort de référence ou une allure, votre
             volume habituel, votre aisance en montée et en descente.
           </li>
           <li>
             <strong>Votre préparation :</strong> les courses que vous préparez, votre objectif,
             votre plan, votre nutrition, votre matériel, votre assistance, vos sorties et vos notes.
+          </li>
+          <li>
+            <strong>Votre contact d’urgence, si vous en indiquez un :</strong> son prénom, son nom,
+            son téléphone et votre lien, avec l’assurance qu’il a accepté de l’être.
+          </li>
+          <li>
+            <strong>Ce que vous publiez dans la Communauté :</strong> vos sujets, vos réponses, les
+            messages que vous trouvez utiles et vos signalements.
           </li>
           <li>
             <strong>Si une organisation vous inscrit :</strong> la liste qu’elle nous transmet —
@@ -105,6 +125,14 @@ export default function PrivacyPage() {
             <strong>Transmettre un message</strong> à une organisation : votre demande.
           </li>
           <li>
+            <strong>Montrer votre contact d’urgence à l’organisation</strong> de votre course :
+            votre consentement, que vous retirez en décochant la case.
+          </li>
+          <li>
+            <strong>Modérer la Communauté</strong> (signalements, masquage) : notre intérêt
+            légitime, et nos obligations d’hébergeur de contenus.
+          </li>
+          <li>
             <strong>Sécuriser le service</strong> (journal) : notre intérêt légitime.
           </li>
         </ul>
@@ -117,6 +145,34 @@ export default function PrivacyPage() {
           nutrition, votre assistance, vos sorties ni vos notes, même lorsqu’elle vous offre l’accès
           à PLUKA.
         </p>
+        <p>Deux exceptions, et seulement pour l’owner et l’admin de l’organisation :</p>
+        <ul>
+          <li>
+            <strong>La Communauté de l’édition :</strong> ils lisent ce qui y est publié, pour la
+            modérer. Ils voient le motif d’un signalement, jamais qui l’a fait.
+          </li>
+          <li>
+            <strong>Votre contact d’urgence, si vous cochez la case qui l’autorise :</strong> un
+            contact à la fois, sur demande, en cas d’urgence liée à cette course. Il n’apparaît ni
+            dans leur liste ni dans leurs exports, et chaque consultation est enregistrée.
+          </li>
+        </ul>
+
+        <h2>Ce que voient d’autres personnes</h2>
+        <ul>
+          <li>
+            <strong>Dans la Communauté,</strong> les participants de l’édition voient ce que vous
+            publiez, signé de votre prénom et de l’initiale de votre nom, avec votre photo ou votre
+            illustration. Votre photo n’apparaît que là où vous avez écrit.
+          </li>
+          <li>
+            <strong>Vos accompagnants :</strong> si vous créez pour l’un d’eux un lien privé depuis
+            l’Assistance, il voit sans compte ce qui le concerne — les points où il vous attend, vos
+            heures de passage prévues, ce que vous lui demandez d’apporter —, jamais votre plan
+            complet ni votre objectif. Le lien expire trois jours après la course, et vous pouvez le
+            couper à tout moment.
+          </li>
+        </ul>
 
         <h2>Les invitations</h2>
         <p>
@@ -135,6 +191,10 @@ export default function PrivacyPage() {
           <li>
             Anthropic : lecture des documents officiels des courses (règlements, guides). Aucune
             donnée de votre préparation ne lui est envoyée.
+          </li>
+          <li>
+            Open-Meteo : prévisions météo aux points d’un parcours. Il ne reçoit que leurs
+            coordonnées et leur altitude, rien qui vous identifie.
           </li>
         </ul>
         <p>
@@ -160,6 +220,19 @@ export default function PrivacyPage() {
             vous recontacter.
           </li>
           <li>Un message envoyé à une organisation : effacé dès qu’il lui est transmis.</li>
+          <li>
+            Votre photo de profil : effacée dès que vous la retirez ou la remplacez, et dès que vous
+            fermez votre compte.
+          </li>
+          <li>
+            Vos contributions à la Communauté : tant qu’elles sont en ligne. Supprimées par vous,
+            elles disparaissent pour tous ; à la fermeture de votre compte, elles restent sans votre
+            nom ni votre photo. Un signalement est conservé avec le contenu qu’il vise.
+          </li>
+          <li>
+            Votre contact d’urgence : avec la course à laquelle il est rattaché, et vous pouvez le
+            retirer à tout moment.
+          </li>
         </ul>
 
         <h2>Vos droits</h2>
@@ -172,9 +245,10 @@ export default function PrivacyPage() {
         <p>
           Depuis votre profil, dans l’application, vous pouvez aussi télécharger toutes vos données
           et supprimer votre compte. La suppression ferme le compte tout de suite ; les données sont
-          effacées 30 jours plus tard, et vous reconnecter d’ici là l’annule. Une course venue d’une
-          organisation lui reste, sans votre préparation, jusqu’à la fin de sa durée de conservation
-          ; ce que vous avez publié dans la communauté reste, sans votre nom.
+          effacées 30 jours plus tard, et vous reconnecter d’ici là l’annule. Votre photo de profil,
+          elle, est retirée tout de suite. Une course venue d’une organisation lui reste, sans votre
+          préparation, jusqu’à la fin de sa durée de conservation ; ce que vous avez publié dans la
+          communauté reste, sans votre nom.
         </p>
         <p>
           Si vous estimez que vos droits ne sont pas respectés, vous pouvez saisir la CNIL

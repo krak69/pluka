@@ -1924,6 +1924,17 @@ html {
   font-size: 1.25rem;
 }
 
+/* Une sous-partie (la Communauté des CGU) : sous son titre, sans nouvelle rupture. */
+.lp-legal h3 {
+  margin: var(--space-6) 0 var(--space-2);
+  font-size: 1.05rem;
+}
+
+/* Une ancre (#communaute, #contenu-illicite) ne se cache pas sous le haut de l'écran. */
+.lp-legal [id] {
+  scroll-margin-top: var(--space-6);
+}
+
 .lp-legal ul {
   padding-left: var(--space-5);
 }

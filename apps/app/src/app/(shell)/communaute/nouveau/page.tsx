@@ -5,6 +5,7 @@ import { notFound, redirect } from 'next/navigation';
 import { NewThreadForm } from '@/app/(shell)/communaute/new-thread-form';
 import { Icon } from '@/components/icon';
 import { communityContext, communityEnabled } from '@/lib/community';
+import { publicEnv } from '@/lib/env';
 import { communityName, isCommunityCategory } from '@/lib/community-format';
 import { requireSession } from '@/lib/session';
 
@@ -92,9 +93,17 @@ export default async function NewCommunityThreadPage({
               Qui le lira
             </p>
             <p className="cm-note-text">
-              Les participants de l’édition, toutes courses confondues. Ton nom s’affiche
-              «&nbsp;Prénom N.&nbsp;»&nbsp;; n’écris ni téléphone ni adresse.
+              Les participants de l’édition, toutes courses confondues, et l’organisation, qui la
+              modère. Ton nom s’affiche «&nbsp;Prénom N.&nbsp;»&nbsp;; n’écris ni téléphone ni
+              adresse.
             </p>
+            {/* Publier, c'est accepter ces règles (CGU, « La Communauté »). */}
+            <a
+              href={`${publicEnv().NEXT_PUBLIC_SITE_URL}/cgu#communaute`}
+              className="pk-link cm-note-link"
+            >
+              Les règles de la Communauté
+            </a>
           </section>
         </aside>
       </div>

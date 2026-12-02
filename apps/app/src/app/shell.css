@@ -9514,6 +9514,13 @@ a.st-tab {
   color: var(--pk-text);
 }
 
+.cm-note-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 14px;
+}
+
 .cm-tips {
   display: grid;
   gap: var(--space-3);
