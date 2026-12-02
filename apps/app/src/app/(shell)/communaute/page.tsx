@@ -2,7 +2,11 @@ import {
   COMMUNITY_CATEGORIES,
   DomainError,
   getCommunity,
+  getCommunityModeration,
+  hasOrganizationRole,
   listMyCommunities,
+  listMyOrganizations,
+  type CommunityModerationItem,
   type CommunityCategory,
   type CommunitySummary,
   type CommunityView,
@@ -11,11 +15,13 @@ import { SectionHeader, TerrainBand } from '@pluka/ui';
 import Link from 'next/link';
 
 import { Byline, TrustNote } from '@/app/(shell)/communaute/community-ui';
+import { HiddenCard } from '@/app/org/[organizationId]/communaute/moderation-queue';
 import { Icon } from '@/components/icon';
 import { NotWired } from '@/components/not-wired';
 import { communityContext, communityEnabled } from '@/lib/community';
 import {
   COMMUNITY_CATEGORY_LABELS,
+  COMMUNITY_HIDDEN_VIEW,
   communityFigures,
   communityListHref,
   communityName,
@@ -25,7 +31,8 @@ import {
   discussionCount,
   isCommunityCategory,
 } from '@/lib/community-format';
-import { requireSession } from '@/lib/session';
+import { requireSession, type Session } from '@/lib/session';
+import { sessionTeamContext } from '@/lib/team';
 
 /**
  * Communauté — 00_PRODUCT_SPEC §21 ; 05_ROUTES_FLOWS §12.4 ; prototype
@@ -45,6 +52,10 @@ import { requireSession } from '@/lib/session';
  * espace, même sans courir l'édition (03_PRIVACY_RLS §53, §55 ; 0116) : ils
  * lisent pour modérer, sans créer de sujet ; le CTA les ramène aux
  * signalements.
+ *
+ * La modération voit en plus, après les catégories et d'un autre ton, la puce
+ * « Masqués » : les sujets et réponses masqués de l'édition, à relire ou à
+ * rétablir (`?vue=masques`). Les participants n'en savent rien.
  */
 export const metadata = { title: 'Communauté' };
 
@@ -70,6 +81,35 @@ async function moderatedCommunity(
   }
 }
 
+/**
+ * La puce « Masqués » est pour qui modère l'édition : la base l'ouvre à l'owner
+ * et à l'admin de son organisation, et le dit en lisant la file (0116). Un
+ * participant qui est aussi owner ou admin y a droit ; l'appartenance ne sert
+ * qu'à ne pas interroger la base pour tous les autres.
+ */
+async function mayModerate(session: Session, community: CommunitySummary): Promise<boolean> {
+  if (community.access === 'moderation') return true;
+  if (community.organizationId === null) return false;
+  const memberships = await listMyOrganizations(sessionTeamContext(session)).catch(() => []);
+  return memberships.some(
+    (membership) =>
+      membership.organizationId === community.organizationId &&
+      hasOrganizationRole(membership.role, 'admin'),
+  );
+}
+
+/** Les contenus masqués de l'édition ; nul si la base refuse la file, ou ne répond pas. */
+async function hiddenContents(
+  context: ReturnType<typeof communityContext>,
+  editionId: string,
+): Promise<readonly CommunityModerationItem[] | null> {
+  try {
+    return (await getCommunityModeration(context, { editionId })).hidden;
+  } catch {
+    return null;
+  }
+}
+
 export default async function CommunityPage({
   searchParams,
 }: {
@@ -77,6 +117,7 @@ export default async function CommunityPage({
     readonly edition?: string;
     readonly categorie?: string;
     readonly point?: string;
+    readonly vue?: string;
   }>;
 }) {
   if (!communityEnabled()) {
@@ -92,7 +133,7 @@ export default async function CommunityPage({
     );
   }
 
-  const { edition, categorie, point } = await searchParams;
+  const { edition, categorie, point, vue } = await searchParams;
   const session = await requireSession('/communaute');
   const context = communityContext(session);
   const communities = await listMyCommunities(context);
@@ -129,6 +170,10 @@ export default async function CommunityPage({
 
   const view = moderated ?? (await getCommunity(context, { editionId: selected.editionId }));
   const moderating = selected.access === 'moderation';
+  const hidden = (await mayModerate(session, selected))
+    ? await hiddenContents(context, selected.editionId)
+    : null;
+  const hiddenView = vue === COMMUNITY_HIDDEN_VIEW && hidden !== null;
   const category = isCommunityCategory(categorie) ? categorie : undefined;
   // Un point inconnu de l'édition n'est pas un filtre : la liste reste entière.
   const place = view.races
@@ -205,7 +250,7 @@ export default async function CommunityPage({
 
       <div className="cm-layout">
         <div className="cm-main">
-          {place === undefined ? null : (
+          {place === undefined || hiddenView ? null : (
             <p className="cm-place">
               <Icon name="MapPin" size={16} />
               <span>
@@ -227,7 +272,7 @@ export default async function CommunityPage({
                 <Link
                   href={communityListHref(selected.editionId, { point: place?.waypointId })}
                   className="cm-chip"
-                  aria-current={category === undefined ? 'true' : undefined}
+                  aria-current={category === undefined && !hiddenView ? 'true' : undefined}
                 >
                   Tous
                   <span className="cm-chip-count">{atPlace.length}</span>
@@ -241,7 +286,7 @@ export default async function CommunityPage({
                       point: place?.waypointId,
                     })}
                     className="cm-chip"
-                    aria-current={category === value ? 'true' : undefined}
+                    aria-current={category === value && !hiddenView ? 'true' : undefined}
                   >
                     {COMMUNITY_CATEGORY_LABELS[value]}
                     {(counts.get(value) ?? 0) > 0 ? (
@@ -250,10 +295,53 @@ export default async function CommunityPage({
                   </Link>
                 </li>
               ))}
+              {hidden === null ? null : (
+                <li className="cm-chips-moderation">
+                  <Link
+                    href={communityListHref(selected.editionId, { view: COMMUNITY_HIDDEN_VIEW })}
+                    className="cm-chip cm-chip-moderation"
+                    aria-current={hiddenView ? 'true' : undefined}
+                  >
+                    <Icon name="EyeSlash" size={15} />
+                    Masqués
+                    <span className="pk-visually-hidden"> (modération seulement)</span>
+                    <span className="cm-chip-count">{hidden.length}</span>
+                  </Link>
+                </li>
+              )}
             </ul>
           </nav>
 
-          {threads.length === 0 ? (
+          {hiddenView && hidden !== null ? (
+            <>
+              <p className="cm-moderation-note" role="note">
+                <Icon name="EyeSlash" size={16} />
+                <span>
+                  Visible par la modération seulement. Les participants ne voient pas ces
+                  contenus&nbsp;; leur auteur, si, marqués «&nbsp;Masqué par la modération&nbsp;».
+                </span>
+              </p>
+              {hidden.length === 0 ? (
+                <div className="cm-card cm-empty">
+                  <p className="cm-empty-title">Aucun contenu masqué.</p>
+                  <p className="cm-empty-text">
+                    Un sujet ou une réponse masqué depuis sa discussion apparaît ici.
+                  </p>
+                </div>
+              ) : (
+                <ul className="md-list">
+                  {hidden.map((item) => (
+                    <HiddenCard
+                      key={`${item.threadId}:${item.postId ?? ''}`}
+                      item={item}
+                      now={now}
+                      timeZone={selected.timezone}
+                    />
+                  ))}
+                </ul>
+              )}
+            </>
+          ) : threads.length === 0 ? (
             <div className="cm-card cm-empty">
               <span className="cm-empty-mark" aria-hidden="true">
                 <Icon name="ChatsCircle" size={26} />

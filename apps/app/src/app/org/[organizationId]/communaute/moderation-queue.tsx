@@ -142,7 +142,8 @@ function ReportedCard({
   );
 }
 
-function HiddenCard({
+/** Un contenu masqué : ici, et dans la vue « Masqués » de la Communauté. */
+export function HiddenCard({
   item,
   now,
   timeZone,

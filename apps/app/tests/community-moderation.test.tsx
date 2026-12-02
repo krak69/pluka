@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 import { ModerationButton } from '@/app/(shell)/communaute/moderation-forms';
 import { ModerationQueue } from '@/app/org/[organizationId]/communaute/moderation-queue';
+import { COMMUNITY_HIDDEN_VIEW, communityListHref } from '@/lib/community-format';
 import { courseHref } from '@/lib/organizer-course';
 
 /**
@@ -15,6 +16,7 @@ import { courseHref } from '@/lib/organizer-course';
  * plus ni texte ni lien, seulement ses signalements à clore.
  */
 
+const EDITION = 'aaaaaaaa-0000-4000-8000-000000000012';
 const THREAD = 'aaaaaaaa-0000-4000-8000-000000000191';
 const POST = 'aaaaaaaa-0000-4000-8000-000000000192';
 const GONE = 'aaaaaaaa-0000-4000-8000-000000000193';
@@ -141,6 +143,15 @@ describe('geste de modération', () => {
     const markup = renderToStaticMarkup(<ModerationButton gesture="restore" threadId={THREAD} />);
     expect(markup).not.toContain('name="postId"');
     expect(markup).toContain('Rétablir');
+  });
+});
+
+describe('vue « Masqués » de la Communauté', () => {
+  it('une adresse à part, qui ne se confond pas avec une catégorie', () => {
+    expect(communityListHref(EDITION, { view: COMMUNITY_HIDDEN_VIEW })).toBe(
+      `/communaute?edition=${EDITION}&vue=masques`,
+    );
+    expect(communityListHref(EDITION, { category: 'race' })).not.toContain('vue=');
   });
 });
 

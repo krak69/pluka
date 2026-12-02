@@ -444,6 +444,8 @@ Précisé le 2026-12-02 : l'onglet porte le CTA « Voir les discussions », vers
 
 Précisé le 2026-12-02 : l'Accueil organisateur rappelle les contenus signalés de l'édition affichée, pour l'owner et l'admin seulement — un sujet « À faire » : « N contenus à traiter dans la Communauté », dont le geste « Traiter les signalements » ouvre l'onglet sur la même édition. Rien de signalé : pas de sujet. Il passe après une contradiction dans les informations, avant les manques du site (00_PRODUCT_SPEC §26).
 
+Précisé le 2026-12-02 : dans `/communaute`, la modération voit après les catégories, séparée d'elles par un filet et d'un autre ton (pointillé ambre), la puce « Masqués » et son nombre. Elle ouvre `/communaute?edition=<editionId>&vue=masques` : les sujets et réponses masqués de l'édition, avec « Rétablir » et le lien vers leur discussion, sous la mention « Visible par la modération seulement ». Les participants n'ont ni la puce ni la vue : `vue=masques` leur montre la liste ordinaire. Sur mobile, où la rangée défile, la puce passe en tête.
+
 Gestes (fonctions de 0116, chacune journalisée) :
 
 | Geste            | Effet sur le contenu                                    | Effet sur les signalements ouverts du contenu                       | Audit               |

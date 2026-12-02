@@ -98,15 +98,23 @@ export function communityWhen(isoInstant: string, now: Date, timeZone: string): 
 
 // ── Liens ───────────────────────────────────────────────────────────────
 
-/** La liste d'une communauté, filtrée au besoin par catégorie ou par point. */
+/** La vue des contenus masqués de `/communaute` : la modération seulement (0116). */
+export const COMMUNITY_HIDDEN_VIEW = 'masques';
+
+/**
+ * La liste d'une communauté, filtrée au besoin par catégorie ou par point ; ou,
+ * pour la modération, la vue de ses contenus masqués.
+ */
 export function communityListHref(
   editionId: string,
   filter: {
     readonly category?: CommunityCategory | undefined;
     readonly point?: string | undefined;
+    readonly view?: typeof COMMUNITY_HIDDEN_VIEW | undefined;
   } = {},
 ): string {
   const params = new URLSearchParams({ edition: editionId });
+  if (filter.view !== undefined) params.set('vue', filter.view);
   if (filter.category !== undefined) params.set('categorie', filter.category);
   if (filter.point !== undefined) params.set('point', filter.point);
   return `/communaute?${params.toString()}`;

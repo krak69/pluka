@@ -9187,6 +9187,66 @@ a.st-tab {
   color: var(--pk-lichen);
 }
 
+/*
+ * « Masqués » : la modération seulement (0116). Séparée des catégories par un
+ * filet, d'un autre ton — pointillé et ambre — pour qu'on n'y voie pas une
+ * catégorie de plus. Le texte reste à l'encre : l'ambre seul n'atteint pas le
+ * contraste d'un texte de cette taille.
+ */
+.cm-chips-moderation {
+  margin-left: var(--space-1);
+  padding-left: var(--space-3);
+  border-left: 1px solid var(--pk-hairline);
+}
+
+.cm-chip-moderation {
+  border-style: dashed;
+  border-color: var(--pk-warning);
+  background: var(--pk-warning-bg);
+  color: var(--pk-text);
+}
+
+.cm-chip-moderation svg {
+  color: var(--pk-warning);
+}
+
+.cm-chip-moderation:hover {
+  border-color: var(--pk-warning);
+  color: var(--pk-ink);
+}
+
+.cm-chip-moderation[aria-current='true'] {
+  border: 2px solid var(--pk-warning);
+  background: var(--pk-warning-bg);
+  color: var(--pk-ink);
+  font-weight: 600;
+}
+
+.cm-chip-moderation .cm-chip-count,
+.cm-chip-moderation[aria-current='true'] .cm-chip-count {
+  color: var(--pk-text-secondary);
+}
+
+.cm-moderation-note {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px dashed var(--pk-warning);
+  border-radius: var(--radius-sm);
+  background: var(--pk-warning-bg);
+  color: var(--pk-text);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.cm-moderation-note svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--pk-warning);
+}
+
 /* Une carte par sujet — prototype `commThreads`. */
 .cm-threads {
   display: grid;
@@ -9965,6 +10025,15 @@ a.st-tab {
 
   .cm-chips > li {
     flex: none;
+  }
+
+  /* La rangée défile : « Masqués » passe en tête, sinon son état actif sortirait de l'écran. */
+  .cm-chips > .cm-chips-moderation {
+    order: -1;
+    margin: 0 var(--space-1) 0 0;
+    padding: 0 var(--space-3) 0 0;
+    border-right: 1px solid var(--pk-hairline);
+    border-left: 0;
   }
 
   .cm-thread {
