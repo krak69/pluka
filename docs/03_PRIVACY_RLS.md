@@ -1298,6 +1298,8 @@ Précisé le 2026-11-27 (décision produit, migration 0116) :
 
 Précisé le 2026-12-02 (migration 0117 ; règlement (UE) 2022/2065, art. 17) : masquer un contenu en ligne exige un **motif**, l'un des motifs de signalement, et admet une **précision** de 500 caractères au plus. L'auteur les lit sous son contenu masqué, avec la voie de recours (l'adresse de contact) ; la modération les lit aussi ; les autres participants ne voient ni le contenu ni son motif. Rétablir les efface. Le journal garde le motif, jamais la précision, qui est du texte libre (§92). La console PLUKA masque avec le motif du signalement traité. Un contenu masqué avant 0117 n'a pas de motif : l'écran le dit « non précisé ».
 
+Précisé le 2026-12-02 (migration 0118) : la modération de l'édition — et elle seule — peut ranger un sujet dans une autre catégorie quand son auteur l'a mal classé. Le geste passe par une fonction qui vérifie le rôle sur l'édition du sujet, refuse un sujet supprimé par son auteur et journalise l'ancienne et la nouvelle catégorie (`community.recategorize`). Aucune écriture directe n'est rouverte.
+
 ---
 
 # 56. After-race
