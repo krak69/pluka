@@ -479,8 +479,9 @@ select results_eq(
   'ADMW-51 — l''evenement d''origine est rejoue, meme charge utile, en attente'
 );
 
+-- Les avis de masquage (0119), nés des masquages plus haut, ne sont pas des relances.
 select is(
-  (select count(*) from private.outbox_events),
+  (select count(*) from private.outbox_events where event_type <> 'email.community_hidden'),
   2::bigint,
   'ADMW-52 — une relance, un evenement : les refus n''en ont emis aucun'
 );

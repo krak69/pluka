@@ -38,8 +38,8 @@
 | Journal d'audit | Sécurité, traçabilité | Intérêt légitime | identifiants, gestes, sans adresse | **À décider** : 1 an ? |
 | Messages du site | Transmettre une question | Intérêt légitime de l'organisation | nom, adresse, message | Supprimé après envoi (déjà le cas) |
 | Photo de profil, sexe facultatif (0115) | Représenter l'auteur dans la Communauté | Exécution du contrat | photo réencodée sans métadonnées, choix d'illustration, sexe (jamais montré) | Jusqu'au retrait de la photo ou à la fermeture du compte (retrait immédiat) |
-| Contributions à la Communauté (0114) | Échanger entre participants d'une édition | Exécution du contrat | sujets, réponses, « utile », « Prénom N. » | Tant qu'elles sont en ligne ; anonymisées à la fermeture du compte. **À décider** : une durée après l'édition |
-| Signalements et modération (0114, 0116) | Retirer les contenus illicites ou hors règles | Intérêt légitime ; obligations d'hébergeur (LCEN art. 6, DSA art. 16) | motif, précisions, déclarant (vu de PLUKA seulement), journal des gestes | Avec le contenu visé ; journal 1 an. **À décider** : une durée propre |
+| Contributions à la Communauté (0114) | Échanger entre participants d'une édition | Exécution du contrat | sujets, réponses, « utile », « Prénom N. » | Tant qu'elles sont en ligne ; anonymisées à la fermeture du compte ; effacées 12 mois après la fin de l'édition (décidé le 2026-12-02, 0119) |
+| Signalements et modération (0114, 0116) | Retirer les contenus illicites ou hors règles | Intérêt légitime ; obligations d'hébergeur (LCEN art. 6, DSA art. 16) | motif, précisions, déclarant (vu de PLUKA seulement), journal des gestes | Avec le contenu visé, donc au plus 12 mois après la fin de l'édition (0119) ; journal 1 an |
 | Contact d'urgence (0101) | Joindre un proche en cas d'urgence liée à la course | Exécution du contrat ; **consentement** pour le montrer à l'organisation | prénom, nom, téléphone, lien | Avec la participation ; consultation par l'organisation journalisée |
 
 ---
@@ -82,7 +82,8 @@ Par ordre d'importance.
 10. **Communauté : obligations d'hébergeur (DSA, LCEN).** Ajouté le 2026-12-02.
     - Fait : les CGU décrivent les règles de publication, le signalement et la modération (humaine, journalisée) ; toute personne peut signaler un contenu illicite à l'adresse de contact, avec les éléments que demande l'article 16 du DSA ; les mentions légales donnent ce point de contact.
     - Fait le 2026-12-02 (0117) : l'article 17 du DSA demande d'informer l'auteur d'un contenu masqué, avec les raisons et les voies de recours. Masquer exige maintenant un motif (et admet une précision) ; l'auteur les lit sous son contenu, avec l'adresse de contact pour contester.
-    - **Reste** : l'auteur ne l'apprend qu'en revenant sur PLUKA. Un e-mail au moment du masquage le préviendrait aussitôt : à décider.
+    - Fait le 2026-12-02 (0119) : un e-mail prévient l'auteur au moment du masquage, avec le motif, la précision, le lien vers son contenu et l'adresse de recours.
+    - Fait le 2026-12-02 (0119) : la Communauté d'une édition est effacée 12 mois après sa fin, comme la liste importée.
     - **À faire relire** : la licence d'affichage des contributions, et leur maintien sans nom après la fermeture du compte.
 11. **Crédits météo.** Open-Meteo (CC BY 4.0) est crédité dans les mentions légales ; l'écran Conditions devra aussi l'afficher près des prévisions quand il sera ouvert.
 

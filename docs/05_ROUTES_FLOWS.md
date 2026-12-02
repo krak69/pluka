@@ -455,6 +455,8 @@ Gestes (fonctions de 0116, chacune journalisée) :
 | Garder en ligne  | aucun                                                   | `→ dismissed`, ceux de ce contenu seulement                         | `community.keep`    |
 | Changer la catégorie (sujet, 0118) | la catégorie, d'un sujet en ligne ou masqué ; refusé sur un sujet supprimé | aucun                                     | `community.recategorize` |
 
+Précisé le 2026-12-02 (0119) : masquer prévient aussi l'auteur par e-mail (motif, précision, lien vers son contenu, recours), envoyé par le worker ; un contenu rétabli avant l'envoi n'envoie rien.
+
 Décision du 2026-12-02 : la catégorie choisie par l'auteur (« Autre » par défaut) peut être fausse. Dans un sujet, la modération voit « Changer » à côté de sa catégorie. L'auteur ne la change pas lui-même après publication.
 
 Garder en ligne classe ensemble les signalements d'un contenu : l'écran les présente ensemble, et la décision porte sur le contenu, pas sur un motif. La console PLUKA garde son geste signalement par signalement (§7.5). Un contenu supprimé par son auteur ne montre plus ni titre ni texte, ne se rétablit pas, et son signalement se clôt par « Clore ». Un geste qui ne change plus rien (double clic) réussit sans rien écrire.

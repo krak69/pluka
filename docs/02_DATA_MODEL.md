@@ -1544,7 +1544,8 @@ Tables :
 - `community_threads` ;
 - `community_posts` ;
 - `community_reactions` ;
-- `community_reports`.
+- `community_reports` ;
+- `private.community_moderation_notices` : l'e-mail à l'auteur d'un contenu masqué (0119), en attente, envoyé, échoué ou annulé ; ni motif ni texte, lus à l'envoi.
 
 La communauté est liée à une édition / course, sans follower, story, DM ou feed général.
 

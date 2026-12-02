@@ -1296,7 +1296,7 @@ Précisé le 2026-11-27 (décision produit, migration 0116) :
 - un contenu inconnu et un contenu hors de portée reçoivent le même refus (`42501`) ;
 - un contenu supprimé par son auteur reste invisible, modération comprise : la file n'en garde que le signalement, sans titre ni texte, et il ne se rétablit pas.
 
-Précisé le 2026-12-02 (migration 0117 ; règlement (UE) 2022/2065, art. 17) : masquer un contenu en ligne exige un **motif**, l'un des motifs de signalement, et admet une **précision** de 500 caractères au plus. L'auteur les lit sous son contenu masqué, avec la voie de recours (l'adresse de contact) ; la modération les lit aussi ; les autres participants ne voient ni le contenu ni son motif. Rétablir les efface. Le journal garde le motif, jamais la précision, qui est du texte libre (§92). La console PLUKA masque avec le motif du signalement traité. Un contenu masqué avant 0117 n'a pas de motif : l'écran le dit « non précisé ».
+Précisé le 2026-12-02 (migration 0117 ; règlement (UE) 2022/2065, art. 17) : masquer un contenu en ligne exige un **motif**, l'un des motifs de signalement, et admet une **précision** de 500 caractères au plus. L'auteur les lit sous son contenu masqué, avec la voie de recours (l'adresse de contact) ; la modération les lit aussi ; les autres participants ne voient ni le contenu ni son motif. Rétablir les efface. Le journal garde le motif, jamais la précision, qui est du texte libre (§92). Depuis 0119, l'auteur en est aussi prévenu par e-mail au moment du masquage : un déclencheur sur `published → hidden` ouvre un avis (`private.community_moderation_notices`) et un événement outbox qui ne porte que l'identifiant de l'avis ; le worker lit le motif et la précision au moment d'envoyer, et un contenu rétabli ou supprimé entre-temps annule l'avis. Un auteur au compte supprimé n'a pas d'avis. La console PLUKA masque avec le motif du signalement traité. Un contenu masqué avant 0117 n'a pas de motif : l'écran le dit « non précisé ».
 
 Précisé le 2026-12-02 (migration 0118) : la modération de l'édition — et elle seule — peut ranger un sujet dans une autre catégorie quand son auteur l'a mal classé. Le geste passe par une fonction qui vérifie le rôle sur l'édition du sujet, refuse un sujet supprimé par son auteur et journalise l'ancienne et la nouvelle catégorie (`community.recategorize`). Aucune écriture directe n'est rouverte.
 
@@ -1925,6 +1925,8 @@ Architecture à prévoir :
 Ne pas implémenter des durées arbitraires sans validation juridique.
 
 Durées décidées le 2026-11-09 (usages de la CNIL, `docs/legal/RGPD_AUTO_EVALUATION.md`) et appliquées par `private.purge_expired_data` (0077, chaque nuit) : liste importée et données déclaratives 12 mois après l'édition, journal 1 an. Compte inactif (0079) : 30 jours avant les 3 ans sans connexion, un e-mail prévient le coureur ; l'effacement suit 30 jours après l'envoi, sauf reconnexion, et n'a jamais lieu si l'e-mail n'est pas parti.
+
+Décidé le 2026-12-02 (0119) : la Communauté d'une édition — sujets, réponses, « utile », signalements, avis de modération — est effacée 12 mois après la fin de l'édition (`coalesce(end_date, start_date)`), comme la liste importée. La purge de la nuit efface les signalements d'abord, puis les sujets ; réponses, réactions et avis suivent en cascade.
 
 ---
 

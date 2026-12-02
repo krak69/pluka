@@ -213,7 +213,9 @@ select set_eq(
     -- « Mon matériel » part avec le compte (0092).
     'user_equipment_items.user_id:c',
     -- La note du coureur sur un ravitaillement part avec la participation (0110).
-    'participant_aid_notes.participant_race_id:c'
+    'participant_aid_notes.participant_race_id:c',
+    -- Un avis de masquage à l'auteur part avec son compte (0119).
+    'private.community_moderation_notices.user_id:c'
   ],
   'DEL-21 — chaque clé vers un compte ou une participation a une règle décidée');
 
