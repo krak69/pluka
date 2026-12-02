@@ -941,6 +941,8 @@ Même si une Outing est liée à une Race organisée :
 
 Race Intelligence V1 n’utilise pas les sorties privées.
 
+Précisé le 2026-12-02 (migration 0120) : le propriétaire lit et supprime ses sorties directement, mais ne les écrit plus directement. `insert` et `update` sur `outings`, et toute écriture sur `outing_waypoints`, sont retirés à `authenticated` ; créer et modifier passent par `create_outing` et `update_outing` (security definer), qui vérifient `auth.uid()`, la propriété de la sortie et celle de la participation liée, et refusent l'identifiant d'une sortie d'un autre. Ces fonctions ne décident pas du droit commercial : le domaine le fait avant (04_ENTITLEMENTS). La trace se lit par `outing_track`, en security invoker : la RLS du propriétaire s'applique, l'organisation n'y a pas accès, même pour une sortie liée à sa course.
+
 ---
 
 # 40. Nutrition
@@ -1839,6 +1841,8 @@ Organisation :
 aucun accès.
 
 Même si Outing liée à une Race.
+
+Précisé le 2026-12-02 (0120) : en V1, le fichier GPX d'une sortie n'est pas stocké. Il est lu à la création, et seule la géométrie simplifiée reste, dans `outings`, sous la RLS du propriétaire. Pas de bucket `outing-gpx` tant qu'aucun écran ne rend le fichier d'origine.
 
 ---
 

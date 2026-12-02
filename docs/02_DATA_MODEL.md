@@ -1134,11 +1134,21 @@ Il contient :
 
 Le lien vers `participant_races` permet de représenter les sorties test Race Pass / Organizer Included.
 
+Précisé le 2026-12-02 (migration 0120) :
+
+- le fichier GPX n'est pas conservé : il est lu à la création, et la sortie garde sa géométrie (une `LineStringZ` ramenée à un point tous les 5 m), sa distance et son D+ / D- ;
+- le jour (`planned_date`) et l'heure de départ (`planned_start_datetime`) sont séparés : un jour sans heure est possible, une heure sans jour ne l'est pas (`outings_start_has_date`) ;
+- `manual_conditions` est un objet dont les seules clés possibles sont `hot`, `cold` et `night` ; le nom fait 1 à 120 caractères ;
+- les écritures passent par trois fonctions : `create_outing` écrit la sortie, ses points et, pour une sortie liée qui se compte, la ligne de quota (§14.5), dans une seule transaction ; `update_outing` modifie nom, jour, heure, durée et conditions, et réécrit les points ; `outing_track` (invoker, donc sous RLS) rend les coordonnées de la trace à son propriétaire ;
+- la suppression reste directe, par le propriétaire.
+
 ## 14.2 `outing_waypoints`
 
 Points personnels simples : eau, ravito, sommet, col, autre.
 
 Ils portent également le temps de passage prévu lorsque les données nécessaires sont disponibles.
+
+Précisé le 2026-12-02 (0120) : une sortie a un départ et une arrivée, au plus un de chaque (index uniques partiels), et les points du coureur entre les deux. Les heures de passage viennent du moteur Plan, qui répartit la durée visée sur le relief, sans arrêt ni barrière ; sans heure de départ, seule la durée depuis le départ est connue. Un nom de point fait 1 à 80 caractères. Les points sont réécrits par `update_outing` : un point gardé garde son identifiant.
 
 ## 14.3 `outing_equipment`
 
@@ -1149,6 +1159,10 @@ Checklist matérielle légère d'une sortie.
 Retour court après une sortie test.
 
 `proposed_race_changes` peut contenir des suggestions à présenter au coureur, mais **aucun changement n'est appliqué automatiquement à la course**.
+
+## 14.5 Quota des sorties liées
+
+Décidé le 2026-12-02 (0120 ; 04_ENTITLEMENTS §31 et §32) : une sortie liée créée avec un Race Pass ou un accès offert écrit une ligne dans `entitlement_usage`, de clé `linked-outing:<outing_id>`. Le domaine décide du droit et passe le quota à `create_outing` ; la fonction compte les lignes sous un verrou propre au coureur et à la participation, refuse au-delà (`QUOTA_EXCEEDED`) et écrit la sortie et la ligne ensemble. L'identifiant de la sortie vient du formulaire : un double envoi retrouve la même sortie sans consommer deux fois. Supprimer la sortie met `outing_id` à null et garde la ligne : la place n'est pas rendue. PLUKA+ et l'accès bêta n'écrivent pas de ligne.
 
 ---
 

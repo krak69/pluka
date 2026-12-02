@@ -287,6 +287,8 @@ Ces routes ne portent pas de course dans leur chemin : elles correspondent aux c
 
 Les quatre onglets de la bibliothèque (`bTab`) et les quatre onglets d'une sortie (`sortieTab`) sont des onglets, donc des routes (§1.2).
 
+Créer une sortie (`sortieNew` du prototype) est un état de la liste, `/sorties?nouvelle`, pas une route : c'est un formulaire qui ouvre la sortie créée, `/sorties/[outingId]`. Sans droit de créer, `?nouvelle` affiche la liste. Une sortie inexistante ou d'un autre rend un 404.
+
 ## 5.2 Zone course
 
 ```text

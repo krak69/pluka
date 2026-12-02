@@ -759,6 +759,8 @@ Pourquoi :
 
 Cela nécessite un ledger ou usage record séparé.
 
+Mis en œuvre le 2026-12-02 (migration 0120) : c'est la décision retenue. Le quota se compte dans `entitlement_usage` (clé `linked-outing:<outing_id>`), pas dans `outings` : la formule du §31 sur `deleted_at is null` ne s'applique donc pas. Voir 02_DATA_MODEL §14.5.
+
 ---
 
 # 33. Usage ledger
