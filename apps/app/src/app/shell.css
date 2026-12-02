@@ -11107,3 +11107,737 @@ a.cm-tag-point:hover {
     min-width: calc(50% - var(--space-2));
   }
 }
+
+/* ============================================================
+   Mes sorties — 00_PRODUCT_SPEC §19 ; prototype, écran `sorties`.
+   ============================================================ */
+
+.so-page {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.so-back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  justify-self: start;
+  min-height: 44px;
+  color: var(--pk-text-secondary);
+  font-size: 14.5px;
+  text-decoration: none;
+}
+
+.so-back:hover {
+  color: var(--pk-text);
+}
+
+.so-intro {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.so-intro-row {
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: var(--space-4);
+}
+
+.so-intro-text {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.so-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: clamp(24px, 2.6vw, 30px);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.so-sub {
+  margin: 0;
+  max-width: 64ch;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--pk-text-secondary);
+}
+
+/* Un lien en forme de bouton garde les 52 px du bouton, padding compris. */
+.so-page a.pk-btn {
+  box-sizing: border-box;
+}
+
+.so-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  text-decoration: none;
+}
+
+/* Le quota d'une course : une bande, pas une carte. */
+.so-quota {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-4) var(--space-5);
+  border-left: 3px solid var(--pk-glacier);
+  background: var(--pk-surface);
+}
+
+.so-quota-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.so-quota-title {
+  font-weight: 600;
+}
+
+.so-quota-text {
+  margin: 0;
+  font-size: 14px;
+  color: var(--pk-text-secondary);
+}
+
+.so-quota-cta {
+  justify-self: start;
+  margin-top: var(--space-2);
+  text-decoration: none;
+}
+
+.so-empty {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  padding: var(--space-6) var(--space-5);
+  background: var(--pk-surface);
+  box-shadow: 0 0 0 1px var(--pk-hairline);
+  color: var(--pk-text-secondary);
+}
+
+.so-empty-title {
+  margin: 0;
+  font-weight: 600;
+  color: var(--pk-text);
+}
+
+.so-empty-text {
+  margin: 0;
+  max-width: 60ch;
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+
+/* La liste : des lignes bord à bord, séparées d'un filet. */
+.so-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--pk-hairline);
+}
+
+.so-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: 44px;
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid var(--pk-hairline);
+  color: inherit;
+  text-decoration: none;
+}
+
+.so-row:hover .so-row-name {
+  text-decoration: underline;
+}
+
+.so-row-main {
+  display: grid;
+  flex: 1;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.so-row-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.so-row-name {
+  font-family: var(--font-heading);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.so-row-meta {
+  font-size: 14px;
+  color: var(--pk-text-secondary);
+}
+
+.so-row-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--pk-text-secondary);
+}
+
+.so-upsell {
+  display: grid;
+  gap: var(--space-1);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--pk-hairline);
+}
+
+.so-upsell-title {
+  margin: 0;
+  font-weight: 600;
+}
+
+.so-upsell-text {
+  margin: 0;
+  font-size: 14px;
+  color: var(--pk-text-secondary);
+}
+
+/* Formulaires */
+.so-form {
+  display: grid;
+  gap: var(--space-5);
+  max-width: 620px;
+}
+
+.so-field {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+}
+
+.so-field-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--space-4);
+}
+
+.so-fieldset {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.so-hint {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--pk-text-secondary);
+}
+
+.so-duration {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.so-duration-part {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 15px;
+}
+
+.so-duration-input {
+  width: 6.5rem;
+  font-family: var(--font-heading);
+  font-size: 17px;
+  text-align: center;
+}
+
+.so-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.so-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--pk-hairline);
+  border-radius: var(--radius-sm);
+  background: var(--pk-surface);
+  font-size: 14.5px;
+  cursor: pointer;
+}
+
+.so-chip:has(input:checked) {
+  border-color: var(--pk-forest);
+  background: var(--pk-glacier-bg);
+}
+
+.so-chip:has(input:focus-visible) {
+  outline: 2px solid var(--pk-focus-light);
+  outline-offset: 2px;
+}
+
+.so-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: var(--space-2);
+}
+
+/* « facultatif » n'est pas un micro-label : il ne crie pas en capitales. */
+.so-optional {
+  margin-left: var(--space-1);
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--pk-text-muted);
+}
+
+.so-field input:disabled {
+  background: var(--pk-limestone);
+  color: var(--pk-text-muted);
+  cursor: not-allowed;
+}
+
+/* Créer une sortie — prototype, `sortieNew`. */
+.so-new .so-submit-wide {
+  justify-self: stretch;
+  width: 100%;
+}
+
+.so-form-error {
+  margin: 0;
+}
+
+/* Le champ de fichier est caché à l'œil, pas au clavier : la zone porte son focus. */
+.so-file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.so-drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: var(--space-6) var(--space-5);
+  border: 1px dashed var(--pk-granite);
+  border-radius: var(--radius-sm);
+  background: var(--pk-surface);
+  color: var(--pk-text-secondary);
+  text-align: center;
+  cursor: pointer;
+}
+
+.so-drop:hover,
+.so-drop[data-dragging='true'] {
+  border-color: var(--pk-forest);
+  background: var(--pk-glacier-bg);
+}
+
+.so-drop[data-invalid='true'] {
+  border-color: var(--pk-error);
+}
+
+.so-file-input:focus-visible + .so-drop {
+  outline: 2px solid var(--pk-focus-light);
+  outline-offset: 2px;
+}
+
+.so-drop > svg {
+  color: var(--pk-ink);
+}
+
+.so-drop-title {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--pk-text);
+}
+
+.so-drop-sub {
+  font-size: 12.5px;
+}
+
+/* Sur un écran tactile, on ne dépose pas un fichier. */
+@media (hover: none) {
+  .so-drop-pointer {
+    display: none;
+  }
+}
+
+/* La trace lue : une carte, la seule de l'écran. */
+.so-trace {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-sm);
+  background: var(--pk-surface);
+  box-shadow: 0 0 0 1px var(--pk-hairline);
+}
+
+.so-trace-reading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: 14.5px;
+}
+
+.so-spin {
+  display: inline-flex;
+  animation: so-spin 1s linear infinite;
+}
+
+@keyframes so-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .so-spin {
+    animation: none;
+  }
+}
+
+.so-trace-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.so-trace-ok {
+  display: inline-flex;
+  color: var(--pk-success);
+}
+
+.so-trace-file {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 14.5px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.so-trace-change {
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  font-size: 14px;
+}
+
+.so-trace-svg {
+  display: block;
+  width: 100%;
+  height: 90px;
+}
+
+.so-trace-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5);
+  margin: 0;
+}
+
+.so-trace-facts dt {
+  font-size: 12px;
+  color: var(--pk-text-secondary);
+}
+
+.so-trace-facts dd {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+/* Le rattachement à la course, dit juste avant de confirmer. */
+.so-linked {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--pk-sand);
+  color: var(--pk-text-secondary);
+}
+
+.so-linked > svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.so-linked-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--pk-text);
+}
+
+.so-linked-text {
+  margin: var(--space-1) 0 0;
+  font-size: 13.5px;
+}
+
+.so-choices {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.so-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  min-height: 44px;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--pk-hairline);
+  border-radius: var(--radius-sm);
+  background: var(--pk-surface);
+  cursor: pointer;
+}
+
+.so-choice input {
+  margin-top: 3px;
+}
+
+.so-choice:has(input:checked) {
+  border-color: var(--pk-forest);
+  background: var(--pk-glacier-bg);
+}
+
+.so-choice:has(input:focus-visible) {
+  outline: 2px solid var(--pk-focus-light);
+  outline-offset: 2px;
+}
+
+.so-choice-text {
+  display: grid;
+  gap: 2px;
+}
+
+.so-choice-title {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.so-choice-sub {
+  font-size: 13px;
+  color: var(--pk-text-secondary);
+}
+
+/* L'espace d'une sortie */
+.so-head {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.so-head-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.so-head-meta {
+  margin: 0;
+  font-size: 15px;
+  color: var(--pk-text-secondary);
+}
+
+.so-body {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.so-profile {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.so-profile-svg {
+  display: block;
+  width: 100%;
+  height: 130px;
+}
+
+.so-profile-caption {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--pk-text-secondary);
+}
+
+.so-fact-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: var(--space-4) 0;
+  border-top: 1px solid var(--pk-hairline);
+  border-bottom: 1px solid var(--pk-hairline);
+}
+
+.so-fact {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.so-fact-key {
+  font-size: 13px;
+  color: var(--pk-text-secondary);
+}
+
+.so-fact-value {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 15px;
+  color: var(--pk-text);
+}
+
+.so-panel > .so-panel-summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.so-panel[open] > .so-panel-summary {
+  margin-bottom: var(--space-3);
+}
+
+.so-panel-danger {
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--pk-hairline);
+}
+
+.so-panel-danger > .so-panel-summary {
+  color: var(--pk-error);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.so-delete {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+}
+
+.so-note {
+  margin: 0;
+  max-width: 64ch;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--pk-text-secondary);
+}
+
+.so-panel-open {
+  display: grid;
+  gap: var(--space-3);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--pk-hairline);
+}
+
+.so-section-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+/* Le Plan d'une sortie : départ, points, arrivée. */
+.so-timeline {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--pk-hairline);
+}
+
+.so-step {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--pk-hairline);
+}
+
+.so-step-main {
+  display: grid;
+  flex: 1;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.so-step-name {
+  font-weight: 600;
+}
+
+.so-step-meta {
+  font-size: 13.5px;
+  color: var(--pk-text-secondary);
+}
+
+.so-step-time {
+  font-family: var(--font-mono);
+  font-size: 15px;
+}
+
+/* La place du bouton « Retirer » est gardée sur chaque ligne : les heures restent alignées. */
+.so-step-action {
+  display: flex;
+  flex: none;
+  justify-content: center;
+  width: 44px;
+}
+
+.so-step-action form {
+  margin: 0;
+}
+
+.so-step-action .pk-btn {
+  box-sizing: border-box;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+}
+
+@media (width <= 720px) {
+  .so-intro-row {
+    grid-template-columns: 1fr;
+  }
+
+  /* Les choix tiennent sur une ligne au lieu d'en laisser un seul à la ligne. */
+  .so-chips {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));
+  }
+
+  .so-chip {
+    justify-content: center;
+    padding: 0 var(--space-2);
+  }
+
+  .so-cta {
+    justify-self: start;
+  }
+}

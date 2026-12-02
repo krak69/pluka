@@ -1,0 +1,273 @@
+import type { OutingDetail, OutingLinkOption, OutingSummary } from '@pluka/domain';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it, vi } from 'vitest';
+
+import { OutingProfile } from '@/app/(shell)/sorties/[outingId]/outing-profile';
+import { AddPointForm } from '@/app/(shell)/sorties/[outingId]/plan/add-point-form';
+import { NewOutingForm } from '@/app/(shell)/sorties/new-outing-form';
+import { conditionsLabel, durationParts, outingMeta, startTimeValue } from '@/lib/outing-format';
+import { outingProfilePaths, OUTING_PROFILE_HEIGHT } from '@/lib/outing-profile';
+
+/**
+ * Mes sorties — 00_PRODUCT_SPEC §19 ; 04_ENTITLEMENTS §27 à §32.
+ *
+ * Les formulaires postent les champs que les actions lisent ; le quota d'une
+ * course est dit avant de dépenser une place ; une sortie libre n'est proposée
+ * qu'avec PLUKA+ ; le profil a toujours une alternative textuelle.
+ */
+vi.mock('@/app/(shell)/sorties/actions', () => {
+  const noop = async () => ({});
+  return {
+    createOutingAction: noop,
+    previewOutingGpxAction: noop,
+    updateOutingAction: noop,
+    addOutingPointAction: noop,
+    removeOutingPointAction: noop,
+    deleteOutingAction: noop,
+  };
+});
+
+const OUTING_ID = 'aaaaaaaa-0000-4000-8000-000000000001';
+const RACE_ID = 'bbbbbbbb-0000-4000-8000-000000000001';
+
+function fieldNames(markup: string): readonly string[] {
+  return [
+    ...new Set(
+      [...markup.matchAll(/<(?:input|select|textarea)\b[^>]*\bname="([^"]+)"/g)].map(
+        (match) => match[1] as string,
+      ),
+    ),
+  ].sort();
+}
+
+function option(overrides: Partial<OutingLinkOption> = {}): OutingLinkOption {
+  return {
+    participantRaceId: RACE_ID,
+    raceName: 'Grand Trail du Pilat',
+    startsAt: '2027-06-12T04:00:00.000Z',
+    quota: { max: 2, used: 1, remaining: 1 },
+    allowed: true,
+    ...overrides,
+  };
+}
+
+function summary(overrides: Partial<OutingSummary> = {}): OutingSummary {
+  return {
+    id: OUTING_ID,
+    name: 'Reco du col',
+    status: 'planned',
+    plannedDate: '2027-05-08',
+    plannedStartAt: '2027-05-08T05:30:00.000Z',
+    timezone: 'Europe/Paris',
+    plannedDurationSeconds: 4 * 3600 + 40 * 60,
+    distanceKm: 26.4,
+    elevationGainM: 1150,
+    elevationLossM: 1150,
+    manualConditions: { hot: false, cold: true, night: false },
+    linkedRace: null,
+    ...overrides,
+  };
+}
+
+describe('Préparer une sortie', () => {
+  it('poste exactement les champs que lit l’action de création', () => {
+    const markup = renderToStaticMarkup(
+      <NewOutingForm outingId={OUTING_ID} canCreatePersonal linkOptions={[option()]} />,
+    );
+
+    expect(fieldNames(markup)).toEqual(
+      [
+        'cold',
+        'gpx',
+        'hot',
+        'hours',
+        'link',
+        'minutes',
+        'name',
+        'night',
+        'outingId',
+        'plannedDate',
+        'startTime',
+      ].sort(),
+    );
+    expect(markup).toContain(`value="${OUTING_ID}"`);
+  });
+
+  it('dit la place incluse qu’elle utilisera, avant de la dépenser (Race Pass)', () => {
+    const markup = renderToStaticMarkup(
+      <NewOutingForm outingId={OUTING_ID} canCreatePersonal={false} linkOptions={[option()]} />,
+    );
+
+    // Une seule course possible : pas de choix à faire, le rattachement est dit.
+    expect(markup).not.toContain('type="radio"');
+    expect(markup).toContain(`type="hidden" name="link" value="${RACE_ID}"`);
+    expect(markup).toContain('rattachée à ta préparation de Grand Trail du Pilat');
+    expect(markup).toContain('Elle compte parmi les 2 sorties incluses avec ta course');
+    expect(markup).toContain('ce sera la dernière');
+    expect(markup).toContain('Une sortie supprimée ne rend pas sa place');
+  });
+
+  it('compte ce qui restera après cette sortie', () => {
+    const markup = renderToStaticMarkup(
+      <NewOutingForm
+        outingId={OUTING_ID}
+        canCreatePersonal={false}
+        linkOptions={[option({ quota: { max: 2, used: 0, remaining: 2 } })]}
+      />,
+    );
+
+    expect(markup).toContain('il t’en restera 1 ensuite');
+  });
+
+  it('ne propose une sortie sans course qu’avec PLUKA+', () => {
+    const racePass = renderToStaticMarkup(
+      <NewOutingForm outingId={OUTING_ID} canCreatePersonal={false} linkOptions={[option()]} />,
+    );
+    const plus = renderToStaticMarkup(
+      <NewOutingForm
+        outingId={OUTING_ID}
+        canCreatePersonal
+        linkOptions={[option({ quota: null })]}
+      />,
+    );
+
+    expect(racePass).not.toContain('value="personal"');
+    expect(plus).toMatch(/type="radio" name="link" value="personal"/);
+    expect(plus).toContain('Sortie libre');
+    expect(plus).not.toContain('sorties incluses');
+  });
+
+  it('sans course à lier, la sortie est libre sans rien demander', () => {
+    const markup = renderToStaticMarkup(
+      <NewOutingForm outingId={OUTING_ID} canCreatePersonal linkOptions={[]} />,
+    );
+
+    expect(markup).not.toContain('type="radio"');
+    expect(markup).toContain('type="hidden" name="link" value="personal"');
+  });
+
+  it('importe la trace par une zone accessible au clavier, et dit que le fichier n’est pas gardé', () => {
+    const markup = renderToStaticMarkup(
+      <NewOutingForm outingId={OUTING_ID} canCreatePersonal linkOptions={[]} />,
+    );
+
+    expect(markup).toMatch(/<input[^>]*id="so-gpx"[^>]*tabindex="0"/);
+    expect(markup).toContain('<label for="so-gpx" class="so-drop"');
+    expect(markup).toContain('Importer un fichier GPX');
+    expect(markup).toContain('le fichier n’est pas conservé');
+  });
+
+  it('n’accepte une heure de départ qu’après le jour', () => {
+    const markup = renderToStaticMarkup(
+      <NewOutingForm outingId={OUTING_ID} canCreatePersonal linkOptions={[]} />,
+    );
+
+    expect(markup).toMatch(/<input id="so-new-start"[^>]*disabled=""/);
+    expect(markup).toContain('Choisis d’abord un jour.');
+    // « Normal » est coché tant qu'aucune condition n'est choisie, et n'est pas envoyé.
+    expect(markup).toMatch(/<input type="checkbox" checked=""\/><span>Normal<\/span>/);
+  });
+});
+
+describe('Ajouter un point', () => {
+  it('poste le type, le nom et le kilomètre, borné à la trace', () => {
+    const markup = renderToStaticMarkup(<AddPointForm outingId={OUTING_ID} distanceKm={26.4} />);
+
+    expect(fieldNames(markup)).toEqual(['distanceKm', 'name', 'outingId', 'pointType']);
+    expect(markup).toContain('max="26.4"');
+    for (const value of ['water', 'aid', 'other']) expect(markup).toContain(`value="${value}"`);
+  });
+});
+
+describe('profil d’une sortie', () => {
+  const detail: OutingDetail = {
+    outing: summary(),
+    canEdit: true,
+    profile: [
+      { distanceKm: 0, elevationMeters: 420 },
+      { distanceKm: 13.2, elevationMeters: 1432 },
+      { distanceKm: 26.4, elevationMeters: 420 },
+    ],
+    points: [
+      {
+        id: 'p0',
+        name: 'Départ',
+        pointType: 'start',
+        distanceKm: 0,
+        altitudeM: 420,
+        plannedElapsedSeconds: 0,
+        plannedArrivalAt: '2027-05-08T05:30:00.000Z',
+      },
+      {
+        id: 'p1',
+        name: 'Fontaine',
+        pointType: 'water',
+        distanceKm: 9,
+        altitudeM: 980,
+        plannedElapsedSeconds: 5400,
+        plannedArrivalAt: '2027-05-08T07:00:00.000Z',
+      },
+      {
+        id: 'p2',
+        name: 'Arrivée',
+        pointType: 'finish',
+        distanceKm: 26.4,
+        altitudeM: 420,
+        plannedElapsedSeconds: 16800,
+        plannedArrivalAt: '2027-05-08T10:10:00.000Z',
+      },
+    ],
+  };
+
+  it('a une alternative textuelle : distance et altitudes', () => {
+    const markup = renderToStaticMarkup(<OutingProfile detail={detail} />);
+
+    expect(markup).toContain('role="img"');
+    expect(markup).toContain(
+      'aria-label="Profil de la sortie : 26,4 km, de 420 à 1432 m d’altitude."',
+    );
+    // Seul le point d'eau est marqué : départ et arrivée sont les bords du profil.
+    expect(markup.match(/<line/g)).toHaveLength(1);
+  });
+
+  it('dit que le profil manque plutôt que de tracer du vide', () => {
+    const markup = renderToStaticMarkup(<OutingProfile detail={{ ...detail, profile: [] }} />);
+
+    expect(markup).toContain('pas disponible');
+    expect(markup).not.toContain('<svg');
+  });
+
+  it('trace un profil plat au milieu, sans le faire monter', () => {
+    const paths = outingProfilePaths([
+      { distanceKm: 0, elevationMeters: 300 },
+      { distanceKm: 5, elevationMeters: 300 },
+    ]);
+
+    expect(paths?.yAt(300)).toBe(OUTING_PROFILE_HEIGHT / 2);
+    expect(outingProfilePaths([{ distanceKm: 0, elevationMeters: 300 }])).toBeNull();
+  });
+});
+
+describe('vocabulaire d’une sortie', () => {
+  it('résume distance, dénivelé, jour, départ dans le fuseau, durée visée', () => {
+    expect(outingMeta(summary())).toBe(
+      '26,4 km · 1 150 m D+ · samedi 8 mai · départ 07:30 · durée visée 4 h 40',
+    );
+  });
+
+  it('dit ce qui manque au lieu de l’inventer', () => {
+    const meta = outingMeta(
+      summary({ plannedStartAt: null, plannedDate: null, plannedDurationSeconds: null }),
+    );
+    expect(meta).toBe('26,4 km · 1 150 m D+');
+    expect(outingMeta(summary({ plannedStartAt: null }))).toContain('heure de départ à définir');
+  });
+
+  it('préremplit la modification dans le fuseau de la sortie', () => {
+    expect(startTimeValue(summary())).toBe('07:30');
+    expect(durationParts(4 * 3600 + 40 * 60)).toEqual({ hours: '4', minutes: '40' });
+    expect(durationParts(null)).toEqual({ hours: '', minutes: '' });
+    expect(conditionsLabel({ hot: true, cold: false, night: true })).toBe('Chaud · Nuit');
+    expect(conditionsLabel({ hot: false, cold: false, night: false })).toBe('Normal');
+  });
+});

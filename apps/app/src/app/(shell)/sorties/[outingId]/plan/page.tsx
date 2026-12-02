@@ -1,0 +1,104 @@
+import type { OutingPointView } from '@pluka/domain';
+
+import { removeOutingPointAction } from '@/app/(shell)/sorties/actions';
+import { AddPointForm } from '@/app/(shell)/sorties/[outingId]/plan/add-point-form';
+import { Icon, type IconName } from '@/components/icon';
+import { formatGain, formatKm, OUTING_POINT_LABELS } from '@/lib/outing-format';
+import { readOuting } from '@/lib/outings';
+import { formatClock, formatElapsed } from '@/lib/plan-format';
+
+/**
+ * Sortie · Plan — 00_PRODUCT_SPEC §19.2 ; prototype, `sortieTab` « plan ».
+ *
+ * Départ, points du coureur, arrivée, avec leur heure de passage : la durée
+ * visée répartie sur le relief par le moteur Plan. Sans heure de départ, ce
+ * sont des durées depuis le départ. Aucune barrière : une sortie n'est pas une
+ * course.
+ */
+export const metadata = { title: 'Plan · Sortie' };
+
+const POINT_ICONS: Readonly<Record<OutingPointView['pointType'], IconName>> = {
+  start: 'Path',
+  water: 'Drop',
+  aid: 'ForkKnife',
+  summit: 'Mountains',
+  pass: 'Mountains',
+  other: 'MapPin',
+  finish: 'Flag',
+};
+
+function passage(point: OutingPointView, timezone: string): string {
+  if (point.plannedArrivalAt !== null) return formatClock(point.plannedArrivalAt, timezone);
+  if (point.plannedElapsedSeconds !== null) return `+${formatElapsed(point.plannedElapsedSeconds)}`;
+  return '—';
+}
+
+function timingNote(timed: boolean, started: boolean): string {
+  if (!timed) return 'Les heures de passage n’ont pas pu être calculées sur cette trace.';
+  return started
+    ? 'Heures estimées à partir du relief et de ta durée visée. Aucune barrière horaire sur une sortie personnelle.'
+    : 'Durées depuis le départ, estimées à partir du relief et de ta durée visée. Fixe un jour et une heure de départ pour lire des heures.';
+}
+
+export default async function OutingPlanPage({
+  params,
+}: {
+  readonly params: Promise<{ readonly outingId: string }>;
+}) {
+  const { outingId } = await params;
+  const detail = await readOuting(outingId);
+  const { outing, points } = detail;
+  const timed = points.some((point) => point.plannedElapsedSeconds !== null);
+
+  return (
+    <div className="so-body">
+      <ol className="so-timeline" aria-label="Points de la sortie">
+        {points.map((point) => {
+          const removable =
+            detail.canEdit && point.pointType !== 'start' && point.pointType !== 'finish';
+          return (
+            <li key={point.id} className="so-step">
+              <Icon name={POINT_ICONS[point.pointType]} />
+              <span className="so-step-main">
+                <span className="so-step-name">{point.name}</span>
+                <span className="so-step-meta">
+                  {OUTING_POINT_LABELS[point.pointType]} · {formatKm(point.distanceKm)}
+                  {point.altitudeM === null ? null : ` · ${formatGain(point.altitudeM)}`}
+                </span>
+              </span>
+              <span className="so-step-time">{passage(point, outing.timezone)}</span>
+              {detail.canEdit ? (
+                <span className="so-step-action">
+                  {removable ? (
+                    <form action={removeOutingPointAction}>
+                      <input type="hidden" name="outingId" value={outing.id} />
+                      <input type="hidden" name="pointId" value={point.id} />
+                      <button
+                        type="submit"
+                        className="pk-btn pk-button-ghost"
+                        aria-label={`Retirer ${point.name}`}
+                      >
+                        <Icon name="Trash" />
+                      </button>
+                    </form>
+                  ) : null}
+                </span>
+              ) : null}
+            </li>
+          );
+        })}
+      </ol>
+
+      <p className="so-note">{timingNote(timed, outing.plannedStartAt !== null)}</p>
+
+      {detail.canEdit ? (
+        <section className="so-panel-open" aria-labelledby="so-add-point">
+          <h2 id="so-add-point" className="so-section-title">
+            Ajouter un point
+          </h2>
+          <AddPointForm outingId={outing.id} distanceKm={outing.distanceKm ?? 0} />
+        </section>
+      ) : null}
+    </div>
+  );
+}

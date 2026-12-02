@@ -1,0 +1,101 @@
+import type { OutingSummary } from '@pluka/domain';
+
+import { formatClock, formatDuration } from '@/lib/plan-format';
+
+/**
+ * Le vocabulaire de « Mes sorties » — prototype, écran `sorties`.
+ *
+ * Tout ce qui se dit d'une sortie à l'écran vient d'ici, pour que la liste,
+ * l'aperçu et le Plan parlent pareil.
+ */
+
+export const OUTING_STATUS_LABELS = {
+  draft: 'Brouillon',
+  planned: 'Planifiée',
+  completed: 'Terminée',
+  cancelled: 'Annulée',
+  archived: 'Archivée',
+} as const;
+
+export const OUTING_POINT_LABELS = {
+  start: 'Départ',
+  water: 'Point d’eau',
+  aid: 'Ravito',
+  summit: 'Sommet',
+  pass: 'Col',
+  other: 'Repère',
+  finish: 'Arrivée',
+} as const;
+
+/** Les points qu'un coureur pose lui-même — 00_PRODUCT_SPEC §19.2. */
+export const OUTING_POINT_CHOICES = [
+  { value: 'water', label: 'Eau' },
+  { value: 'aid', label: 'Ravito' },
+  { value: 'other', label: 'Autre' },
+] as const;
+
+export const OUTING_CONDITION_CHOICES = [
+  { value: 'hot', label: 'Chaud' },
+  { value: 'cold', label: 'Froid' },
+  { value: 'night', label: 'Nuit' },
+] as const;
+
+export function conditionsLabel(conditions: OutingSummary['manualConditions']): string {
+  const set = OUTING_CONDITION_CHOICES.filter((choice) => conditions[choice.value]);
+  return set.length === 0 ? 'Normal' : set.map((choice) => choice.label).join(' · ');
+}
+
+/** « samedi 5 septembre » — un jour civil, sans fuseau à appliquer. */
+export function outingDay(plannedDate: string): string {
+  return new Intl.DateTimeFormat('fr-FR', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    timeZone: 'UTC',
+  }).format(new Date(`${plannedDate}T00:00:00Z`));
+}
+
+const KM = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 });
+const METERS = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 });
+
+export function formatKm(kilometers: number): string {
+  return `${KM.format(kilometers)} km`;
+}
+
+export function formatGain(meters: number): string {
+  return `${METERS.format(meters)} m`;
+}
+
+/** Le jour et l'heure de départ, ou ce qui manque. */
+export function outingWhen(outing: OutingSummary): string | null {
+  if (outing.plannedDate === null) return null;
+  const day = outingDay(outing.plannedDate);
+  return outing.plannedStartAt === null
+    ? `${day} · heure de départ à définir`
+    : `${day} · départ ${formatClock(outing.plannedStartAt, outing.timezone)}`;
+}
+
+/** « 26,4 km · 1 150 m D+ · samedi 5 septembre · durée visée 4 h 40 ». */
+export function outingMeta(outing: OutingSummary): string {
+  const parts: string[] = [];
+  if (outing.distanceKm !== null) parts.push(formatKm(outing.distanceKm));
+  if (outing.elevationGainM !== null) parts.push(`${formatGain(outing.elevationGainM)} D+`);
+  const when = outingWhen(outing);
+  if (when !== null) parts.push(when);
+  if (outing.plannedDurationSeconds !== null) {
+    parts.push(`durée visée ${formatDuration(outing.plannedDurationSeconds)}`);
+  }
+  return parts.join(' · ');
+}
+
+/** Une durée en heures et minutes, pour préremplir un formulaire. */
+export function durationParts(seconds: number | null): { hours: string; minutes: string } {
+  if (seconds === null) return { hours: '', minutes: '' };
+  const total = Math.round(seconds / 60);
+  return { hours: String(Math.floor(total / 60)), minutes: String(total % 60) };
+}
+
+/** L'heure de départ en `HH:MM` dans le fuseau de la sortie, pour un champ `time`. */
+export function startTimeValue(outing: OutingSummary): string {
+  return outing.plannedStartAt === null ? '' : formatClock(outing.plannedStartAt, outing.timezone);
+}
