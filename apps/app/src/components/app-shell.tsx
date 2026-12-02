@@ -225,17 +225,27 @@ export function AppShell({ races, organizerHref, plans, children }: AppShellProp
               </span>
             </Link>
           )}
+          {/* Un pictogramme et son libellé, jamais l'un sans l'autre (§70). */}
           <nav aria-label="Compte" className="ap-sidebar-links">
-            <Link href="/profil" className="ap-sidebar-link">
+            <Link
+              href="/profil"
+              className="ap-sidebar-link"
+              aria-current={pathname.startsWith('/profil') ? 'page' : undefined}
+            >
+              <Icon name="UserCircle" size={18} />
               Mon profil
             </Link>
             {organizerHref === null ? null : (
               <Link href={organizerHref} className="ap-sidebar-link">
+                <Icon name="Buildings" size={18} />
                 Espace organisateur
               </Link>
             )}
             <form action={signOut} className="ap-signout">
-              <button type="submit">Se déconnecter</button>
+              <button type="submit" className="ap-sidebar-link">
+                <Icon name="SignOut" size={18} />
+                Se déconnecter
+              </button>
             </form>
           </nav>
         </div>

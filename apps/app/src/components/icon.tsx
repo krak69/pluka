@@ -48,6 +48,7 @@ import {
   PlusIcon,
   QuotesIcon,
   ShieldCheckIcon,
+  SignOutIcon,
   SlidersHorizontalIcon,
   SnowflakeIcon,
   SparkleIcon,
@@ -58,6 +59,7 @@ import {
   ThumbsUpIcon,
   TrashIcon,
   TShirtIcon,
+  UserCircleIcon,
   UserIcon,
   UserListIcon,
   UsersThreeIcon,
@@ -124,6 +126,7 @@ const ICONS = {
   Plus: PlusIcon,
   Quotes: QuotesIcon,
   ShieldCheck: ShieldCheckIcon,
+  SignOut: SignOutIcon,
   SlidersHorizontal: SlidersHorizontalIcon,
   Snowflake: SnowflakeIcon,
   Sparkle: SparkleIcon,
@@ -135,6 +138,7 @@ const ICONS = {
   Trash: TrashIcon,
   TShirt: TShirtIcon,
   User: UserIcon,
+  UserCircle: UserCircleIcon,
   UserList: UserListIcon,
   UsersThree: UsersThreeIcon,
   X: XIcon,
@@ -152,5 +156,6 @@ export function Icon({
 }) {
   const Component = ICONS[name];
 
-  return <Component size={size} />;
+  // Décorative : le libellé voisin porte le sens.
+  return <Component size={size} aria-hidden="true" />;
 }
