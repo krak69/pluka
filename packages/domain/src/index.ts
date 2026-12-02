@@ -1013,6 +1013,7 @@ export {
 export {
   COMMUNITY_BODY_MAX,
   COMMUNITY_CATEGORIES,
+  COMMUNITY_MODERATION_NOTE_MAX,
   COMMUNITY_REPORT_DETAILS_MAX,
   COMMUNITY_REPORT_REASONS,
   COMMUNITY_TITLE_MAX,
@@ -1025,6 +1026,7 @@ export {
   getCommunityThread,
   getParticipationCommunity,
   hideCommunityContent,
+  hideCommunityContentCommandSchema,
   keepCommunityContent,
   listMyCommunities,
   moderateCommunityContentCommandSchema,

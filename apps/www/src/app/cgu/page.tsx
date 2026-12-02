@@ -172,11 +172,11 @@ export default function TermsPage() {
         </p>
         <p>
           Un contenu masqué disparaît pour les participants. Son auteur le voit encore, marqué
-          «&nbsp;Masqué par la modération&nbsp;», sans pouvoir y répondre ni le republier. Si vous
-          pensez qu’un de vos contenus a été masqué à tort, écrivez à{' '}
-          {email === null ? TODO : <a href={`mailto:${email}`}>{email}</a>} : nous vous dirons
-          pourquoi, et nous réexaminerons la décision. En cas de manquements graves ou répétés,
-          PLUKA peut suspendre un compte.
+          «&nbsp;Masqué par la modération&nbsp;», avec le motif retenu et, le cas échéant, une
+          précision de la modération ; il ne peut ni y répondre ni le republier. Si vous pensez
+          qu’un de vos contenus a été masqué à tort, écrivez à{' '}
+          {email === null ? TODO : <a href={`mailto:${email}`}>{email}</a>} : la décision sera
+          réexaminée. En cas de manquements graves ou répétés, PLUKA peut suspendre un compte.
         </p>
 
         <h2>Photo de profil</h2>

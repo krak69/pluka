@@ -9566,12 +9566,34 @@ a.st-tab {
 }
 
 .cm-moderated {
+  display: grid;
+  gap: var(--space-1);
   margin: 0;
   padding: var(--space-3) var(--space-4);
   border-left: 3px solid var(--pk-warning);
   background: var(--pk-warning-bg);
   font-size: 14px;
+  line-height: 1.5;
   color: var(--pk-text);
+}
+
+.cm-moderated p {
+  margin: 0;
+}
+
+.cm-moderated a {
+  color: var(--pk-forest);
+  font-weight: 500;
+}
+
+.cm-moderated-title {
+  font-weight: 600;
+}
+
+/* La précision de la modération (0117), entre guillemets français. */
+.cm-moderated-note,
+.md-reason-line q {
+  quotes: '«\00a0' '\00a0»';
 }
 
 .cm-body {
@@ -10274,6 +10296,27 @@ a.st-tab {
 
 .md-quiet {
   border-style: dashed;
+}
+
+/* Masquer se replie : le motif s'ouvre sous le bouton, sur toute la largeur. */
+.md-hide > summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.md-hide > summary::-webkit-details-marker {
+  display: none;
+}
+
+.md-hide[open] > summary {
+  border-style: solid;
+}
+
+/* Le motif d'un contenu masqué, tel que son auteur le lit (0117). */
+.md-reason-line {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--pk-text-secondary);
 }
 
 /* `/communaute/sujets/…#reponse-…` : la réponse visée, sous l'en-tête, cerclée. */

@@ -117,7 +117,7 @@ const community: CommunityRepository = {
   report: (target, reason, details) => recorded('report', [target, reason, details], 'report-1'),
   deleteContent: (target) => recorded('deleteContent', [target], undefined),
   moderationQueue: (editionId) => recorded('moderationQueue', [editionId], queue),
-  hideContent: (target) => recorded('hideContent', [target], 2),
+  hideContent: (target, reason, note) => recorded('hideContent', [target, reason, note], 2),
   restoreContent: (target) => recorded('restoreContent', [target], undefined),
   keepContent: (target) => recorded('keepContent', [target], 1),
 };
@@ -617,16 +617,16 @@ describe('modérer (0116)', () => {
   });
 
   it('masquer et garder en ligne disent combien de signalements ils ont réglés', async () => {
-    await expect(hideCommunityContent(context(), { target: { postId: POST } })).resolves.toEqual({
-      closedReports: 2,
-    });
+    await expect(
+      hideCommunityContent(context(), { target: { postId: POST }, reason: 'abuse' }),
+    ).resolves.toEqual({ closedReports: 2 });
     await expect(
       keepCommunityContent(context(), { target: { threadId: THREAD } }),
     ).resolves.toEqual({ dismissedReports: 1 });
     await restoreCommunityContent(context(), { target: { threadId: THREAD } });
 
     expect(calls).toEqual([
-      { method: 'hideContent', args: [{ postId: POST }] },
+      { method: 'hideContent', args: [{ postId: POST }, 'abuse', null] },
       { method: 'keepContent', args: [{ threadId: THREAD }] },
       { method: 'restoreContent', args: [{ threadId: THREAD }] },
     ]);
@@ -639,6 +639,70 @@ describe('modérer (0116)', () => {
       });
     }
     expect(calls).toEqual([]);
+  });
+
+  it('0117 — le motif et la précision passent à la base ; une précision vide est une absence', async () => {
+    await hideCommunityContent(context(), {
+      target: { threadId: THREAD },
+      reason: 'privacy',
+      note: '  Numéro de téléphone publié.  ',
+    });
+    await hideCommunityContent(context(), {
+      target: { postId: POST },
+      reason: 'spam',
+      note: '   ',
+    });
+    // Clore les signalements d'un contenu supprimé : sans motif.
+    await hideCommunityContent(context(), { target: { postId: POST } });
+
+    expect(calls.map((call) => call.args.slice(1))).toEqual([
+      ['privacy', 'Numéro de téléphone publié.'],
+      ['spam', null],
+      [null, null],
+    ]);
+  });
+
+  it('0117 — un motif inconnu ou une précision trop longue : refusés au bon champ, avant la base', async () => {
+    await expect(
+      hideCommunityContent(context(), { target: { postId: POST }, reason: 'boring' }),
+    ).rejects.toMatchObject({ code: 'validation', details: { reason: 'Choisis un motif.' } });
+    await expect(
+      hideCommunityContent(context(), {
+        target: { postId: POST },
+        reason: 'other',
+        note: 'x'.repeat(501),
+      }),
+    ).rejects.toMatchObject({ code: 'validation', details: { note: '500 caractères au plus.' } });
+    expect(calls).toEqual([]);
+  });
+
+  it('0117 — masquer sans motif un contenu en ligne : la base refuse, le champ du motif le dit', async () => {
+    failure = dbFailure('unknown', '22023', 'REASON_REQUIRED');
+
+    await expect(
+      hideCommunityContent(context(), { target: { postId: POST } }),
+    ).rejects.toMatchObject({ code: 'validation', details: { reason: 'Choisis un motif.' } });
+  });
+
+  it('0117 — un sujet masqué dit son motif à qui le voit encore ; publié, il n’en a pas', async () => {
+    expect((await getCommunityThread(context(), { threadId: THREAD })).hiddenReason).toBeNull();
+
+    thread = {
+      ...THREAD_VIEW,
+      isMine: true,
+      status: 'hidden',
+      hiddenReason: 'misinformation',
+      hiddenNote: 'Horaire de départ erroné.',
+      posts: [
+        { ...THREAD_VIEW.posts[0], status: 'hidden', hiddenReason: 'abuse', hiddenNote: null },
+      ],
+    };
+    const view = await getCommunityThread(context(), { threadId: THREAD });
+    expect([view.hiddenReason, view.hiddenNote]).toEqual([
+      'misinformation',
+      'Horaire de départ erroné.',
+    ]);
+    expect([view.posts[0]?.hiddenReason, view.posts[0]?.hiddenNote]).toEqual(['abuse', null]);
   });
 
   it('rétablir un contenu supprimé par son auteur : un état, pas une panne', async () => {

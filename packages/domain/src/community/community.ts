@@ -63,6 +63,8 @@ export const COMMUNITY_REPORT_REASONS = [
 export const COMMUNITY_TITLE_MAX = 140;
 export const COMMUNITY_BODY_MAX = 4000;
 export const COMMUNITY_REPORT_DETAILS_MAX = 1000;
+/** La précision qui accompagne un masquage, montrée à l'auteur (0117). */
+export const COMMUNITY_MODERATION_NOTE_MAX = 500;
 
 export interface CommunityContext {
   readonly repositories: {
@@ -169,6 +171,9 @@ const postViewSchema = z.object({
   usefulByMe: z.boolean(),
   /** Les signalements ouverts qui la visent : pour la modération seulement, 0 sinon (0116). */
   openReportCount: z.number().int().nonnegative().default(0),
+  /** Masquée : son motif et la précision de la modération, pour son auteur et la modération (0117). */
+  hiddenReason: z.enum(COMMUNITY_REPORT_REASONS).nullable().default(null),
+  hiddenNote: z.string().nullable().default(null),
 });
 
 const threadViewSchema = z.object({
@@ -191,6 +196,8 @@ const threadViewSchema = z.object({
   canReply: z.boolean(),
   canModerate: z.boolean(),
   openReportCount: z.number().int().nonnegative().default(0),
+  hiddenReason: z.enum(COMMUNITY_REPORT_REASONS).nullable().default(null),
+  hiddenNote: z.string().nullable().default(null),
   posts: z.array(postViewSchema),
 });
 
@@ -217,6 +224,9 @@ const moderationItemSchema = z.object({
   createdAt: z.string(),
   /** Le dernier changement d'état : pour un contenu masqué, quand il l'a été. */
   changedAt: z.string(),
+  /** Masqué : le motif et la précision montrés à son auteur ; nuls avant 0117. */
+  hiddenReason: z.enum(COMMUNITY_REPORT_REASONS).nullable().default(null),
+  hiddenNote: z.string().nullable().default(null),
 });
 
 const moderationQueueSchema = z.object({
@@ -303,8 +313,28 @@ export const reportCommunityContentCommandSchema = z
 
 export const deleteCommunityContentCommandSchema = z.object({ target: targetSchema }).strict();
 
-/** Masquer, rétablir, garder en ligne : un sujet ou une réponse (0116). */
+/** Rétablir, garder en ligne : un sujet ou une réponse (0116). */
 export const moderateCommunityContentCommandSchema = z.object({ target: targetSchema }).strict();
+
+/**
+ * Masquer : la cible, le motif montré à son auteur et une précision
+ * facultative (0117, DSA art. 17). La base exige le motif pour un contenu en
+ * ligne ; clore les signalements d'un contenu déjà masqué ou supprimé n'en
+ * demande pas.
+ */
+export const hideCommunityContentCommandSchema = z
+  .object({
+    target: targetSchema,
+    reason: z.enum(COMMUNITY_REPORT_REASONS, { error: 'Choisis un motif.' }).optional(),
+    note: z
+      .string()
+      .trim()
+      .max(COMMUNITY_MODERATION_NOTE_MAX, {
+        error: `${COMMUNITY_MODERATION_NOTE_MAX} caractères au plus.`,
+      })
+      .optional(),
+  })
+  .strict();
 
 /** Le motif levé par une fonction de 0114 (`22023`), s'il y en a un. */
 function sqlReason(error: DbError): string | null {
@@ -342,6 +372,14 @@ function translate(error: unknown, useCase: string): unknown {
           });
         case 'INVALID_TARGET':
           return validationError(useCase, 'un sujet ou une réponse, pas les deux');
+        case 'REASON_REQUIRED':
+          return validationError(useCase, 'motif de masquage manquant', {
+            reason: 'Choisis un motif.',
+          });
+        case 'NOTE_TOO_LONG':
+          return validationError(useCase, 'précision trop longue', {
+            note: `${COMMUNITY_MODERATION_NOTE_MAX} caractères au plus.`,
+          });
         case 'THREAD_CLOSED':
           return invalidStateError(useCase, 'ce sujet ne reçoit plus de réponses');
         default:
@@ -699,16 +737,24 @@ export async function getCommunityModeration(
   return parsed.data;
 }
 
-/** Masquer un sujet ou une réponse ; ses signalements ouverts se closent. */
+/**
+ * Masquer un sujet ou une réponse, avec le motif que verra son auteur ; ses
+ * signalements ouverts se closent.
+ */
 export async function hideCommunityContent(
   context: CommunityContext,
   input: unknown,
 ): Promise<{ readonly closedReports: number }> {
   const useCase = 'hideCommunityContent';
-  const command = parseCommand(moderateCommunityContentCommandSchema, input, useCase);
+  const command = parseCommand(hideCommunityContentCommandSchema, input, useCase);
+  const note = command.note === undefined || command.note === '' ? null : command.note;
 
   const closedReports = await attempt(useCase, () =>
-    context.repositories.community.hideContent(asTarget(command.target)),
+    context.repositories.community.hideContent(
+      asTarget(command.target),
+      command.reason ?? null,
+      note,
+    ),
   );
   return { closedReports };
 }

@@ -2,9 +2,14 @@ import type { CommunityModerationQueue } from '@pluka/domain';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
-import { ModerationButton } from '@/app/(shell)/communaute/moderation-forms';
+import { HiddenNotice } from '@/app/(shell)/communaute/community-ui';
+import { HideForm, ModerationButton } from '@/app/(shell)/communaute/moderation-forms';
 import { ModerationQueue } from '@/app/org/[organizationId]/communaute/moderation-queue';
-import { COMMUNITY_HIDDEN_VIEW, communityListHref } from '@/lib/community-format';
+import {
+  COMMUNITY_HIDDEN_VIEW,
+  COMMUNITY_REPORT_REASON_LABELS,
+  communityListHref,
+} from '@/lib/community-format';
 import { courseHref } from '@/lib/organizer-course';
 
 /**
@@ -36,6 +41,8 @@ const QUEUE: CommunityModerationQueue = {
       createdAt: '2026-12-02T09:00:00.000Z',
       changedAt: '2026-12-02T09:00:00.000Z',
       lastReportedAt: '2026-12-02T10:00:00.000Z',
+      hiddenReason: null,
+      hiddenNote: null,
       reports: [
         {
           reportId: 'r-1',
@@ -57,6 +64,8 @@ const QUEUE: CommunityModerationQueue = {
       createdAt: '2026-12-01T09:00:00.000Z',
       changedAt: '2026-12-02T08:00:00.000Z',
       lastReportedAt: '2026-12-01T10:00:00.000Z',
+      hiddenReason: null,
+      hiddenNote: null,
       reports: [
         { reportId: 'r-3', reason: 'other', details: null, createdAt: '2026-12-01T10:00:00.000Z' },
       ],
@@ -73,12 +82,22 @@ const QUEUE: CommunityModerationQueue = {
       authorLabel: 'Camille M.',
       createdAt: '2026-11-30T09:00:00.000Z',
       changedAt: '2026-12-01T18:00:00.000Z',
+      hiddenReason: 'misinformation',
+      hiddenNote: 'Horaire de navette faux.',
     },
   ],
 };
 
 function cards(markup: string): readonly string[] {
   return markup.split('<li class="md-item').slice(1);
+}
+
+/** Les motifs cochés d'avance dans un formulaire, balise par balise (l'ordre des attributs varie). */
+function checkedReasons(markup: string): readonly string[] {
+  return [...markup.matchAll(/<input\b[^>]*>/g)]
+    .map((match) => match[0])
+    .filter((tag) => tag.includes('name="reason"') && tag.includes('checked=""'))
+    .map((tag) => /value="([a-z]+)"/u.exec(tag)?.[1] ?? '');
 }
 
 function gestures(card: string): readonly string[] {
@@ -99,6 +118,8 @@ describe('file de modération', () => {
     expect(reported).toContain('Publicité ou spam');
     expect(reported).toContain('Pub pour sa boutique');
     expect(gestures(reported)).toEqual(['hide', 'keep']);
+    // Spam et propos blessants à égalité : le plus ancien est proposé.
+    expect(checkedReasons(reported)).toEqual(['spam']);
     expect(reported).toContain(`href="/communaute/sujets/${THREAD}#reponse-${POST}"`);
   });
 
@@ -115,6 +136,8 @@ describe('file de modération', () => {
 
   it('un contenu masqué se rétablit, et se relit dans sa discussion', () => {
     expect(hidden).toContain('md-item-hidden');
+    expect(hidden).toContain(COMMUNITY_REPORT_REASON_LABELS.misinformation);
+    expect(hidden).toContain('Horaire de navette faux.');
     expect(gestures(hidden)).toEqual(['restore']);
     expect(hidden).toContain(`href="/communaute/sujets/${HIDDEN}"`);
   });
@@ -143,6 +166,46 @@ describe('geste de modération', () => {
     const markup = renderToStaticMarkup(<ModerationButton gesture="restore" threadId={THREAD} />);
     expect(markup).not.toContain('name="postId"');
     expect(markup).toContain('Rétablir');
+  });
+});
+
+describe('motif de masquage (0117)', () => {
+  it('masquer demande un motif parmi ceux des signalements, et propose une précision', () => {
+    const markup = renderToStaticMarkup(<HideForm threadId={THREAD} postId={POST} />);
+    const names = [
+      ...new Set(
+        [...markup.matchAll(/<(?:input|textarea)[^>]*name="([^"]+)"/g)].map((match) => match[1]),
+      ),
+    ];
+
+    expect(names).toEqual(['gesture', 'threadId', 'postId', 'reason', 'note']);
+    expect(
+      [...markup.matchAll(/name="reason"[^>]*value="([a-z]+)"/g)].map((match) => match[1]),
+    ).toEqual(['spam', 'abuse', 'misinformation', 'privacy', 'other']);
+    expect(markup).toContain('required=""');
+    expect(markup).toContain('maxLength="500"');
+    expect(markup).toContain('L’auteur verra ce motif');
+  });
+
+  it('l’auteur lit le motif, la précision, et comment contester', () => {
+    const markup = renderToStaticMarkup(
+      <HiddenNotice reason="privacy" note="Numéro de téléphone publié." mine what="réponse" />,
+    );
+
+    expect(markup).toContain('Masquée par la modération');
+    expect(markup).toContain(COMMUNITY_REPORT_REASON_LABELS.privacy);
+    expect(markup).toContain('Numéro de téléphone publié.');
+    expect(markup).toContain('href="mailto:hello@pluka.run"');
+  });
+
+  it('la modération lit le motif ; un masquage plus ancien se dit « non précisé »', () => {
+    const markup = renderToStaticMarkup(
+      <HiddenNotice reason={null} note={null} mine={false} what="sujet" />,
+    );
+
+    expect(markup).toContain('non précisé');
+    expect(markup).toContain('Les participants ne le voient plus.');
+    expect(markup).not.toContain('mailto:');
   });
 });
 

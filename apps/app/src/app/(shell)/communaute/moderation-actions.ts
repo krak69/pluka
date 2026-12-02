@@ -21,6 +21,8 @@ import { requireSession } from '@/lib/session';
 
 export interface ModerationState {
   readonly error?: string;
+  /** Masquer : le motif ou la précision refusés, chacun sous son champ (AGENTS §61). */
+  readonly fieldErrors?: Readonly<Record<string, string>>;
   readonly done?: boolean;
 }
 
@@ -63,7 +65,9 @@ function failure(error: unknown, gesture: ModerationGesture): ModerationState {
       case 'invalid_state':
         return { error: 'Ce contenu a été supprimé par son auteur : il ne se rétablit pas.' };
       case 'validation':
-        return { error: FALLBACK[gesture] };
+        return Object.keys(error.details).length > 0
+          ? { error: 'Vérifie le motif.', fieldErrors: error.details }
+          : { error: FALLBACK[gesture] };
       default:
         break;
     }
@@ -84,8 +88,13 @@ export async function moderateCommunityContentAction(
   if (!isGesture(gesture)) return { error: FALLBACK.hide };
 
   const session = await requireSession('/communaute');
+  // Masquer porte le motif montré à l'auteur et une précision facultative (0117).
+  const input =
+    gesture === 'hide' && text(form, 'reason') !== ''
+      ? { target: targetOf(form), reason: text(form, 'reason'), note: text(form, 'note') }
+      : { target: targetOf(form) };
   try {
-    await GESTURES[gesture](communityContext(session), { target: targetOf(form) });
+    await GESTURES[gesture](communityContext(session), input);
   } catch (error) {
     return failure(error, gesture);
   }

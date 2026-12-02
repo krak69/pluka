@@ -6,13 +6,14 @@ import type {
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
-import { ModerationButton } from '@/app/(shell)/communaute/moderation-forms';
+import { HideForm, ModerationButton } from '@/app/(shell)/communaute/moderation-forms';
 import { CommunityText } from '@/components/community-text';
 import { Icon } from '@/components/icon';
 import {
   COMMUNITY_REPORT_REASON_LABELS,
   communityThreadHref,
   communityWhen,
+  type CommunityReportReason,
 } from '@/lib/community-format';
 
 /**
@@ -24,6 +25,19 @@ import {
  * précisions et sa date, jamais qui l'a fait. Un contenu supprimé par son
  * auteur n'a plus de texte : il ne reste que ses signalements à clore.
  */
+
+/** Le motif le plus signalé, proposé au moment de masquer ; le plus ancien à égalité. */
+function mostReported(item: CommunityReportedItem): CommunityReportReason | null {
+  const counts = new Map<CommunityReportReason, number>();
+  for (const report of item.reports) {
+    counts.set(report.reason, (counts.get(report.reason) ?? 0) + 1);
+  }
+  let best: CommunityReportReason | null = null;
+  for (const [reason, count] of counts) {
+    if (best === null || count > (counts.get(best) ?? 0)) best = reason;
+  }
+  return best;
+}
 
 function plural(count: number, one: string, many: string): string {
   return `${String(count)} ${count > 1 ? many : one}`;
@@ -119,7 +133,11 @@ function ReportedCard({
       <div className="md-actions">
         {item.status === 'published' ? (
           <>
-            <ModerationButton gesture="hide" threadId={item.threadId} postId={item.postId} />
+            <HideForm
+              threadId={item.threadId}
+              postId={item.postId}
+              suggested={mostReported(item)}
+            />
             <ModerationButton gesture="keep" threadId={item.threadId} postId={item.postId} />
           </>
         ) : (
@@ -158,6 +176,21 @@ export function HiddenCard({
         <span className="md-state">Masqué {communityWhen(item.changedAt, now, timeZone)}</span>
       </ItemHead>
       <ItemContent item={item} now={now} timeZone={timeZone} />
+      {/* Le motif que voit l'auteur (0117) ; un masquage plus ancien n'en a pas. */}
+      <p className="md-reason-line">
+        Motif&nbsp;:{' '}
+        <strong>
+          {item.hiddenReason === null
+            ? 'non précisé'
+            : COMMUNITY_REPORT_REASON_LABELS[item.hiddenReason]}
+        </strong>
+        {item.hiddenNote === null ? null : (
+          <>
+            {' '}
+            — <q className="md-details">{item.hiddenNote}</q>
+          </>
+        )}
+      </p>
       <div className="md-actions">
         <ModerationButton gesture="restore" threadId={item.threadId} postId={item.postId} />
         <Link href={discussionHref(item)} className="md-open">

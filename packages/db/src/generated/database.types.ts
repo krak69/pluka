@@ -456,6 +456,8 @@ export type Database = {
           author_user_id: string | null
           body: string
           created_at: string
+          hidden_note: string | null
+          hidden_reason: Database["public"]["Enums"]["report_reason"] | null
           id: string
           status: Database["public"]["Enums"]["community_content_status"]
           thread_id: string
@@ -465,6 +467,8 @@ export type Database = {
           author_user_id?: string | null
           body: string
           created_at?: string
+          hidden_note?: string | null
+          hidden_reason?: Database["public"]["Enums"]["report_reason"] | null
           id?: string
           status?: Database["public"]["Enums"]["community_content_status"]
           thread_id: string
@@ -474,6 +478,8 @@ export type Database = {
           author_user_id?: string | null
           body?: string
           created_at?: string
+          hidden_note?: string | null
+          hidden_reason?: Database["public"]["Enums"]["report_reason"] | null
           id?: string
           status?: Database["public"]["Enums"]["community_content_status"]
           thread_id?: string
@@ -610,6 +616,8 @@ export type Database = {
           category: Database["public"]["Enums"]["community_category"]
           created_at: string
           edition_id: string
+          hidden_note: string | null
+          hidden_reason: Database["public"]["Enums"]["report_reason"] | null
           id: string
           linked_segment_id: string | null
           linked_waypoint_id: string | null
@@ -624,6 +632,8 @@ export type Database = {
           category: Database["public"]["Enums"]["community_category"]
           created_at?: string
           edition_id: string
+          hidden_note?: string | null
+          hidden_reason?: Database["public"]["Enums"]["report_reason"] | null
           id?: string
           linked_segment_id?: string | null
           linked_waypoint_id?: string | null
@@ -638,6 +648,8 @@ export type Database = {
           category?: Database["public"]["Enums"]["community_category"]
           created_at?: string
           edition_id?: string
+          hidden_note?: string | null
+          hidden_reason?: Database["public"]["Enums"]["report_reason"] | null
           id?: string
           linked_segment_id?: string | null
           linked_waypoint_id?: string | null
@@ -7121,7 +7133,12 @@ export type Database = {
         }[]
       }
       hide_community_content: {
-        Args: { p_post_id?: string; p_thread_id?: string }
+        Args: {
+          p_note?: string
+          p_post_id?: string
+          p_reason?: Database["public"]["Enums"]["report_reason"]
+          p_thread_id?: string
+        }
         Returns: number
       }
       keep_community_content: {

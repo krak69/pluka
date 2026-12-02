@@ -90,8 +90,16 @@ export interface CommunityRepository {
    * modère pas l'édition.
    */
   moderationQueue(editionId: string): Promise<unknown>;
-  /** Masque un contenu ; rend le nombre de signalements clos. */
-  hideContent(target: CommunityTarget): Promise<number>;
+  /**
+   * Masque un contenu, avec le motif montré à son auteur et une précision
+   * facultative (0117) ; rend le nombre de signalements clos. Sans motif, seul
+   * un contenu déjà masqué ou supprimé se traite : ses signalements se closent.
+   */
+  hideContent(
+    target: CommunityTarget,
+    reason: CommunityReportReason | null,
+    note: string | null,
+  ): Promise<number>;
   /** Remet en ligne un contenu masqué. */
   restoreContent(target: CommunityTarget): Promise<void>;
   /** Garde un contenu en ligne ; rend le nombre de signalements classés sans suite. */
@@ -207,9 +215,13 @@ export const communityRepository = defineRepository<CommunityRepository>(
       );
     },
 
-    async hideContent(target) {
+    async hideContent(target, reason, note) {
       return unwrap(
-        await context.client.rpc('hide_community_content', moderationArgs(target)),
+        await context.client.rpc('hide_community_content', {
+          ...moderationArgs(target),
+          ...(reason === null ? {} : { p_reason: reason }),
+          ...(note === null ? {} : { p_note: note }),
+        }),
         'hide_community_content',
       );
     },

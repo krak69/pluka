@@ -14,8 +14,8 @@ import {
   deleteCommunityContentAction,
   setCommunityUsefulAction,
 } from '@/app/(shell)/communaute/actions';
-import { Byline, TrustNote } from '@/app/(shell)/communaute/community-ui';
-import { ModerationButton } from '@/app/(shell)/communaute/moderation-forms';
+import { Byline, HiddenNotice, TrustNote } from '@/app/(shell)/communaute/community-ui';
+import { HideForm, ModerationButton } from '@/app/(shell)/communaute/moderation-forms';
 import { ReplyForm, ReportForm } from '@/app/(shell)/communaute/thread-forms';
 import { CommunityText } from '@/components/community-text';
 import { Icon } from '@/components/icon';
@@ -119,11 +119,12 @@ export default async function CommunityThreadPage({
         <div className="cm-main">
           <article className="cm-card cm-message cm-opening" aria-labelledby="cm-thread-title">
             {published ? null : (
-              <p className="cm-moderated" role="note">
-                {thread.isMine
-                  ? 'Masqué par la modération\u00a0: toi seul le vois encore, et il ne reçoit plus de réponses.'
-                  : 'Masqué par la modération\u00a0: les participants ne le voient plus, et il ne reçoit plus de réponses.'}
-              </p>
+              <HiddenNotice
+                reason={thread.hiddenReason}
+                note={thread.hiddenNote}
+                mine={thread.isMine}
+                what="sujet"
+              />
             )}
             <div className="cm-thread-tags">
               <span className="pk-label cm-tag cm-tag-category">
@@ -199,12 +200,16 @@ export default async function CommunityThreadPage({
                         avatar={post.authorAvatar}
                         mine={post.isMine}
                         when={communityWhen(post.createdAt, now, timeZone)}
-                      >
-                        {postPublished ? null : (
-                          <span className="cm-flag">Masqué par la modération</span>
-                        )}
-                      </Byline>
+                      />
                       <CommunityText text={post.body} />
+                      {postPublished ? null : (
+                        <HiddenNotice
+                          reason={post.hiddenReason}
+                          note={post.hiddenNote}
+                          mine={post.isMine}
+                          what="réponse"
+                        />
+                      )}
                       <div className="cm-message-foot cm-gestures">
                         {post.isMine || !postPublished || !published || reading ? (
                           <UsefulCount count={post.usefulCount} />
@@ -315,8 +320,9 @@ export default async function CommunityThreadPage({
 
 /**
  * La modération sur place (0116) : les signalements ouverts du message, puis
- * masquer ou rétablir. Garder en ligne se décide depuis l'espace organisateur,
- * où les signalements se lisent avec leurs motifs.
+ * masquer — avec le motif que verra l'auteur (0117) — ou rétablir. Garder en
+ * ligne se décide depuis l'espace organisateur, où les signalements se lisent
+ * avec leurs motifs.
  */
 function ModerationTools({
   threadId,
@@ -336,12 +342,11 @@ function ModerationTools({
           {openReports > 1 ? `${String(openReports)} signalements` : '1 signalement'}
         </span>
       )}
-      <ModerationButton
-        gesture={published ? 'hide' : 'restore'}
-        threadId={threadId}
-        postId={postId}
-        variant="quiet"
-      />
+      {published ? (
+        <HideForm threadId={threadId} postId={postId} variant="quiet" />
+      ) : (
+        <ModerationButton gesture="restore" threadId={threadId} postId={postId} variant="quiet" />
+      )}
     </span>
   );
 }

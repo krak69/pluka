@@ -3,6 +3,8 @@ import type { ReactNode } from 'react';
 
 import { Avatar, type AvatarSource } from '@/components/avatar';
 import { Icon } from '@/components/icon';
+import { COMMUNITY_REPORT_REASON_LABELS, type CommunityReportReason } from '@/lib/community-format';
+import { PLUKA_CONTACT_EMAIL } from '@/lib/contact';
 
 /**
  * Pièces communes des écrans de la Communauté : la ligne d'un auteur, et le
@@ -55,5 +57,50 @@ export function TrustNote({ courseHref }: { readonly courseHref: string | null }
         </Link>
       )}
     </section>
+  );
+}
+
+/**
+ * Un contenu masqué, vu par qui le voit encore : son auteur et la modération
+ * (0117). Le motif et la précision de la modération ; pour l'auteur, la voie
+ * de recours — un hébergeur lui doit les deux (CGU « La Communauté » ; DSA
+ * art. 17). Masqué avant 0117, il n'a pas de motif : on le dit.
+ */
+export function HiddenNotice({
+  reason,
+  note,
+  mine,
+  what,
+}: {
+  readonly reason: CommunityReportReason | null;
+  readonly note: string | null;
+  readonly mine: boolean;
+  readonly what: 'sujet' | 'réponse';
+}) {
+  const subject = what === 'sujet' ? 'il' : 'elle';
+
+  return (
+    <div className="cm-moderated" role="note">
+      <p className="cm-moderated-title">Masqué{what === 'sujet' ? '' : 'e'} par la modération</p>
+      <p>
+        Motif&nbsp;:{' '}
+        <strong>{reason === null ? 'non précisé' : COMMUNITY_REPORT_REASON_LABELS[reason]}</strong>
+        {note === null ? null : (
+          <>
+            {' '}
+            — <q className="cm-moderated-note">{note}</q>
+          </>
+        )}
+      </p>
+      {mine ? (
+        <p>
+          Toi seul{what === 'sujet' ? ' le' : ' la'} vois encore. Si tu penses que c’est une erreur,
+          écris à <a href={`mailto:${PLUKA_CONTACT_EMAIL}`}>{PLUKA_CONTACT_EMAIL}</a>&nbsp;: la
+          décision sera réexaminée.
+        </p>
+      ) : (
+        <p>Les participants ne {subject === 'il' ? 'le' : 'la'} voient plus.</p>
+      )}
+    </div>
   );
 }

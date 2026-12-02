@@ -127,13 +127,28 @@ describe('modération (0116)', () => {
     const { client, calls } = fakeClient({ data: 0, error: null });
     const repository = communityRepository({ client });
 
-    await expect(repository.hideContent({ postId: 'p-1' })).resolves.toBe(0);
+    await expect(repository.hideContent({ postId: 'p-1' }, null, null)).resolves.toBe(0);
     await expect(repository.keepContent({ threadId: 't-1' })).resolves.toBe(0);
 
     expect(calls).toEqual([
       { name: 'hide_community_content', args: { p_post_id: 'p-1' } },
       { name: 'keep_community_content', args: { p_thread_id: 't-1' } },
     ]);
+  });
+
+  it('masquer envoie le motif et la précision quand il y en a (0117)', async () => {
+    const { client, calls } = fakeClient({ data: 1, error: null });
+
+    await communityRepository({ client }).hideContent(
+      { threadId: 't-1' },
+      'privacy',
+      'Numéro de téléphone publié.',
+    );
+
+    expect(calls[0]).toEqual({
+      name: 'hide_community_content',
+      args: { p_thread_id: 't-1', p_reason: 'privacy', p_note: 'Numéro de téléphone publié.' },
+    });
   });
 
   it('rétablir ne rend rien et ne prend pas un vide pour une erreur', async () => {
