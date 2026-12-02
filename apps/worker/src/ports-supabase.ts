@@ -7,6 +7,7 @@ import { can, resolveEntitlements } from '@pluka/domain';
 import { OPEN_METEO, createOpenMeteoProvider } from '@pluka/weather';
 
 import { createAccountNoticeStore } from './account-notices-store.js';
+import { createCommunityNoticeStore } from './community-notices-store.js';
 import { createBilling } from './billing/index.js';
 import { createBillingInboxStore } from './billing-store.js';
 import { createStartChangeStore } from './start-changes-store.js';
@@ -85,6 +86,7 @@ export function createPorts(
     participantInvitations: createParticipantInvitationStore(client),
     siteContacts: createSiteContactStore(client),
     accountNotices: createAccountNoticeStore(client),
+    communityNotices: createCommunityNoticeStore(client),
     startChanges: createStartChangeStore(client),
     billing: {
       provider: createBilling(process.env),

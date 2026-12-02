@@ -468,6 +468,33 @@ export interface AccountNoticeStore {
 }
 
 /**
+ * Avis à l'auteur d'un contenu masqué par la modération — migration 0119.
+ *
+ * `claim` rend `sendable = false` si l'avis est déjà parti, abandonné, ou si
+ * le contenu a été rétabli ou supprimé entre-temps (l'avis s'annule). Le
+ * motif et la précision sont lus au moment de la réclamation.
+ */
+export interface CommunityNoticeClaim {
+  readonly sendable: boolean;
+  readonly recipientEmail: string | null;
+  readonly firstName: string | null;
+  readonly kind: 'thread' | 'post' | null;
+  readonly threadId: string | null;
+  readonly postId: string | null;
+  readonly threadTitle: string | null;
+  readonly excerpt: string | null;
+  readonly reason: string | null;
+  readonly note: string | null;
+  readonly attempt: number;
+}
+
+export interface CommunityNoticeStore {
+  claim(noticeId: string): Promise<CommunityNoticeClaim>;
+  complete(noticeId: string): Promise<void>;
+  fail(noticeId: string, error: string, abandon: boolean): Promise<void>;
+}
+
+/**
  * Inventaire d'un site officiel — migrations 0040, 0042, SOURCES_EXTRACTION §11.1.
  *
  * `begin` rend l'URL à lire, ou `null` si l'inventaire n'est plus à faire :
@@ -604,6 +631,7 @@ export interface WorkerPorts {
   readonly participantInvitations: ParticipantInvitationStore;
   readonly siteContacts: EventSiteContactStore;
   readonly accountNotices: AccountNoticeStore;
+  readonly communityNotices: CommunityNoticeStore;
   readonly startChanges: StartChangeStore;
   readonly billing: BillingPorts;
   readonly weather: WeatherPorts;

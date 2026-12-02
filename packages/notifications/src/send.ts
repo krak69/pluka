@@ -4,6 +4,10 @@ import {
   renderAccountInactivityNotice,
   type AccountInactivityNotice,
 } from './templates/account-inactivity.js';
+import {
+  renderCommunityHiddenNotice,
+  type CommunityHiddenNotice,
+} from './templates/community-hidden.js';
 import { renderChangeImpactNotice, type ChangeImpactNotice } from './templates/change-impact.js';
 import { renderStartChangedNotice, type StartChangedNotice } from './templates/start-changed.js';
 import {
@@ -57,6 +61,8 @@ export const EVENT_SITE_CONTACT_TEMPLATE_VERSION = 'event-site-contact-1.0.0';
 export const ACCOUNT_INACTIVITY_TEMPLATE_VERSION = 'account-inactivity-1.0.0';
 
 export const START_CHANGED_TEMPLATE_VERSION = 'start-changed-1.0.0';
+/** Un contenu de la Communauté masqué par la modération (0119). */
+export const COMMUNITY_HIDDEN_TEMPLATE_VERSION = 'community-hidden-1.0.0';
 
 /**
  * Échecs d'envoi, dans un vocabulaire stable.
@@ -536,5 +542,49 @@ export async function sendStartChangedNotice(
     providerMessageId: result.providerMessageId,
     acceptedAt: result.acceptedAt,
     templateVersion: START_CHANGED_TEMPLATE_VERSION,
+  };
+}
+
+export interface CommunityHiddenDelivery {
+  readonly idempotencyKey: string;
+  readonly notice: CommunityHiddenNotice;
+}
+
+/**
+ * Prévient l'auteur d'un contenu masqué par la modération, avec le motif et la
+ * voie de recours (0119 ; DSA art. 17). N'écrit qu'à lui.
+ */
+export async function sendCommunityHiddenNotice(
+  provider: EmailProvider,
+  delivery: CommunityHiddenDelivery,
+): Promise<NotificationSent> {
+  const { notice } = delivery;
+
+  if (!isPlausibleAddress(notice.recipientEmail)) {
+    throw new NotificationError('RECIPIENT_INVALID', 'adresse destinataire inexploitable');
+  }
+
+  const rendered = renderCommunityHiddenNotice(notice);
+  let result: EmailSendResult;
+  try {
+    result = await provider.send({
+      to: [
+        notice.recipientFirstName === null
+          ? { address: notice.recipientEmail }
+          : { address: notice.recipientEmail, name: notice.recipientFirstName },
+      ],
+      subject: rendered.subject,
+      textBody: rendered.textBody,
+      idempotencyKey: delivery.idempotencyKey,
+    });
+  } catch (error) {
+    throw providerFailure(error);
+  }
+
+  return {
+    provider: provider.name,
+    providerMessageId: result.providerMessageId,
+    acceptedAt: result.acceptedAt,
+    templateVersion: COMMUNITY_HIDDEN_TEMPLATE_VERSION,
   };
 }

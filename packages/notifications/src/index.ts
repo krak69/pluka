@@ -65,6 +65,14 @@ export {
 } from './templates/account-inactivity.js';
 
 export {
+  COMMUNITY_HIDDEN_REASONS,
+  plainExcerpt,
+  renderCommunityHiddenNotice,
+  type CommunityHiddenNotice,
+  type CommunityHiddenReason,
+} from './templates/community-hidden.js';
+
+export {
   renderParticipantInvitation,
   type ParticipantInvitationNotice,
 } from './templates/participant-invitation.js';
@@ -84,6 +92,9 @@ export {
   ACCOUNT_INACTIVITY_TEMPLATE_VERSION,
   sendAccountInactivityNotice,
   type AccountInactivityDelivery,
+  COMMUNITY_HIDDEN_TEMPLATE_VERSION,
+  sendCommunityHiddenNotice,
+  type CommunityHiddenDelivery,
   START_CHANGED_TEMPLATE_VERSION,
   sendStartChangedNotice,
   type StartChangedDelivery,
