@@ -332,6 +332,21 @@ export {
   type LibraryRepository,
 } from './repositories/library.js';
 export {
+  createOutingRepositories,
+  outingRepository,
+  type NewOutingInput,
+  type OutingFields,
+  type OutingManualConditions,
+  type OutingPointInput,
+  type OutingPointRecord,
+  type OutingPointType,
+  type OutingRecord,
+  type OutingRepositories,
+  type OutingRepository,
+  type OutingStatus,
+  type OutingTrackCoordinate,
+} from './repositories/outings.js';
+export {
   bagRepository,
   createBagRepositories,
   type BagItemRecord,

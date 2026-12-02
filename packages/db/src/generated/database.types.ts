@@ -2816,6 +2816,7 @@ export type Database = {
           linked_participant_race_id: string | null
           manual_conditions: Json
           name: string
+          planned_date: string | null
           planned_duration_seconds: number | null
           planned_start_datetime: string | null
           simplified_geometry: unknown
@@ -2835,6 +2836,7 @@ export type Database = {
           linked_participant_race_id?: string | null
           manual_conditions?: Json
           name: string
+          planned_date?: string | null
           planned_duration_seconds?: number | null
           planned_start_datetime?: string | null
           simplified_geometry?: unknown
@@ -2854,6 +2856,7 @@ export type Database = {
           linked_participant_race_id?: string | null
           manual_conditions?: Json
           name?: string
+          planned_date?: string | null
           planned_duration_seconds?: number | null
           planned_start_datetime?: string | null
           simplified_geometry?: unknown
@@ -6994,6 +6997,15 @@ export type Database = {
         }
         Returns: string
       }
+      create_outing: {
+        Args: {
+          p_geometry_ewkt: string
+          p_outing: Json
+          p_points: Json
+          p_quota?: Json
+        }
+        Returns: string
+      }
       create_participant_import: {
         Args: {
           p_edition_id: string
@@ -7357,6 +7369,7 @@ export type Database = {
           shared_at: string
         }[]
       }
+      outing_track: { Args: { p_outing_id: string }; Returns: Json }
       persist_race_plan: {
         Args: {
           p_actor_user_id: string
@@ -7734,6 +7747,10 @@ export type Database = {
         }
         Returns: string
       }
+      update_outing: {
+        Args: { p_outing: Json; p_outing_id: string; p_points: Json }
+        Returns: undefined
+      }
       validate_participant_import: {
         Args: { p_import_id: string; p_mapping: Json; p_rows: Json }
         Returns: undefined
@@ -7778,6 +7795,22 @@ export type Database = {
           provider: string
           raw_body: string
           signature: string
+        }[]
+      }
+      worker_claim_community_notice: {
+        Args: { p_notice_id: string }
+        Returns: {
+          attempt: number
+          excerpt: string
+          first_name: string
+          kind: string
+          note: string
+          post_id: string
+          reason: Database["public"]["Enums"]["report_reason"]
+          recipient_email: string
+          sendable: boolean
+          thread_id: string
+          thread_title: string
         }[]
       }
       worker_claim_event_site_contact: {
@@ -7882,6 +7915,10 @@ export type Database = {
         Args: { p_user: string }
         Returns: undefined
       }
+      worker_complete_community_notice: {
+        Args: { p_notice_id: string }
+        Returns: undefined
+      }
       worker_complete_event_discovery: {
         Args: {
           p_discovery_id: string
@@ -7948,6 +7985,10 @@ export type Database = {
       worker_dispatch_outbox: { Args: { p_limit?: number }; Returns: number }
       worker_fail_account_notice: {
         Args: { p_abandon: boolean; p_error: string; p_user: string }
+        Returns: undefined
+      }
+      worker_fail_community_notice: {
+        Args: { p_abandon: boolean; p_error: string; p_notice_id: string }
         Returns: undefined
       }
       worker_fail_event_discovery: {

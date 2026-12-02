@@ -282,6 +282,9 @@ importers:
       '@pluka/db':
         specifier: workspace:*
         version: link:../db
+      '@pluka/gpx':
+        specifier: workspace:*
+        version: link:../gpx
       '@pluka/nutrition-engine':
         specifier: workspace:*
         version: link:../nutrition-engine
