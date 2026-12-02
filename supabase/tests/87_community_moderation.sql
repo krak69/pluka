@@ -161,12 +161,12 @@ select throws_ok(
 reset role;
 select pg_temp.act_as('44444444-4444-4444-8444-444444444444');
 select is(
-  public.hide_community_content(null, 'aaaaaaaa-0000-4000-8000-000000000292'),
+  public.hide_community_content(null, 'aaaaaaaa-0000-4000-8000-000000000292', 'abuse'),
   1,
   'l''admin masque la réponse signalée : un signalement clos'
 );
 select is(
-  public.hide_community_content(null, 'aaaaaaaa-0000-4000-8000-000000000292'),
+  public.hide_community_content(null, 'aaaaaaaa-0000-4000-8000-000000000292', 'abuse'),
   0,
   'un second clic ne change rien'
 );
@@ -307,7 +307,7 @@ select lives_ok(
 reset role;
 select pg_temp.act_as('33333333-3333-4333-8333-333333333333');
 select is(
-  public.hide_community_content('aaaaaaaa-0000-4000-8000-000000000291', null),
+  public.hide_community_content('aaaaaaaa-0000-4000-8000-000000000291', null, 'spam'),
   1,
   'l''owner masque le sujet : le signalement de sa réponse se clôt avec lui'
 );

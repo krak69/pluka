@@ -81,7 +81,8 @@ Par ordre d'importance.
 9. **Domaine d'envoi.** Un domaine vérifié dans Resend, pour que l'expéditeur soit identifiable.
 10. **Communauté : obligations d'hébergeur (DSA, LCEN).** Ajouté le 2026-12-02.
     - Fait : les CGU décrivent les règles de publication, le signalement et la modération (humaine, journalisée) ; toute personne peut signaler un contenu illicite à l'adresse de contact, avec les éléments que demande l'article 16 du DSA ; les mentions légales donnent ce point de contact.
-    - **Manque** : l'article 17 du DSA demande d'informer l'auteur d'un contenu masqué, avec les raisons et les voies de recours. Aujourd'hui il voit « Masqué par la modération », sans motif ; les CGU l'invitent à écrire pour le connaître. Il faudrait garder le motif choisi par le modérateur et le lui montrer (ou le lui envoyer). C'est une décision produit.
+    - Fait le 2026-12-02 (0117) : l'article 17 du DSA demande d'informer l'auteur d'un contenu masqué, avec les raisons et les voies de recours. Masquer exige maintenant un motif (et admet une précision) ; l'auteur les lit sous son contenu, avec l'adresse de contact pour contester.
+    - **Reste** : l'auteur ne l'apprend qu'en revenant sur PLUKA. Un e-mail au moment du masquage le préviendrait aussitôt : à décider.
     - **À faire relire** : la licence d'affichage des contributions, et leur maintien sans nom après la fermeture du compte.
 11. **Crédits météo.** Open-Meteo (CC BY 4.0) est crédité dans les mentions légales ; l'écran Conditions devra aussi l'afficher près des prévisions quand il sera ouvert.
 

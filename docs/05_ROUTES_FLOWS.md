@@ -450,7 +450,7 @@ Gestes (fonctions de 0116, chacune journalisée) :
 
 | Geste            | Effet sur le contenu                                    | Effet sur les signalements ouverts du contenu                       | Audit               |
 | ---------------- | ------------------------------------------------------- | ------------------------------------------------------------------- | ------------------- |
-| Masquer          | `published → hidden`                                    | `→ resolved`, ceux des réponses d'un sujet compris (même règle que §7.5) | `community.hide`    |
+| Masquer          | `published → hidden`, avec un motif montré à l'auteur (0117) | `→ resolved`, ceux des réponses d'un sujet compris (même règle que §7.5) | `community.hide`    |
 | Rétablir         | `hidden → published`                                    | aucun : rien n'est rouvert                                          | `community.restore` |
 | Garder en ligne  | aucun                                                   | `→ dismissed`, ceux de ce contenu seulement                         | `community.keep`    |
 

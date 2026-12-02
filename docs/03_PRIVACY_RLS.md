@@ -1296,6 +1296,8 @@ Précisé le 2026-11-27 (décision produit, migration 0116) :
 - un contenu inconnu et un contenu hors de portée reçoivent le même refus (`42501`) ;
 - un contenu supprimé par son auteur reste invisible, modération comprise : la file n'en garde que le signalement, sans titre ni texte, et il ne se rétablit pas.
 
+Précisé le 2026-12-02 (migration 0117 ; règlement (UE) 2022/2065, art. 17) : masquer un contenu en ligne exige un **motif**, l'un des motifs de signalement, et admet une **précision** de 500 caractères au plus. L'auteur les lit sous son contenu masqué, avec la voie de recours (l'adresse de contact) ; la modération les lit aussi ; les autres participants ne voient ni le contenu ni son motif. Rétablir les efface. Le journal garde le motif, jamais la précision, qui est du texte libre (§92). La console PLUKA masque avec le motif du signalement traité. Un contenu masqué avant 0117 n'a pas de motif : l'écran le dit « non précisé ».
+
 ---
 
 # 56. After-race
