@@ -17,11 +17,15 @@ import {
   deleteCommunityContent,
   DomainError,
   getCommunity,
+  getCommunityModeration,
   getCommunityThread,
   getParticipationCommunity,
+  hideCommunityContent,
+  keepCommunityContent,
   listMyCommunities,
   replyToCommunityThread,
   reportCommunityContent,
+  restoreCommunityContent,
   setCommunityUseful,
   type CommunityContext,
 } from '../src/index.js';
@@ -39,6 +43,8 @@ const RUNNER = '11111111-1111-4111-8111-111111111111';
 const EDITION_CLOCHERS = 'aaaaaaaa-0000-4000-8000-000000000012';
 const EDITION_PAST = 'aaaaaaaa-0000-4000-8000-000000000022';
 const EDITION_LATER = 'aaaaaaaa-0000-4000-8000-000000000032';
+/** Sa participation y est archivée : il n'y court plus, il peut la modérer. */
+const EDITION_QUITTED = 'aaaaaaaa-0000-4000-8000-000000000042';
 const THREAD = 'aaaaaaaa-0000-4000-8000-000000000191';
 const POST = 'aaaaaaaa-0000-4000-8000-000000000192';
 
@@ -52,12 +58,7 @@ const RACES: RaceRecord[] = [
   race('r-2', EDITION_CLOCHERS, 'Les 2 clochers', '2027-10-10T07:10:00.000Z'),
   race('r-past', EDITION_PAST, 'Trail d’automne', '2026-10-04T06:00:00.000Z'),
   race('r-later', EDITION_LATER, 'Ultra de printemps', '2028-04-02T05:00:00.000Z'),
-  race(
-    'r-archived',
-    'aaaaaaaa-0000-4000-8000-000000000042',
-    'Course quittée',
-    '2027-05-01T06:00:00.000Z',
-  ),
+  race('r-archived', EDITION_QUITTED, 'Course quittée', '2027-05-01T06:00:00.000Z'),
 ];
 
 function waypoint(id: string, name: string, sortOrder: number, distanceKm: number) {
@@ -72,17 +73,20 @@ const EDITIONS: Record<string, EditionRecord> = {
   [EDITION_CLOCHERS]: { id: EDITION_CLOCHERS, eventId: 'ev-clochers', year: 2027 } as EditionRecord,
   [EDITION_PAST]: { id: EDITION_PAST, eventId: 'ev-automne', year: 2026 } as EditionRecord,
   [EDITION_LATER]: { id: EDITION_LATER, eventId: 'ev-printemps', year: 2028 } as EditionRecord,
+  [EDITION_QUITTED]: { id: EDITION_QUITTED, eventId: 'ev-quitte', year: 2027 } as EditionRecord,
 };
 
 const EVENTS: Record<string, EventRecord> = {
   'ev-clochers': { id: 'ev-clochers', name: 'Les Clochers' } as EventRecord,
   'ev-automne': { id: 'ev-automne', name: 'Trail d’automne' } as EventRecord,
   'ev-printemps': { id: 'ev-printemps', name: 'Ultra de printemps' } as EventRecord,
+  'ev-quitte': { id: 'ev-quitte', name: 'Trail quitté', organizationId: 'org-1' } as EventRecord,
 };
 
 let participations: ParticipantRaceEntry[];
 let threads: CommunityThreadSummaryRecord[];
 let thread: unknown;
+let queue: unknown;
 let calls: { method: string; args: unknown[] }[];
 let failure: DbError | null;
 let signed: Record<string, string>;
@@ -112,6 +116,10 @@ const community: CommunityRepository = {
   setUseful: (target: CommunityTarget, useful) => recorded('setUseful', [target, useful], 3),
   report: (target, reason, details) => recorded('report', [target, reason, details], 'report-1'),
   deleteContent: (target) => recorded('deleteContent', [target], undefined),
+  moderationQueue: (editionId) => recorded('moderationQueue', [editionId], queue),
+  hideContent: (target) => recorded('hideContent', [target], 2),
+  restoreContent: (target) => recorded('restoreContent', [target], undefined),
+  keepContent: (target) => recorded('keepContent', [target], 1),
 };
 
 function context(): CommunityContext {
@@ -176,6 +184,50 @@ const THREAD_VIEW = {
   ],
 };
 
+const QUEUE = {
+  reported: [
+    {
+      kind: 'post',
+      threadId: THREAD,
+      postId: POST,
+      status: 'published',
+      threadTitle: 'Descente du col : technique ?',
+      body: 'Technique sur la fin.',
+      authorLabel: 'Bruno',
+      createdAt: '2026-11-27T09:30:00.000+00:00',
+      changedAt: '2026-11-27T09:30:00.000+00:00',
+      lastReportedAt: '2026-11-27T09:50:00.000+00:00',
+      reports: [
+        {
+          reportId: 'report-1',
+          reason: 'abuse',
+          details: null,
+          createdAt: '2026-11-27T09:40:00.000+00:00',
+        },
+        {
+          reportId: 'report-2',
+          reason: 'spam',
+          details: 'Pub déguisée',
+          createdAt: '2026-11-27T09:50:00.000+00:00',
+        },
+      ],
+    },
+  ],
+  hidden: [
+    {
+      kind: 'thread',
+      threadId: 'aaaaaaaa-0000-4000-8000-000000000193',
+      postId: null,
+      status: 'hidden',
+      threadTitle: 'Navette',
+      body: 'Qui monte ?',
+      authorLabel: 'Alice D.',
+      createdAt: '2026-11-26T08:00:00.000+00:00',
+      changedAt: '2026-11-27T08:00:00.000+00:00',
+    },
+  ],
+};
+
 beforeEach(() => {
   participations = [
     { participantRaceId: 'pr-9', raceId: 'r-9', status: 'active' },
@@ -185,6 +237,7 @@ beforeEach(() => {
   ];
   threads = [];
   thread = THREAD_VIEW;
+  queue = QUEUE;
   calls = [];
   failure = null;
   signed = { 'alice.webp': 'https://stockage/alice' };
@@ -261,11 +314,37 @@ describe('une communauté', () => {
     expect(signCalls).toEqual([]);
   });
 
-  it('§53 — une édition où il ne court pas : refusée sans interroger la base', async () => {
-    await expect(
-      getCommunity(context(), { editionId: 'aaaaaaaa-0000-4000-8000-000000000042' }),
-    ).rejects.toMatchObject({ code: 'forbidden' });
-    expect(calls).toEqual([]);
+  it('ses courses à lui : une communauté de participant', async () => {
+    const view = await getCommunity(context(), { editionId: EDITION_CLOCHERS });
+
+    expect(view.community.access).toBe('participant');
+    expect(view.community.myRaces.map((entry) => entry.name)).toEqual(['Les 9 clochers']);
+  });
+
+  it('§53 — une édition où il ne court pas : la base décide, et son refus ne dit rien', async () => {
+    failure = dbFailure('permission_denied', '42501', 'communauté inaccessible');
+
+    await expect(getCommunity(context(), { editionId: EDITION_QUITTED })).rejects.toMatchObject({
+      code: 'forbidden',
+    });
+    expect(calls).toEqual([{ method: 'listThreads', args: [EDITION_QUITTED] }]);
+  });
+
+  it('§55 — une édition qu’il modère sans y courir : l’en-tête de l’édition, sans « mes courses »', async () => {
+    const view = await getCommunity(context(), { editionId: EDITION_QUITTED });
+
+    expect(view.community).toEqual({
+      editionId: EDITION_QUITTED,
+      eventName: 'Trail quitté',
+      year: 2027,
+      access: 'moderation',
+      organizationId: 'org-1',
+      myRaces: [],
+      startsAt: '2027-05-01T06:00:00.000Z',
+      timezone: 'Europe/Paris',
+      past: false,
+    });
+    expect(view.races.map((entry) => entry.name)).toEqual(['Course quittée']);
   });
 
   it('le refus de la base devient un refus de domaine, sans détail', async () => {
@@ -352,6 +431,20 @@ describe('un sujet', () => {
     const view = await getCommunityThread(context(), { threadId: THREAD });
     expect(view.authorAvatar).toEqual({ kind: 'neutral' });
     expect(view.title).toBe('Descente du col : technique ?');
+  });
+
+  it('les signalements ouverts : ceux que la base montre à la modération, 0 sinon', async () => {
+    const plain = await getCommunityThread(context(), { threadId: THREAD });
+    expect([plain.openReportCount, plain.posts[0]?.openReportCount]).toEqual([0, 0]);
+
+    thread = {
+      ...THREAD_VIEW,
+      canModerate: true,
+      openReportCount: 1,
+      posts: [{ ...THREAD_VIEW.posts[0], openReportCount: 2 }],
+    };
+    const moderated = await getCommunityThread(context(), { threadId: THREAD });
+    expect([moderated.openReportCount, moderated.posts[0]?.openReportCount]).toEqual([1, 2]);
   });
 
   it('masqué ou supprimé : introuvable', async () => {
@@ -464,6 +557,107 @@ describe('écrire', () => {
 
     await expect(
       deleteCommunityContent(context(), { target: { postId: POST } }),
+    ).rejects.toMatchObject({ code: 'forbidden' });
+  });
+});
+
+describe('modérer (0116)', () => {
+  it('la file : les contenus signalés avec leurs signalements, les contenus masqués', async () => {
+    const view = await getCommunityModeration(context(), { editionId: EDITION_CLOCHERS });
+
+    expect(calls).toEqual([{ method: 'moderationQueue', args: [EDITION_CLOCHERS] }]);
+    expect(view.reported).toHaveLength(1);
+    expect(view.reported[0]?.reports.map((report) => report.reason)).toEqual(['abuse', 'spam']);
+    expect(view.hidden[0]).toMatchObject({ kind: 'thread', status: 'hidden', postId: null });
+  });
+
+  it('§55 — un déclarant que la base laisserait passer ne passe pas le domaine', async () => {
+    queue = {
+      ...QUEUE,
+      reported: [
+        {
+          ...QUEUE.reported[0],
+          reports: [{ ...QUEUE.reported[0]?.reports[0], reporterUserId: RUNNER }],
+        },
+      ],
+    };
+
+    const view = await getCommunityModeration(context(), { editionId: EDITION_CLOCHERS });
+
+    expect(Object.keys(view.reported[0]?.reports[0] ?? {}).sort()).toEqual([
+      'createdAt',
+      'details',
+      'reason',
+      'reportId',
+    ]);
+    expect(JSON.stringify(view)).not.toContain(RUNNER);
+  });
+
+  it('un contenu supprimé par son auteur : ni titre ni texte', async () => {
+    queue = {
+      reported: [{ ...QUEUE.reported[0], status: 'deleted', threadTitle: null, body: null }],
+      hidden: [],
+    };
+
+    const view = await getCommunityModeration(context(), { editionId: EDITION_CLOCHERS });
+    expect(view.reported[0]).toMatchObject({ status: 'deleted', threadTitle: null, body: null });
+  });
+
+  it('qui ne modère pas l’édition : refusé, sans détail ; un contrat rompu n’est pas une saisie', async () => {
+    failure = dbFailure('permission_denied', '42501', 'modération refusée');
+    await expect(
+      getCommunityModeration(context(), { editionId: EDITION_CLOCHERS }),
+    ).rejects.toMatchObject({ code: 'forbidden', message: expect.not.stringContaining('refusée') });
+
+    failure = null;
+    queue = { reported: [{ ...QUEUE.reported[0], reports: [] }], hidden: [] };
+    await expect(
+      getCommunityModeration(context(), { editionId: EDITION_CLOCHERS }),
+    ).rejects.not.toBeInstanceOf(DomainError);
+  });
+
+  it('masquer et garder en ligne disent combien de signalements ils ont réglés', async () => {
+    await expect(hideCommunityContent(context(), { target: { postId: POST } })).resolves.toEqual({
+      closedReports: 2,
+    });
+    await expect(
+      keepCommunityContent(context(), { target: { threadId: THREAD } }),
+    ).resolves.toEqual({ dismissedReports: 1 });
+    await restoreCommunityContent(context(), { target: { threadId: THREAD } });
+
+    expect(calls).toEqual([
+      { method: 'hideContent', args: [{ postId: POST }] },
+      { method: 'keepContent', args: [{ threadId: THREAD }] },
+      { method: 'restoreContent', args: [{ threadId: THREAD }] },
+    ]);
+  });
+
+  it('une cible est un sujet ou une réponse, jamais les deux ni aucune : refusé avant la base', async () => {
+    for (const target of [{ threadId: THREAD, postId: POST }, {}, { postId: 'p-1' }]) {
+      await expect(hideCommunityContent(context(), { target })).rejects.toMatchObject({
+        code: 'validation',
+      });
+    }
+    expect(calls).toEqual([]);
+  });
+
+  it('rétablir un contenu supprimé par son auteur : un état, pas une panne', async () => {
+    failure = dbFailure('invalid_state', '55000', 'NOT_HIDDEN');
+
+    await expect(
+      restoreCommunityContent(context(), { target: { postId: POST } }),
+    ).rejects.toMatchObject({ code: 'invalid_state' });
+  });
+
+  it('un rôle sans modération (editor, viewer, participant) : refusé', async () => {
+    failure = dbFailure(
+      'permission_denied',
+      '42501',
+      'hide_community_content : modération refusée',
+    );
+
+    await expect(
+      hideCommunityContent(context(), { target: { threadId: THREAD } }),
     ).rejects.toMatchObject({ code: 'forbidden' });
   });
 });

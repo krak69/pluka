@@ -121,3 +121,59 @@ describe('communityRepository', () => {
     expect((failure as DbError).cause).toMatchObject({ code: '22023', message: 'THREAD_CLOSED' });
   });
 });
+
+describe('modération (0116)', () => {
+  it('les gestes n’envoient que la cible visée ; un geste sans effet rend 0', async () => {
+    const { client, calls } = fakeClient({ data: 0, error: null });
+    const repository = communityRepository({ client });
+
+    await expect(repository.hideContent({ postId: 'p-1' })).resolves.toBe(0);
+    await expect(repository.keepContent({ threadId: 't-1' })).resolves.toBe(0);
+
+    expect(calls).toEqual([
+      { name: 'hide_community_content', args: { p_post_id: 'p-1' } },
+      { name: 'keep_community_content', args: { p_thread_id: 't-1' } },
+    ]);
+  });
+
+  it('rétablir ne rend rien et ne prend pas un vide pour une erreur', async () => {
+    const { client, calls } = fakeClient({ data: null, error: null });
+
+    await expect(
+      communityRepository({ client }).restoreContent({ threadId: 't-1' }),
+    ).resolves.toBeUndefined();
+    expect(calls[0]).toEqual({ name: 'restore_community_content', args: { p_thread_id: 't-1' } });
+  });
+
+  it('la file passe telle quelle au domaine ; un refus devient `permission_denied`', async () => {
+    const queue = { reported: [], hidden: [] };
+    const ok = fakeClient({ data: queue, error: null });
+
+    await expect(communityRepository({ client: ok.client }).moderationQueue('e-1')).resolves.toBe(
+      queue,
+    );
+    expect(ok.calls[0]).toEqual({
+      name: 'community_moderation_queue',
+      args: { p_edition_id: 'e-1' },
+    });
+
+    const refused = fakeClient({
+      data: null,
+      error: { code: '42501', message: 'modération refusée' },
+    });
+    const failure = await communityRepository({ client: refused.client })
+      .moderationQueue('e-1')
+      .catch((error: unknown) => error);
+    expect((failure as DbError).code).toBe('permission_denied');
+  });
+
+  it('rétablir un contenu supprimé : `invalid_state`', async () => {
+    const { client } = fakeClient({ data: null, error: { code: '55000', message: 'NOT_HIDDEN' } });
+
+    const failure = await communityRepository({ client })
+      .restoreContent({ postId: 'p-1' })
+      .catch((error: unknown) => error);
+
+    expect((failure as DbError).code).toBe('invalid_state');
+  });
+});

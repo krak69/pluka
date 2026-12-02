@@ -84,6 +84,18 @@ export interface CommunityRepository {
     details: string | null,
   ): Promise<string>;
   deleteContent(target: CommunityTarget): Promise<void>;
+  /**
+   * La file de modération d'une édition, telle que `community_moderation_queue`
+   * la construit (0116) : le domaine en valide la forme. Refusée à qui ne
+   * modère pas l'édition.
+   */
+  moderationQueue(editionId: string): Promise<unknown>;
+  /** Masque un contenu ; rend le nombre de signalements clos. */
+  hideContent(target: CommunityTarget): Promise<number>;
+  /** Remet en ligne un contenu masqué. */
+  restoreContent(target: CommunityTarget): Promise<void>;
+  /** Garde un contenu en ligne ; rend le nombre de signalements classés sans suite. */
+  keepContent(target: CommunityTarget): Promise<number>;
 }
 
 // Les arguments nuls sont acceptés par la fonction SQL ; les types générés
@@ -93,6 +105,13 @@ function targetArgs(target: CommunityTarget): { p_thread_id: string; p_post_id: 
     p_thread_id: (target.threadId ?? null) as string,
     p_post_id: (target.postId ?? null) as string,
   };
+}
+
+// Les fonctions de 0116 prennent la cible absente par défaut : on n'envoie que l'autre.
+function moderationArgs(target: CommunityTarget): { p_thread_id: string } | { p_post_id: string } {
+  return target.threadId === undefined
+    ? { p_post_id: target.postId }
+    : { p_thread_id: target.threadId };
 }
 
 export const communityRepository = defineRepository<CommunityRepository>(
@@ -179,6 +198,34 @@ export const communityRepository = defineRepository<CommunityRepository>(
     async deleteContent(target) {
       const result = await context.client.rpc('delete_community_content', targetArgs(target));
       unwrapMaybe(result, 'delete_community_content');
+    },
+
+    async moderationQueue(editionId) {
+      return unwrap(
+        await context.client.rpc('community_moderation_queue', { p_edition_id: editionId }),
+        'community_moderation_queue',
+      );
+    },
+
+    async hideContent(target) {
+      return unwrap(
+        await context.client.rpc('hide_community_content', moderationArgs(target)),
+        'hide_community_content',
+      );
+    },
+
+    async restoreContent(target) {
+      unwrapMaybe(
+        await context.client.rpc('restore_community_content', moderationArgs(target)),
+        'restore_community_content',
+      );
+    },
+
+    async keepContent(target) {
+      return unwrap(
+        await context.client.rpc('keep_community_content', moderationArgs(target)),
+        'keep_community_content',
+      );
     },
   }),
 );

@@ -6937,6 +6937,10 @@ export type Database = {
         Args: { p_import_id: string }
         Returns: Json
       }
+      community_moderation_queue: {
+        Args: { p_edition_id: string }
+        Returns: Json
+      }
       community_thread_read: { Args: { p_thread_id: string }; Returns: Json }
       community_threads_list: {
         Args: { p_edition_id: string }
@@ -7115,6 +7119,14 @@ export type Database = {
           registration_origin: string
           standard_amount_minor: number
         }[]
+      }
+      hide_community_content: {
+        Args: { p_post_id?: string; p_thread_id?: string }
+        Returns: number
+      }
+      keep_community_content: {
+        Args: { p_post_id?: string; p_thread_id?: string }
+        Returns: number
       }
       list_assistant_links: {
         Args: { p_participant_race_id: string }
@@ -7441,6 +7453,10 @@ export type Database = {
           event_slug: string
           races: Json
         }[]
+      }
+      restore_community_content: {
+        Args: { p_post_id?: string; p_thread_id?: string }
+        Returns: undefined
       }
       restore_race_fact: {
         Args: { p_fact_id: string; p_note?: string }

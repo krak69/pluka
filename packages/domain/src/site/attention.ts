@@ -9,6 +9,10 @@ import type { EventSiteEditor } from './editing.js';
  *
  * Seul ce que PLUKA connaît déjà s'y trouve. Les sujets de §26.1 qui demandent
  * l'analyse du peloton ou les questions des participants arriveront avec eux.
+ *
+ * Les contenus signalés dans la Communauté de l'édition y entrent (0116, décision
+ * du 2026-12-02) : pour l'owner et l'admin seulement, qui les modèrent ;
+ * l'appelant ne passe rien aux autres rôles.
  */
 
 export type SiteEditorTab = 'identite' | 'presentation' | 'infos' | 'galerie' | 'liens' | 'contact';
@@ -40,7 +44,8 @@ export type AttentionTarget =
   | { readonly screen: 'site'; readonly tab: SiteEditorTab }
   | { readonly screen: 'team' }
   | { readonly screen: 'live' }
-  | { readonly screen: 'informations'; readonly raceSlug: string };
+  | { readonly screen: 'informations'; readonly raceSlug: string }
+  | { readonly screen: 'community' };
 
 export interface AttentionItem {
   readonly key: string;
@@ -62,6 +67,12 @@ export interface InformationReviewSummary {
   readonly toCheck: number;
   /** L'épreuve à ouvrir d'abord : celle d'une contradiction s'il y en a une. */
   readonly raceSlug: string;
+}
+
+/** Ce qui attend la modération dans la Communauté de l'édition affichée (0116). */
+export interface CommunityModerationSummary {
+  /** Les contenus signalés dont les signalements sont encore ouverts. */
+  readonly reported: number;
 }
 
 export const MAX_ATTENTION_ITEMS = 4;
@@ -118,6 +129,24 @@ function informationItem(review: InformationReviewSummary): AttentionItem | null
   return null;
 }
 
+/** Un contenu signalé attend une décision : le masquer ou le garder en ligne. */
+function communityItem(community: CommunityModerationSummary): AttentionItem | null {
+  if (community.reported <= 0) return null;
+  const one = community.reported === 1;
+
+  return {
+    key: 'community-reports',
+    kind: 'todo',
+    title: one
+      ? 'Un contenu à traiter dans la Communauté'
+      : `${String(community.reported)} contenus à traiter dans la Communauté`,
+    text: one
+      ? 'Des participants l’ont signalé. Masquez-le, ou gardez-le en ligne.'
+      : 'Des participants les ont signalés. Masquez-les, ou gardez-les en ligne.',
+    action: { label: 'Traiter les signalements', target: { screen: 'community' } },
+  };
+}
+
 function daysBetween(from: string, to: string): number {
   return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
 }
@@ -156,6 +185,7 @@ export function organizerAttention(
   invitations: TeamInvitationsSummary | null,
   today: string,
   review: InformationReviewSummary | null = null,
+  community: CommunityModerationSummary | null = null,
 ): readonly AttentionItem[] {
   const { event, site, permissions, edition, blockers } = editor;
   if (event === null) return [];
@@ -183,6 +213,11 @@ export function organizerAttention(
   // Ce que les coureurs liront passe avant l'habillage du site.
   const information = review === null || !permissions.canEdit ? null : informationItem(review);
   if (information !== null) items.push(information);
+
+  // Ce que les participants écrivent entre eux : un signalement peut viser un propos
+  // blessant ou une donnée personnelle, il passe aussi avant l'habillage du site.
+  const reports = community === null ? null : communityItem(community);
+  if (reports !== null) items.push(reports);
 
   const missing = eventSiteChecklist(editor).filter((item) => !item.done);
   if (permissions.canEdit && missing[0] !== undefined) {

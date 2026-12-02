@@ -11,6 +11,7 @@ import {
   type EditionRepository,
   type EventRepository,
   type ParticipantRaceRepository,
+  type RaceRecord,
   type RaceRepository,
   type RaceWaypointRepository,
 } from '@pluka/db';
@@ -78,22 +79,35 @@ export interface CommunityContext {
   readonly now: () => Date;
 }
 
-/** Une communauté où le coureur a sa place : l'édition de l'une de ses courses. */
+/**
+ * Une communauté où le compte a sa place : l'édition de l'une de ses courses,
+ * ou une édition qu'il modère sans y courir (owner, admin de l'organisation,
+ * admin PLUKA — 03_PRIVACY_RLS §53, §55).
+ */
 export interface CommunitySummary {
   readonly editionId: string;
   readonly eventName: string;
   readonly year: number;
+  /**
+   * `participant` : il y court, il y écrit. `moderation` : il la lit pour la
+   * modérer, sans y écrire ; ses courses sont alors vides. Un participant qui
+   * modère aussi reste `participant` : ses gestes de modération se lisent sur
+   * chaque sujet (`canModerate`).
+   */
+  readonly access: 'participant' | 'moderation';
+  /** L'organisation de l'édition : la modération y a son écran. Nulle hors organisation. */
+  readonly organizationId: string | null;
   /** Ses courses dans cette édition, par heure de départ. */
   readonly myRaces: readonly {
     readonly raceId: string;
     readonly participantRaceId: string;
     readonly name: string;
   }[];
-  /** Le premier départ de ses courses dans l'édition. */
+  /** Le premier départ de ses courses dans l'édition ; de l'édition, en modération. */
   readonly startsAt: string;
   /** Le fuseau IANA de cette première course : les messages se datent à l'heure de l'épreuve. */
   readonly timezone: string;
-  /** Toutes ses courses de l'édition sont parties. */
+  /** Toutes ses courses de l'édition sont parties ; toutes celles de l'édition, en modération. */
   readonly past: boolean;
 }
 
@@ -153,6 +167,8 @@ const postViewSchema = z.object({
   createdAt: z.string(),
   usefulCount: z.number().int().nonnegative(),
   usefulByMe: z.boolean(),
+  /** Les signalements ouverts qui la visent : pour la modération seulement, 0 sinon (0116). */
+  openReportCount: z.number().int().nonnegative().default(0),
 });
 
 const threadViewSchema = z.object({
@@ -174,8 +190,48 @@ const threadViewSchema = z.object({
   usefulByMe: z.boolean(),
   canReply: z.boolean(),
   canModerate: z.boolean(),
+  openReportCount: z.number().int().nonnegative().default(0),
   posts: z.array(postViewSchema),
 });
+
+/*
+ * La file de modération d'une édition (0116) : un signalement ne nomme jamais
+ * son déclarant (décision du 2026-11-27) ; un contenu supprimé par son auteur
+ * n'a plus ni titre ni texte.
+ */
+const moderationReportSchema = z.object({
+  reportId: z.string(),
+  reason: z.enum(COMMUNITY_REPORT_REASONS),
+  details: z.string().nullable(),
+  createdAt: z.string(),
+});
+
+const moderationItemSchema = z.object({
+  kind: z.enum(['thread', 'post']),
+  threadId: z.string(),
+  postId: z.string().nullable(),
+  status: z.enum(['published', 'hidden', 'deleted']),
+  threadTitle: z.string().nullable(),
+  body: z.string().nullable(),
+  authorLabel: z.string(),
+  createdAt: z.string(),
+  /** Le dernier changement d'état : pour un contenu masqué, quand il l'a été. */
+  changedAt: z.string(),
+});
+
+const moderationQueueSchema = z.object({
+  reported: z.array(
+    moderationItemSchema.extend({
+      reports: z.array(moderationReportSchema).min(1),
+      lastReportedAt: z.string(),
+    }),
+  ),
+  hidden: z.array(moderationItemSchema),
+});
+
+export type CommunityModerationItem = z.infer<typeof moderationItemSchema>;
+export type CommunityReportedItem = z.infer<typeof moderationQueueSchema>['reported'][number];
+export type CommunityModerationQueue = z.infer<typeof moderationQueueSchema>;
 
 type ParsedPost = z.infer<typeof postViewSchema>;
 type ParsedThread = z.infer<typeof threadViewSchema>;
@@ -247,6 +303,9 @@ export const reportCommunityContentCommandSchema = z
 
 export const deleteCommunityContentCommandSchema = z.object({ target: targetSchema }).strict();
 
+/** Masquer, rétablir, garder en ligne : un sujet ou une réponse (0116). */
+export const moderateCommunityContentCommandSchema = z.object({ target: targetSchema }).strict();
+
 /** Le motif levé par une fonction de 0114 (`22023`), s'il y en a un. */
 function sqlReason(error: DbError): string | null {
   const cause = error.cause as { readonly code?: unknown; readonly message?: unknown } | undefined;
@@ -268,6 +327,9 @@ function translate(error: unknown, useCase: string): unknown {
       return notFoundError(useCase, 'sujet');
     case 'constraint_violation':
       return validationError(useCase, 'contenu hors des longueurs admises');
+    case 'invalid_state':
+      // 0116 : rétablir un contenu que son auteur a supprimé.
+      return invalidStateError(useCase, 'ce contenu a été supprimé par son auteur');
     case 'unknown':
       switch (sqlReason(error)) {
         case 'INVALID_RACE':
@@ -370,6 +432,8 @@ export async function listMyCommunities(
         editionId,
         eventName: event.name,
         year: edition.year,
+        access: 'participant',
+        organizationId: event.organizationId,
         myRaces: mine.map(({ participation, race }) => ({
           raceId: race.id,
           participantRaceId: participation.participantRaceId,
@@ -394,8 +458,40 @@ export async function listMyCommunities(
 }
 
 /**
+ * L'en-tête d'une communauté lue pour la modérer : l'édition, sans « mes
+ * courses ». Ses dates sont celles des courses de l'édition.
+ */
+async function moderationSummary(
+  context: CommunityContext,
+  editionId: string,
+  races: readonly RaceRecord[],
+  useCase: string,
+): Promise<CommunitySummary> {
+  const edition = await context.repositories.editions.findById(editionId);
+  const event =
+    edition === null ? null : await context.repositories.events.findById(edition.eventId);
+  const first = races[0];
+  const last = races[races.length - 1];
+  if (edition === null || event === null || first === undefined || last === undefined) {
+    throw notFoundError(useCase, 'communauté');
+  }
+
+  return {
+    editionId,
+    eventName: event.name,
+    year: edition.year,
+    access: 'moderation',
+    organizationId: event.organizationId,
+    myRaces: [],
+    startsAt: first.startDatetime,
+    timezone: first.timezone,
+    past: Date.parse(last.startDatetime) < context.now().getTime(),
+  };
+}
+
+/**
  * La communauté d'une édition : son en-tête, ses courses et ses sujets. Le
- * coureur doit y avoir sa place ; la base le revérifie (0114).
+ * compte doit y courir, ou la modérer ; la base en décide (0114).
  */
 export async function getCommunity(
   context: CommunityContext,
@@ -404,11 +500,12 @@ export async function getCommunity(
   const useCase = 'getCommunity';
   const { editionId } = parseCommand(editionQuerySchema, input, useCase);
 
-  const community = (await listMyCommunities(context)).find(
+  const mine = (await listMyCommunities(context)).find(
     (summary) => summary.editionId === editionId,
   );
-  if (community === undefined) throw forbiddenError(useCase);
 
+  // Hors de ses courses, la base tranche : elle ne rend les sujets qu'à qui modère l'édition
+  // (0114), et refuse les autres sans dire si l'édition existe.
   const [threads, races] = await Promise.all([
     attempt(useCase, () => context.repositories.community.listThreads(editionId)),
     context.repositories.races.listByEdition(editionId),
@@ -416,6 +513,7 @@ export async function getCommunity(
   const ordered = [...races].sort((left, right) =>
     left.startDatetime.localeCompare(right.startDatetime),
   );
+  const community = mine ?? (await moderationSummary(context, editionId, ordered, useCase));
   const waypoints = await Promise.all(
     ordered.map((race) => context.repositories.waypoints.listByRace(race.id)),
   );
@@ -573,4 +671,71 @@ export async function deleteCommunityContent(
   await attempt(useCase, () =>
     context.repositories.community.deleteContent(asTarget(command.target)),
   );
+}
+
+/*
+ * Modération — 03_PRIVACY_RLS §55 ; 05_ROUTES_FLOWS §6.5 ; migration 0116.
+ *
+ * L'owner et l'admin de l'organisation de l'édition modèrent, comme l'admin
+ * PLUKA. La base vérifie le rôle sur l'édition du contenu, verrouille la ligne
+ * et journalise chaque geste ; le domaine valide la cible et traduit les refus.
+ * Un geste qui ne change plus rien (double clic) n'est pas une erreur.
+ */
+
+/** La file de modération d'une édition : contenus signalés, contenus masqués. */
+export async function getCommunityModeration(
+  context: CommunityContext,
+  input: unknown,
+): Promise<CommunityModerationQueue> {
+  const useCase = 'getCommunityModeration';
+  const { editionId } = parseCommand(editionQuerySchema, input, useCase);
+
+  const raw = await attempt(useCase, () =>
+    context.repositories.community.moderationQueue(editionId),
+  );
+  const parsed = moderationQueueSchema.safeParse(raw);
+  // La forme est celle de 0116 : un écart est un défaut de contrat, pas une saisie.
+  if (!parsed.success) throw new Error(`[${useCase}] file illisible : contrat 0116 rompu`);
+  return parsed.data;
+}
+
+/** Masquer un sujet ou une réponse ; ses signalements ouverts se closent. */
+export async function hideCommunityContent(
+  context: CommunityContext,
+  input: unknown,
+): Promise<{ readonly closedReports: number }> {
+  const useCase = 'hideCommunityContent';
+  const command = parseCommand(moderateCommunityContentCommandSchema, input, useCase);
+
+  const closedReports = await attempt(useCase, () =>
+    context.repositories.community.hideContent(asTarget(command.target)),
+  );
+  return { closedReports };
+}
+
+/** Rétablir un contenu masqué ; ses signalements ne sont pas rouverts. */
+export async function restoreCommunityContent(
+  context: CommunityContext,
+  input: unknown,
+): Promise<void> {
+  const useCase = 'restoreCommunityContent';
+  const command = parseCommand(moderateCommunityContentCommandSchema, input, useCase);
+
+  await attempt(useCase, () =>
+    context.repositories.community.restoreContent(asTarget(command.target)),
+  );
+}
+
+/** Garder un contenu en ligne : ses signalements ouverts sont classés sans suite. */
+export async function keepCommunityContent(
+  context: CommunityContext,
+  input: unknown,
+): Promise<{ readonly dismissedReports: number }> {
+  const useCase = 'keepCommunityContent';
+  const command = parseCommand(moderateCommunityContentCommandSchema, input, useCase);
+
+  const dismissedReports = await attempt(useCase, () =>
+    context.repositories.community.keepContent(asTarget(command.target)),
+  );
+  return { dismissedReports };
 }

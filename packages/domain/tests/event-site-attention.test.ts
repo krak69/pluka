@@ -187,6 +187,51 @@ describe('l’accueil organisateur', () => {
     expect(items.filter((item) => item.key.startsWith('information'))).toHaveLength(1);
   });
 
+  it('des contenus signalés dans la Communauté : un sujet à faire, qui mène aux signalements', () => {
+    const items = organizerAttention(
+      editor({ site: { ...COMPLETE_SITE, logoPath: null } }),
+      null,
+      '2026-06-01',
+      null,
+      { reported: 2 },
+    );
+
+    expect(items[0]).toEqual({
+      key: 'community-reports',
+      kind: 'todo',
+      title: '2 contenus à traiter dans la Communauté',
+      text: 'Des participants les ont signalés. Masquez-les, ou gardez-les en ligne.',
+      action: { label: 'Traiter les signalements', target: { screen: 'community' } },
+    });
+    // Ce que les participants écrivent passe avant l'habillage du site.
+    expect(items[1]?.key).toBe('complete');
+  });
+
+  it('un seul contenu signalé se dit au singulier ; une contradiction passe encore avant', () => {
+    const items = organizerAttention(
+      editor(),
+      null,
+      '2026-06-01',
+      { conflicts: 1, toCheck: 0, raceSlug: '42-km' },
+      { reported: 1 },
+    );
+
+    expect(items.map((item) => item.key).slice(0, 2)).toEqual([
+      'information-conflicts',
+      'community-reports',
+    ]);
+    expect(items[1]?.title).toBe('Un contenu à traiter dans la Communauté');
+  });
+
+  it('rien de signalé, ou un rôle qui ne modère pas (rien de passé) : aucun sujet', () => {
+    expect(keys(editor())).not.toContain('community-reports');
+    expect(
+      organizerAttention(editor(), null, '2026-06-01', null, { reported: 0 }).map(
+        (item) => item.key,
+      ),
+    ).not.toContain('community-reports');
+  });
+
   it('rien à décider : aucun sujet sur les informations', () => {
     const items = organizerAttention(editor(), null, '2026-06-01', {
       conflicts: 0,
