@@ -1,4 +1,4 @@
-import { DomainError, getMyOrganization } from '@pluka/domain';
+import { DomainError, getMyOrganization, hasOrganizationRole } from '@pluka/domain';
 import { Logo } from '@pluka/ui';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -6,6 +6,7 @@ import type { ReactNode } from 'react';
 
 import { Icon } from '@/components/icon';
 import { OrgSideNav } from '@/components/org-side-nav';
+import { communityEnabled } from '@/lib/community';
 import { requireSession } from '@/lib/session';
 import { sessionTeamContext } from '@/lib/team';
 
@@ -71,6 +72,10 @@ export default async function OrganizationLayout({
             },
             { href: `${base}/analyse`, label: 'Analyse', icon: 'ChartLineUp' },
             { href: `${base}/participants`, label: 'Participants', icon: 'UsersThree' },
+            // §53 : les échanges des participants ne s'ouvrent qu'à l'owner et à l'admin.
+            ...(communityEnabled() && hasOrganizationRole(organization.role, 'admin')
+              ? [{ href: `${base}/communaute`, label: 'Communauté', icon: 'ChatsCircle' as const }]
+              : []),
           ]}
         />
 

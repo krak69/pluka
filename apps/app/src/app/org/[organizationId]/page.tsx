@@ -1,13 +1,16 @@
 import {
   DomainError,
+  getCommunityModeration,
   getEventSiteEditor,
   getRaceAdoption,
+  hasOrganizationRole,
   listCandidatesForReview,
   listOrganizationTeam,
   organizerAttention,
   siteUrl,
   type AttentionKind,
   type AttentionTarget,
+  type CommunityModerationSummary,
   type InformationReviewSummary,
   type TeamInvitationsSummary,
 } from '@pluka/domain';
@@ -15,6 +18,7 @@ import { TerrainBand } from '@pluka/ui';
 import Link from 'next/link';
 
 import { editionDateRange } from '@/app/site/format';
+import { communityContext, communityEnabled } from '@/lib/community';
 import { publicEnv } from '@/lib/env';
 import { sessionEventSiteContext } from '@/lib/event-site-editing';
 import { courseHref, factReviewContext } from '@/lib/organizer-course';
@@ -117,7 +121,17 @@ export default async function OrganizerHomePage({
           raceSlug: firstRace.slug,
         };
 
-  const items = organizerAttention(editor, invitations, today(), review);
+  // Les signalements de la Communauté : l'owner et l'admin les traitent (03_PRIVACY_RLS §55) ;
+  // pour les autres rôles, le sujet n'existe pas. Une lecture en échec ne bloque pas l'Accueil.
+  const community: CommunityModerationSummary | null =
+    edition !== null && communityEnabled() && hasOrganizationRole(editor.permissions.role, 'admin')
+      ? await getCommunityModeration(communityContext(session), { editionId: edition.id }).then(
+          (queue) => ({ reported: queue.reported.length }),
+          () => null,
+        )
+      : null;
+
+  const items = organizerAttention(editor, invitations, today(), review, community);
 
   if (event === null) {
     return (
@@ -136,6 +150,14 @@ export default async function OrganizerHomePage({
   const hrefOf = (target: AttentionTarget): string => {
     if (target.screen === 'live') return address;
     if (target.screen === 'team') return `/org/${organizationId}/parametres/equipe`;
+    if (target.screen === 'community') {
+      return courseHref(
+        organizationId,
+        'communaute',
+        { event: event.slug, year: edition?.year },
+        'communaute',
+      );
+    }
     if (target.screen === 'informations') {
       return courseHref(organizationId, 'informations', {
         event: event.slug,

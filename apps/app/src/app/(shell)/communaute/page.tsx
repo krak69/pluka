@@ -1,5 +1,6 @@
 import {
   COMMUNITY_CATEGORIES,
+  DomainError,
   getCommunity,
   listMyCommunities,
   type CommunityCategory,
@@ -39,8 +40,35 @@ import { requireSession } from '@/lib/session';
  * Les puces de catégorie, le sélecteur et `?point=` sont des liens : ils
  * marchent sans JavaScript et se partagent. Pas de fil global, pas d'abonnés
  * (AC-COM-02).
+ *
+ * L'owner et l'admin de l'organisation y entrent par `?edition=` depuis leur
+ * espace, même sans courir l'édition (03_PRIVACY_RLS §53, §55 ; 0116) : ils
+ * lisent pour modérer, sans créer de sujet ; le CTA les ramène aux
+ * signalements.
  */
 export const metadata = { title: 'Communauté' };
+
+/**
+ * Une édition où le compte ne court pas : la base l'ouvre à qui la modère. Un
+ * refus, une édition inconnue ou un identifiant mal formé ne sont pas une
+ * erreur d'écran : on montre ses propres communautés.
+ */
+async function moderatedCommunity(
+  context: ReturnType<typeof communityContext>,
+  editionId: string,
+): Promise<CommunityView | null> {
+  try {
+    return await getCommunity(context, { editionId });
+  } catch (error) {
+    if (
+      error instanceof DomainError &&
+      (error.code === 'forbidden' || error.code === 'not_found' || error.code === 'validation')
+    ) {
+      return null;
+    }
+    throw error;
+  }
+}
 
 export default async function CommunityPage({
   searchParams,
@@ -68,8 +96,12 @@ export default async function CommunityPage({
   const session = await requireSession('/communaute');
   const context = communityContext(session);
   const communities = await listMyCommunities(context);
-  const selected =
-    communities.find((community) => community.editionId === edition) ?? communities[0];
+  const requested = communities.find((community) => community.editionId === edition);
+  const moderated =
+    edition !== undefined && requested === undefined
+      ? await moderatedCommunity(context, edition)
+      : null;
+  const selected = moderated?.community ?? requested ?? communities[0];
 
   if (selected === undefined) {
     return (
@@ -95,7 +127,8 @@ export default async function CommunityPage({
     );
   }
 
-  const view = await getCommunity(context, { editionId: selected.editionId });
+  const view = moderated ?? (await getCommunity(context, { editionId: selected.editionId }));
+  const moderating = selected.access === 'moderation';
   const category = isCommunityCategory(categorie) ? categorie : undefined;
   // Un point inconnu de l'édition n'est pas un filtre : la liste reste entière.
   const place = view.races
@@ -129,25 +162,44 @@ export default async function CommunityPage({
       <TerrainBand
         tone="dark"
         topo
-        eyebrow="Communauté"
+        eyebrow={moderating ? 'Communauté · modération' : 'Communauté'}
         title={communityName(selected)}
         body={
-          <>
+          moderating ? (
             <p className="cm-band-text">
-              Les participants de l’édition s’y entraident, toutes courses confondues&nbsp;: des
-              conseils de terrain, pas des informations officielles.
+              Vous lisez les échanges des participants pour les modérer&nbsp;: masquer ou rétablir
+              un message se fait dans sa discussion. Vous n’y écrivez pas.
             </p>
-            {communities.length > 1 ? (
-              <CommunityPicker communities={communities} selected={selected} />
-            ) : null}
-          </>
+          ) : (
+            <>
+              <p className="cm-band-text">
+                Les participants de l’édition s’y entraident, toutes courses confondues&nbsp;: des
+                conseils de terrain, pas des informations officielles.
+              </p>
+              {communities.length > 1 ? (
+                <CommunityPicker communities={communities} selected={selected} />
+              ) : null}
+            </>
+          )
         }
         footer={communityFigures(view.threads)}
         primaryAction={
-          <Link href={newHref} className="pk-btn pk-button-primary cm-cta">
-            <Icon name="Plus" size={18} />
-            Créer un sujet
-          </Link>
+          moderating ? (
+            selected.organizationId === null ? undefined : (
+              <Link
+                href={`/org/${selected.organizationId}/communaute`}
+                className="pk-btn pk-button-primary cm-cta"
+              >
+                <Icon name="Flag" size={18} />
+                Signalements à traiter
+              </Link>
+            )
+          ) : (
+            <Link href={newHref} className="pk-btn pk-button-primary cm-cta">
+              <Icon name="Plus" size={18} />
+              Créer un sujet
+            </Link>
+          )
         }
       />
 
@@ -214,17 +266,21 @@ export default async function CommunityPage({
                     : 'Pas encore de discussion ici.'}
               </p>
               <p className="cm-empty-text">
-                {category !== undefined
-                  ? 'Tu peux être le premier à poser une question sur cette catégorie.'
-                  : place !== undefined
-                    ? 'Tu peux être le premier à poser une question sur ce point.'
-                    : 'Tu peux être le premier à poser une question aux participants de l’édition.'}
+                {moderating
+                  ? 'Les participants n’ont encore rien publié ici.'
+                  : category !== undefined
+                    ? 'Tu peux être le premier à poser une question sur cette catégorie.'
+                    : place !== undefined
+                      ? 'Tu peux être le premier à poser une question sur ce point.'
+                      : 'Tu peux être le premier à poser une question aux participants de l’édition.'}
               </p>
               {/* Le Lichen est dans la bande : ici, une action secondaire (AGENTS §43). */}
-              <Link href={newHref} className="pk-btn pk-button-secondary cm-cta">
-                <Icon name="Plus" size={18} />
-                Poser une question
-              </Link>
+              {moderating ? null : (
+                <Link href={newHref} className="pk-btn pk-button-secondary cm-cta">
+                  <Icon name="Plus" size={18} />
+                  Poser une question
+                </Link>
+              )}
             </div>
           ) : (
             <ul className="cm-threads">

@@ -84,7 +84,7 @@ export function courseHref(
   organizationId: string,
   screen: string,
   selection: CourseSelection,
-  section: 'course' | 'participants' = 'course',
+  section: 'course' | 'participants' | 'communaute' = 'course',
 ): string {
   const query = new URLSearchParams();
   if (selection.event !== undefined) query.set('evenement', selection.event);
@@ -96,7 +96,7 @@ export function courseHref(
   const path =
     section === 'course'
       ? `/org/${organizationId}/course/${screen}`
-      : `/org/${organizationId}/participants`;
+      : `/org/${organizationId}/${section}`;
   return `${path}${search === '' ? '' : `?${search}`}`;
 }
 

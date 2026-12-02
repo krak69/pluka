@@ -1,7 +1,9 @@
 import {
   DomainError,
+  getCommunity,
   getCommunityThread,
   listMyCommunities,
+  type CommunitySummary,
   type CommunityThreadView,
 } from '@pluka/domain';
 import { TrustBadge } from '@pluka/ui';
@@ -13,6 +15,7 @@ import {
   setCommunityUsefulAction,
 } from '@/app/(shell)/communaute/actions';
 import { Byline, TrustNote } from '@/app/(shell)/communaute/community-ui';
+import { ModerationButton } from '@/app/(shell)/communaute/moderation-forms';
 import { ReplyForm, ReportForm } from '@/app/(shell)/communaute/thread-forms';
 import { CommunityText } from '@/components/community-text';
 import { Icon } from '@/components/icon';
@@ -34,8 +37,29 @@ import { requireSession } from '@/lib/session';
  * réponse possible ; un sujet supprimé, ou d'une communauté où le coureur n'a
  * pas sa place, n'existe pas pour lui : la page répond 404 dans les deux cas,
  * sans dire lequel (03_PRIVACY_RLS §120).
+ *
+ * La modération de l'édition (owner, admin de l'organisation, admin PLUKA)
+ * voit en plus les contenus masqués, le nombre de signalements ouverts, et
+ * masque ou rétablit sur place (0116). Sans courir l'édition, elle lit sans
+ * écrire : ni réponse, ni « utile », ni signalement.
  */
 export const metadata = { title: 'Discussion · Communauté' };
+
+/** La communauté du sujet : l'une des siennes, sinon celle qu'il modère. */
+async function communityOf(
+  context: ReturnType<typeof communityContext>,
+  thread: CommunityThreadView,
+  communities: readonly CommunitySummary[],
+): Promise<CommunitySummary | undefined> {
+  const mine = communities.find((candidate) => candidate.editionId === thread.editionId);
+  if (mine !== undefined || !thread.canModerate) return mine;
+  try {
+    return (await getCommunity(context, { editionId: thread.editionId })).community;
+  } catch {
+    // L'en-tête n'est qu'un confort : le sujet s'affiche sans lui.
+    return undefined;
+  }
+}
 
 async function readThread(
   context: ReturnType<typeof communityContext>,
@@ -68,7 +92,9 @@ export default async function CommunityThreadPage({
     readThread(context, threadId),
     listMyCommunities(context),
   ]);
-  const community = communities.find((candidate) => candidate.editionId === thread.editionId);
+  const community = await communityOf(context, thread, communities);
+  // En modération sans y courir : lire, pas écrire (ni « utile » ni signalement).
+  const reading = community?.access === 'moderation';
   const timeZone = community?.timezone ?? 'UTC';
   const now = new Date();
   const published = thread.status === 'published';
@@ -94,8 +120,9 @@ export default async function CommunityThreadPage({
           <article className="cm-card cm-message cm-opening" aria-labelledby="cm-thread-title">
             {published ? null : (
               <p className="cm-moderated" role="note">
-                Masqué par la modération&nbsp;: toi seul le vois encore, et il ne reçoit plus de
-                réponses.
+                {thread.isMine
+                  ? 'Masqué par la modération\u00a0: toi seul le vois encore, et il ne reçoit plus de réponses.'
+                  : 'Masqué par la modération\u00a0: les participants ne le voient plus, et il ne reçoit plus de réponses.'}
               </p>
             )}
             <div className="cm-thread-tags">
@@ -124,7 +151,7 @@ export default async function CommunityThreadPage({
             />
             {thread.body === '' ? null : <CommunityText text={thread.body} />}
             <div className="cm-message-foot cm-gestures">
-              {thread.isMine || !published ? (
+              {thread.isMine || !published || reading ? (
                 <UsefulCount count={thread.usefulCount} />
               ) : (
                 <UsefulButton
@@ -133,7 +160,14 @@ export default async function CommunityThreadPage({
                   count={thread.usefulCount}
                 />
               )}
-              {thread.isMine || !published ? null : <ReportForm threadId={thread.id} />}
+              {thread.isMine || !published || reading ? null : <ReportForm threadId={thread.id} />}
+              {thread.canModerate ? (
+                <ModerationTools
+                  threadId={thread.id}
+                  published={published}
+                  openReports={thread.openReportCount}
+                />
+              ) : null}
               {thread.isMine ? (
                 <DeleteForm threadId={thread.id} editionId={thread.editionId} what="sujet" />
               ) : null}
@@ -148,16 +182,18 @@ export default async function CommunityThreadPage({
 
             {posts.length === 0 ? (
               <p className="cm-answers-empty">
-                {published
-                  ? 'Pas encore de réponse. Tu connais ce point, ou tu as déjà couru ici\u00a0? Ta réponse aidera les autres.'
-                  : 'Aucune réponse.'}
+                {!published
+                  ? 'Aucune réponse.'
+                  : reading
+                    ? 'Pas encore de réponse.'
+                    : 'Pas encore de réponse. Tu connais ce point, ou tu as déjà couru ici\u00a0? Ta réponse aidera les autres.'}
               </p>
             ) : (
               <ol className="cm-posts">
                 {posts.map((post) => {
                   const postPublished = post.status === 'published';
                   return (
-                    <li key={post.id} className="cm-card cm-message">
+                    <li key={post.id} id={`reponse-${post.id}`} className="cm-card cm-message">
                       <Byline
                         label={post.authorLabel}
                         avatar={post.authorAvatar}
@@ -170,7 +206,7 @@ export default async function CommunityThreadPage({
                       </Byline>
                       <CommunityText text={post.body} />
                       <div className="cm-message-foot cm-gestures">
-                        {post.isMine || !postPublished || !published ? (
+                        {post.isMine || !postPublished || !published || reading ? (
                           <UsefulCount count={post.usefulCount} />
                         ) : (
                           <UsefulButton
@@ -180,9 +216,17 @@ export default async function CommunityThreadPage({
                             count={post.usefulCount}
                           />
                         )}
-                        {post.isMine || !postPublished || !published ? null : (
+                        {post.isMine || !postPublished || !published || reading ? null : (
                           <ReportForm threadId={thread.id} postId={post.id} />
                         )}
+                        {thread.canModerate ? (
+                          <ModerationTools
+                            threadId={thread.id}
+                            postId={post.id}
+                            published={postPublished}
+                            openReports={post.openReportCount}
+                          />
+                        ) : null}
                         {post.isMine ? (
                           <DeleteForm
                             threadId={thread.id}
@@ -250,6 +294,14 @@ export default async function CommunityThreadPage({
                   Voir ce point dans mon Plan
                 </Link>
               )}
+              {!thread.canModerate ||
+              community === undefined ||
+              community.organizationId === null ? null : (
+                <Link href={`/org/${community.organizationId}/communaute`}>
+                  <Icon name="Flag" size={15} />
+                  Signalements à traiter
+                </Link>
+              )}
             </div>
           </section>
           <TrustNote
@@ -258,6 +310,39 @@ export default async function CommunityThreadPage({
         </aside>
       </div>
     </div>
+  );
+}
+
+/**
+ * La modération sur place (0116) : les signalements ouverts du message, puis
+ * masquer ou rétablir. Garder en ligne se décide depuis l'espace organisateur,
+ * où les signalements se lisent avec leurs motifs.
+ */
+function ModerationTools({
+  threadId,
+  postId,
+  published,
+  openReports,
+}: {
+  readonly threadId: string;
+  readonly postId?: string;
+  readonly published: boolean;
+  readonly openReports: number;
+}) {
+  return (
+    <span className="md-inline">
+      {openReports === 0 ? null : (
+        <span className="cm-flag md-inline-flag">
+          {openReports > 1 ? `${String(openReports)} signalements` : '1 signalement'}
+        </span>
+      )}
+      <ModerationButton
+        gesture={published ? 'hide' : 'restore'}
+        threadId={threadId}
+        postId={postId}
+        variant="quiet"
+      />
+    </span>
   );
 }
 

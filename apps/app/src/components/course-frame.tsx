@@ -35,6 +35,7 @@ export function CourseFrame({
   footer,
   eyebrow = 'Ma course',
   section = 'course',
+  action,
   children,
 }: {
   readonly organizationId: string;
@@ -43,8 +44,10 @@ export function CourseFrame({
   readonly body: string;
   readonly footer: ReactNode;
   readonly eyebrow?: string;
-  /** Participants partage ce cadre, sans les sous-écrans de Ma course. */
-  readonly section?: 'course' | 'participants';
+  /** Participants et Communauté partagent ce cadre, sans les sous-écrans de Ma course. */
+  readonly section?: 'course' | 'participants' | 'communaute';
+  /** Le CTA Lichen de la bande, quand l'écran en a un (AGENTS §43). */
+  readonly action?: ReactNode;
   readonly children: ReactNode;
 }) {
   const { event, edition, events, editions } = course;
@@ -81,10 +84,11 @@ export function CourseFrame({
         title={event?.name ?? 'Ma course'}
         body={body}
         footer={footer}
+        primaryAction={action}
       />
 
       <div className="or-toolbar">
-        {section === 'participants' ? null : (
+        {section !== 'course' ? null : (
           <NavTabs
             label="Ma course"
             className="or-subnav"
