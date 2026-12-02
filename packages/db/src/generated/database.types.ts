@@ -7565,6 +7565,13 @@ export type Database = {
         Args: { p_assignment_id: string; p_labels: string[] }
         Returns: undefined
       }
+      set_community_thread_category: {
+        Args: {
+          p_category: Database["public"]["Enums"]["community_category"]
+          p_thread_id: string
+        }
+        Returns: undefined
+      }
       set_community_useful: {
         Args: { p_post_id: string; p_thread_id: string; p_useful: boolean }
         Returns: number

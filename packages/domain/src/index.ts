@@ -1035,6 +1035,8 @@ export {
   reportCommunityContent,
   reportCommunityContentCommandSchema,
   restoreCommunityContent,
+  setCommunityThreadCategory,
+  setCommunityThreadCategoryCommandSchema,
   setCommunityUseful,
   setCommunityUsefulCommandSchema,
   type CommunityCategory,

@@ -26,6 +26,7 @@ import {
   replyToCommunityThread,
   reportCommunityContent,
   restoreCommunityContent,
+  setCommunityThreadCategory,
   setCommunityUseful,
   type CommunityContext,
 } from '../src/index.js';
@@ -120,6 +121,8 @@ const community: CommunityRepository = {
   hideContent: (target, reason, note) => recorded('hideContent', [target, reason, note], 2),
   restoreContent: (target) => recorded('restoreContent', [target], undefined),
   keepContent: (target) => recorded('keepContent', [target], 1),
+  setThreadCategory: (threadId, category) =>
+    recorded('setThreadCategory', [threadId, category], undefined),
 };
 
 function context(): CommunityContext {
@@ -723,5 +726,38 @@ describe('modérer (0116)', () => {
     await expect(
       hideCommunityContent(context(), { target: { threadId: THREAD } }),
     ).rejects.toMatchObject({ code: 'forbidden' });
+  });
+});
+
+describe('corriger la catégorie (0118)', () => {
+  it('la modération range le sujet dans une autre catégorie', async () => {
+    await setCommunityThreadCategory(context(), { threadId: THREAD, category: 'logistics' });
+
+    expect(calls).toEqual([{ method: 'setThreadCategory', args: [THREAD, 'logistics'] }]);
+  });
+
+  it('une catégorie inconnue ou un sujet mal désigné : refusés avant la base', async () => {
+    await expect(
+      setCommunityThreadCategory(context(), { threadId: THREAD, category: 'gossip' }),
+    ).rejects.toMatchObject({
+      code: 'validation',
+      details: { category: 'Choisis une catégorie.' },
+    });
+    await expect(
+      setCommunityThreadCategory(context(), { threadId: 'pas-un-id', category: 'race' }),
+    ).rejects.toMatchObject({ code: 'validation' });
+    expect(calls).toEqual([]);
+  });
+
+  it('qui ne modère pas : refusé ; un sujet supprimé par son auteur : un état', async () => {
+    failure = dbFailure('permission_denied', '42501', 'modération refusée');
+    await expect(
+      setCommunityThreadCategory(context(), { threadId: THREAD, category: 'race' }),
+    ).rejects.toMatchObject({ code: 'forbidden' });
+
+    failure = dbFailure('invalid_state', '55000', 'THREAD_DELETED');
+    await expect(
+      setCommunityThreadCategory(context(), { threadId: THREAD, category: 'race' }),
+    ).rejects.toMatchObject({ code: 'invalid_state' });
   });
 });

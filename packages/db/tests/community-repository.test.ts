@@ -136,6 +136,18 @@ describe('modération (0116)', () => {
     ]);
   });
 
+  it('corriger la catégorie d’un sujet ne rend rien (0118)', async () => {
+    const { client, calls } = fakeClient({ data: null, error: null });
+
+    await expect(
+      communityRepository({ client }).setThreadCategory('t-1', 'logistics'),
+    ).resolves.toBeUndefined();
+    expect(calls[0]).toEqual({
+      name: 'set_community_thread_category',
+      args: { p_thread_id: 't-1', p_category: 'logistics' },
+    });
+  });
+
   it('masquer envoie le motif et la précision quand il y en a (0117)', async () => {
     const { client, calls } = fakeClient({ data: 1, error: null });
 

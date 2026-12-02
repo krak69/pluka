@@ -5,6 +5,7 @@ import {
   hideCommunityContent,
   keepCommunityContent,
   restoreCommunityContent,
+  setCommunityThreadCategory,
 } from '@pluka/domain';
 import { revalidatePath } from 'next/cache';
 
@@ -100,6 +101,45 @@ export async function moderateCommunityContentAction(
   }
 
   // La discussion, la liste des participants et l'onglet de l'organisation changent ensemble.
+  revalidatePath('/communaute', 'layout');
+  revalidatePath('/org', 'layout');
+  return { done: true };
+}
+
+/** Corriger la catégorie d'un sujet mal classé (0118) : la modération seulement. */
+export async function setThreadCategoryAction(
+  _previous: ModerationState,
+  form: FormData,
+): Promise<ModerationState> {
+  if (!communityEnabled()) return { error: 'La Communauté n’est pas ouverte pour l’instant.' };
+
+  const session = await requireSession('/communaute');
+  try {
+    await setCommunityThreadCategory(communityContext(session), {
+      threadId: text(form, 'threadId'),
+      category: text(form, 'category'),
+    });
+  } catch (error) {
+    if (error instanceof DomainError) {
+      switch (error.code) {
+        case 'forbidden':
+          return {
+            error: 'Seuls l’owner et l’admin de l’organisation modèrent cette Communauté.',
+          };
+        case 'invalid_state':
+          return { error: 'Ce sujet a été supprimé par son auteur.' };
+        case 'validation':
+          return { error: 'Choisis une catégorie.', fieldErrors: error.details };
+        default:
+          break;
+      }
+    }
+    console.error('communauté : catégorie non modifiée', {
+      code: error instanceof DomainError ? error.code : 'inconnu',
+    });
+    return { error: 'La catégorie n’a pas pu être modifiée. Réessaie.' };
+  }
+
   revalidatePath('/communaute', 'layout');
   revalidatePath('/org', 'layout');
   return { done: true };

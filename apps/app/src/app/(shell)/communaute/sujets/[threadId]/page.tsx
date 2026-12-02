@@ -15,7 +15,11 @@ import {
   setCommunityUsefulAction,
 } from '@/app/(shell)/communaute/actions';
 import { Byline, HiddenNotice, TrustNote } from '@/app/(shell)/communaute/community-ui';
-import { HideForm, ModerationButton } from '@/app/(shell)/communaute/moderation-forms';
+import {
+  CategoryForm,
+  HideForm,
+  ModerationButton,
+} from '@/app/(shell)/communaute/moderation-forms';
 import { ReplyForm, ReportForm } from '@/app/(shell)/communaute/thread-forms';
 import { CommunityText } from '@/components/community-text';
 import { Icon } from '@/components/icon';
@@ -130,6 +134,10 @@ export default async function CommunityThreadPage({
               <span className="pk-label cm-tag cm-tag-category">
                 {COMMUNITY_CATEGORY_LABELS[thread.category]}
               </span>
+              {/* Un sujet mal classé : la modération corrige sa catégorie (0118). */}
+              {thread.canModerate ? (
+                <CategoryForm threadId={thread.id} current={thread.category} />
+              ) : null}
               {pointHref === null || thread.waypointName === null ? null : (
                 <Link href={pointHref} className="pk-label cm-tag cm-tag-point">
                   <Icon name="MapPin" size={12} />

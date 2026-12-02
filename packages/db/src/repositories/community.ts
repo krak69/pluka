@@ -104,6 +104,8 @@ export interface CommunityRepository {
   restoreContent(target: CommunityTarget): Promise<void>;
   /** Garde un contenu en ligne ; rend le nombre de signalements classés sans suite. */
   keepContent(target: CommunityTarget): Promise<number>;
+  /** La modération corrige la catégorie d'un sujet (0118). */
+  setThreadCategory(threadId: string, category: CommunityCategory): Promise<void>;
 }
 
 // Les arguments nuls sont acceptés par la fonction SQL ; les types générés
@@ -230,6 +232,16 @@ export const communityRepository = defineRepository<CommunityRepository>(
       unwrapMaybe(
         await context.client.rpc('restore_community_content', moderationArgs(target)),
         'restore_community_content',
+      );
+    },
+
+    async setThreadCategory(threadId, category) {
+      unwrapMaybe(
+        await context.client.rpc('set_community_thread_category', {
+          p_thread_id: threadId,
+          p_category: category,
+        }),
+        'set_community_thread_category',
       );
     },
 

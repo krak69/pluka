@@ -1,9 +1,13 @@
-import type { CommunityModerationQueue } from '@pluka/domain';
+import { COMMUNITY_CATEGORIES, type CommunityModerationQueue } from '@pluka/domain';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
 import { HiddenNotice } from '@/app/(shell)/communaute/community-ui';
-import { HideForm, ModerationButton } from '@/app/(shell)/communaute/moderation-forms';
+import {
+  CategoryForm,
+  HideForm,
+  ModerationButton,
+} from '@/app/(shell)/communaute/moderation-forms';
 import { ModerationQueue } from '@/app/org/[organizationId]/communaute/moderation-queue';
 import {
   COMMUNITY_HIDDEN_VIEW,
@@ -215,6 +219,28 @@ describe('vue « Masqués » de la Communauté', () => {
       `/communaute?edition=${EDITION}&vue=masques`,
     );
     expect(communityListHref(EDITION, { category: 'race' })).not.toContain('vue=');
+  });
+});
+
+describe('catégorie d’un sujet (0118)', () => {
+  const markup = renderToStaticMarkup(<CategoryForm threadId={THREAD} current="other" />);
+
+  it('poste le sujet et sa nouvelle catégorie, rien d’autre', () => {
+    const names = [...markup.matchAll(/<(?:input|select)[^>]*name="([^"]+)"/g)].map(
+      (match) => match[1],
+    );
+    expect(names).toEqual(['threadId', 'category']);
+  });
+
+  it('toutes les catégories, la catégorie actuelle choisie', () => {
+    const options = [...markup.matchAll(/<option[^>]*value="([a-z_]+)"/g)].map((match) => match[1]);
+    expect(options).toEqual([...COMMUNITY_CATEGORIES]);
+    expect(markup).toMatch(/<option[^>]*value="other"[^>]*selected=""/u);
+  });
+
+  it('un geste nommé pour un lecteur d’écran', () => {
+    expect(markup).toContain('Changer');
+    expect(markup).toContain('la catégorie');
   });
 });
 

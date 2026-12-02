@@ -10319,6 +10319,43 @@ a.st-tab {
   color: var(--pk-text-secondary);
 }
 
+/* Changer la catégorie (0118) : un geste discret à côté d'elle ; ouvert, le menu passe dessous. */
+.md-category[open] {
+  flex-basis: 100%;
+}
+
+.md-category-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 32px;
+  padding: 0 var(--space-2);
+  border: 1px dashed var(--pk-hairline);
+  border-radius: var(--radius-sm);
+  color: var(--pk-text-secondary);
+  font-size: 12.5px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.md-category-toggle::-webkit-details-marker {
+  display: none;
+}
+
+.md-category-toggle:hover {
+  border-color: var(--pk-forest);
+  color: var(--pk-text);
+}
+
+.md-category-toggle:focus-visible {
+  outline: 2px solid var(--pk-focus-light);
+  outline-offset: 2px;
+}
+
+.md-category-form {
+  max-width: 22rem;
+}
+
 /* `/communaute/sujets/…#reponse-…` : la réponse visée, sous l'en-tête, cerclée. */
 .cm-posts > li {
   scroll-margin-top: calc(var(--space-20) + var(--space-6));

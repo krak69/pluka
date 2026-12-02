@@ -1,15 +1,25 @@
 'use client';
 
-import { COMMUNITY_MODERATION_NOTE_MAX, COMMUNITY_REPORT_REASONS } from '@pluka/domain';
+import {
+  COMMUNITY_CATEGORIES,
+  COMMUNITY_MODERATION_NOTE_MAX,
+  COMMUNITY_REPORT_REASONS,
+  type CommunityCategory,
+} from '@pluka/domain';
 import { useActionState } from 'react';
 
 import {
   moderateCommunityContentAction,
+  setThreadCategoryAction,
   type ModerationGesture,
   type ModerationState,
 } from '@/app/(shell)/communaute/moderation-actions';
 import { Icon, type IconName } from '@/components/icon';
-import { COMMUNITY_REPORT_REASON_LABELS, type CommunityReportReason } from '@/lib/community-format';
+import {
+  COMMUNITY_CATEGORY_LABELS,
+  COMMUNITY_REPORT_REASON_LABELS,
+  type CommunityReportReason,
+} from '@/lib/community-format';
 
 const INITIAL: ModerationState = {};
 
@@ -145,6 +155,58 @@ export function HideForm({
         )}
         <button type="submit" className="pk-btn pk-button-secondary" disabled={pending}>
           {pending ? 'Masquage…' : 'Masquer ce contenu'}
+        </button>
+      </form>
+    </details>
+  );
+}
+
+/**
+ * Corriger la catégorie d'un sujet (0118) : à côté de sa catégorie, pour la
+ * modération seulement. Replié tant qu'on ne l'ouvre pas.
+ */
+export function CategoryForm({
+  threadId,
+  current,
+}: {
+  readonly threadId: string;
+  readonly current: CommunityCategory;
+}) {
+  const [state, act, pending] = useActionState(setThreadCategoryAction, INITIAL);
+
+  return (
+    <details className="md-category">
+      <summary className="md-category-toggle">
+        <Icon name="PencilSimple" size={13} />
+        Changer
+        <span className="pk-visually-hidden"> la catégorie</span>
+      </summary>
+      <form action={act} className="cm-disclosure-body md-category-form">
+        <input type="hidden" name="threadId" value={threadId} />
+        <label htmlFor={`md-category-${threadId}`} className="pk-label">
+          Catégorie du sujet
+        </label>
+        {/* La clé recrée le menu : il ne relit pas `defaultValue` après une mise à jour. */}
+        <select
+          key={current}
+          id={`md-category-${threadId}`}
+          name="category"
+          className="pk-input"
+          defaultValue={current}
+        >
+          {COMMUNITY_CATEGORIES.map((category) => (
+            <option key={category} value={category}>
+              {COMMUNITY_CATEGORY_LABELS[category]}
+            </option>
+          ))}
+        </select>
+        {state.error === undefined ? null : (
+          <p className="pk-field-error" role="alert">
+            {state.error}
+          </p>
+        )}
+        <button type="submit" className="pk-btn pk-button-secondary" disabled={pending}>
+          {pending ? 'Enregistrement…' : 'Enregistrer'}
         </button>
       </form>
     </details>

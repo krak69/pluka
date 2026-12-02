@@ -316,6 +316,14 @@ export const deleteCommunityContentCommandSchema = z.object({ target: targetSche
 /** Rétablir, garder en ligne : un sujet ou une réponse (0116). */
 export const moderateCommunityContentCommandSchema = z.object({ target: targetSchema }).strict();
 
+/** Corriger la catégorie d'un sujet (0118) : la modération seulement. */
+export const setCommunityThreadCategoryCommandSchema = z
+  .object({
+    threadId: z.uuid(),
+    category: z.enum(COMMUNITY_CATEGORIES, { error: 'Choisis une catégorie.' }),
+  })
+  .strict();
+
 /**
  * Masquer : la cible, le motif montré à son auteur et une précision
  * facultative (0117, DSA art. 17). La base exige le motif pour un contenu en
@@ -379,6 +387,10 @@ function translate(error: unknown, useCase: string): unknown {
         case 'NOTE_TOO_LONG':
           return validationError(useCase, 'précision trop longue', {
             note: `${COMMUNITY_MODERATION_NOTE_MAX} caractères au plus.`,
+          });
+        case 'INVALID_CATEGORY':
+          return validationError(useCase, 'catégorie manquante', {
+            category: 'Choisis une catégorie.',
           });
         case 'THREAD_CLOSED':
           return invalidStateError(useCase, 'ce sujet ne reçoit plus de réponses');
@@ -784,4 +796,21 @@ export async function keepCommunityContent(
     context.repositories.community.keepContent(asTarget(command.target)),
   );
   return { dismissedReports };
+}
+
+/**
+ * Corriger la catégorie d'un sujet mal classé (0118, décision du 2026-12-02).
+ * La base vérifie que l'acteur modère l'édition et journalise le changement ;
+ * un sujet supprimé par son auteur est un état, pas une panne.
+ */
+export async function setCommunityThreadCategory(
+  context: CommunityContext,
+  input: unknown,
+): Promise<void> {
+  const useCase = 'setCommunityThreadCategory';
+  const command = parseCommand(setCommunityThreadCategoryCommandSchema, input, useCase);
+
+  await attempt(useCase, () =>
+    context.repositories.community.setThreadCategory(command.threadId, command.category),
+  );
 }

@@ -167,7 +167,8 @@ export default function TermsPage() {
           L’owner et l’admin de l’organisation de la course modèrent la Communauté de leur édition,
           comme l’équipe PLUKA. Ils peuvent, signalé ou non, masquer un sujet ou une réponse qui ne
           respecte pas ces règles, le rétablir, ou le garder en ligne et classer ses signalements.
-          Ces décisions sont prises par des personnes, jamais par un algorithme, et chacune est
+          Ils peuvent aussi ranger un sujet dans une autre catégorie quand il a été mal classé. Ces
+          décisions sont prises par des personnes, jamais par un algorithme, et chacune est
           enregistrée.
         </p>
         <p>
