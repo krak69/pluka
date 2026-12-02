@@ -1309,7 +1309,9 @@ jamais du HTML.
 Décision du 2026-11-27, avatar : chaque auteur est représenté par sa photo de profil, déposée
 dans Mon profil, ou à défaut par une illustration (Homme, Femme, Neutre) qu'il choisit ; sans
 choix, celle de son sexe s'il l'a renseigné, sinon Neutre. La photo ne se voit que là où il a
-écrit (03_PRIVACY_RLS §54.1).
+écrit (03_PRIVACY_RLS §54.1). Décision du 2026-12-02 : avant l'envoi, le coureur cadre sa photo
+en posant un point focal sur l'image (comme le point focal de Drupal) et en réglant le zoom ;
+l'aperçu montre l'avatar tel qu'il sortira.
 
 Décision du 2026-11-27, modération : l'owner et l'admin de l'organisation modèrent depuis un
 onglet « Communauté » de l'espace organisateur (contenus signalés, contenus masqués) et

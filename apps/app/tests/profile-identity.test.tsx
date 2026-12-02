@@ -1,8 +1,13 @@
-import { AVATAR_ILLUSTRATIONS, updateAccountIdentityCommandSchema } from '@pluka/domain';
+import {
+  AVATAR_ILLUSTRATIONS,
+  AVATAR_ZOOM_MAX,
+  updateAccountIdentityCommandSchema,
+} from '@pluka/domain';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
 import { IdentityForm, PhotoForm } from '@/app/(shell)/profil/identity-forms';
+import { PhotoFramer } from '@/app/(shell)/profil/photo-framer';
 import { Avatar, ILLUSTRATION_LABELS } from '@/components/avatar';
 
 /**
@@ -83,6 +88,35 @@ describe('formulaire d’identité', () => {
     ]);
     expect(radios[0]).toContain('checked=""');
     expect(markup).toContain('<option value="female" selected="">Femme</option>');
+  });
+});
+
+describe('cadreur', () => {
+  const markup = renderToStaticMarkup(
+    <PhotoFramer
+      file={new File([new Uint8Array(4)], 'portrait.jpg', { type: 'image/jpeg' })}
+      pending={false}
+      error={null}
+      onCancel={() => undefined}
+      onSave={() => undefined}
+    />,
+  );
+
+  it('un zoom borné comme le domaine, une consigne, et de quoi annuler', () => {
+    expect(markup).toContain('Cadre ta photo');
+    expect(markup).toMatch(
+      new RegExp(`<input[^>]*type="range"[^>]*min="1"[^>]*max="${String(AVATAR_ZOOM_MAX)}"`, 'u'),
+    );
+    expect(markup).toContain('déplace le point avec les flèches');
+    expect(markup).toContain('Annuler');
+  });
+
+  it('rien ne part tant que l’image n’est pas chargée', () => {
+    expect(markup).toMatch(/<button[^>]*disabled=""[^>]*>Enregistrer la photo<\/button>/u);
+  });
+
+  it('aucun champ de formulaire : le cadrage part avec la photo, au clic', () => {
+    expect(fieldNames(markup)).toEqual([]);
   });
 });
 

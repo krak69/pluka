@@ -43,6 +43,17 @@ function failure(error: unknown, action: string, fallback: string): IdentityForm
   return { error: fallback };
 }
 
+/**
+ * Le cadrage du cadreur : point focal et zoom. Absent quand le navigateur n'a
+ * pas de JavaScript ; le domaine valide les bornes, un champ illisible compris.
+ */
+function cropOf(form: FormData): unknown {
+  const fields = ['cropX', 'cropY', 'cropZoom'].map((name) => text(form, name));
+  if (fields.every((value) => value === '')) return null;
+  const [x, y, zoom] = fields.map((value) => (value === '' ? Number.NaN : Number(value)));
+  return { x, y, zoom };
+}
+
 function refresh(): void {
   revalidatePath(PATH);
   revalidatePath('/communaute', 'layout');
@@ -87,7 +98,7 @@ export async function uploadAvatarAction(
   const bytes = file instanceof File ? new Uint8Array(await file.arrayBuffer()) : new Uint8Array();
 
   try {
-    await uploadMyAvatar(identityContext(session), { bytes });
+    await uploadMyAvatar(identityContext(session), { bytes, crop: cropOf(form) });
   } catch (error) {
     const state = failure(error, 'photo', 'La photo n’a pas pu être enregistrée. Réessaie.');
     return {

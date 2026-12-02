@@ -1216,10 +1216,9 @@ select.pk-input {
 /* 1240 px : le menu latéral retire 15 rem à la ligne. */
 @media (min-width: 1240px) {
   .wp-row {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1.3fr) 6rem minmax(
-        0,
-        1.2fr
-      ) 6.5rem 6.5rem 6.5rem auto;
+    grid-template-columns:
+      minmax(0, 2fr) minmax(0, 1.3fr) 6rem minmax(0, 1.2fr)
+      6.5rem 6.5rem 6.5rem auto;
   }
 }
 
@@ -2943,21 +2942,32 @@ a.st-tab {
   color: color-mix(in srgb, var(--pk-text-on-dark) 70%, transparent);
 }
 
+/* Le compte : un pictogramme par lien, aligné sur ceux de la navigation au-dessus. */
 .ap-sidebar-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--space-4);
+  display: grid;
   padding: 0 var(--space-3);
 }
 
 .ap-sidebar .ap-sidebar-link {
+  gap: var(--space-3);
   min-height: 40px;
   padding: 0;
   color: color-mix(in srgb, var(--pk-text-on-dark) 70%, transparent);
 }
 
-.ap-sidebar .ap-sidebar-link:hover {
+.ap-sidebar .ap-sidebar-link svg {
+  flex: none;
+  color: color-mix(in srgb, var(--pk-text-on-dark) 55%, transparent);
+}
+
+.ap-sidebar .ap-sidebar-link:hover,
+.ap-sidebar .ap-sidebar-link[aria-current='page'] {
   color: var(--pk-text-on-dark);
+}
+
+.ap-sidebar .ap-sidebar-link:hover svg,
+.ap-sidebar .ap-sidebar-link[aria-current='page'] svg {
+  color: var(--pk-lichen);
 }
 
 .ap-sidebar :focus-visible {
@@ -10432,6 +10442,160 @@ a.cm-tag-point:hover {
   margin: 0;
   font-size: 13.5px;
   color: var(--pk-success);
+}
+
+/*
+ * Le cadreur — point focal et zoom, façon Drupal. L'image entière ; hors du
+ * rond gardé, elle s'assombrit ; le point se pose au clic, au doigt ou aux
+ * flèches. L'aperçu montre l'avatar aux deux tailles où il vivra.
+ */
+.pf-photo-framing {
+  display: block;
+}
+
+.pf-framer {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.pf-framer-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.pf-framer-title:focus-visible {
+  outline: 2px solid var(--pk-focus-light);
+  outline-offset: 2px;
+}
+
+.pf-framer-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-5);
+}
+
+.pf-framer-stage {
+  position: relative;
+  max-width: 100%;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--pk-ink);
+  line-height: 0;
+  cursor: crosshair;
+  /* Glisser le point ne fait pas défiler la page sur mobile. */
+  touch-action: none;
+  user-select: none;
+}
+
+.pf-framer-stage img {
+  display: block;
+  max-width: 100%;
+  max-height: 22rem;
+  width: auto;
+  height: auto;
+  pointer-events: none;
+}
+
+/* Le rond gardé : tout ce qui est autour s'assombrit (un voile, pas une ombre). */
+.pf-framer-ring {
+  position: absolute;
+  border-radius: 50%;
+  outline: 2px solid var(--pk-lichen);
+  box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--pk-ink) 58%, transparent);
+  pointer-events: none;
+}
+
+/* Une cible de 44 px, un repère de 22 px au centre. */
+.pf-framer-point {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  transform: translate(-50%, -50%);
+  cursor: grab;
+}
+
+.pf-framer-point::before,
+.pf-framer-point::after {
+  content: '';
+  position: absolute;
+  inset: 50% auto auto 50%;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.pf-framer-point::before {
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--pk-surface);
+  background: color-mix(in srgb, var(--pk-ink) 35%, transparent);
+}
+
+.pf-framer-point::after {
+  width: 6px;
+  height: 6px;
+  background: var(--pk-lichen);
+}
+
+.pf-framer-point:focus-visible {
+  outline: 2px solid var(--pk-focus-dark);
+  outline-offset: -4px;
+  border-radius: 50%;
+}
+
+.pf-framer-side {
+  display: grid;
+  flex: 1;
+  gap: var(--space-4);
+  min-width: 12rem;
+}
+
+.pf-framer-previews {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-4);
+  min-height: 96px;
+}
+
+.pf-framer-preview {
+  display: block;
+  flex: none;
+  border-radius: 50%;
+  background-color: var(--pk-forest);
+  background-repeat: no-repeat;
+}
+
+.pf-framer-preview-large {
+  width: 96px;
+  height: 96px;
+}
+
+.pf-framer-preview-small {
+  width: 30px;
+  height: 30px;
+}
+
+.pf-framer-zoom {
+  display: grid;
+  gap: var(--space-1);
+  max-width: 18rem;
+}
+
+.pf-framer-zoom input {
+  width: 100%;
+  min-height: 44px;
+  accent-color: var(--pk-forest);
+}
+
+.pf-framer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
 }
 
 /* L'identité : noms, sexe facultatif, illustration. */

@@ -1266,6 +1266,8 @@ son sexe s'il l'a renseigné, facultativement ; sinon Neutre.
   les DTO de la Communauté, qui ne portent jamais l'identifiant d'un autre compte.
 - L'application réencode la photo avant de la déposer (WebP carré, métadonnées retirées, dont la
   position GPS) ; le bucket n'accepte que du WebP d'un mégaoctet au plus.
+- Le carré gardé est celui que le coureur choisit avant l'envoi : un point focal et un zoom
+  (2026-12-02). L'original n'est pas conservé : recadrer, c'est renvoyer la photo.
 - Fermer son compte retire sa photo aussitôt (le stockage ne s'efface pas par la purge SQL).
 
 ---

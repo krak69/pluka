@@ -2,6 +2,7 @@ import { DbError, type AccountIdentityRecord } from '@pluka/db';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import {
+  avatarCropSquare,
   AvatarImageRejected,
   communityAuthorLabel,
   getMyIdentity,
@@ -66,8 +67,10 @@ function context(): AccountIdentityContext {
       },
     },
     images: {
-      process: async (bytes) => {
-        steps.push(`process:${bytes.length}`);
+      process: async (bytes, crop) => {
+        steps.push(
+          `process:${bytes.length}${crop === null ? '' : `:${crop.x},${crop.y},${crop.zoom}`}`,
+        );
         if (rejectImage) throw new AvatarImageRejected();
         return { bytes: new Uint8Array(7), contentType: 'image/webp' };
       },
@@ -253,6 +256,37 @@ describe('déposer une photo', () => {
     expect(record?.avatarPath).toBe('k-1.webp');
   });
 
+  it('le cadrage choisi passe au traitement ; sans cadrage, le traitement choisit seul', async () => {
+    await uploadMyAvatar(context(), {
+      bytes: new Uint8Array(10),
+      crop: { x: 0.25, y: 0.4, zoom: 2 },
+    });
+    await uploadMyAvatar(context(), { bytes: new Uint8Array(11), crop: null });
+
+    expect(steps.filter((step) => step.startsWith('process:'))).toEqual([
+      'process:10:0.25,0.4,2',
+      'process:11',
+    ]);
+  });
+
+  it('un cadrage hors bornes ou incomplet : refusé au champ de la photo, sans rien traiter', async () => {
+    for (const crop of [
+      { x: 1.2, y: 0.5, zoom: 1 },
+      { x: 0.5, y: 0.5, zoom: 0.5 },
+      { x: 0.5, y: 0.5, zoom: 4 },
+      { x: 0.5, y: Number.NaN, zoom: 1 },
+      { x: 0.5, zoom: 1 },
+    ]) {
+      await expect(
+        uploadMyAvatar(context(), { bytes: new Uint8Array(10), crop }),
+      ).rejects.toMatchObject({
+        code: 'validation',
+        details: { photo: 'Ce cadrage n’est pas valide. Recadre la photo.' },
+      });
+    }
+    expect(steps).toEqual([]);
+  });
+
   it('l’ancienne qui ne part pas ne fait pas échouer le dépôt', async () => {
     record = { ...record!, avatarPath: 'old.webp' };
     failRemove = true;
@@ -279,5 +313,54 @@ describe('retirer sa photo', () => {
     await expect(removeMyAvatar(context())).rejects.toThrow();
     expect(steps).toEqual(['remove:old.webp']);
     expect(record?.avatarPath).toBe('old.webp');
+  });
+});
+
+describe('cadrer une photo', () => {
+  it('sans zoom, le plus grand carré, centré sur le point focal', () => {
+    expect(avatarCropSquare(1200, 800, { x: 0.5, y: 0.5, zoom: 1 })).toEqual({
+      left: 200,
+      top: 0,
+      size: 800,
+    });
+    expect(avatarCropSquare(1200, 800, { x: 0.3, y: 0.5, zoom: 1 })).toEqual({
+      left: 0,
+      top: 0,
+      size: 800,
+    });
+  });
+
+  it('zoomé : un carré plus petit, centré sur le point', () => {
+    expect(avatarCropSquare(1200, 800, { x: 0.5, y: 0.25, zoom: 2 })).toEqual({
+      left: 400,
+      top: 0,
+      size: 400,
+    });
+    expect(avatarCropSquare(1000, 1000, { x: 0.6, y: 0.6, zoom: 2.5 })).toEqual({
+      left: 400,
+      top: 400,
+      size: 400,
+    });
+  });
+
+  it('près d’un bord, c’est le bord qui arrête le carré : il ne sort jamais de l’image', () => {
+    for (const [x, y] of [
+      [0, 0],
+      [1, 1],
+      [0, 1],
+      [0.97, 0.02],
+    ] as const) {
+      const square = avatarCropSquare(900, 600, { x, y, zoom: 3 });
+      expect(square.size).toBe(200);
+      expect(square.left).toBeGreaterThanOrEqual(0);
+      expect(square.top).toBeGreaterThanOrEqual(0);
+      expect(square.left + square.size).toBeLessThanOrEqual(900);
+      expect(square.top + square.size).toBeLessThanOrEqual(600);
+    }
+    expect(avatarCropSquare(900, 600, { x: 1, y: 1, zoom: 3 })).toEqual({
+      left: 700,
+      top: 400,
+      size: 200,
+    });
   });
 });

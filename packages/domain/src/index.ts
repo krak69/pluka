@@ -474,6 +474,9 @@ export {
   AVATAR_ILLUSTRATIONS,
   AVATAR_UPLOAD_MAX_BYTES,
   AVATAR_URL_SECONDS,
+  AVATAR_ZOOM_MAX,
+  avatarCropSchema,
+  avatarCropSquare,
   AvatarImageRejected,
   communityAuthorLabel,
   getMyIdentity,
@@ -486,6 +489,7 @@ export {
   uploadMyAvatar,
   type AccountIdentityContext,
   type AccountIdentityView,
+  type AvatarCrop,
   type AvatarImageProcessor,
 } from './profile/identity.js';
 

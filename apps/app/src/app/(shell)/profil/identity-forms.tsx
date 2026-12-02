@@ -1,9 +1,14 @@
 'use client';
 
 import type { AvatarIllustration, ProfileSex } from '@pluka/db';
-import { AVATAR_ILLUSTRATIONS, NAME_MAX } from '@pluka/domain';
+import {
+  AVATAR_ILLUSTRATIONS,
+  AVATAR_UPLOAD_MAX_BYTES,
+  NAME_MAX,
+  type AvatarCrop,
+} from '@pluka/domain';
 import { Input } from '@pluka/ui';
-import { useActionState, useEffect, useRef, useState } from 'react';
+import { startTransition, useActionState, useEffect, useState } from 'react';
 
 import {
   removeAvatarAction,
@@ -11,6 +16,7 @@ import {
   uploadAvatarAction,
   type IdentityFormState,
 } from '@/app/(shell)/profil/identity-actions';
+import { PhotoFramer } from '@/app/(shell)/profil/photo-framer';
 import { Avatar, AvatarArt, ILLUSTRATION_LABELS, type AvatarSource } from '@/components/avatar';
 import { Icon } from '@/components/icon';
 
@@ -24,9 +30,10 @@ const SEX_OPTIONS: readonly { readonly value: ProfileSex | ''; readonly label: s
 ];
 
 /**
- * La photo de profil : choisie, elle part aussitôt ; sans JavaScript, un
- * bouton l'envoie. Le serveur la recadre au carré et en retire les
- * métadonnées (0115).
+ * La photo de profil : choisie, elle s'ouvre dans le cadreur — point focal et
+ * zoom — et part quand le coureur l'enregistre. Sans JavaScript, un bouton
+ * l'envoie telle quelle et le serveur la cadre seul. Dans les deux cas, le
+ * serveur la réencode et en retire les métadonnées (0115).
  */
 export function PhotoForm({
   avatar,
@@ -37,19 +44,58 @@ export function PhotoForm({
 }) {
   const [state, upload, uploading] = useActionState(uploadAvatarAction, INITIAL);
   const [removeState, remove, removing] = useActionState(removeAvatarAction, INITIAL);
-  const form = useRef<HTMLFormElement>(null);
-  // Avant l'hydratation, rien n'envoie le fichier tout seul : le bouton le fait.
+  // Avant l'hydratation, pas de cadreur : le bouton envoie le fichier.
   const [interactive, setInteractive] = useState(false);
   useEffect(() => setInteractive(true), []);
 
-  const error = state.error ?? removeState.error;
+  const [file, setFile] = useState<File | null>(null);
+  // Chaque choix rouvre un cadreur neuf, centré.
+  const [pick, setPick] = useState(0);
+  const [pickError, setPickError] = useState<string | null>(null);
+  // La réponse d'un envoi précédent ne parle pas de la photo qu'on vient de choisir.
+  const [answered, setAnswered] = useState<IdentityFormState>(INITIAL);
+
+  // Une photo enregistrée referme le cadreur.
+  useEffect(() => {
+    if (state.saved === true) setFile(null);
+  }, [state]);
+
+  const fresh = state !== answered;
+  const uploadError = fresh ? (state.error ?? null) : null;
+
+  function save(crop: AvatarCrop) {
+    if (file === null) return;
+    const form = new FormData();
+    form.set('photo', file);
+    form.set('cropX', String(crop.x));
+    form.set('cropY', String(crop.y));
+    form.set('cropZoom', String(crop.zoom));
+    startTransition(() => upload(form));
+  }
+
+  if (file !== null) {
+    return (
+      <div className="pf-photo pf-photo-framing">
+        <PhotoFramer
+          key={pick}
+          file={file}
+          pending={uploading}
+          error={uploadError}
+          onCancel={() => setFile(null)}
+          onSave={save}
+        />
+      </div>
+    );
+  }
+
+  const error = pickError ?? uploadError ?? removeState.error ?? null;
 
   return (
     <div className="pf-photo">
       <Avatar avatar={avatar} size={96} label="Ta photo de profil" />
       <div className="pf-photo-side">
         <div className="pf-photo-actions">
-          <form ref={form} action={upload} className="pf-photo-form">
+          <form action={upload} className="pf-photo-form">
             <label className="pk-btn pk-button-secondary pf-file" aria-busy={uploading}>
               <Icon name="Camera" size={18} />
               {uploading ? 'Envoi…' : hasPhoto ? 'Changer de photo' : 'Ajouter une photo'}
@@ -60,8 +106,18 @@ export function PhotoForm({
                 className="pk-visually-hidden"
                 disabled={uploading}
                 onChange={(event) => {
-                  if (interactive && event.currentTarget.files?.length)
-                    form.current?.requestSubmit();
+                  const chosen = event.currentTarget.files?.[0];
+                  if (!interactive || chosen === undefined) return;
+                  // Le fichier part du cadreur : le champ se vide, pour qu'on puisse rechoisir le même.
+                  event.currentTarget.value = '';
+                  if (chosen.size > AVATAR_UPLOAD_MAX_BYTES) {
+                    setPickError('Une photo de 10 Mo au plus.');
+                    return;
+                  }
+                  setPickError(null);
+                  setAnswered(state);
+                  setPick((count) => count + 1);
+                  setFile(chosen);
                 }}
               />
             </label>
@@ -80,15 +136,16 @@ export function PhotoForm({
           ) : null}
         </div>
         <p className="pf-hint">
-          JPEG, PNG ou WebP, 10&nbsp;Mo au plus. Recadrée au carré&nbsp;; ses métadonnées, position
-          GPS comprise, sont retirées. Elle n’apparaît que là où tu écris dans la Communauté.
+          JPEG, PNG ou WebP, 10&nbsp;Mo au plus. Tu choisis le cadrage avant l’envoi&nbsp;; ses
+          métadonnées, position GPS comprise, sont retirées. Elle n’apparaît que là où tu écris dans
+          la Communauté.
         </p>
-        {error === undefined ? null : (
+        {error === null ? null : (
           <p className="pk-field-error" role="alert">
             {error}
           </p>
         )}
-        {state.saved === true && !uploading ? (
+        {state.saved === true && fresh && !uploading ? (
           <p className="pf-saved" role="status">
             <Icon name="Check" size={16} />
             Photo enregistrée.

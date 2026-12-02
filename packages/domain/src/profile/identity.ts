@@ -24,9 +24,26 @@ import { notFoundError, parseCommand, validationError } from '../errors.js';
  * écrite en SQL (`private.community_author_avatar`) pour les autres lecteurs.
  */
 
-/** Recadre, réencode et nettoie une photo. Lève `AvatarImageRejected` si ce n'est pas une image. */
+/**
+ * Le cadrage choisi par le coureur, comme le point focal de Drupal : le point
+ * de l'image qui doit rester au centre, en fractions de l'image telle qu'elle
+ * s'affiche (redressée), et un zoom. Sans cadrage, le traitement choisit seul.
+ */
+export interface AvatarCrop {
+  readonly x: number;
+  readonly y: number;
+  readonly zoom: number;
+}
+
+/**
+ * Recadre, réencode et nettoie une photo. Lève `AvatarImageRejected` si ce n'est pas une image.
+ * Avec un cadrage, garde le carré de `avatarCropSquare` ; sans, ce qui attire l'œil.
+ */
 export interface AvatarImageProcessor {
-  process(bytes: Uint8Array): Promise<{ readonly bytes: Uint8Array; readonly contentType: string }>;
+  process(
+    bytes: Uint8Array,
+    crop: AvatarCrop | null,
+  ): Promise<{ readonly bytes: Uint8Array; readonly contentType: string }>;
 }
 
 export class AvatarImageRejected extends Error {
@@ -59,6 +76,36 @@ export const NAME_MAX = 60;
 export const AVATAR_UPLOAD_MAX_BYTES = 10 * 1024 * 1024;
 /** Durée de vie d'un lien de lecture de photo. */
 export const AVATAR_URL_SECONDS = 60 * 60;
+/** Au-delà, le carré gardé est si petit que la photo de 384 px serait floue. */
+export const AVATAR_ZOOM_MAX = 3;
+
+export const avatarCropSchema = z
+  .object({
+    x: z.number().min(0).max(1),
+    y: z.number().min(0).max(1),
+    zoom: z.number().min(1).max(AVATAR_ZOOM_MAX),
+  })
+  .strict();
+
+/**
+ * Le carré gardé d'une image de `width` × `height` : son côté est le petit
+ * côté divisé par le zoom ; il se centre sur le point focal sans sortir de
+ * l'image — près d'un bord, c'est le bord qui l'arrête. Même calcul pour
+ * l'aperçu du navigateur et pour la découpe du serveur.
+ */
+export function avatarCropSquare(
+  width: number,
+  height: number,
+  crop: AvatarCrop,
+): { readonly left: number; readonly top: number; readonly size: number } {
+  const size = Math.min(width, height) / crop.zoom;
+  const within = (value: number, max: number) => Math.min(Math.max(value, 0), max);
+  return {
+    size,
+    left: within(crop.x * width - size / 2, width - size),
+    top: within(crop.y * height - size / 2, height - size),
+  };
+}
 
 export interface AccountIdentityView {
   readonly email: string;
@@ -182,12 +229,13 @@ export async function updateMyIdentity(
 }
 
 /**
- * Déposer une photo : réencodée, rangée sous une clé neuve, puis posée. La
- * précédente est retirée du stockage ; si la pose échoue, la nouvelle aussi.
+ * Déposer une photo : recadrée comme le coureur l'a choisi, réencodée, rangée
+ * sous une clé neuve, puis posée. La précédente est retirée du stockage ; si
+ * la pose échoue, la nouvelle aussi.
  */
 export async function uploadMyAvatar(
   context: AccountIdentityContext,
-  input: { readonly bytes: Uint8Array },
+  input: { readonly bytes: Uint8Array; readonly crop?: unknown },
 ): Promise<void> {
   const useCase = 'uploadMyAvatar';
   if (input.bytes.length === 0) {
@@ -199,9 +247,20 @@ export async function uploadMyAvatar(
     });
   }
 
+  let crop: AvatarCrop | null = null;
+  if (input.crop !== undefined && input.crop !== null) {
+    const parsed = avatarCropSchema.safeParse(input.crop);
+    if (!parsed.success) {
+      throw validationError(useCase, 'cadrage invalide', {
+        photo: 'Ce cadrage n’est pas valide. Recadre la photo.',
+      });
+    }
+    crop = parsed.data;
+  }
+
   let image: { readonly bytes: Uint8Array; readonly contentType: string };
   try {
-    image = await context.images.process(input.bytes);
+    image = await context.images.process(input.bytes, crop);
   } catch (error) {
     if (error instanceof AvatarImageRejected) {
       throw validationError(useCase, 'image illisible', {
