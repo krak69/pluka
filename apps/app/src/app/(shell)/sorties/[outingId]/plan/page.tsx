@@ -2,8 +2,8 @@ import type { OutingPointView } from '@pluka/domain';
 
 import { removeOutingPointAction } from '@/app/(shell)/sorties/actions';
 import { AddPointForm } from '@/app/(shell)/sorties/[outingId]/plan/add-point-form';
-import { PaceNotesCard } from '@/app/(shell)/sorties/[outingId]/plan/pace-notes';
 import { Icon, type IconName } from '@/components/icon';
+import { PaceNotesCard } from '@/components/pace-notes';
 import { formatGain, formatKm, OUTING_POINT_LABELS, outingMeta } from '@/lib/outing-format';
 import { readOuting, readOutingPaceNotes } from '@/lib/outings';
 import { paceNotesView } from '@/lib/pace-notes';
@@ -113,7 +113,12 @@ export default async function OutingPlanPage({
         </section>
 
         {paceNotes === null ? null : (
-          <PaceNotesCard view={paceNotes} title={outing.name} meta={outingMeta(outing)} />
+          <PaceNotesCard
+            view={paceNotes}
+            title={outing.name}
+            meta={outingMeta(outing)}
+            basis="ta durée visée"
+          />
         )}
       </div>
 

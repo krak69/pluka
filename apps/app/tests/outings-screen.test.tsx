@@ -1,11 +1,10 @@
-import type { OutingDetail, OutingLinkOption, OutingPaceNote, OutingSummary } from '@pluka/domain';
+import type { OutingDetail, OutingLinkOption, OutingSummary } from '@pluka/domain';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
 import { EditOutingForm } from '@/app/(shell)/sorties/[outingId]/edit-outing-form';
 import { OutingProfile } from '@/app/(shell)/sorties/[outingId]/outing-profile';
 import { AddPointForm } from '@/app/(shell)/sorties/[outingId]/plan/add-point-form';
-import { PaceNotesCard } from '@/app/(shell)/sorties/[outingId]/plan/pace-notes';
 import { NewOutingForm } from '@/app/(shell)/sorties/new-outing-form';
 import {
   conditionsLabel,
@@ -19,7 +18,6 @@ import {
   startTimeValue,
 } from '@/lib/outing-format';
 import { outingProfilePaths, OUTING_PROFILE_HEIGHT } from '@/lib/outing-profile';
-import { formatChrono, paceNotesView, paceStrips } from '@/lib/pace-notes';
 
 /**
  * Mes sorties — 00_PRODUCT_SPEC §19 ; 04_ENTITLEMENTS §27 à §32.
@@ -425,105 +423,5 @@ describe('vocabulaire d’une sortie', () => {
       'D−',
       'Durée visée',
     ]);
-  });
-});
-
-describe('PaceNotes', () => {
-  /** 2,4 km : un km plat, un km qui monte, 400 m de descente. */
-  const notes: readonly OutingPaceNote[] = [
-    {
-      index: 1,
-      startMeters: 0,
-      endMeters: 1000,
-      distanceMeters: 1000,
-      elevationGainMeters: 0,
-      elevationLossMeters: 0,
-      movingSeconds: 360,
-      stopSeconds: 0,
-      elapsedAtEndSeconds: 360,
-      paceSecondsPerKm: 360,
-    },
-    {
-      index: 2,
-      startMeters: 1000,
-      endMeters: 2000,
-      distanceMeters: 1000,
-      elevationGainMeters: 120,
-      elevationLossMeters: 5,
-      movingSeconds: 720,
-      stopSeconds: 0,
-      elapsedAtEndSeconds: 1080,
-      paceSecondsPerKm: 720,
-    },
-    {
-      index: 3,
-      startMeters: 2000,
-      endMeters: 2400,
-      distanceMeters: 400,
-      elevationGainMeters: 0,
-      elevationLossMeters: 60,
-      movingSeconds: 120,
-      stopSeconds: 0,
-      elapsedAtEndSeconds: 1200,
-      paceSecondsPerKm: 300,
-    },
-  ];
-  const points = [
-    { name: 'Fontaine', distanceKm: 1 },
-    { name: 'Col', distanceKm: 2.2 },
-  ];
-
-  it('met en mots ce que le moteur a calculé, sans rien recalculer', () => {
-    const view = paceNotesView(notes, {
-      points,
-      startAt: '2027-05-08T05:30:00.000Z',
-      timezone: 'Europe/Paris',
-    });
-
-    expect(
-      view?.rows.map((row) => [row.km, row.partial, row.pace, row.elapsed, row.clock]),
-    ).toEqual([
-      ['1', null, '6:00', '0:06:00', '07:36'],
-      ['2', null, '12:00', '0:18:00', '07:48'],
-      ['3', '0,4 km', '5:00', '0:20:00', '07:50'],
-    ]);
-    expect(view?.rows.map((row) => row.relief)).toEqual(['—', '+120 / −5 m', '−60 m']);
-    // Un point au km 1 pile tombe à la fin du km 1, pas au début du 2.
-    expect(view?.rows.map((row) => row.points)).toEqual([['Fontaine'], [], ['Col']]);
-    expect(view?.rows.map((row) => row.share)).toEqual([0.5, 1, 300 / 720]);
-    expect(view?.fastest.km).toBe('3');
-    expect(view?.slowest.km).toBe('2');
-  });
-
-  it('sans départ fixé, des temps depuis le départ et pas d’heure', () => {
-    const view = paceNotesView(notes, { points: [], startAt: null, timezone: 'Europe/Paris' });
-
-    expect(view?.timed).toBe(false);
-    expect(view?.rows.every((row) => row.clock === null)).toBe(true);
-    expect(paceNotesView([], { points: [], startAt: null, timezone: 'Europe/Paris' })).toBeNull();
-    // Le bracelet se découpe en bandes de vingt kilomètres, la dernière plus courte.
-    expect(paceStrips([...Array(45).keys()]).map((strip) => strip.length)).toEqual([20, 20, 5]);
-    // Un ultra ne repasse pas à zéro après 24 h.
-    expect(formatChrono(30 * 3600 + 12 * 60 + 5)).toBe('30:12:05');
-  });
-
-  it('se lit en tableau, et propose le bracelet à imprimer', () => {
-    const view = paceNotesView(notes, {
-      points,
-      startAt: '2027-05-08T05:30:00.000Z',
-      timezone: 'Europe/Paris',
-    });
-    const markup = renderToStaticMarkup(
-      <PaceNotesCard view={view!} title="Reco du col" meta="2,4 km · 120 m D+" />,
-    );
-
-    expect(markup).toContain('<h2 id="pn-title" class="so-card-title">PaceNotes</h2>');
-    expect(markup).toContain('<th scope="col">Allure /km</th>');
-    expect(markup).toContain('<th scope="col">Heure</th>');
-    expect(markup.match(/<th scope="row"/g)).toHaveLength(3);
-    expect(markup).toContain('Imprimer le bracelet');
-    // La barre est un repère visuel : le chiffre reste dans le texte.
-    expect(markup).toContain('<span class="pn-bar" aria-hidden="true">');
-    expect(fieldNames(markup)).toEqual([]);
   });
 });

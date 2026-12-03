@@ -2278,6 +2278,8 @@ Décision du 2026-12-03 (00_PRODUCT_SPEC §19.2). `distanceSplits` relit un Plan
 
 La fonction est pure et ne dépend que du Plan, des micro-segments et de la configuration : même Plan, mêmes tranches.
 
+Sur une course, le service relit le Plan actif sur les micro-segments de la géométrie courante. Si les sections du parcours ne sont plus celles du Plan — un parcours modifié depuis le calcul (§39) —, il ne découpe rien : il rend l'état « parcours modifié », et les PaceNotes reviennent avec la mise à jour du Plan. Des tranches relues sur des sections qui ne sont plus les siennes seraient fausses.
+
 ---
 
 # 65. Terminologie utilisateur

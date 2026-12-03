@@ -19,7 +19,7 @@ import { courseReferenceOf, diffPlanCourse, type PlanCourseChange } from './cour
 
 import type { Actor } from '../authorization/organization-role.js';
 import type { Capability } from '../entitlements/capabilities.js';
-import { authorizeCapability } from '../entitlements/use-cases.js';
+import { authorizeCapability, type EntitlementServiceContext } from '../entitlements/use-cases.js';
 import { invalidStateError, notFoundError, parseCommand } from '../errors.js';
 import {
   changePlanTargetCommandSchema,
@@ -116,17 +116,19 @@ async function authorize(
   capability: Capability,
   participantRaceId: string,
 ): Promise<void> {
-  await authorizeCapability(
-    {
-      repositories: context.repositories,
-      actor: context.actor,
-      now: context.now,
-      ...(context.disabledCapabilities === undefined
-        ? {}
-        : { disabledCapabilities: context.disabledCapabilities }),
-    },
-    { capability, participantRaceId },
-  );
+  await authorizeCapability(entitlementServiceOf(context), { capability, participantRaceId });
+}
+
+/** Le contexte de l'EntitlementService, tiré de celui du Plan. */
+export function entitlementServiceOf(context: PlanContext): EntitlementServiceContext {
+  return {
+    repositories: context.repositories,
+    actor: context.actor,
+    now: context.now,
+    ...(context.disabledCapabilities === undefined
+      ? {}
+      : { disabledCapabilities: context.disabledCapabilities }),
+  };
 }
 
 /**

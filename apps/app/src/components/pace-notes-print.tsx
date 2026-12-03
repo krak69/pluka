@@ -18,11 +18,14 @@ import { paceStrips, type PaceNoteRow } from '@/lib/pace-notes';
 export function PaceNotesPrint({
   title,
   meta,
+  basis,
   rows,
   timed,
 }: {
   readonly title: string;
   readonly meta: string;
+  /** Ce sur quoi les allures sont calées : « ta durée visée », « ton Plan ». */
+  readonly basis: string;
   readonly rows: readonly PaceNoteRow[];
   readonly timed: boolean;
 }) {
@@ -69,8 +72,10 @@ export function PaceNotesPrint({
                         <span>{row.pace}</span>
                         <span>{row.elapsed}</span>
                         {timed ? <span>{row.clock}</span> : null}
-                        {row.points.length === 0 ? null : (
-                          <span className="pn-strip-point">{row.points.join(' · ')}</span>
+                        {row.points.length === 0 && row.stop === null ? null : (
+                          <span className="pn-strip-point">
+                            {[...row.points, ...(row.stop === null ? [] : [row.stop])].join(' · ')}
+                          </span>
                         )}
                       </div>
                     ))}
@@ -78,8 +83,8 @@ export function PaceNotesPrint({
                 ))}
               </div>
               <p className="pn-print-note">
-                Allure en min/km, temps depuis le départ. Calculés par PLUKA sur le relief et ta
-                durée visée.
+                Allure en min/km, temps depuis le départ, arrêts compris. Calculés par PLUKA sur le
+                relief et {basis}.
               </p>
             </div>,
             host,

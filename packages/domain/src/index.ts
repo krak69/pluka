@@ -414,6 +414,7 @@ export {
   type PlanPointView,
   type PlanProfileSample,
 } from './plan/overview.js';
+export { getPlanPaceNotes, type PaceNote, type PlanPaceNotes } from './plan/pace-notes.js';
 export {
   buildSnapshot,
   loadConstraints,

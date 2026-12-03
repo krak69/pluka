@@ -1,6 +1,7 @@
-import type { OutingPaceNote } from '@pluka/domain';
+import type { PaceNote, PlanOverview } from '@pluka/domain';
 
-import { formatClock, formatPace } from '@/lib/plan-format';
+import { formatGain, formatKm } from '@/lib/outing-format';
+import { formatClock, formatDuration, formatPace } from '@/lib/plan-format';
 
 /**
  * PaceNotes à l'écran et sur le bracelet — 00_PRODUCT_SPEC §19.2 ;
@@ -8,7 +9,8 @@ import { formatClock, formatPace } from '@/lib/plan-format';
  *
  * Rien ne se calcule ici : les kilomètres viennent du moteur Plan, déjà
  * arrondis à la seconde. Ce module les met en mots — allure, temps écoulé,
- * heure, relief — et dit sous quel kilomètre tombe chaque point du coureur.
+ * heure, relief, arrêt — et dit sous quel kilomètre tombe chaque point : ceux
+ * du coureur sur une sortie, ceux du parcours sur une course.
  */
 
 export interface PaceNoteRow {
@@ -24,8 +26,13 @@ export interface PaceNoteRow {
   readonly elapsed: string;
   /** L'heure à la fin du kilomètre, quand le départ est fixé. */
   readonly clock: string | null;
-  /** Les points du coureur qui tombent dans ce kilomètre. */
+  /** Les points qui tombent dans ce kilomètre. */
   readonly points: readonly string[];
+  /**
+   * L'arrêt compté dans ce kilomètre, « 10 min d’arrêt » : celui du point où
+   * le coureur repart. Il est dans le temps écoulé, jamais dans l'allure.
+   */
+  readonly stop: string | null;
   /** L'allure rapportée à la plus lente, de 0 à 1 : la longueur de la barre. */
   readonly share: number;
 }
@@ -49,13 +56,13 @@ export function formatChrono(seconds: number): string {
 const PARTIAL = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 });
 const METERS = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 });
 
-/** « +120 / −5 m », « −60 m », ou « — » sur un kilomètre sans relief. */
+/** « +120/−5 m » comme le relief d'une section du Plan, « −60 m », ou « — » sur un kilomètre sans relief. */
 export function formatKmRelief(gainMeters: number, lossMeters: number): string {
   const parts = [
     ...(gainMeters > 0 ? [`+${METERS.format(gainMeters)}`] : []),
     ...(lossMeters > 0 ? [`−${METERS.format(lossMeters)}`] : []),
   ];
-  return parts.length === 0 ? '—' : `${parts.join(' / ')} m`;
+  return parts.length === 0 ? '—' : `${parts.join('/')} m`;
 }
 
 /** Une bande du bracelet : vingt kilomètres, une douzaine de centimètres à l'impression. */
@@ -74,7 +81,7 @@ export function paceStrips<T>(rows: readonly T[]): readonly (readonly T[])[] {
 const WHOLE_KM_TOLERANCE_METERS = 1;
 
 export function paceNotesView(
-  notes: readonly OutingPaceNote[],
+  notes: readonly PaceNote[],
   options: {
     readonly points: readonly { readonly name: string; readonly distanceKm: number }[];
     readonly startAt: string | null;
@@ -107,6 +114,7 @@ export function paceNotesView(
           return meters > note.startMeters && meters <= note.endMeters;
         })
         .map((point) => point.name),
+      stop: note.stopSeconds > 0 ? `${formatDuration(note.stopSeconds)} d’arrêt` : null,
       share: slowestPace > 0 ? note.paceSecondsPerKm / slowestPace : 0,
     };
   });
@@ -114,8 +122,31 @@ export function paceNotesView(
   const byPace = [...notes].sort(
     (left, right) => left.paceSecondsPerKm - right.paceSecondsPerKm || left.index - right.index,
   );
-  const fastest = rows[(byPace[0] as OutingPaceNote).index - 1] as PaceNoteRow;
-  const slowest = rows[(byPace[byPace.length - 1] as OutingPaceNote).index - 1] as PaceNoteRow;
+  const fastest = rows[(byPace[0] as PaceNote).index - 1] as PaceNoteRow;
+  const slowest = rows[(byPace[byPace.length - 1] as PaceNote).index - 1] as PaceNoteRow;
 
   return { rows, fastest, slowest, timed: options.startAt !== null };
+}
+
+/**
+ * L'en-tête du bracelet d'une course : « 42 km · 2 400 m D+ · samedi 20 juin ·
+ * départ 04:00 · Plan 13 h 42 ». La distance et le D+ sont ceux de l'arrivée du
+ * Plan ; le D+ se tait quand la trace ne le mesure pas.
+ */
+export function racePaceNotesMeta(overview: PlanOverview): string {
+  const finish = overview.points[overview.points.length - 1];
+  const day = new Intl.DateTimeFormat('fr-FR', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    timeZone: overview.timezone,
+  }).format(new Date(overview.startAt));
+  const gain = finish?.gainFromStartM ?? null;
+  return [
+    ...(finish === undefined ? [] : [formatKm(finish.distanceKm)]),
+    ...(gain === null ? [] : [`${formatGain(gain)} D+`]),
+    day,
+    `départ ${formatClock(overview.startAt, overview.timezone)}`,
+    `Plan ${formatDuration(overview.finishElapsedSeconds)}`,
+  ].join(' · ');
 }

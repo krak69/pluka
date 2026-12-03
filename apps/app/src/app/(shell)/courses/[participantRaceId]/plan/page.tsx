@@ -4,6 +4,7 @@ import {
   getParticipationCommunity,
   getPlanCourseChange,
   getPlanOverview,
+  getPlanPaceNotes,
   getPlanStartDrift,
   getRaceConditions,
   listStartChanges,
@@ -25,6 +26,7 @@ import {
   type PlanTimelineNutrition,
 } from '@/app/(shell)/courses/[participantRaceId]/plan/plan-points';
 import { CourseChangeAlert } from '@/components/course-change-alert';
+import { PaceNotesCard, PaceNotesCourseChanged } from '@/components/pace-notes';
 import { StartChangeAlert } from '@/components/start-change-alert';
 import { communityContext, communityEnabled } from '@/lib/community';
 import { pointCommunities } from '@/lib/community-format';
@@ -38,6 +40,8 @@ import {
   profileIntakes,
   timelineNutrition,
 } from '@/lib/nutrition-format';
+import { paceNotesView, racePaceNotesMeta } from '@/lib/pace-notes';
+import { listMyRaces } from '@/lib/participations';
 import { planContext, redirectOnDomainError } from '@/lib/plan';
 import {
   formatClock,
@@ -124,6 +128,29 @@ export default async function PlanPage({
           community,
           overview.points.map((point) => point.raceWaypointId),
         );
+
+  // PaceNotes : le Plan relu kilomètre par kilomètre. Le domaine ne rend que le
+  // premier sans `plan.edit` (04_ENTITLEMENTS §42.2) ; un échec de lecture
+  // n'empêche pas le Plan de s'afficher.
+  const paceNotes =
+    overview === null
+      ? null
+      : await getPlanPaceNotes(context, { participantRaceId }).catch(() => null);
+  const paceView =
+    overview === null || paceNotes?.state !== 'ready'
+      ? null
+      : paceNotesView(paceNotes.notes, {
+          // Le départ et l'arrivée ouvrent et ferment le tableau : seuls les points entre les deux s'y nomment.
+          points: overview.points.slice(1, -1),
+          startAt: overview.startAt,
+          timezone: overview.timezone,
+        });
+  const raceName =
+    paceView === null
+      ? null
+      : ((await listMyRaces(session).catch(() => [])).find(
+          (race) => race.participantRaceId === participantRaceId,
+        )?.name ?? 'Ma course');
 
   const latest = startChanges[0];
   let timezone = overview?.timezone ?? null;
@@ -314,6 +341,24 @@ export default async function PlanPage({
 
           {nutrition === null ? null : (
             <NutritionFoot participantRaceId={participantRaceId} view={nutrition} />
+          )}
+
+          {paceNotes?.state === 'course_changed' ? <PaceNotesCourseChanged /> : null}
+          {paceNotes?.state !== 'ready' || paceView === null || raceName === null ? null : (
+            <PaceNotesCard
+              view={paceView}
+              title={raceName}
+              meta={racePaceNotesMeta(overview)}
+              basis="ton Plan"
+              locked={
+                paceNotes.locked
+                  ? {
+                      remainingKm: paceNotes.totalKm - paceNotes.notes.length,
+                      href: `/offre?course=${participantRaceId}`,
+                    }
+                  : null
+              }
+            />
           )}
 
           <PlanSettings participantRaceId={participantRaceId} overview={overview} />
