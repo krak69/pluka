@@ -332,6 +332,65 @@ describe('Mes sorties — droits', () => {
   });
 });
 
+describe('Mes sorties — les deux sorties incluses (04 §36, décisions du 2026-12-03)', () => {
+  it('une sortie liée créée sous PLUKA+ ne passe pas au Race Pass quand PLUKA+ s’achève', async () => {
+    const { context, state, race } = setup();
+    const plus = grantEntitlement(state, { kind: 'plus', userId: RUNNER_A });
+    const { outingId } = await createOuting(context, command({ linkedParticipantRaceId: race.id }));
+    expect(state.usage).toEqual([]);
+
+    grantEntitlement(state, { kind: 'race_pass', userId: RUNNER_A, participantRaceId: race.id });
+    Object.assign(plus, { status: 'expired', endsAt: '2026-04-01T00:00:00.000Z' });
+
+    // Le Race Pass a encore ses deux places : elles servent à de nouvelles sorties, pas à celle-ci.
+    expect((await listMyOutings(context)).access.linkOptions[0]).toMatchObject({
+      quota: { max: 2, used: 0, remaining: 2 },
+      allowed: true,
+    });
+    const detail = await getMyOuting(context, { outingId });
+    expect(detail).toMatchObject({ canEdit: false, notIncluded: true });
+    expect(
+      await entitlementCode(
+        addOutingPoint(context, { outingId, name: 'Fontaine', pointType: 'water', distanceKm: 4 }),
+      ),
+    ).toBe('QUOTA_EXCEEDED');
+
+    // Supprimer sa sortie ne demande aucun droit.
+    await deleteOuting(context, { outingId });
+  });
+
+  it('une sortie créée sous Race Pass est l’une des deux incluses : elle se modifie', async () => {
+    const { context, state, race } = setup();
+    grantEntitlement(state, { kind: 'race_pass', userId: RUNNER_A, participantRaceId: race.id });
+    const { outingId } = await createOuting(context, command({ linkedParticipantRaceId: race.id }));
+
+    const detail = await getMyOuting(context, { outingId });
+    expect(detail).toMatchObject({ canEdit: true, notIncluded: false });
+    await addOutingPoint(context, {
+      outingId,
+      name: 'Fontaine',
+      pointType: 'water',
+      distanceKm: 4,
+    });
+  });
+
+  it('sans aucun droit, la sortie n’est pas « hors des incluses » : il manque le droit', async () => {
+    const { context, state, race } = setup();
+    const pass = grantEntitlement(state, {
+      kind: 'race_pass',
+      userId: RUNNER_A,
+      participantRaceId: race.id,
+    });
+    const { outingId } = await createOuting(context, command({ linkedParticipantRaceId: race.id }));
+    Object.assign(pass, { status: 'expired', endsAt: '2026-04-01T00:00:00.000Z' });
+
+    expect(await getMyOuting(context, { outingId })).toMatchObject({
+      canEdit: false,
+      notIncluded: false,
+    });
+  });
+});
+
 describe('Mes sorties — contenu', () => {
   async function plusOuting(overrides: Record<string, unknown> = {}) {
     const setupResult = setup();

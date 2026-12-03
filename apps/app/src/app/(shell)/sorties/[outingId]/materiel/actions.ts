@@ -32,7 +32,9 @@ function pathOf(outingId: string): string {
 /** Le motif d'un refus, dit au coureur ; le détail technique reste dans les journaux. */
 function messageOf(error: unknown): string {
   if (error instanceof EntitlementError) {
-    return 'Modifier le matériel de cette sortie demande le Race Pass de sa course, ou PLUKA+.';
+    return error.code === 'QUOTA_EXCEEDED'
+      ? 'Cette sortie ne fait pas partie des deux incluses avec ta course : PLUKA+ ouvre le matériel de toutes tes sorties.'
+      : 'Modifier le matériel de cette sortie demande le Race Pass de sa course, ou PLUKA+.';
   }
   if (error instanceof DomainError && error.code === 'validation') {
     return 'Donne un nom à cette pièce (120 caractères au plus).';

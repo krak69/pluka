@@ -876,8 +876,9 @@ Ne pas donner accès aux sorties indépendantes.
 > s'achève, le Race Pass ne l'ouvre pas, même s'il lui reste du quota. Le refus
 > porte la raison `quota_exceeded` ; l'écran dit que les Conditions sont
 > incluses sur les deux sorties rattachées à la course, et que PLUKA+ les ouvre
-> sur toutes. PLUKA+ et la bêta ne sont pas concernés. `outing.edit` reste
-> décidé sur la participation couverte (§57).
+> sur toutes. PLUKA+ et la bêta ne sont pas concernés. La même règle vaut pour
+> `outing.edit` (décision suivante du même jour, voir « `outing.edit` suit
+> `outing.create_linked` »).
 
 ---
 
@@ -1348,6 +1349,16 @@ personnelle, que §12 exclut explicitement.
 Décisions du 2026-12-03 : ce que porte une sortie suit le même droit. Sa Nutrition (00 §19.3)
 et son matériel (00 §19.3 bis) se lisent avec la sortie (`outing.read`) ; les régler ou les
 modifier demande `outing.edit`. Un droit échu les laisse lisibles.
+
+Décision du 2026-12-03 — les deux sorties incluses : comme pour les Conditions (§36, §38),
+Race Pass et Organizer Included ne donnent `outing.edit` que sur les sorties liées dont la
+création a consommé leur quota (ligne `entitlement_usage`, §33). Une sortie liée créée sous
+PLUKA+ ou pendant la bêta reste lisible quand ce droit s'achève, mais ne se modifie plus avec
+le Race Pass, même s'il lui reste du quota : ses places servent à de nouvelles sorties. Refus
+`quota_exceeded` ; l'écran dit que l'accès à la course couvre deux sorties rattachées et que
+celle-ci n'en fait pas partie, puis propose PLUKA+. Supprimer une sortie, ou désactiver sa
+Nutrition, ne demande aucun droit. Code : `decideOutingEdit` et `decideOutingConditions`
+partagent la même vérification.
 
 ### L'accès bêta n'a pas de quota de sorties liées
 

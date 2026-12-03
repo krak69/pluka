@@ -22,6 +22,7 @@ import {
   createFakeEntitlementRepositories,
   entitlementBaseState,
   grantEntitlement,
+  type EntitlementState,
 } from './fixtures/entitlement-repositories.js';
 import {
   participationBaseState,
@@ -82,6 +83,27 @@ function equipmentFact(label: string, requirement: string): PublishedRaceFactRec
     publishedAt: '2026-04-01T00:00:00Z',
     source: null,
   };
+}
+
+/**
+ * Le Race Pass de la course, et la sortie liée créée avec lui : sa création a
+ * consommé le quota (04 §33), elle est l'une des deux incluses (§36).
+ */
+function racePassWithItsOuting(state: EntitlementState, participantRaceId: string) {
+  const entitlement = grantEntitlement(state, {
+    kind: 'race_pass',
+    userId: RUNNER_A,
+    participantRaceId,
+  });
+  state.usage.push({
+    userId: RUNNER_A,
+    entitlementId: entitlement.id,
+    capability: 'outing.create_linked',
+    participantRaceId,
+    outingId: LINKED_OUTING,
+    usageKey: `linked-outing:${LINKED_OUTING}`,
+    occurredAt: '2026-09-01T08:00:00.000Z',
+  });
 }
 
 function setup(options: { userId?: string } = {}) {
@@ -247,7 +269,7 @@ describe('Matériel d’une sortie — modifier', () => {
 
   it('le Race Pass de la course ouvre sa sortie liée, pas une sortie libre', async () => {
     const { context, state, race, items } = setup();
-    grantEntitlement(state, { kind: 'race_pass', userId: RUNNER_A, participantRaceId: race.id });
+    racePassWithItsOuting(state, race.id);
 
     expect(await addOutingEquipment(context, { outingId: LINKED_OUTING, label: '  Gants ' })).toBe(
       true,
@@ -256,6 +278,17 @@ describe('Matériel d’une sortie — modifier', () => {
       await failure(addOutingEquipment(context, { outingId: FREE_OUTING, label: 'Gants' })),
     ).toBe('droit');
     expect(labels(items.get(LINKED_OUTING))).toEqual(['Frontale ✓', 'Gants']);
+  });
+
+  it('§36 — le Race Pass n’ouvre pas une sortie liée hors de ses deux incluses', async () => {
+    const { context, state, race, items } = setup();
+    grantEntitlement(state, { kind: 'race_pass', userId: RUNNER_A, participantRaceId: race.id });
+
+    expect(
+      await failure(addOutingEquipment(context, { outingId: LINKED_OUTING, label: 'Gants' })),
+    ).toBe('droit');
+    expect((await getOutingEquipment(context, { outingId: LINKED_OUTING })).canEdit).toBe(false);
+    expect(labels(items.get(LINKED_OUTING))).toEqual(['Frontale ✓']);
   });
 
   it('avec PLUKA+ : ajouter, cocher, retirer, et garder la pièce dans « Mon matériel »', async () => {
@@ -309,7 +342,7 @@ describe('Matériel d’une sortie — modifier', () => {
 describe('Matériel d’une sortie — reprendre celui de la course (§19.5)', () => {
   it('reprend l’organisation puis le sien, décochés, sans les pièces déjà là, sans toucher la course', async () => {
     const { context, state, race, items, raceRows } = setup();
-    grantEntitlement(state, { kind: 'race_pass', userId: RUNNER_A, participantRaceId: race.id });
+    racePassWithItsOuting(state, race.id);
     const before = JSON.stringify(raceRows);
 
     expect(await copyRaceEquipmentToOuting(context, { outingId: LINKED_OUTING })).toBe(3);

@@ -163,6 +163,11 @@ export interface OutingDetail {
   readonly profile: readonly OutingProfileSample[];
   /** Le coureur peut modifier sa sortie et ses points. */
   readonly canEdit: boolean;
+  /**
+   * Sans ce droit, mais avec le Race Pass ou l'accès offert de la course liée :
+   * la sortie n'est pas l'une des deux incluses (04 §36). PLUKA+ l'ouvrirait.
+   */
+  readonly notIncluded: boolean;
 }
 
 export interface OutingGpxPreview {
@@ -476,32 +481,21 @@ async function loadTrack(context: OutingContext, outing: OutingRecord, useCase: 
 }
 
 /**
- * Modifier une sortie, et ce qu'elle porte — sa Nutrition (décision du
- * 2026-12-03) : le droit de sa course, ou celui de PLUKA+ (§57 à §60).
- */
-export function decideOutingEdit(
-  context: OutingDecisionContext,
-  outing: Pick<OutingRecord, 'linkedParticipantRaceId'>,
-): Promise<EntitlementDecision> {
-  return decide(context, 'outing.edit', outing.linkedParticipantRaceId);
-}
-
-/**
- * Les Conditions d'une sortie (04 §36 à §38) : PLUKA+ pour toutes ; le Race
- * Pass ou l'accès offert de sa course, « uniquement sur ses deux sorties
- * liées » — celles dont la création a consommé le quota (§27, §28, §33). Une
- * sortie liée créée sous PLUKA+ ou la bêta n'en a pas consommé (§88) : quand
- * ce droit s'achève, le Race Pass ne l'ouvre pas, même s'il lui reste du
- * quota (décision du 2026-12-03). Une sortie libre n'est jamais couverte par
- * le Race Pass d'une course.
+ * Race Pass et accès offert ne valent que sur « leurs deux sorties liées »
+ * (04 §36, §38) : celles dont la création a consommé leur quota (§27, §28,
+ * §33). Une sortie liée créée sous PLUKA+ ou la bêta n'en a pas consommé
+ * (§88) : quand ce droit s'achève, le Race Pass ne l'ouvre pas, même s'il lui
+ * reste du quota (décisions du 2026-12-03). PLUKA+ et la bêta valent sur
+ * toutes les sorties.
  *
  * Refus : `quota_exceeded`, la sortie n'est pas l'une des deux incluses.
  */
-export async function decideOutingConditions(
+async function decideOnIncludedOuting(
   context: OutingDecisionContext,
+  capability: Capability,
   outing: Pick<OutingRecord, 'id' | 'linkedParticipantRaceId'>,
 ): Promise<EntitlementDecision> {
-  const decision = await decide(context, 'conditions.outing.read', outing.linkedParticipantRaceId);
+  const decision = await decide(context, capability, outing.linkedParticipantRaceId);
   if (
     !decision.allowed ||
     (decision.reason !== 'race_pass' && decision.reason !== 'organizer_included')
@@ -522,9 +516,33 @@ export async function decideOutingConditions(
       };
 }
 
-/** La sortie se modifie avec le droit de sa course, ou celui de PLUKA+ (§57). */
+/**
+ * Modifier une sortie, et ce qu'elle porte — sa Nutrition, son matériel : le
+ * Race Pass ou l'accès offert de sa course sur ses deux sorties incluses,
+ * PLUKA+ sur toutes (§57 à §60). Supprimer la sortie, ou désactiver sa
+ * Nutrition, ne le demande pas.
+ */
+export function decideOutingEdit(
+  context: OutingDecisionContext,
+  outing: Pick<OutingRecord, 'id' | 'linkedParticipantRaceId'>,
+): Promise<EntitlementDecision> {
+  return decideOnIncludedOuting(context, 'outing.edit', outing);
+}
+
+/**
+ * Les Conditions d'une sortie (04 §36 à §38) : la même règle. Une sortie
+ * libre n'est jamais couverte par le Race Pass d'une course.
+ */
+export function decideOutingConditions(
+  context: OutingDecisionContext,
+  outing: Pick<OutingRecord, 'id' | 'linkedParticipantRaceId'>,
+): Promise<EntitlementDecision> {
+  return decideOnIncludedOuting(context, 'conditions.outing.read', outing);
+}
+
 async function authorizeEdit(context: OutingContext, outing: OutingRecord): Promise<void> {
-  await authorize(context, 'outing.edit', outing.linkedParticipantRaceId);
+  const decision = await decideOutingEdit(context, outing);
+  if (!decision.allowed) throw new EntitlementError('outing.edit', decision);
 }
 
 // ============================================================
@@ -604,7 +622,7 @@ export async function getMyOuting(context: OutingContext, input: unknown): Promi
     context.repositories.outings.listPoints(outing.id),
     context.repositories.outings.readTrack(outing.id),
     participationNames(context),
-    decide(context, 'outing.edit', outing.linkedParticipantRaceId),
+    decideOutingEdit(context, outing),
   ]);
 
   const names = new Map(
@@ -628,6 +646,7 @@ export async function getMyOuting(context: OutingContext, input: unknown): Promi
     })),
     profile: profileSamples(track),
     canEdit: editDecision.allowed,
+    notIncluded: !editDecision.allowed && editDecision.reason === 'quota_exceeded',
   };
 }
 

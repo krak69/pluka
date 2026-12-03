@@ -86,6 +86,20 @@ function SettingsDialog({
 /** Sans le droit de modifier la sortie : ce qui l'ouvre, sans rien cacher de ce qui est déjà là. */
 function Unlock({ detail }: { readonly detail: OutingDetail }) {
   const race = detail.outing.linkedRace;
+  // 04 §36 : le droit de la course ne couvre que ses deux sorties incluses ; seul PLUKA+ ouvre celle-ci.
+  if (detail.notIncluded && race !== null) {
+    return (
+      <div className="onu-unlock">
+        <p className="so-note">
+          <Icon name="LockSimple" size={16} />{' '}
+          {`Ton accès à ${race.name} couvre deux sorties rattachées, et celle-ci n’en fait pas partie : PLUKA+ ouvre la Nutrition de toutes tes sorties.`}
+        </p>
+        <Link href="/offre" className="pk-btn pk-button-secondary">
+          Découvrir PLUKA+
+        </Link>
+      </div>
+    );
+  }
   return (
     <div className="onu-unlock">
       <p className="so-note">

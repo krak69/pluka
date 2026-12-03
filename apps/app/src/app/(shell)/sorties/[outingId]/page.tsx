@@ -118,9 +118,11 @@ export default async function OutingOverviewPage({
           </details>
         ) : (
           <p className="so-card so-block so-note">
-            Ta sortie reste lisible. La modifier demande le droit de sa course, ou PLUKA+.{' '}
+            {detail.notIncluded && outing.linkedRace !== null
+              ? `Ta sortie reste lisible. Ton accès à ${outing.linkedRace.name} couvre deux sorties rattachées, et celle-ci n’en fait pas partie : PLUKA+ permet de modifier toutes tes sorties.`
+              : 'Ta sortie reste lisible. La modifier demande le droit de sa course, ou PLUKA+.'}{' '}
             <Link href="/offre" className="pk-link">
-              Voir les offres
+              {detail.notIncluded ? 'Découvrir PLUKA+' : 'Voir les offres'}
             </Link>
           </p>
         )}

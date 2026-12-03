@@ -274,6 +274,7 @@ describe('profil d’une sortie', () => {
   const detail: OutingDetail = {
     outing: summary(),
     canEdit: true,
+    notIncluded: false,
     profile: [
       { distanceKm: 0, elevationMeters: 420 },
       { distanceKm: 13.2, elevationMeters: 1432 },

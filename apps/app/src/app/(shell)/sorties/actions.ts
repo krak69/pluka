@@ -93,7 +93,9 @@ function failure(error: unknown, scope: string): OutingFormState {
     if (error.code === 'QUOTA_EXCEEDED') {
       return {
         error:
-          'Tu as utilisé les sorties incluses avec cette course. PLUKA+ rend les sorties illimitées.',
+          scope === 'création'
+            ? 'Tu as utilisé les sorties incluses avec cette course. PLUKA+ rend les sorties illimitées.'
+            : 'Cette sortie ne fait pas partie des deux incluses avec ta course : PLUKA+ permet de modifier toutes tes sorties.',
       };
     }
     return {
