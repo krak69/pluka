@@ -77,7 +77,6 @@ const OTHER_TITLES: readonly (readonly [string, string])[] = [
   ['/offre', 'Mon offre'],
   ['/profil', 'Mon profil'],
   ['/recherche', 'Trouver ma course'],
-  ['/produits', 'Produits'],
 ];
 
 /** Les sous-écrans de la course, plus précis que l'onglet qui les porte. */

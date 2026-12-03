@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { type Dispatch, type SetStateAction, useId, useState, useTransition } from 'react';
 
 import {
@@ -11,13 +12,14 @@ import {
   type NutritionScope,
   type PickableProduct,
 } from '@/app/(shell)/courses/[participantRaceId]/plan/nutrition-actions';
+import { NUTRITION_CATEGORY_LABELS } from '@/lib/nutrition-products';
 
 /**
  * « Quels produits veux-tu utiliser ? » — prototype `nutStepProducts`.
  *
  * PLUKA construit la stratégie avec les seuls produits choisis ici (§27) et
- * n'en ajoute aucun de lui-même. Pas de stock : « Mes produits » est une
- * liste, sans quantités (décision du 2026-11-17).
+ * n'en ajoute aucun de lui-même. Pas de stock : « Mes produits nutrition » est
+ * une liste, sans quantités (décision du 2026-11-17).
  */
 
 const GROUPS: readonly { readonly title: string; readonly categories: readonly string[] }[] = [
@@ -27,18 +29,15 @@ const GROUPS: readonly { readonly title: string; readonly categories: readonly s
   { title: 'Sodium', categories: ['capsule', 'electrolyte'] },
 ];
 
-const CATEGORY_LABELS: readonly (readonly [string, string])[] = [
-  ['gel', 'Gel'],
-  ['drink', 'Boisson'],
-  ['bar', 'Barre'],
-  ['chew', 'Pâte de fruits'],
-  ['puree', 'Purée'],
-  ['solid', 'Solide'],
-  ['salty', 'Salé'],
-  ['capsule', 'Capsule de sel'],
-  ['electrolyte', 'Électrolytes'],
-  ['other', 'Autre'],
-];
+const EMPTY_DRAFT = {
+  name: '',
+  brand: '',
+  category: 'gel',
+  carbsG: '',
+  sodiumMg: '',
+  caffeineMg: '',
+  hydrationMl: '',
+};
 
 function meta(product: PickableProduct): string {
   const parts = [`${String(Math.round(product.carbsG))} g glucides`];
@@ -57,7 +56,7 @@ export function ProductsStep({
   /** La course ou la sortie dont la modale règle la Nutrition : le droit d'ajouter en dépend. */
   readonly scope: NutritionScope;
   /**
-   * « Mes produits », tenus par la modale : un produit ajouté ici reste dans
+   * « Mes produits nutrition », tenus par la modale : un produit ajouté ici reste dans
    * la liste quand on referme sans enregistrer, puis qu'on rouvre.
    */
   readonly products: readonly PickableProduct[];
@@ -65,12 +64,8 @@ export function ProductsStep({
   readonly selectedIds: readonly string[];
 }) {
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set(selectedIds));
-  const [panel, setPanel] = useState<'none' | 'search' | 'create'>('none');
-  const [query, setQuery] = useState('');
-  const [results, setResults] = useState<readonly CatalogueResult[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [pending, startTransition] = useTransition();
-  const id = useId();
+  const [, startTransition] = useTransition();
 
   const toggle = (productId: string) =>
     setSelected((current) =>
@@ -85,77 +80,6 @@ export function ProductsStep({
     );
     setSelected((current) => new Set(current).add(product.id));
   };
-
-  const search = () =>
-    startTransition(async () => {
-      setResults(await searchCatalogueAction(scope, query));
-    });
-
-  const add = (result: CatalogueResult) =>
-    startTransition(async () => {
-      const outcome = await addCatalogueProductAction(scope, result.catalogueId);
-      if (outcome.id === undefined) {
-        setError(outcome.error ?? 'Ce produit n’a pas pu être ajouté.');
-        return;
-      }
-      setError(null);
-      adopt({
-        id: outcome.id,
-        name: result.name,
-        category: result.category,
-        carbsG: result.carbsG,
-        sodiumMg: result.sodiumMg,
-        caffeineMg: result.caffeineMg,
-        hydrationMl: result.hydrationMl,
-      });
-    });
-
-  const [draft, setDraft] = useState({
-    name: '',
-    brand: '',
-    category: 'gel',
-    carbsG: '',
-    sodiumMg: '',
-    caffeineMg: '',
-    hydrationMl: '',
-  });
-  const create = () =>
-    startTransition(async () => {
-      const product = {
-        name: draft.name,
-        brand: draft.brand,
-        category: draft.category,
-        carbsG: Number(draft.carbsG.replace(',', '.') || 0),
-        sodiumMg: Math.round(Number(draft.sodiumMg || 0)),
-        caffeineMg: Math.round(Number(draft.caffeineMg || 0)),
-        hydrationMl: Math.round(Number(draft.hydrationMl || 0)),
-      };
-      const outcome = await createProductAction(scope, product);
-      if (outcome.id === undefined) {
-        setError(outcome.error ?? 'Ce produit n’a pas pu être créé.');
-        return;
-      }
-      setError(null);
-      adopt({
-        id: outcome.id,
-        name: product.brand === '' ? product.name : `${product.brand} ${product.name}`,
-        category: product.category,
-        carbsG: product.carbsG,
-        sodiumMg: product.sodiumMg,
-        caffeineMg: product.caffeineMg,
-        hydrationMl: product.hydrationMl,
-      });
-      setPanel('none');
-      setDraft({
-        name: '',
-        brand: '',
-        category: 'gel',
-        carbsG: '',
-        sodiumMg: '',
-        caffeineMg: '',
-        hydrationMl: '',
-      });
-    });
 
   return (
     <div className="nu-products">
@@ -229,6 +153,111 @@ export function ProductsStep({
         );
       })}
 
+      <ProductAdder scope={scope} onAdded={adopt} createLabel="Créer et choisir ce produit" />
+      <p className="nu-dialog-note">
+        Tes produits sont gardés dans ta bibliothèque, dans{' '}
+        <Link href="/bibliotheque/produits" className="pk-link">
+          Mes produits nutrition
+        </Link>
+        .
+      </p>
+
+      {error === null ? null : (
+        <p className="pk-field-error" role="alert">
+          {error}
+        </p>
+      )}
+      <p className="nu-dialog-note">
+        {selected.size === 0
+          ? 'Aucun produit choisi'
+          : selected.size === 1
+            ? '1 produit choisi'
+            : `${String(selected.size)} produits choisis`}{' '}
+        · PLUKA n’ajoutera aucun autre produit de lui-même. S’il manque des apports, il te le
+        signalera.
+      </p>
+    </div>
+  );
+}
+
+/**
+ * Enrichir « Mes produits nutrition » : un produit du catalogue PLUKA, ou un
+ * produit personnel. Le même geste dans la modale d'une course ou d'une
+ * sortie et dans la bibliothèque ; le droit vient de `scope`.
+ */
+export function ProductAdder({
+  scope,
+  onAdded,
+  createLabel,
+}: {
+  readonly scope: NutritionScope;
+  readonly onAdded: (product: PickableProduct) => void;
+  readonly createLabel: string;
+}) {
+  const [panel, setPanel] = useState<'none' | 'search' | 'create'>('none');
+  const [query, setQuery] = useState('');
+  const [results, setResults] = useState<readonly CatalogueResult[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
+  const id = useId();
+
+  const search = () =>
+    startTransition(async () => {
+      setResults(await searchCatalogueAction(scope, query));
+    });
+
+  const add = (result: CatalogueResult) =>
+    startTransition(async () => {
+      const outcome = await addCatalogueProductAction(scope, result.catalogueId);
+      if (outcome.id === undefined) {
+        setError(outcome.error ?? 'Ce produit n’a pas pu être ajouté.');
+        return;
+      }
+      setError(null);
+      onAdded({
+        id: outcome.id,
+        name: result.name,
+        category: result.category,
+        carbsG: result.carbsG,
+        sodiumMg: result.sodiumMg,
+        caffeineMg: result.caffeineMg,
+        hydrationMl: result.hydrationMl,
+      });
+    });
+
+  const [draft, setDraft] = useState(EMPTY_DRAFT);
+  const create = () =>
+    startTransition(async () => {
+      const product = {
+        name: draft.name,
+        brand: draft.brand,
+        category: draft.category,
+        carbsG: Number(draft.carbsG.replace(',', '.') || 0),
+        sodiumMg: Math.round(Number(draft.sodiumMg || 0)),
+        caffeineMg: Math.round(Number(draft.caffeineMg || 0)),
+        hydrationMl: Math.round(Number(draft.hydrationMl || 0)),
+      };
+      const outcome = await createProductAction(scope, product);
+      if (outcome.id === undefined) {
+        setError(outcome.error ?? 'Ce produit n’a pas pu être créé.');
+        return;
+      }
+      setError(null);
+      onAdded({
+        id: outcome.id,
+        name: product.brand === '' ? product.name : `${product.brand} ${product.name}`,
+        category: product.category,
+        carbsG: product.carbsG,
+        sodiumMg: product.sodiumMg,
+        caffeineMg: product.caffeineMg,
+        hydrationMl: product.hydrationMl,
+      });
+      setPanel('none');
+      setDraft(EMPTY_DRAFT);
+    });
+
+  return (
+    <>
       <div className="nu-chips">
         <button
           type="button"
@@ -357,7 +386,7 @@ export function ProductsStep({
                 value={draft.category}
                 onChange={(event) => setDraft({ ...draft, category: event.target.value })}
               >
-                {CATEGORY_LABELS.map(([value, label]) => (
+                {NUTRITION_CATEGORY_LABELS.map(([value, label]) => (
                   <option key={value} value={value}>
                     {label}
                   </option>
@@ -407,7 +436,7 @@ export function ProductsStep({
             onClick={create}
             disabled={pending || draft.name.trim() === ''}
           >
-            Créer et choisir ce produit
+            {createLabel}
           </button>
         </div>
       ) : null}
@@ -417,25 +446,16 @@ export function ProductsStep({
           {error}
         </p>
       )}
-      <p className="nu-dialog-note">
-        {selected.size === 0
-          ? 'Aucun produit choisi'
-          : selected.size === 1
-            ? '1 produit choisi'
-            : `${String(selected.size)} produits choisis`}{' '}
-        · PLUKA n’ajoutera aucun autre produit de lui-même. S’il manque des apports, il te le
-        signalera.
-      </p>
-    </div>
+    </>
   );
 }
 
 /**
  * Une boisson en poudre ne dit pas son volume : sans lui, sa concentration est
  * inconnue et elle ne compte pas (NUTRITION_ENGINE §29). Le coureur le donne
- * une fois, il est gardé dans « Mes produits ».
+ * une fois, il est gardé dans « Mes produits nutrition ».
  */
-function VolumeField({
+export function VolumeField({
   product,
   onSave,
 }: {

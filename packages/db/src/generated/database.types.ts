@@ -7246,6 +7246,15 @@ export type Database = {
         Args: { p_race_id: string }
         Returns: Json
       }
+      my_nutrition_product_usage: {
+        Args: never
+        Returns: {
+          kind: string
+          label: string
+          target_id: string
+          user_product_id: string
+        }[]
+      }
       my_staff_role: {
         Args: never
         Returns: Database["public"]["Enums"]["staff_role"]
@@ -7453,6 +7462,10 @@ export type Database = {
       }
       remove_event_site_gallery_photo: {
         Args: { p_photo_id: string }
+        Returns: undefined
+      }
+      remove_my_nutrition_product: {
+        Args: { p_user_product_id: string }
         Returns: undefined
       }
       reply_community_thread: {

@@ -297,7 +297,7 @@ peuvent nécessiter une date et une heure.
 | Timeline | Plan / Outing | durée, sections, points |
 | Cibles | utilisateur | carbs, hydratation, sodium, caféine facultative |
 | Conditions | utilisateur / stratégie appliquée | type, début, fin, overrides |
-| Produits | Mes produits | portions et contributions |
+| Produits | Mes produits nutrition | portions et contributions |
 | Ravitos | référentiel Course / Outing | position, contenus disponibles |
 | Placement | utilisateur / config | smart ou interval |
 | Réserve | utilisateur | pourcentage |
@@ -781,7 +781,7 @@ La génération avancée ne doit pas sélectionner arbitrairement un produit inc
 
 Le set de candidats est limité à :
 
-- Mes produits sélectionnés ;
+- Mes produits nutrition sélectionnés ;
 - eau ;
 - contenus de ravitaillement que l’utilisateur accepte d’intégrer ;
 - aliments génériques explicitement utilisés / acceptés.
@@ -1147,7 +1147,7 @@ Pour chaque intervalle opérationnel :
 
 - **La boisson d'effort** est la première boisson choisie qui a un volume. Elle couvre en continu sa part de l'hydratation, et ses glucides, son sodium et sa caféine comptent au prorata du volume.
   - Une boisson en poudre sans volume de dilution ne compte pas, et l'écran le signale.
-  - Le coureur donne ce volume une fois ; il est gardé dans « Mes produits » (`custom_hydration_ml`).
+  - Le coureur donne ce volume une fois ; il est gardé dans « Mes produits nutrition » (`custom_hydration_ml`).
 - **À chaque prise et à chaque ravitaillement**, une combinaison de 1 à 3 portions de produits solides (gel, barre, purée…) vise le besoin en glucides restant jusqu'à mi-chemin du jalon suivant, boisson déduite. La prise suivante prend le relais. Viser le jalon suivant entier chargeait la première prise de deux portions (`nutrition-1.1.0`).
   - Coût : l'écart au besoin, plus 1 par portion. Sous 8 g de besoin, rien n'est placé.
 - **Chaque section**, d'un ravitaillement au suivant, s'équilibre pour elle-même. Un surplus avant un ravito ne dispense pas de manger après.
@@ -1156,7 +1156,7 @@ Pour chaque intervalle opérationnel :
 - **Couverture et statuts.** La couverture est donnée par section et sur la course, pour les glucides et le sodium. Une section est « à compléter » sous 85 % des glucides avec plus de 15 g manquants, et « au-dessus » au-delà de 125 %.
 - **Alertes** : aucun produit choisi, aucune boisson d'effort, boisson sans volume, objectif caféine sans produit caféiné.
 
-Les produits sont choisis dans « Mes produits » (0104). C'est une liste, sans stock ni quantités, comme le prévoit §3. Le coureur peut y ajouter un produit du catalogue validé ou créer un produit personnel typé. La stratégie retient sa sélection dans `selected_user_product_ids`.
+Les produits sont choisis dans « Mes produits nutrition » (0104). C'est une liste, sans stock ni quantités, comme le prévoit §3. Le coureur peut y ajouter un produit du catalogue validé ou créer un produit personnel typé. La stratégie retient sa sélection dans `selected_user_product_ids`.
 
 ---
 
@@ -1573,7 +1573,7 @@ Un jalon manuel ou personnalisé est protégé.
 **Mise en œuvre de « Modifier produits » (0106, retour du 2026-11-19).**
 
 - **Le geste.** Sur une prise ou un ravitaillement, le coureur choisit parmi les produits de sa stratégie et leur nombre (0 à 5 chacun). Une prise sans aucun produit veut dire « rien à cette prise ».
-- **Ce qui est enregistré.** Seules les prises modifiées s'enregistrent, dans `nutrition_waypoints` (`stable_key`, `is_customized`) et `nutrition_waypoint_items`. Les valeurs par portion sont recopiées par la base depuis « Mes produits ». Les autres prises restent calculées à la lecture.
+- **Ce qui est enregistré.** Seules les prises modifiées s'enregistrent, dans `nutrition_waypoints` (`stable_key`, `is_customized`) et `nutrition_waypoint_items`. Les valeurs par portion sont recopiées par la base depuis « Mes produits nutrition ». Les autres prises restent calculées à la lecture.
 - **Le moteur.** Une prise modifiée garde exactement ses produits, sans complément de sodium. Ce qu'elle apporte compte pour les prises suivantes, qui s'ajustent (§40, étape 2). L'écran la marque « Modifiée par toi ».
 - **Revenir en arrière.** « Revenir à la proposition PLUKA » efface la prise personnalisée.
 - **Quand le Plan change (0111, retour du 2026-11-23).** Une prise modifiée qui n'existe plus à sa clé garde ses produits et se montre « À replacer » : voir la mise en œuvre de §61 à §66.
@@ -1740,7 +1740,7 @@ La persistance définitive intervient seulement après confirmation globale ou a
 - **Validation à chaque changement.** Une stratégie restée sur une version antérieure du Plan se lit recalculée sur le Plan actif, avec les mêmes cibles. Rien ne s'y modifie avant que le coureur ait validé : « Appliquer au nouveau Plan » la recopie sur la version active, en une transaction (`apply_nutrition_to_active_plan`). L'ancienne reste telle quelle, comme historique de sa version du Plan. Le diff validé est gardé dans `nutrition_recalculations`, au statut `applied`.
 - **Le diff montré.** Les prises modifiées seulement (les autres sont recalculées) : celles qui gardent leur place (`kept`), avec l'heure avant et après quand elle change d'au moins une minute (`time_shifted`, N25), et celles qui n'en ont plus (`item_reassignment_required`, `PRODUCT_REASSIGNMENT_REQUIRED`, N27). Fonction pure `reviewCustomizations` du moteur.
 - **Le matching.** §63, étapes 1 et 2 : la clé stable, qui pour un ravitaillement est son point officiel. Pas encore de jalon verrouillé (étape 3). Pas de rapprochement par le temps (étape 4) : son seuil n'est pas défini, le moteur ne l'invente pas, et la prise revient au coureur.
-- **Une prise sans place.** Elle garde ses produits après validation, signalée « À replacer », jusqu'à ce que le coureur choisisse : « Placer à une prise » (ses produits s'ajoutent à ceux d'une prise du Plan actif, qui devient modifiée ; `place_nutrition_orphan`, en une transaction) ou « Rendre à PLUKA » (la prise est oubliée, le moteur répartit de nouveau la sélection). Une prise dont un produit a quitté « Mes produits » ne peut que revenir à PLUKA. N28 (course raccourcie) suit le même chemin.
+- **Une prise sans place.** Elle garde ses produits après validation, signalée « À replacer », jusqu'à ce que le coureur choisisse : « Placer à une prise » (ses produits s'ajoutent à ceux d'une prise du Plan actif, qui devient modifiée ; `place_nutrition_orphan`, en une transaction) ou « Rendre à PLUKA » (la prise est oubliée, le moteur répartit de nouveau la sélection). Une prise dont un produit a quitté « Mes produits nutrition » ne peut que revenir à PLUKA. N28 (course raccourcie) suit le même chemin.
 - **Les conditions (0112).** Les plages Chaud / Froid / Nuit et les cibles du coureur sont recopiées avec la stratégie. Elles restent en temps écoulé : le départ ne bouge pas avec le Plan, leur heure à l'horloge non plus. Une plage qui dépasse la nouvelle arrivée est ramenée à la course (§19).
 
 ---

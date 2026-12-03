@@ -932,6 +932,22 @@ export {
   type MyEquipmentItem,
 } from './library/equipment-library.js';
 export {
+  addLibraryCatalogueProduct,
+  createLibraryNutritionProduct,
+  listMyNutritionProducts,
+  matchesNutritionFilter,
+  NUTRITION_PRODUCT_FILTERS,
+  removeMyNutritionProduct,
+  searchLibraryNutritionCatalogue,
+  setLibraryNutritionProductVolume,
+  setMyNutritionProductFavorite,
+  type MyNutritionProduct,
+  type MyNutritionProducts,
+  type NutritionLibraryContext,
+  type NutritionProductFilter,
+  type NutritionProductUse,
+} from './library/nutrition-library.js';
+export {
   cleanTags,
   GEAR_CATEGORIES,
   guessGearCategory,

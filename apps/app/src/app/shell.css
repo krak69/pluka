@@ -5609,6 +5609,171 @@ a.st-tab {
   color: var(--pk-text-muted);
 }
 
+/* ══ Bibliothèque · Produits nutrition — prototype, `biblioProducts` ══════ */
+
+.lp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lp-card {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--pk-surface);
+  box-shadow: 0 0 0 1px var(--pk-hairline);
+}
+
+.lp-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.lp-card-head form {
+  margin: 0;
+}
+
+.lp-heading {
+  display: grid;
+  gap: 2px;
+}
+
+.lp-name {
+  font-family: var(--font-heading);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.lp-type {
+  font-size: 13px;
+  color: var(--pk-text-muted);
+}
+
+.lp-fav {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--pk-forest);
+  cursor: pointer;
+}
+
+.lp-fav:hover {
+  background: var(--pk-limestone);
+}
+
+.lp-fav:focus-visible {
+  outline: 2px solid var(--pk-focus-light);
+  outline-offset: 1px;
+}
+
+.lp-fav-static {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: 12.5px;
+  color: var(--pk-forest);
+}
+
+.lp-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lp-chip {
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--pk-glacier-bg);
+  color: var(--pk-forest);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.lp-used {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--pk-text-secondary);
+}
+
+.lp-card-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--pk-hairline);
+}
+
+.lp-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: 12.5px;
+  color: var(--pk-text-secondary);
+}
+
+.lp-remove form {
+  margin: 0;
+}
+
+.lp-remove.lb-classify > summary {
+  min-height: 44px;
+  color: var(--pk-error);
+}
+
+.lp-remove-button {
+  min-height: 44px;
+  color: var(--pk-error);
+}
+
+.lp-confirm {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  padding-bottom: var(--space-1);
+}
+
+.lp-confirm p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--pk-text-secondary);
+}
+
+.lp-new {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border-left: 3px solid var(--pk-lichen);
+  background: var(--pk-surface);
+  box-shadow: 0 0 0 1px var(--pk-hairline);
+}
+
+.lp-adder {
+  display: grid;
+  gap: var(--space-3);
+}
+
 /* Préparation : les pastilles « Depuis mon matériel », par catégorie. */
 .eq-chip-group {
   display: grid;

@@ -1190,7 +1190,8 @@ Catalogue canonique PLUKA (migration 0039 pour les champs au-delà de 0001).
 
 ### `user_nutrition_products`
 
-Sélection personnelle ou produit privé créé par le coureur.
+Sélection personnelle ou produit privé créé par le coureur. C'est « Mes produits nutrition » :
+la même banque pour la Nutrition des courses, celle des sorties et la Bibliothèque (§17.3).
 
 ## 15.2 `nutrition_plans`
 
@@ -1383,6 +1384,25 @@ portage, électronique, soins, divers — devinée à l'ajout par mots-clés dan
 minuscules, 1 à 30 caractères, sans doublon, vérifiés par trigger). La bibliothèque se filtre
 par catégorie et par tag. `gear_category` et non `equipment_category` (0001), qui appartient au
 catalogue `equipment_items` inutilisé.
+
+## 17.3 `user_nutrition_products` — « Mes produits nutrition »
+
+**Migration 0122 (décisions produit du 2026-12-03).** Pas de nouvelle table : la Bibliothèque
+montre `user_nutrition_products` (0001, 0104), que la Nutrition d'une course ou d'une sortie
+remplit. Le favori est la colonne `favorite` (0001), écrite sous la RLS du propriétaire (0005).
+Deux fonctions s'ajoutent, fermées à `anon` :
+
+- `my_nutrition_product_usage()` (invoker) : pour chaque produit du coureur, les stratégies
+  activées qui le retiennent dans `selected_user_product_ids` — la plus récente de chaque
+  participation et celle de chaque sortie — avec le nom de la course ou de la sortie.
+- `remove_my_nutrition_product(id)` (definer, propriétaire seulement, sinon `42501`) : en une
+  transaction, retire l'identifiant de la sélection de toutes les stratégies du coureur (sans
+  quoi leur prochain enregistrement serait refusé), change une pièce de sac qui citait le
+  produit en texte libre à son nom (la contrainte de `bag_items` refuse un produit nul), puis
+  supprime le produit. Une prise modifiée garde son `generic_label` (`on delete set null`).
+
+Le droit d'écrire depuis la Bibliothèque (`library.edit`) se décide dans le domaine ; la base
+ne vérifie que la propriété.
 
 ---
 

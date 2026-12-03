@@ -10,7 +10,7 @@ import { SubTabs } from '@/components/sub-tabs';
  */
 const TABS = [
   { href: '/bibliotheque/materiel', label: 'Matériel' },
-  { href: '/bibliotheque/produits', label: 'Produits' },
+  { href: '/bibliotheque/produits', label: 'Produits nutrition' },
   { href: '/bibliotheque/sacs', label: 'Sacs' },
   { href: '/bibliotheque/strategies', label: 'Stratégies' },
 ];

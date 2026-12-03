@@ -1091,6 +1091,14 @@ Race Pass peut utiliser les produits nécessaires à la course courante sans né
 l'inventaire si le coureur a `library.edit` et laisse cochée « Garder dans mon matériel »
 (cochée par défaut) ; sans ce droit, la case n'est pas proposée.
 
+**« Mes produits nutrition » (décisions produit du 2026-12-03).** Même règle que « Mon
+matériel ». La banque de produits se lit avec `library.read` (Free : un PLUKA+ expiré garde ses
+produits et les voit toujours) ; l'enrichir depuis la Bibliothèque (catalogue, produit
+personnel, volume d'une boisson), mettre en favori et retirer un produit demandent
+`library.edit` (PLUKA+). Ajouter un produit depuis la Nutrition d'une course reste
+`nutrition.edit` (Race Pass), depuis celle d'une sortie le droit de la modifier
+(00 §19.3) : le produit rejoint la même banque.
+
 Le détail UX est défini par Product Spec.
 
 ---

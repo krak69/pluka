@@ -1260,7 +1260,7 @@ Les sorties éligibles utilisent le même moteur Nutrition dans une interface pl
 
 Décision du 2026-12-03 (migration 0121) :
 
-- **Contenu**, comme le prototype : les cibles du coureur, les « Moments nutrition » le long de la sortie (heure ou temps écoulé, km, produits, et ce qu'il faut faire de chaque flasque au départ et aux points d'eau ou ravitos de la sortie), et « À emporter » (produits, doses de boisson, flasques et poche). Sous les moments, « Ce que prévoit ta stratégie » donne, comme pour une course, ce que les produits placés font réellement consommer, en moyenne par heure et au total, à comparer aux cibles. Réglages : glucides, hydratation, sodium, caféine, produits de « Mes produits », flasques et poche. Placement intelligent, sans choix de densité ni d'intervalle ; pas de prise modifiable à la main, pas de réserve, pas de sacs.
+- **Contenu**, comme le prototype : les cibles du coureur, les « Moments nutrition » le long de la sortie (heure ou temps écoulé, km, produits, et ce qu'il faut faire de chaque flasque au départ et aux points d'eau ou ravitos de la sortie), et « À emporter » (produits, doses de boisson, flasques et poche). Sous les moments, « Ce que prévoit ta stratégie » donne, comme pour une course, ce que les produits placés font réellement consommer, en moyenne par heure et au total, à comparer aux cibles. Réglages : glucides, hydratation, sodium, caféine, produits de « Mes produits nutrition », flasques et poche. Placement intelligent, sans choix de densité ni d'intervalle ; pas de prise modifiable à la main, pas de réserve, pas de sacs.
 - **Point de départ** : une sortie liée à une course qui a une stratégie en reprend les cibles, les produits et les contenants au premier réglage, pour être ajustés. La course n'est jamais modifiée (NUTRITION_ENGINE §70). Sinon, les mêmes valeurs par défaut qu'une course.
 - **Droits** : la Nutrition se lit avec la sortie ; la régler demande le droit de modifier la sortie (`outing.edit` : Race Pass ou accès offert sur une sortie liée à la course couverte, PLUKA+ sur toutes). Un droit échu laisse la stratégie lisible, sans réglage ; la désactiver reste toujours possible.
 - **Conditions** : pas dans cette version. Les cibles s'appliquent sur toute la sortie ; les cases chaud, froid et nuit de la sortie restent indicatives.
@@ -1306,6 +1306,29 @@ Elle peut contenir notamment :
 - éléments réutilisables entre courses et sorties.
 
 L’objectif est de réduire la re-saisie d’une préparation à l’autre.
+
+**« Mes produits nutrition » (décisions produit du 2026-12-03).** Les produits que le coureur
+choisit en réglant la Nutrition d'une course ou d'une sortie et ceux de l'onglet « Produits
+nutrition » de la Bibliothèque sont une seule banque, nommée partout « Mes produits nutrition »
+(`user_nutrition_products`, 0104, 0122). Un produit ajouté depuis la Nutrition arrive dans la
+Bibliothèque ; un produit ajouté dans la Bibliothèque se choisit dans la Nutrition.
+
+- **Contenu**, comme le prototype : le nombre de produits ; les filtres Tous, Solides, Boissons,
+  Caféinés ; une fiche par produit avec son type, ses glucides, son sodium, sa caféine et le
+  volume d'une boisson, et son origine (« Mon produit » ou « Catalogue PLUKA ») ; les favoris
+  (étoile) en premier, puis par nom. On ajoute un produit du catalogue ou on crée un produit
+  personnel avec les mêmes panneaux que dans la Nutrition, on met en favori, on retire.
+- **Où sert chaque produit.** Chaque fiche dit « Utilisé dans » et nomme, avec un lien, les
+  stratégies activées qui le retiennent : la plus récente de chaque course et celle de chaque
+  sortie. Retirer un produit utilisé demande une confirmation qui nomme ces stratégies ; elles
+  le perdent et se recalculent sans lui. Une pièce de sac qui le citait garde son nom en texte
+  libre ; une prise modifiée garde son libellé et ne peut plus que revenir à PLUKA
+  (NUTRITION_ENGINE §58).
+- **Droits**, comme « Mon matériel » (04 §48) : la lire est gratuit ; l'enrichir, mettre en
+  favori et retirer depuis la Bibliothèque est PLUKA+. Le Race Pass ajoute toujours ses produits
+  depuis la Nutrition de sa course.
+- La fenêtre Nutrition renvoie à « Mes produits nutrition » ; l'ancienne adresse `/produits`
+  mène à l'onglet de la Bibliothèque (05 §5.1).
 
 ---
 

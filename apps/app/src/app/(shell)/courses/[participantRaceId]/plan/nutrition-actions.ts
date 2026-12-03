@@ -2,8 +2,10 @@
 
 import {
   addCatalogueProduct,
+  addLibraryCatalogueProduct,
   addOutingCatalogueProduct,
   applyNutritionToActivePlan,
+  createLibraryNutritionProduct,
   createMyNutritionProduct,
   createOutingNutritionProduct,
   placeNutritionOrphan,
@@ -12,9 +14,11 @@ import {
   EntitlementError,
   saveNutritionSettings,
   resetNutritionMilestone,
+  searchLibraryNutritionCatalogue,
   searchNutritionCatalogue,
   searchOutingNutritionCatalogue,
   setNutritionMilestoneItems,
+  setLibraryNutritionProductVolume,
   setNutritionProductVolume,
   setOutingNutritionProductVolume,
   setNutritionRefillPoint,
@@ -28,6 +32,7 @@ import { revalidatePath } from 'next/cache';
 
 import type { ActionState } from '@/app/actions';
 import { assistanceContext } from '@/lib/assistance';
+import { nutritionLibraryContext } from '@/lib/library';
 import { nutritionContext, outingNutritionContext } from '@/lib/nutrition';
 import { CONDITION_PROBLEMS, conditionsFromForm } from '@/lib/nutrition-conditions';
 import { requireSession } from '@/lib/session';
@@ -50,20 +55,30 @@ function pathOf(participantRaceId: string): string {
 }
 
 /**
- * La course ou la sortie dont la modale règle la Nutrition (00 §19.3) :
- * « Mes produits » est le même, le droit d'y ajouter vient de l'une ou de
- * l'autre — le Race Pass de la course, ou le droit de modifier la sortie.
+ * D'où l'on enrichit « Mes produits nutrition » : la modale d'une course ou
+ * d'une sortie (00 §19.3), ou la bibliothèque (00 §20). La banque est la même ;
+ * le droit d'y ajouter vient du contexte — le Race Pass de la course, le droit
+ * de modifier la sortie, ou PLUKA+ dans la bibliothèque (04 §48).
  */
-export type NutritionScope = { readonly participantRaceId: string } | { readonly outingId: string };
+export type NutritionScope = StrategyScope | { readonly library: true };
+
+/** La course ou la sortie dont une stratégie Nutrition se règle. */
+export type StrategyScope = { readonly participantRaceId: string } | { readonly outingId: string };
+
+const LIBRARY_PATH = '/bibliotheque/produits';
 
 function scopePath(scope: NutritionScope): string {
+  if ('library' in scope) return LIBRARY_PATH;
   return 'outingId' in scope
     ? `/sorties/${scope.outingId}/nutrition`
     : pathOf(scope.participantRaceId);
 }
 
-/** Ce qu'un refus de droit dit au coureur, selon qu'il règle une course ou une sortie. */
+/** Ce qu'un refus de droit dit au coureur, selon d'où il ajoute. */
 function productRightMessage(scope: NutritionScope, verb: 'Ajouter' | 'Créer'): string {
+  if ('library' in scope) {
+    return `${verb} des produits depuis ta bibliothèque fait partie de PLUKA+. Avec le Race Pass, fais-le depuis la Nutrition de ta course.`;
+  }
   return 'outingId' in scope
     ? `${verb} des produits sur une sortie demande le Race Pass de sa course, ou PLUKA+.`
     : `${verb} des produits fait partie de la stratégie Nutrition, avec le Race Pass.`;
@@ -151,7 +166,7 @@ export async function disableNutritionAction(form: FormData): Promise<void> {
 
 /**
  * Étape « Quels produits veux-tu utiliser ? » — prototype `nutStepProducts`.
- * Pas de stock : « Mes produits » est une liste, sans quantités.
+ * Pas de stock : « Mes produits nutrition » est une liste, sans quantités.
  */
 
 export interface PickableProduct {
@@ -177,15 +192,17 @@ export async function searchCatalogueAction(
   const session = await requireSession(scopePath(scope));
   try {
     const rows =
-      'outingId' in scope
-        ? await searchOutingNutritionCatalogue(outingNutritionContext(session), {
-            outingId: scope.outingId,
-            query,
-          })
-        : await searchNutritionCatalogue(nutritionContext(session), {
-            participantRaceId: scope.participantRaceId,
-            query,
-          });
+      'library' in scope
+        ? await searchLibraryNutritionCatalogue(nutritionLibraryContext(session), { query })
+        : 'outingId' in scope
+          ? await searchOutingNutritionCatalogue(outingNutritionContext(session), {
+              outingId: scope.outingId,
+              query,
+            })
+          : await searchNutritionCatalogue(nutritionContext(session), {
+              participantRaceId: scope.participantRaceId,
+              query,
+            });
     return rows.map((row) => ({
       id: row.id,
       catalogueId: row.id,
@@ -209,15 +226,20 @@ export async function addCatalogueProductAction(
   const session = await requireSession(scopePath(scope));
   try {
     const id =
-      'outingId' in scope
-        ? await addOutingCatalogueProduct(outingNutritionContext(session), {
-            outingId: scope.outingId,
+      'library' in scope
+        ? await addLibraryCatalogueProduct(nutritionLibraryContext(session), {
             catalogueProductId,
           })
-        : await addCatalogueProduct(nutritionContext(session), {
-            participantRaceId: scope.participantRaceId,
-            catalogueProductId,
-          });
+        : 'outingId' in scope
+          ? await addOutingCatalogueProduct(outingNutritionContext(session), {
+              outingId: scope.outingId,
+              catalogueProductId,
+            })
+          : await addCatalogueProduct(nutritionContext(session), {
+              participantRaceId: scope.participantRaceId,
+              catalogueProductId,
+            });
+    if ('library' in scope) revalidatePath(LIBRARY_PATH);
     return { id };
   } catch (error) {
     return {
@@ -244,15 +266,18 @@ export async function createProductAction(
   const session = await requireSession(scopePath(scope));
   try {
     const id =
-      'outingId' in scope
-        ? await createOutingNutritionProduct(outingNutritionContext(session), {
-            outingId: scope.outingId,
-            ...product,
-          })
-        : await createMyNutritionProduct(nutritionContext(session), {
-            participantRaceId: scope.participantRaceId,
-            ...product,
-          });
+      'library' in scope
+        ? await createLibraryNutritionProduct(nutritionLibraryContext(session), product)
+        : 'outingId' in scope
+          ? await createOutingNutritionProduct(outingNutritionContext(session), {
+              outingId: scope.outingId,
+              ...product,
+            })
+          : await createMyNutritionProduct(nutritionContext(session), {
+              participantRaceId: scope.participantRaceId,
+              ...product,
+            });
+    if ('library' in scope) revalidatePath(LIBRARY_PATH);
     return { id };
   } catch (error) {
     if (error instanceof DomainError && error.code === 'validation') {
@@ -274,7 +299,13 @@ export async function setProductVolumeAction(
 ): Promise<{ readonly error?: string }> {
   const session = await requireSession(scopePath(scope));
   try {
-    if ('outingId' in scope) {
+    if ('library' in scope) {
+      await setLibraryNutritionProductVolume(nutritionLibraryContext(session), {
+        userProductId,
+        hydrationMl,
+      });
+      revalidatePath(LIBRARY_PATH);
+    } else if ('outingId' in scope) {
       await setOutingNutritionProductVolume(outingNutritionContext(session), {
         outingId: scope.outingId,
         userProductId,

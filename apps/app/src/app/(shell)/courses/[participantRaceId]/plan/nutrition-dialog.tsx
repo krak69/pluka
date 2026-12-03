@@ -14,7 +14,7 @@ import {
 import type { ActionState } from '@/app/actions';
 import {
   saveNutritionAction,
-  type NutritionScope,
+  type StrategyScope,
   type PickableProduct,
 } from '@/app/(shell)/courses/[participantRaceId]/plan/nutrition-actions';
 import { ConditionsFields } from '@/app/(shell)/courses/[participantRaceId]/plan/nutrition-conditions';
@@ -61,7 +61,7 @@ function splitOf(percent: number): Split {
 
 interface DialogProps {
   /** Une course, ou une sortie : la même modale, plus légère pour une sortie (00 §19.3). */
-  readonly scope: NutritionScope;
+  readonly scope: StrategyScope;
   readonly initial: NutritionGoals;
   /**
    * Temps chaud, froid, nuit et répartition de la caféine (0112), mis en forme
@@ -95,7 +95,7 @@ export function NutritionDialog(props: DialogProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   // Chaque fermeture remonte le formulaire : ses champs repartent des réglages enregistrés.
   const [session, setSession] = useState(0);
-  // « Mes produits » survit aux fermetures : un produit ajouté est déjà enregistré.
+  // « Mes produits nutrition » survit aux fermetures : un produit ajouté est déjà enregistré.
   const [library, setLibrary] = useState<readonly PickableProduct[]>(props.products);
   const titleId = useId();
 

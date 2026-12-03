@@ -55,6 +55,7 @@ import {
   SlidersHorizontalIcon,
   SnowflakeIcon,
   SparkleIcon,
+  StarIcon,
   SunIcon,
   TextBIcon,
   TextItalicIcon,
@@ -137,6 +138,7 @@ const ICONS = {
   SlidersHorizontal: SlidersHorizontalIcon,
   Snowflake: SnowflakeIcon,
   Sparkle: SparkleIcon,
+  Star: StarIcon,
   Sun: SunIcon,
   TextB: TextBIcon,
   TextItalic: TextItalicIcon,
@@ -158,12 +160,15 @@ export type IconName = keyof typeof ICONS;
 export function Icon({
   name,
   size = 20,
+  filled = false,
 }: {
   readonly name: IconName;
   readonly size?: number | undefined;
+  /** Plein pour un état actif (un favori), toujours doublé d'un libellé ou d'`aria-pressed`. */
+  readonly filled?: boolean;
 }) {
   const Component = ICONS[name];
 
   // Décorative : le libellé voisin porte le sens.
-  return <Component size={size} aria-hidden="true" />;
+  return <Component size={size} weight={filled ? 'fill' : 'regular'} aria-hidden="true" />;
 }

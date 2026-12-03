@@ -43,7 +43,7 @@ function initialGoals(view: OutingNutritionView): NutritionGoals {
   };
 }
 
-/** « Mes produits », pour l'étape de choix de la modale. */
+/** « Mes produits nutrition », pour l'étape de choix de la modale. */
 function pickableOf(view: OutingNutritionView) {
   return view.products.map((product) => ({
     id: product.id,

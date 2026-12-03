@@ -342,7 +342,7 @@ function productMeta(product: {
   return parts.join(' · ');
 }
 
-/** Les produits de la stratégie, dans l'ordre de « Mes produits » (§58). */
+/** Les produits de la stratégie, dans l'ordre de « Mes produits nutrition » (§58). */
 export function editableProducts(
   products: readonly {
     readonly id: string;
@@ -563,7 +563,7 @@ export function orphanLines(
           ? null
           : orphan.items.length === 0
             ? 'Tu n’y prenais rien : il n’y a rien à replacer.'
-            : 'Un de ses produits n’est plus dans « Mes produits » : elle ne peut que revenir à PLUKA.',
+            : 'Un de ses produits n’est plus dans « Mes produits nutrition » : elle ne peut que revenir à PLUKA.',
         nearest: nearest?.stableKey ?? null,
       };
     }),

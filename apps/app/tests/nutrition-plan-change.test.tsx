@@ -197,7 +197,7 @@ describe('les prises à replacer', () => {
     );
 
     expect(lines.map((line) => line.onlyReturn)).toEqual([
-      'Un de ses produits n’est plus dans « Mes produits » : elle ne peut que revenir à PLUKA.',
+      'Un de ses produits n’est plus dans « Mes produits nutrition » : elle ne peut que revenir à PLUKA.',
       'Tu n’y prenais rien : il n’y a rien à replacer.',
     ]);
   });

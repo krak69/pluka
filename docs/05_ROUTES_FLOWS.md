@@ -272,10 +272,10 @@ C'est la seule route de `apps/app` qui porte des slugs, et la seule qui puisse �
 /sorties/[outingId]/materiel
 /bibliotheque            Ma bibliothèque — redirige vers /materiel
 /bibliotheque/materiel
-/bibliotheque/produits
+/bibliotheque/produits   Mes produits nutrition — la banque où puise la Nutrition
 /bibliotheque/sacs
 /bibliotheque/strategies
-/produits                Mes produits — banque nutrition personnelle
+/produits                → redirige vers /bibliotheque/produits (décision du 2026-12-03)
 /communaute              Communauté de l'édition — ?edition=, ?categorie= (§12.4)
 /communaute/nouveau      Créer un sujet
 /communaute/sujets/[threadId]
