@@ -11,6 +11,7 @@ import {
   durationInputSeconds,
   durationParts,
   outingFigures,
+  outingLockNote,
   outingMeta,
   startTimeValue,
 } from '@/lib/outing-format';
@@ -393,5 +394,41 @@ describe('vocabulaire d’une sortie', () => {
       'D−',
       'Durée visée',
     ]);
+  });
+});
+
+describe('une sortie qui ne se modifie pas', () => {
+  const linked = {
+    outing: { linkedRace: { participantRaceId: RACE_ID, name: 'Les 9 clochers' } },
+  };
+
+  it('hors des deux sorties incluses : PLUKA+, une seule fois pour la modification et les Conditions (04 §36)', () => {
+    expect(outingLockNote({ ...linked, notIncluded: true }, true)).toEqual({
+      message:
+        'Ta sortie reste lisible. Ton accès à Les 9 clochers couvre deux sorties rattachées, et celle-ci n’en fait pas partie : PLUKA+ permet de modifier toutes tes sorties et d’en voir les conditions.',
+      action: { label: 'Découvrir PLUKA+', href: '/offre' },
+    });
+  });
+
+  it('sans droit sur sa course : le Race Pass de cette course, ou PLUKA+', () => {
+    expect(outingLockNote({ ...linked, notIncluded: false }, true)).toEqual({
+      message:
+        'Ta sortie reste lisible. La modifier et voir ses conditions prévues font partie de Race Pass et de PLUKA+.',
+      action: { label: 'Découvrir Race Pass', href: `/offre?course=${RACE_ID}` },
+    });
+  });
+
+  it('une sortie libre : PLUKA+ ; sans Conditions sur l’écran, le message ne les nomme pas', () => {
+    expect(outingLockNote({ outing: { linkedRace: null }, notIncluded: false }, true)).toEqual({
+      message:
+        'Ta sortie reste lisible. La modifier et voir ses conditions prévues font partie de PLUKA+.',
+      action: { label: 'Découvrir PLUKA+', href: '/offre' },
+    });
+    expect(
+      outingLockNote({ outing: { linkedRace: null }, notIncluded: false }, false).message,
+    ).toBe('Ta sortie reste lisible. La modifier fait partie de PLUKA+.');
+    expect(outingLockNote({ ...linked, notIncluded: true }, false).message).toBe(
+      'Ta sortie reste lisible. Ton accès à Les 9 clochers couvre deux sorties rattachées, et celle-ci n’en fait pas partie : PLUKA+ permet de modifier toutes tes sorties.',
+    );
   });
 });

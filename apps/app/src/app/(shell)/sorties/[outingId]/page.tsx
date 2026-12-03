@@ -10,6 +10,7 @@ import {
   conditionsLabel,
   durationParts,
   outingFigures,
+  outingLockNote,
   outingWhen,
   startTimeValue,
 } from '@/lib/outing-format';
@@ -24,7 +25,8 @@ import { readOuting, readOutingConditions } from '@/lib/outings';
  * visée demande : allure, vitesse, allure à l'effort ; à côté, ce que le
  * coureur a prévu et le chemin vers ses heures de passage ; les Conditions
  * prévues le long de la sortie (00 §19.4, flag `weather_conditions`) ; puis le
- * modifier, ou supprimer la sortie. Une sortie liée supprimée ne rend pas sa
+ * modifier, ou supprimer la sortie. Sans le droit de la modifier, un seul
+ * message dit ce qui l'ouvre, Conditions comprises. Une sortie liée supprimée ne rend pas sa
  * place parmi les sorties incluses (04_ENTITLEMENTS §32).
  *
  * `?modifier=1` ouvre le panneau « Modifier la sortie » : c'est là que les
@@ -51,6 +53,11 @@ export default async function OutingOverviewPage({
   const runnerPoints = detail.points.filter(
     (point) => point.pointType !== 'start' && point.pointType !== 'finish',
   ).length;
+
+  // Sans le droit de modifier la sortie, les Conditions sont fermées pour la même raison :
+  // un seul message le dit, à la place du bloc (00 §19.4).
+  const conditionsLocked = !detail.canEdit && conditions?.status === 'not_entitled';
+  const lock = detail.canEdit ? null : outingLockNote(detail, conditionsLocked);
 
   const figures = outingFigures(outing);
   const pace = averagePace(outing.distanceKm, outing.elevationGainM, outing.plannedDurationSeconds);
@@ -81,7 +88,7 @@ export default async function OutingOverviewPage({
           )}
         </section>
 
-        {conditions === null ? null : (
+        {conditions === null || conditionsLocked ? null : (
           <OutingConditions
             outingId={outing.id}
             view={conditions}
@@ -92,7 +99,7 @@ export default async function OutingOverviewPage({
           />
         )}
 
-        {detail.canEdit ? (
+        {lock === null ? (
           <details id={EDIT_PANEL} className="so-card so-panel" open={query.modifier === '1'}>
             <summary className="so-panel-summary">
               <span className="so-panel-title">Modifier la sortie</span>
@@ -117,14 +124,14 @@ export default async function OutingOverviewPage({
             </div>
           </details>
         ) : (
-          <p className="so-card so-block so-note">
-            {detail.notIncluded && outing.linkedRace !== null
-              ? `Ta sortie reste lisible. Ton accès à ${outing.linkedRace.name} couvre deux sorties rattachées, et celle-ci n’en fait pas partie : PLUKA+ permet de modifier toutes tes sorties.`
-              : 'Ta sortie reste lisible. La modifier demande le droit de sa course, ou PLUKA+.'}{' '}
-            <Link href="/offre" className="pk-link">
-              {detail.notIncluded ? 'Découvrir PLUKA+' : 'Voir les offres'}
+          <div className="so-card so-block onu-unlock">
+            <p className="so-note">
+              <Icon name="LockSimple" size={16} /> {lock.message}
+            </p>
+            <Link href={lock.action.href} className="pk-btn pk-button-secondary">
+              {lock.action.label}
             </Link>
-          </p>
+          </div>
         )}
       </div>
 

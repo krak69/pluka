@@ -1,4 +1,4 @@
-import type { OutingSummary } from '@pluka/domain';
+import type { OutingDetail, OutingSummary } from '@pluka/domain';
 
 import { averagePace, paceFigures, type PaceFigure } from '@/lib/pace';
 import { formatClock, formatDuration } from '@/lib/plan-format';
@@ -156,4 +156,43 @@ export function durationInputSeconds(hours: string, minutes: string): number | n
   if (wholeMinutes > 59) return null;
   const total = wholeHours * 3600 + wholeMinutes * 60;
   return total > 0 ? total : null;
+}
+
+export interface OutingLockNote {
+  readonly message: string;
+  readonly action: { readonly label: string; readonly href: string };
+}
+
+/**
+ * Une sortie que le coureur ne peut pas modifier : ce qui l'ouvre, dit une
+ * seule fois. Quand les Conditions sont fermées pour la même raison, le
+ * message les nomme aussi et remplace le bloc Conditions (00 §19.4) : un
+ * seul appel vers l'offre sur la Vue d'ensemble.
+ */
+export function outingLockNote(
+  detail: Pick<OutingDetail, 'notIncluded'> & {
+    readonly outing: Pick<OutingSummary, 'linkedRace'>;
+  },
+  withConditions: boolean,
+): OutingLockNote {
+  const race = detail.outing.linkedRace;
+  const what = withConditions
+    ? 'La modifier et voir ses conditions prévues font'
+    : 'La modifier fait';
+  // 04 §36 : le droit de la course ne couvre que ses deux sorties incluses ; seul PLUKA+ ouvre celle-ci.
+  if (detail.notIncluded && race !== null) {
+    return {
+      message: `Ta sortie reste lisible. Ton accès à ${race.name} couvre deux sorties rattachées, et celle-ci n’en fait pas partie : PLUKA+ permet de modifier toutes tes sorties${withConditions ? ' et d’en voir les conditions' : ''}.`,
+      action: { label: 'Découvrir PLUKA+', href: '/offre' },
+    };
+  }
+  return race === null
+    ? {
+        message: `Ta sortie reste lisible. ${what} partie de PLUKA+.`,
+        action: { label: 'Découvrir PLUKA+', href: '/offre' },
+      }
+    : {
+        message: `Ta sortie reste lisible. ${what} partie de Race Pass et de PLUKA+.`,
+        action: { label: 'Découvrir Race Pass', href: `/offre?course=${race.participantRaceId}` },
+      };
 }
