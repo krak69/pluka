@@ -1,11 +1,12 @@
 'use client';
 
-import { Button, Input, MicroLabel } from '@pluka/ui';
+import { Button, MicroLabel } from '@pluka/ui';
 import Link from 'next/link';
 import { useActionState, type ReactNode } from 'react';
 
 import { generatePlanAction, type ActionState } from '@/app/actions';
 import { setObjectiveAction } from '@/app/profile-actions';
+import { TargetInput, type RaceFigures } from '@/components/target-input';
 
 const INITIAL: ActionState = {};
 
@@ -25,6 +26,10 @@ function toClock(seconds: number): string {
  * génération initiale « utilise de fait rebalance_to_target » — le mode n'est
  * donc pas offert, il n'y a rien à choisir.
  *
+ * Sous le champ, ce que l'objectif saisi demande sur l'épreuve : allure,
+ * vitesse, allure à l'effort (00_PRODUCT_SPEC §9.1). Une lecture, pas un
+ * conseil.
+ *
  * Le refus s'affiche sous le bouton. §45 : « la sécurité ne doit jamais être un
  * bouton masqué côté UI seulement » — l'édition d'objectif demande un Race Pass
  * (04_ENTITLEMENTS §6), le bouton reste, et le domaine répond pourquoi.
@@ -34,6 +39,7 @@ export function ObjectiveForm({
   currentTargetSeconds,
   hasPlan,
   canChangeTarget,
+  race,
   repere,
 }: {
   readonly participantRaceId: string;
@@ -41,6 +47,7 @@ export function ObjectiveForm({
   readonly hasPlan: boolean;
   /** Le droit de recaler l'objectif plus tard : Race Pass, PLUKA+ ou accès inclus. */
   readonly canChangeTarget: boolean;
+  readonly race: RaceFigures | null;
   /** « Estime-le pour moi », hors du formulaire : une plage ne part jamais sans être reprise. */
   readonly repere?: ReactNode;
 }) {
@@ -70,13 +77,13 @@ export function ObjectiveForm({
       <form action={submit} className="rp-form">
         <input type="hidden" name="participantRaceId" value={participantRaceId} />
 
-        <Input
+        <TargetInput
           id="objective-target"
-          name="target"
           label="Objectif"
           hint="Format HH:MM, arrêts compris."
           placeholder="12:30"
           defaultValue={currentTargetSeconds === null ? '' : toClock(currentTargetSeconds)}
+          race={race}
           {...(state.error === undefined ? {} : { error: state.error })}
         />
 

@@ -12,9 +12,6 @@ import {
   durationParts,
   outingFigures,
   outingMeta,
-  outingPace,
-  paceFigures,
-  paceNote,
   startTimeValue,
 } from '@/lib/outing-format';
 import { outingProfilePaths, OUTING_PROFILE_HEIGHT } from '@/lib/outing-profile';
@@ -171,7 +168,7 @@ describe('Préparer une sortie', () => {
     expect(markup).toContain('<dt>Conditions</dt><dd>Normal</dd>');
     // L'allure se déduit de la trace et de la durée : sans elles, rien à relire.
     expect(markup).not.toContain('<dt>Allure</dt>');
-    expect(markup).not.toContain('so-pace');
+    expect(markup).not.toContain('pace-readout');
   });
 
   it('importe la trace par une zone accessible au clavier, et dit que le fichier n’est pas gardé', () => {
@@ -218,14 +215,19 @@ describe('Modifier une sortie', () => {
       />,
     );
 
-    expect(markup).toContain('<dt>Allure moyenne</dt><dd>10:36 <span class="so-unit">/km</span>');
-    expect(markup).toContain('<dt>Vitesse moyenne</dt><dd>5,7 <span class="so-unit">km/h</span>');
     expect(markup).toContain(
-      '<dt>Distance à l’effort</dt><dd>37,9 <span class="so-unit">km-effort</span>',
+      '<dt>Allure moyenne</dt><dd>10:36 <span class="pace-readout-unit">/km</span>',
     );
     expect(markup).toContain(
-      '<dt>Allure à l’effort</dt><dd>7:23 <span class="so-unit">/km-effort</span>',
+      '<dt>Vitesse moyenne</dt><dd>5,7 <span class="pace-readout-unit">km/h</span>',
     );
+    expect(markup).toContain(
+      '<dt>Distance à l’effort</dt><dd>37,9 <span class="pace-readout-unit">km-effort</span>',
+    );
+    expect(markup).toContain(
+      '<dt>Allure à l’effort</dt><dd>7:23 <span class="pace-readout-unit">/km-effort</span>',
+    );
+    expect(markup).toContain('Moyennes sur la durée visée, arrêts compris.');
     expect(markup).toContain('100 m de D+ comptent pour 1 km');
     // Une lecture, pas un champ : rien de plus n'est envoyé.
     expect(fieldNames(markup)).toEqual(
@@ -253,7 +255,7 @@ describe('Modifier une sortie', () => {
       />,
     );
 
-    expect(markup).not.toContain('so-pace');
+    expect(markup).not.toContain('pace-readout');
     expect(markup).toContain('L’allure et la vitesse suivront l’import de la trace.');
   });
 });
@@ -358,39 +360,6 @@ describe('vocabulaire d’une sortie', () => {
     expect(durationParts(null)).toEqual({ hours: '', minutes: '' });
     expect(conditionsLabel({ hot: true, cold: false, night: true })).toBe('Chaud · Nuit');
     expect(conditionsLabel({ hot: false, cold: false, night: false })).toBe('Normal');
-  });
-
-  it('dit l’allure, la vitesse et l’allure à l’effort qu’une durée demande', () => {
-    // 26,4 km et 1 150 m D+ en 4 h 40 : 37,9 km-effort (REPERE_PLUKA §3.1).
-    const pace = outingPace(26.4, 1150, 4 * 3600 + 40 * 60);
-
-    expect(pace).not.toBeNull();
-    expect(pace?.effortKm).toBeCloseTo(37.9, 6);
-    expect(paceFigures(pace!)).toEqual([
-      { key: 'Allure moyenne', value: '10:36', unit: '/km' },
-      { key: 'Vitesse moyenne', value: '5,7', unit: 'km/h' },
-      { key: 'Distance à l’effort', value: '37,9', unit: 'km-effort' },
-      { key: 'Allure à l’effort', value: '7:23', unit: '/km-effort' },
-    ]);
-    // À plat, l'allure à l'effort est l'allure tout court.
-    const flat = outingPace(10, 0, 3600);
-    expect(flat?.secondsPerKm).toBe(360);
-    expect(flat?.secondsPerEffortKm).toBe(360);
-  });
-
-  it('ne devine ni allure sans trace ou sans durée, ni effort sans D+', () => {
-    expect(outingPace(null, 1150, 16800)).toBeNull();
-    expect(outingPace(0, 0, 16800)).toBeNull();
-    expect(outingPace(26.4, 1150, null)).toBeNull();
-    expect(outingPace(26.4, 1150, 0)).toBeNull();
-
-    const noGain = outingPace(26.4, null, 16800);
-    expect(noGain?.effortKm).toBeNull();
-    expect(paceFigures(noGain!).map((figure) => figure.key)).toEqual([
-      'Allure moyenne',
-      'Vitesse moyenne',
-    ]);
-    expect(paceNote(noGain!)).not.toContain('km-effort');
   });
 
   it('relit la durée saisie sans la valider à la place du serveur', () => {

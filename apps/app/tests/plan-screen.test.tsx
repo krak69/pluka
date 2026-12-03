@@ -178,6 +178,33 @@ function points(patch: Partial<PlanOverview> = {}): string {
   );
 }
 
+describe('réglages du Plan', () => {
+  it('relit le nouvel objectif en allure sur la distance et le D+ officiels', () => {
+    const markup = renderToStaticMarkup(
+      <PlanSettings
+        participantRaceId={PARTICIPATION}
+        overview={overview()}
+        race={{ distanceKm: 10, elevationGainM: 500 }}
+      />,
+    );
+
+    // 10 km et 500 m D+ en 1 h : 6:00 /km, 10 km/h, 15 km-effort à 4:00.
+    expect(markup).toContain('value="01:00"');
+    expect(markup).toContain('<dt>Allure moyenne</dt><dd>6:00');
+    expect(markup).toContain('<dt>Vitesse moyenne</dt><dd>10,0');
+    expect(markup).toContain('<dt>Allure à l’effort</dt><dd>4:00');
+  });
+
+  it('sans l’épreuve, le champ reste, sans lecture', () => {
+    const markup = renderToStaticMarkup(
+      <PlanSettings participantRaceId={PARTICIPATION} overview={overview()} />,
+    );
+
+    expect(markup).toContain('name="target"');
+    expect(markup).not.toContain('pace-readout');
+  });
+});
+
 describe('points du parcours', () => {
   it('affiche l’heure de passage dans le fuseau de la course', () => {
     // §5.3 : les heures sont celles du terrain. Le départ est à 04:00 UTC,

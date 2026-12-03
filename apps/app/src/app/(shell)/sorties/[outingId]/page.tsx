@@ -8,11 +8,10 @@ import {
   conditionsLabel,
   durationParts,
   outingFigures,
-  outingPace,
   outingWhen,
-  paceNote,
   startTimeValue,
 } from '@/lib/outing-format';
+import { averagePace, paceNote } from '@/lib/pace';
 import { readOuting } from '@/lib/outings';
 
 /**
@@ -41,7 +40,7 @@ export default async function OutingOverviewPage({
   ).length;
 
   const figures = outingFigures(outing);
-  const pace = outingPace(outing.distanceKm, outing.elevationGainM, outing.plannedDurationSeconds);
+  const pace = averagePace(outing.distanceKm, outing.elevationGainM, outing.plannedDurationSeconds);
 
   return (
     <div className="so-layout">
@@ -64,7 +63,9 @@ export default async function OutingOverviewPage({
               </div>
             ))}
           </dl>
-          {pace === null ? null : <p className="so-figures-note">{paceNote(pace)}</p>}
+          {pace === null ? null : (
+            <p className="so-figures-note">{paceNote(pace, 'la durée visée')}</p>
+          )}
         </section>
 
         {detail.canEdit ? (

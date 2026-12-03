@@ -30,9 +30,8 @@ import {
   formatGain,
   formatKm,
   outingDay,
-  outingPace,
-  paceFigures,
 } from '@/lib/outing-format';
+import { averagePace, paceFigures } from '@/lib/pace';
 import { OUTING_PROFILE_HEIGHT, OUTING_PROFILE_WIDTH } from '@/lib/outing-profile';
 
 const INITIAL: OutingFormState = {};
@@ -92,7 +91,7 @@ function paceText(
   draft: Draft,
 ): string | null {
   if (trace === undefined) return null;
-  const pace = outingPace(
+  const pace = averagePace(
     trace.distanceKm,
     trace.elevationGainM,
     durationInputSeconds(draft.hours, draft.minutes),

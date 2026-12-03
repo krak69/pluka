@@ -1,7 +1,8 @@
 import { createEntitlementRepositories, createPlanRepositories } from '@pluka/db';
-import { DomainError, EntitlementError, type PlanContext } from '@pluka/domain';
+import { DomainError, EntitlementError, loadPlanScope, type PlanContext } from '@pluka/domain';
 import { notFound, redirect } from 'next/navigation';
 
+import type { RaceFigures } from '@/components/target-input';
 import { requireSession, type Session } from '@/lib/session';
 import { createDataClient } from '@/lib/supabase/data';
 
@@ -29,6 +30,26 @@ export function planContext(session: Session): PlanContext {
     actor: { userId: session.userId },
     now: () => new Date(),
   };
+}
+
+/**
+ * La distance et le D+ officiels de l'épreuve d'une participation, sur
+ * lesquels l'objectif se lit en allure (00_PRODUCT_SPEC §9.1). La propriété
+ * est vérifiée par le domaine ; une lecture en échec rend nul, et le champ
+ * de l'objectif reste, sans lecture.
+ */
+export async function readRaceFigures(
+  context: PlanContext,
+  participantRaceId: string,
+): Promise<RaceFigures | null> {
+  return loadPlanScope(
+    context.repositories,
+    context.actor.userId,
+    participantRaceId,
+    'readRaceFigures',
+  )
+    .then(({ race }) => ({ distanceKm: race.distanceKm, elevationGainM: race.elevationGainM }))
+    .catch(() => null);
 }
 
 export async function requirePlanContext(returnTo: string): Promise<PlanContext> {

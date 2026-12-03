@@ -22,6 +22,7 @@ import { MilestoneEditor } from '@/app/(shell)/courses/[participantRaceId]/plan/
 import { usePlanBoard } from '@/app/(shell)/courses/[participantRaceId]/plan/plan-board';
 import { lockWaypointAction, resetPlanAction } from '@/app/profile-actions';
 import { Icon } from '@/components/icon';
+import { TargetInput, type RaceFigures } from '@/components/target-input';
 import { discussionCount, type PointCommunity } from '@/lib/community-format';
 import type {
   AidLine,
@@ -207,9 +208,12 @@ export function DriftDecision({
 export function PlanSettings({
   participantRaceId,
   overview,
+  race = null,
 }: {
   readonly participantRaceId: string;
   readonly overview: PlanOverview;
+  /** La distance et le D+ officiels, sur lesquels le nouvel objectif se lit. */
+  readonly race?: RaceFigures | null;
 }) {
   return (
     <section id="reglages" aria-labelledby="pl-settings-title" className="pl-settings">
@@ -217,7 +221,7 @@ export function PlanSettings({
         Réglages du plan
       </h2>
       <div className="pl-settings-grid">
-        <TargetForm participantRaceId={participantRaceId} overview={overview} />
+        <TargetForm participantRaceId={participantRaceId} overview={overview} race={race} />
         <ResetPlan participantRaceId={participantRaceId} />
       </div>
     </section>
@@ -828,9 +832,11 @@ function PointEditor({
 function TargetForm({
   participantRaceId,
   overview,
+  race,
 }: {
   readonly participantRaceId: string;
   readonly overview: PlanOverview;
+  readonly race: RaceFigures | null;
 }) {
   const [state, changeTarget] = useActionState(changePlanTargetAction, INITIAL);
 
@@ -838,12 +844,12 @@ function TargetForm({
     <form action={changeTarget} className="pl-setting">
       <h3 className="pl-setting-title">Mon objectif</h3>
       <input type="hidden" name="participantRaceId" value={participantRaceId} />
-      <Input
+      <TargetInput
         id="plan-target"
-        name="target"
         label="Nouvel objectif"
         hint="Format HH:MM. L’objectif reste ta décision."
         defaultValue={formatElapsed(overview.targetDurationSeconds)}
+        race={race}
         {...(state.error === undefined ? {} : { error: state.error })}
       />
       <Button type="submit" variant="secondary">

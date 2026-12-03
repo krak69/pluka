@@ -42,7 +42,7 @@ import {
 } from '@/lib/nutrition-format';
 import { paceNotesView, racePaceNotesMeta } from '@/lib/pace-notes';
 import { listMyRaces } from '@/lib/participations';
-import { planContext, redirectOnDomainError } from '@/lib/plan';
+import { planContext, readRaceFigures, redirectOnDomainError } from '@/lib/plan';
 import {
   formatClock,
   formatDuration,
@@ -128,6 +128,9 @@ export default async function PlanPage({
           community,
           overview.points.map((point) => point.raceWaypointId),
         );
+
+  // La distance et le D+ officiels : le champ de l'objectif les relit en allure.
+  const race = await readRaceFigures(context, participantRaceId);
 
   // PaceNotes : le Plan relu kilomètre par kilomètre. Le domaine ne rend que le
   // premier sans `plan.edit` (04_ENTITLEMENTS §42.2) ; un échec de lecture
@@ -240,7 +243,7 @@ export default async function PlanPage({
             relief ; ils restent modifiables, et tes choix ne sont jamais recalculés sans toi.
           </p>
           <div className="pl-hero-form">
-            <GeneratePlanForm participantRaceId={participantRaceId} />
+            <GeneratePlanForm participantRaceId={participantRaceId} race={race} />
           </div>
         </section>
       ) : (
@@ -361,7 +364,7 @@ export default async function PlanPage({
             />
           )}
 
-          <PlanSettings participantRaceId={participantRaceId} overview={overview} />
+          <PlanSettings participantRaceId={participantRaceId} overview={overview} race={race} />
 
           <p className="pl-version">
             Version {overview.version} · moteur {overview.engineVersion}

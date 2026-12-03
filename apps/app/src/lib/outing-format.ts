@@ -1,6 +1,7 @@
-import { effortKm, type OutingSummary } from '@pluka/domain';
+import type { OutingSummary } from '@pluka/domain';
 
-import { formatClock, formatDuration, formatPace } from '@/lib/plan-format';
+import { averagePace, paceFigures, type PaceFigure } from '@/lib/pace';
+import { formatClock, formatDuration } from '@/lib/plan-format';
 
 /**
  * Le vocabulaire de « Mes sorties » — prototype, écran `sorties`.
@@ -128,91 +129,17 @@ export function outingCount(count: number): string {
   return count === 0 ? 'Aucune sortie' : `${String(count)} sortie${count > 1 ? 's' : ''}`;
 }
 
-/**
- * Ce qu'une durée visée demande sur la trace : l'allure et la vitesse
- * moyennes, et l'allure à l'effort.
- *
- * Le km-effort (REPERE_PLUKA §3.1 : km + D+ / 100) compte 100 m de montée
- * comme un kilomètre de plus : deux sorties de relief différent se comparent
- * par lui. Nulle quand la trace ou la durée manquent ; sans D+ connu, pas
- * d'allure à l'effort — rien n'est deviné.
- */
-export interface OutingPace {
-  readonly secondsPerKm: number;
-  readonly kmPerHour: number;
-  readonly effortKm: number | null;
-  readonly secondsPerEffortKm: number | null;
-}
-
-export function outingPace(
-  distanceKm: number | null,
-  elevationGainM: number | null,
-  durationSeconds: number | null,
-): OutingPace | null {
-  if (distanceKm === null || distanceKm <= 0) return null;
-  if (durationSeconds === null || durationSeconds <= 0) return null;
-  const effort = elevationGainM === null ? null : effortKm(distanceKm, elevationGainM);
-  return {
-    secondsPerKm: durationSeconds / distanceKm,
-    kmPerHour: distanceKm / (durationSeconds / 3600),
-    effortKm: effort,
-    secondsPerEffortKm: effort === null ? null : durationSeconds / effort,
-  };
-}
-
-const ONE_DECIMAL = new Intl.NumberFormat('fr-FR', {
-  minimumFractionDigits: 1,
-  maximumFractionDigits: 1,
-});
-
-/** Un chiffre de la sortie : sa valeur, puis son unité, écrite plus petite. */
-export interface OutingFigure {
-  readonly key: string;
-  readonly value: string;
-  readonly unit: string;
-}
-
-/**
- * Allure moyenne, vitesse moyenne, puis — avec le D+ — distance et allure à
- * l'effort.
- */
-export function paceFigures(pace: OutingPace): readonly OutingFigure[] {
-  const figures: OutingFigure[] = [
-    { key: 'Allure moyenne', value: formatPace(pace.secondsPerKm), unit: '/km' },
-    { key: 'Vitesse moyenne', value: ONE_DECIMAL.format(pace.kmPerHour), unit: 'km/h' },
-  ];
-  if (pace.effortKm !== null && pace.secondsPerEffortKm !== null) {
-    figures.push(
-      { key: 'Distance à l’effort', value: ONE_DECIMAL.format(pace.effortKm), unit: 'km-effort' },
-      {
-        key: 'Allure à l’effort',
-        value: formatPace(pace.secondsPerEffortKm),
-        unit: '/km-effort',
-      },
-    );
-  }
-  return figures;
-}
-
-/** Ce que ces moyennes comptent, et ce qu'est un km-effort quand il est affiché. */
-export function paceNote(pace: OutingPace): string {
-  const base = 'Moyennes sur la durée visée, arrêts compris.';
-  return pace.effortKm === null
-    ? base
-    : `${base} En km-effort, 100 m de D+ comptent pour 1 km : l’allure à l’effort se compare d’une sortie à l’autre, quel que soit le relief.`;
-}
-
 /** Les chiffres d'une sortie : ceux de la trace, puis ce que la durée visée demande. */
-export function outingFigures(outing: OutingSummary): readonly OutingFigure[] {
+export function outingFigures(outing: OutingSummary): readonly PaceFigure[] {
   const measured = (value: number | null, format: Intl.NumberFormat, unit: string) =>
     value === null ? { value: '—', unit: '' } : { value: format.format(value), unit };
-  const figures: OutingFigure[] = [
+  const figures: PaceFigure[] = [
     { key: 'Distance', ...measured(outing.distanceKm, KM, 'km') },
     { key: 'D+', ...measured(outing.elevationGainM, METERS, 'm') },
     { key: 'D−', ...measured(outing.elevationLossM, METERS, 'm') },
     { key: 'Durée visée', value: outingDuration(outing), unit: '' },
   ];
-  const pace = outingPace(outing.distanceKm, outing.elevationGainM, outing.plannedDurationSeconds);
+  const pace = averagePace(outing.distanceKm, outing.elevationGainM, outing.plannedDurationSeconds);
   return pace === null ? figures : [...figures, ...paceFigures(pace)];
 }
 

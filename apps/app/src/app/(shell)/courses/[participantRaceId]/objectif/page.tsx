@@ -9,7 +9,7 @@ import { Divider, SectionHeader } from '@pluka/ui';
 
 import { ObjectiveForm } from '@/app/(shell)/courses/[participantRaceId]/objectif/objective-form';
 import { RepereHelper } from '@/app/(shell)/courses/[participantRaceId]/objectif/repere-helper';
-import { planContext, redirectOnDomainError } from '@/lib/plan';
+import { planContext, readRaceFigures, redirectOnDomainError } from '@/lib/plan';
 import { profileContext } from '@/lib/profile';
 import { repereEnabled } from '@/lib/repere';
 import { requireSession } from '@/lib/session';
@@ -47,9 +47,10 @@ export default async function ObjectivePage({
   const canChangeTarget = await resolveEntitlements(context, { participantRaceId })
     .then((resolved) => can(resolved, 'plan.edit').allowed)
     .catch(() => true);
+  const race = await readRaceFigures(context, participantRaceId);
   const withRepere = repereEnabled();
   const profile = withRepere
-    ? (await getTrailProfile(profileContext(session)).catch(() => null))?.profile ?? null
+    ? ((await getTrailProfile(profileContext(session)).catch(() => null))?.profile ?? null)
     : null;
 
   /*
@@ -78,6 +79,7 @@ export default async function ObjectivePage({
         currentTargetSeconds={overview?.targetDurationSeconds ?? null}
         hasPlan={overview !== null}
         canChangeTarget={canChangeTarget}
+        race={race}
         repere={
           withRepere ? (
             <RepereHelper

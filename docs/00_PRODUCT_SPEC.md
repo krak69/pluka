@@ -603,6 +603,8 @@ Le produit peut proposer des raccourcis de saisie, mais ne doit pas faire croire
 
 L’objectif reste **la décision du coureur**.
 
+Décision du 2026-12-03 : sous le champ objectif — écran Objectif, création du Plan, réglages du Plan —, PLUKA relit l'objectif saisi sur la distance et le D+ officiels de l'épreuve, comme la durée visée d'une sortie (§19.1) : allure moyenne (min/km), vitesse moyenne (km/h) et, avec le D+, distance et allure à l'effort (km-effort = km + D+ / 100, `engines/REPERE_PLUKA.md` §3.1). Moyennes sur l'objectif, arrêts compris ; une lecture de ce que le coureur tape, ni une recommandation ni une valeur stockée. Tant que la saisie n'est pas un objectif HH:MM, rien n'est affiché ; sans D+ officiel, pas d'allure à l'effort.
+
 ## 9.2 Repère PLUKA
 
 Le Repère PLUKA est une information secondaire et indicative.

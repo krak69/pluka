@@ -1,9 +1,10 @@
 'use client';
 
-import { Button, Input, MicroLabel } from '@pluka/ui';
+import { Button, MicroLabel } from '@pluka/ui';
 import { useActionState } from 'react';
 
 import { generatePlanAction, type ActionState } from '@/app/actions';
+import { TargetInput, type RaceFigures } from '@/components/target-input';
 
 const INITIAL: ActionState = {};
 
@@ -18,9 +19,16 @@ const INITIAL: ActionState = {};
  * en HH:MM. L'objectif reste la décision du coureur. » Aucune suggestion n'est
  * affichée ici — le Repère PLUKA n'est ni spécifié ni calibré (§46), et
  * proposer un chrono sans modèle validé serait exactement ce que §49 d'AGENTS
- * appelle une fausse confiance.
+ * appelle une fausse confiance. Ce que le champ montre, c'est ce que l'objectif
+ * saisi demande sur l'épreuve : une lecture, pas une suggestion.
  */
-export function GeneratePlanForm({ participantRaceId }: { readonly participantRaceId: string }) {
+export function GeneratePlanForm({
+  participantRaceId,
+  race,
+}: {
+  readonly participantRaceId: string;
+  readonly race: RaceFigures | null;
+}) {
   const [state, generate] = useActionState(generatePlanAction, INITIAL);
 
   return (
@@ -37,12 +45,12 @@ export function GeneratePlanForm({ participantRaceId }: { readonly participantRa
 
       <form action={generate} style={{ marginTop: 'var(--space-5)' }}>
         <input type="hidden" name="participantRaceId" value={participantRaceId} />
-        <Input
+        <TargetInput
           id="plan-initial-target"
-          name="target"
           label="Objectif"
           hint="Format HH:MM, arrêts compris."
           placeholder="13:30"
+          race={race}
           {...(state.error === undefined ? {} : { error: state.error })}
         />
         <Button type="submit" variant="primary">

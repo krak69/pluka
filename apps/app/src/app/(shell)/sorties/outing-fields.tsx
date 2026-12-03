@@ -2,13 +2,9 @@
 
 import { useState } from 'react';
 
-import {
-  durationInputSeconds,
-  OUTING_CONDITION_CHOICES,
-  outingPace,
-  paceFigures,
-  paceNote,
-} from '@/lib/outing-format';
+import { PaceReadout } from '@/components/pace-readout';
+import { durationInputSeconds, OUTING_CONDITION_CHOICES } from '@/lib/outing-format';
+import { averagePace } from '@/lib/pace';
 
 export interface OutingScheduleDefaults {
   readonly plannedDate: string;
@@ -38,38 +34,21 @@ export interface OutingPacing {
   readonly elevationGainM: number | null;
 }
 
-/**
- * Ce que la durée saisie demande sur la trace : allure et vitesse moyennes,
- * distance et allure à l'effort. Relu à chaque frappe, jamais envoyé.
- */
-function PaceReadout({
+/** Ce que la durée saisie demande sur la trace ; sans trace, ce qui l'attend. */
+function OutingPaceReadout({
   pacing,
   seconds,
 }: {
   readonly pacing: OutingPacing;
   readonly seconds: number | null;
 }) {
-  const pace = outingPace(pacing.distanceKm, pacing.elevationGainM, seconds);
+  const pace = averagePace(pacing.distanceKm, pacing.elevationGainM, seconds);
   if (pace === null) {
     return seconds !== null && pacing.distanceKm === null ? (
       <p className="so-hint">L’allure et la vitesse suivront l’import de la trace.</p>
     ) : null;
   }
-  return (
-    <div className="so-pace">
-      <dl className="so-pace-figures">
-        {paceFigures(pace).map((figure) => (
-          <div key={figure.key} className="so-pace-figure">
-            <dt>{figure.key}</dt>
-            <dd>
-              {figure.value} <span className="so-unit">{figure.unit}</span>
-            </dd>
-          </div>
-        ))}
-      </dl>
-      <p className="so-pace-note">{paceNote(pace)}</p>
-    </div>
-  );
+  return <PaceReadout pace={pace} basis="la durée visée" />;
 }
 
 /**
@@ -198,7 +177,7 @@ export function OutingScheduleFields({
           </p>
         )}
         {pacing === undefined ? null : (
-          <PaceReadout pacing={pacing} seconds={durationInputSeconds(hours, minutes)} />
+          <OutingPaceReadout pacing={pacing} seconds={durationInputSeconds(hours, minutes)} />
         )}
       </fieldset>
     </>
