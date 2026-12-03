@@ -3,7 +3,7 @@ import {
   createEntitlementRepositories,
   type PlukaClient,
 } from '@pluka/db';
-import { can, resolveEntitlements } from '@pluka/domain';
+import { can, decideOutingConditions, resolveEntitlements } from '@pluka/domain';
 import { OPEN_METEO, createOpenMeteoProvider } from '@pluka/weather';
 
 import { createAccountNoticeStore } from './account-notices-store.js';
@@ -114,6 +114,17 @@ export function createPorts(
           { participantRaceId },
         );
         return can(context, 'conditions.race.read').allowed;
+      },
+      async outingEntitled(userId, linkedParticipantRaceId) {
+        const decision = await decideOutingConditions(
+          {
+            repositories: createEntitlementRepositories({ client }),
+            actor: { userId },
+            now: () => new Date(),
+          },
+          { linkedParticipantRaceId },
+        );
+        return decision.allowed;
       },
       now: () => new Date(),
     },

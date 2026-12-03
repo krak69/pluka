@@ -1,5 +1,6 @@
 export {
   WEATHER_ENGINE_V1,
+  WEATHER_OUTING_ENGINE_V1,
   type WeatherEngineConfig,
   type WeatherHorizon,
   type WeatherRefreshConfig,
@@ -54,6 +55,7 @@ export {
 } from './normalizer.js';
 export { seriesReusable, seriesWindow, type CachedSeries, type WantedLocation } from './series.js';
 export {
+  buildOutingRun,
   buildRaceRun,
   type BuiltRun,
   type FetchedSeries,

@@ -1,9 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
-
-import { requestConditionsRefreshAction } from '@/app/(shell)/courses/[participantRaceId]/plan/conditions/actions';
+import { useEffect, useEffectEvent, useState } from 'react';
 
 /** Toutes les 5 s, pendant une minute au plus : le worker prend le relais. */
 const POLL_MS = 5000;
@@ -14,25 +12,30 @@ const POLL_TIMES = 12;
  * ancienne est redemandée — une fois, jamais à chaque rendu. Le domaine
  * revérifie tout ; le worker appelle le fournisseur. L'écran se relit jusqu'à
  * l'arrivée de la nouvelle prévision, qui change `version`.
+ *
+ * `request` est l'action serveur liée à son scope : la course, ou la sortie.
+ * Chaque relecture en apporte une nouvelle copie ; elle n'est donc pas une
+ * dépendance de l'effet, sans quoi chaque relecture redemanderait.
  */
 export function ConditionsRefresh({
-  participantRaceId,
+  request,
   due,
   version,
 }: {
-  readonly participantRaceId: string;
+  readonly request: () => Promise<{ readonly result: string }>;
   readonly due: boolean;
   /** L'heure de la prévision affichée : quand elle change, l'attente s'arrête. */
   readonly version: string | null;
 }) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
+  const ask = useEffectEvent(() => request());
 
   useEffect(() => {
     if (!due) return undefined;
     let cancelled = false;
     let timer: ReturnType<typeof setInterval> | undefined;
-    void requestConditionsRefreshAction(participantRaceId).then((outcome) => {
+    void ask().then((outcome) => {
       if (cancelled) return;
       if (outcome.result !== 'queued' && outcome.result !== 'already_queued') return;
       setPending(true);
@@ -50,7 +53,7 @@ export function ConditionsRefresh({
       cancelled = true;
       if (timer !== undefined) clearInterval(timer);
     };
-  }, [due, version, participantRaceId, router]);
+  }, [due, version, router]);
 
   if (!due || !pending) return null;
   return (

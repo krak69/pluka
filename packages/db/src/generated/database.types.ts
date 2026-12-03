@@ -7486,6 +7486,10 @@ export type Database = {
         Returns: string
       }
       request_account_deletion: { Args: never; Returns: Json }
+      request_outing_weather_refresh: {
+        Args: { p_outing_id: string }
+        Returns: string
+      }
       request_weather_refresh: {
         Args: { p_participant_race_id: string }
         Returns: string
@@ -8075,6 +8079,15 @@ export type Database = {
         Args: { p_source_id: string }
         Returns: undefined
       }
+      worker_outing_trace_positions: {
+        Args: { p_distances_km: number[]; p_outing_id: string }
+        Returns: {
+          altitude_m: number
+          distance_km: number
+          latitude: number
+          longitude: number
+        }[]
+      }
       worker_persist_course_micro_segments: {
         Args: {
           p_course_geometry_id: string
@@ -8231,6 +8244,10 @@ export type Database = {
         }
         Returns: number
       }
+      worker_record_outing_weather_run: {
+        Args: { p_periods: Json; p_points: Json; p_run: Json }
+        Returns: string
+      }
       worker_record_source_snapshot: {
         Args: {
           p_content_hash: string
@@ -8289,6 +8306,7 @@ export type Database = {
           run_id: string
         }[]
       }
+      worker_weather_outing: { Args: { p_outing_id: string }; Returns: Json }
       worker_weather_race_plan: {
         Args: { p_race_plan_id: string }
         Returns: Json

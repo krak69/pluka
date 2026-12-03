@@ -220,6 +220,9 @@ function createRecorder(): Recorder {
         series: async () => [],
         saveSeries: async (): Promise<void> => undefined,
         recordRun: async () => null,
+        outing: async () => null,
+        outingTracePositions: async () => [],
+        recordOutingRun: async () => null,
       },
       provider: {
         getSeries: async () => {
@@ -233,6 +236,7 @@ function createRecorder(): Recorder {
         normalizerVersion: 'test',
       },
       entitled: async () => false,
+      outingEntitled: async () => false,
       now: () => new Date('2026-09-10T08:00:00.000Z'),
     },
     email: null,

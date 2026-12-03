@@ -2,8 +2,10 @@ import Link from 'next/link';
 
 import { deleteOutingAction } from '@/app/(shell)/sorties/actions';
 import { EditOutingForm } from '@/app/(shell)/sorties/[outingId]/edit-outing-form';
+import { OutingConditions } from '@/app/(shell)/sorties/[outingId]/outing-conditions';
 import { OutingProfile } from '@/app/(shell)/sorties/[outingId]/outing-profile';
 import { Icon } from '@/components/icon';
+import { conditionsEnabled } from '@/lib/conditions';
 import {
   conditionsLabel,
   durationParts,
@@ -12,7 +14,7 @@ import {
   startTimeValue,
 } from '@/lib/outing-format';
 import { averagePace, paceNote } from '@/lib/pace';
-import { readOuting } from '@/lib/outings';
+import { readOuting, readOutingConditions } from '@/lib/outings';
 
 /**
  * Sortie · Vue d'ensemble — 00_PRODUCT_SPEC §19.1 ; prototype, `sortieTab`
@@ -20,19 +22,30 @@ import { readOuting } from '@/lib/outings';
  *
  * Le profil et les chiffres de la trace dans une carte, avec ce que la durée
  * visée demande : allure, vitesse, allure à l'effort ; à côté, ce que le
- * coureur a prévu et le chemin vers ses heures de passage ; puis le modifier,
- * ou supprimer la sortie. Une sortie liée supprimée ne rend pas sa place parmi
- * les sorties incluses (04_ENTITLEMENTS §32).
+ * coureur a prévu et le chemin vers ses heures de passage ; les Conditions
+ * prévues le long de la sortie (00 §19.4, flag `weather_conditions`) ; puis le
+ * modifier, ou supprimer la sortie. Une sortie liée supprimée ne rend pas sa
+ * place parmi les sorties incluses (04_ENTITLEMENTS §32).
+ *
+ * `?modifier=1` ouvre le panneau « Modifier la sortie » : c'est là que les
+ * Conditions envoient le coureur ajouter un jour, une heure ou une durée.
  */
 export const metadata = { title: 'Sortie' };
 
+const EDIT_PANEL = 'modifier-sortie';
+
 export default async function OutingOverviewPage({
   params,
+  searchParams,
 }: {
   readonly params: Promise<{ readonly outingId: string }>;
+  readonly searchParams: Promise<{ readonly modifier?: string | readonly string[] }>;
 }) {
-  const { outingId } = await params;
-  const detail = await readOuting(outingId);
+  const [{ outingId }, query] = await Promise.all([params, searchParams]);
+  const [detail, conditions] = await Promise.all([
+    readOuting(outingId),
+    conditionsEnabled() ? readOutingConditions(outingId) : null,
+  ]);
   const { outing } = detail;
   const duration = durationParts(outing.plannedDurationSeconds);
   const runnerPoints = detail.points.filter(
@@ -68,8 +81,19 @@ export default async function OutingOverviewPage({
           )}
         </section>
 
+        {conditions === null ? null : (
+          <OutingConditions
+            outingId={outing.id}
+            view={conditions}
+            scope={{
+              linkedRace: outing.linkedRace,
+              editHref: detail.canEdit ? `/sorties/${outing.id}?modifier=1#${EDIT_PANEL}` : null,
+            }}
+          />
+        )}
+
         {detail.canEdit ? (
-          <details className="so-card so-panel">
+          <details id={EDIT_PANEL} className="so-card so-panel" open={query.modifier === '1'}>
             <summary className="so-panel-summary">
               <span className="so-panel-title">Modifier la sortie</span>
               <span className="so-panel-sub">Nom, jour, durée visée, conditions</span>

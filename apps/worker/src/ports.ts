@@ -551,6 +551,32 @@ export interface WeatherRacePlan {
   readonly points: readonly TimelinePoint[];
 }
 
+/**
+ * La timeline d'une sortie, telle que `worker_weather_outing` la rend (0124) :
+ * ses points géolocalisés, avec leur passage depuis le départ.
+ */
+export interface WeatherOuting {
+  readonly outingId: string;
+  readonly userId: string;
+  readonly linkedParticipantRaceId: string | null;
+  readonly startAt: string | null;
+  readonly durationSeconds: number | null;
+  readonly timezone: string;
+  readonly geometryKey: string | null;
+  /** Un point sans passage connu (pas de durée) en fait une timeline incomplète. */
+  readonly points: readonly (Omit<TimelinePoint, 'elapsedSeconds' | 'departureElapsedSeconds'> & {
+    readonly elapsedSeconds: number | null;
+  })[];
+}
+
+/** Une position lue sur la trace d'une sortie, à une distance (0124). */
+export interface OutingTracePosition {
+  readonly distanceKm: number;
+  readonly latitude: number;
+  readonly longitude: number;
+  readonly altitudeM: number | null;
+}
+
 /** Une série partagée d'un point de course (0113, `private.weather_series`). */
 export interface StoredWeatherSeries {
   readonly raceWaypointId: string;
@@ -562,6 +588,13 @@ export interface StoredWeatherSeries {
   readonly fetchedAt: string;
   readonly providerModel: string | null;
   readonly series: HourlySeries;
+}
+
+/** Le run d'une sortie : celui d'une course, rattaché à la sortie et à son départ (0124). */
+export interface WeatherOutingRunRecord extends Omit<WeatherRunRecord, 'racePlanId'> {
+  readonly outingId: string;
+  /** Le départ pour lequel le run est calculé : une sortie qui a changé d'heure le refuse. */
+  readonly startAt: string;
 }
 
 export interface WeatherRunRecord {
@@ -599,6 +632,19 @@ export interface WeatherStore {
     points: readonly RunPoint[],
     nights: readonly NightPeriod[],
   ): Promise<string | null>;
+  /** La timeline d'une sortie ; null si elle n'existe plus. */
+  outing(outingId: string): Promise<WeatherOuting | null>;
+  /** Les positions sur la trace de la sortie ; vide sans trace. */
+  outingTracePositions(
+    outingId: string,
+    distancesKm: readonly number[],
+  ): Promise<readonly OutingTracePosition[]>;
+  /** Rend l'identifiant du run, ou null si la sortie a disparu ou changé d'heure. */
+  recordOutingRun(
+    run: WeatherOutingRunRecord,
+    points: readonly RunPoint[],
+    nights: readonly NightPeriod[],
+  ): Promise<string | null>;
 }
 
 /** Les Conditions J-14 : séries partagées, runs, et la revérification des droits (0113). */
@@ -612,6 +658,11 @@ export interface WeatherPorts {
    * domaine (04_ENTITLEMENTS), jamais par le worker lui-même.
    */
   entitled(userId: string, participantRaceId: string): Promise<boolean>;
+  /**
+   * Et aux Conditions de cette sortie ? Le Race Pass ou l'accès offert de sa
+   * course liée, ou PLUKA+ (04 §36 à §38) — décidé par le domaine.
+   */
+  outingEntitled(userId: string, linkedParticipantRaceId: string | null): Promise<boolean>;
   readonly now: () => Date;
 }
 

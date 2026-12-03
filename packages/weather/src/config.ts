@@ -12,7 +12,8 @@ import type { WaypointKind } from './contracts.js';
 
 /** §20 : au-delà de cet écart entre deux points retenus, le moteur en ajoute sur la trace. */
 export interface WeatherVirtualCheckpointsConfig {
-  readonly maxDistanceGapKm: number;
+  /** Nul : pas de limite en distance, seul le temps compte. */
+  readonly maxDistanceGapKm: number | null;
   readonly maxTimeGapSeconds: number;
 }
 
@@ -87,5 +88,23 @@ export const WEATHER_ENGINE_V1: WeatherEngineConfig = {
     version: 'astronomy-noaa-1.0.0',
     stepSeconds: 5 * 60,
     precisionSeconds: 30,
+  },
+};
+
+/**
+ * Les sorties — §16, §19 ; décision du 2026-12-03 (00_PRODUCT_SPEC §19.4).
+ *
+ * Un coureur pose peu de points sur sa sortie : tous reçoivent une prévision,
+ * points d'eau compris, et le moteur en ajoute sur la vraie trace environ
+ * toutes les heures entre deux d'entre eux. Une boucle sans point reçoit
+ * ainsi la météo de son départ, de chaque heure et de son arrivée. La
+ * fraîcheur, la fenêtre des séries et la nuit sont celles des courses.
+ */
+export const WEATHER_OUTING_ENGINE_V1: WeatherEngineConfig = {
+  ...WEATHER_ENGINE_V1,
+  routePoints: {
+    version: 'outing-route-points-1.0.0',
+    kinds: ['start', 'water', 'aid_station', 'summit', 'pass', 'other', 'finish'],
+    virtual: { maxDistanceGapKm: null, maxTimeGapSeconds: HOUR },
   },
 };

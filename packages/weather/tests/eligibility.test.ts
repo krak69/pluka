@@ -114,6 +114,31 @@ describe('une sortie (§12)', () => {
   it('à J-20 sans heure : on attend d’abord J-14', () => {
     expect(outing({ startDate: '2026-09-21' }).status).toBe('too_early');
   });
+
+  it('à J-5 avec son heure mais sans durée : ses passages sont inconnus', () => {
+    expect(outing({ startAt: '2026-09-06T07:00:00.000Z', passagesKnown: false })).toMatchObject({
+      status: 'missing_duration',
+      daysToStart: 5,
+      horizon: 'medium',
+    });
+  });
+
+  it('sans droit, une sortie le dit d’abord : elle ne peut pas être complétée', () => {
+    for (const patch of [
+      {},
+      { startDate: '2026-09-06' },
+      { startDate: '2026-09-21' },
+      { startAt: '2026-09-06T07:00:00.000Z', passagesKnown: false },
+      { startAt: '2026-09-06T07:00:00.000Z' },
+    ]) {
+      expect(outing({ ...patch, entitled: false })).toEqual({
+        status: 'not_entitled',
+        daysToStart: null,
+        opensOn: null,
+        horizon: null,
+      });
+    }
+  });
 });
 
 describe('horizon et fraîcheur (§9, §32)', () => {

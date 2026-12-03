@@ -2,11 +2,17 @@ import type { PlukaClient } from '@pluka/db';
 import type { HourlySeries, TimelinePoint, WaypointKind } from '@pluka/weather';
 
 import { permanent, transient } from './errors.js';
-import type { StoredWeatherSeries, WeatherRacePlan, WeatherStore } from './ports.js';
+import type {
+  OutingTracePosition,
+  StoredWeatherSeries,
+  WeatherOuting,
+  WeatherRacePlan,
+  WeatherStore,
+} from './ports.js';
 
 /**
- * Adaptateur des Conditions — migration 0113. Quatre fonctions `worker_*`,
- * réservées à `service_role`.
+ * Adaptateur des Conditions — migrations 0113 (courses) et 0124 (sorties).
+ * Des fonctions `worker_*`, réservées à `service_role`.
  */
 
 type RpcClient = {
@@ -85,6 +91,46 @@ function planOf(data: unknown): WeatherRacePlan | null {
   };
 }
 
+function outingOf(data: unknown): WeatherOuting | null {
+  if (data === null || typeof data !== 'object') return null;
+  const row = data as Row;
+  const points = Array.isArray(row.points) ? (row.points as Row[]) : [];
+  const startAt = text(row.startAt);
+  return {
+    outingId: String(row.outingId),
+    userId: String(row.userId),
+    linkedParticipantRaceId: text(row.linkedParticipantRaceId),
+    // La base rend « 2026-09-12T06:00:00+00:00 » : l'instant, en ISO.
+    startAt: startAt === null ? null : new Date(startAt).toISOString(),
+    durationSeconds: number(row.durationSeconds),
+    timezone: text(row.timezone) ?? 'UTC',
+    geometryKey: text(row.geometryKey),
+    points: points.map((point) => {
+      const kind = text(point.kind) ?? 'other';
+      return {
+        id: String(point.id),
+        source: 'outing_waypoint' as const,
+        kind: (KINDS.has(kind) ? kind : 'other') as WaypointKind,
+        label: text(point.label) ?? '',
+        distanceKm: number(point.distanceKm) ?? 0,
+        latitude: number(point.latitude),
+        longitude: number(point.longitude),
+        altitudeM: number(point.altitudeM),
+        elapsedSeconds: number(point.elapsedSeconds),
+        nextSegmentId: null,
+      };
+    }),
+  };
+}
+
+function positionOf(row: Row): OutingTracePosition | null {
+  const distanceKm = number(row.distance_km);
+  const latitude = number(row.latitude);
+  const longitude = number(row.longitude);
+  if (distanceKm === null || latitude === null || longitude === null) return null;
+  return { distanceKm, latitude, longitude, altitudeM: number(row.altitude_m) };
+}
+
 function seriesOf(row: Row): StoredWeatherSeries {
   const series = row.series as HourlySeries | null;
   if (series === null || typeof series !== 'object' || !Array.isArray(series.times)) {
@@ -131,6 +177,40 @@ export function createWeatherStore(client: PlukaClient): WeatherStore {
 
     async recordRun(run, points, nights) {
       const operation = 'worker_record_weather_run';
+      const data = unwrapRpc(
+        await rpc(client).rpc(operation, { p_run: run, p_points: points, p_periods: nights }),
+        operation,
+      );
+      return text(data);
+    },
+
+    async outing(outingId) {
+      const operation = 'worker_weather_outing';
+      return outingOf(
+        unwrapRpc(await rpc(client).rpc(operation, { p_outing_id: outingId }), operation),
+      );
+    },
+
+    async outingTracePositions(outingId, distancesKm) {
+      if (distancesKm.length === 0) return [];
+      const operation = 'worker_outing_trace_positions';
+      const data = unwrapRpc(
+        await rpc(client).rpc(operation, {
+          p_outing_id: outingId,
+          p_distances_km: distancesKm,
+        }),
+        operation,
+      );
+      return Array.isArray(data)
+        ? (data as Row[]).flatMap((row) => {
+            const position = positionOf(row);
+            return position === null ? [] : [position];
+          })
+        : [];
+    },
+
+    async recordOutingRun(run, points, nights) {
+      const operation = 'worker_record_outing_weather_run';
       const data = unwrapRpc(
         await rpc(client).rpc(operation, { p_run: run, p_points: points, p_periods: nights }),
         operation,

@@ -47,6 +47,7 @@ let requested: string[];
 const POINT: ConditionsPointRecord = {
   pointKey: 'wp-col',
   raceWaypointId: 'col',
+  outingWaypointId: null,
   distanceKm: 40,
   elapsedSeconds: 18000,
   routeAltitudeM: 2429,

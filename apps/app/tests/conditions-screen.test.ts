@@ -31,6 +31,7 @@ function view(patch: Partial<RaceConditionsView> = {}): RaceConditionsView {
         {
           pointKey: 'wp-depart',
           raceWaypointId: 'depart',
+          outingWaypointId: null,
           label: 'Départ',
           distanceKm: 0,
           elapsedSeconds: 0,
@@ -49,6 +50,7 @@ function view(patch: Partial<RaceConditionsView> = {}): RaceConditionsView {
         {
           pointKey: 'wp-rawil',
           raceWaypointId: 'rawil',
+          outingWaypointId: null,
           label: 'Col du Rawil',
           distanceKm: 40.5,
           elapsedSeconds: 33600,

@@ -465,11 +465,13 @@ export {
 } from './repositories/emergency-contacts.js';
 export {
   conditionsRepository,
+  outingConditionsRepository,
   type ConditionsNightRecord,
   type ConditionsPointRecord,
   type ConditionsRefreshRequest,
   type ConditionsRepository,
   type ConditionsRunRecord,
+  type OutingConditionsRepository,
 } from './repositories/conditions.js';
 export {
   communityRepository,

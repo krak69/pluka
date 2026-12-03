@@ -862,6 +862,13 @@ Même règle que Race Pass pour les sorties liées incluses.
 
 Ne pas donner accès aux sorties indépendantes.
 
+> **Implémentation (2026-12-03)** : comme `outing.edit`, `conditions.outing.read`
+> se décide sur la course liée quand la sortie en a une (Race Pass, accès
+> offert), et globalement sinon : PLUKA+ l'ouvre sur toutes les sorties
+> (`decideOutingConditions`). Il n'est donc pas une capacité jugée seulement
+> sur une participation. Le worker refait la même décision avant d'appeler le
+> fournisseur.
+
 ---
 
 # 39. Alertes officielles

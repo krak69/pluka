@@ -1,4 +1,4 @@
-import type { ConditionsPointView, RaceConditionsView } from '@pluka/domain';
+import type { ConditionsPointView, OutingConditionsView, RaceConditionsView } from '@pluka/domain';
 
 import type { IconName } from '@/components/icon';
 import { formatClock } from '@/lib/plan-format';
@@ -141,10 +141,14 @@ function localDate(isoInstant: string, timeZone: string): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone }).format(new Date(isoInstant));
 }
 
+/** Le nom d'un point : celui du parcours, ou un repère pour un point sans nom. */
+type PointNamer = (point: ConditionsPointView) => string;
+
 function pointLine(
   point: ConditionsPointView,
   timeZone: string,
   startDate: string | null,
+  nameOf: PointNamer = (entry) => entry.label ?? 'Point du parcours',
 ): ConditionsPointLine {
   const clock = formatClock(point.plannedDatetime, timeZone);
   const sameDay = startDate === null || localDate(point.plannedDatetime, timeZone) === startDate;
@@ -155,7 +159,7 @@ function pointLine(
       ? clock
       : `${new Intl.DateTimeFormat('fr-FR', { weekday: 'short', timeZone }).format(new Date(point.plannedDatetime))} ${clock}`,
     passage: `${day(point.plannedDatetime, timeZone)} · ${clock}`,
-    name: point.label ?? 'Point du parcours',
+    name: nameOf(point),
     meta: [
       point.distanceKm === null ? null : `km ${decimal.format(point.distanceKm)}`,
       point.routeAltitudeM === null ? null : `${integer.format(point.routeAltitudeM)} m`,
@@ -199,6 +203,7 @@ function extreme(
 function summaryOf(
   points: readonly ConditionsPointView[],
   timeZone: string,
+  name: PointNamer = (point) => point.label ?? 'un point du parcours',
 ): ConditionsSummary | null {
   const coldest = extreme(points, (point) => point.temperatureC, 'min');
   const warmest = extreme(points, (point) => point.temperatureC, 'max');
@@ -207,7 +212,6 @@ function summaryOf(
   const windiest = extreme(points, (point) => point.windGustKmh, 'max');
   const wettest = extreme(points, (point) => point.precipitationProbabilityPct, 'max');
   const rain = wettest?.precipitationProbabilityPct ?? null;
-  const name = (point: ConditionsPointView) => point.label ?? 'un point du parcours';
   return {
     range: `${integer.format(coldest.temperatureC as number)} → ${degrees(warmest.temperatureC)}`,
     feelsMin: degrees(feels?.apparentTemperatureC ?? null),
@@ -244,6 +248,8 @@ export function conditionsScreen(
         body: 'PLUKA croise la prévision avec tes horaires de passage à partir de J-14. Plus tôt, une prévision ne dirait rien d’utile sur ta course. Les informations de l’organisation, elles, restent toujours accessibles.',
         action: null,
       };
+    // Une course a ses passages dès qu'elle a un Plan : « sans durée » est propre aux sorties.
+    case 'missing_duration':
     case 'no_plan':
       return {
         kind: 'unavailable',
@@ -311,6 +317,217 @@ export function conditionsScreen(
       return `Nuit : ${from} → ${to}`;
     }),
     points: forecast.points.map((point) => pointLine(point, timeZone, startDate)),
+  };
+}
+
+/**
+ * Les Conditions d'une sortie, dans sa Vue d'ensemble — prototype, bloc
+ * « Conditions » de `sortieTab: 'apercu'` (`sortieWxState`, `sortieWxSummary`) ;
+ * 00_PRODUCT_SPEC §19.4 ; WEATHER_CONDITIONS §7, §9, §12, §38, §53, §103.
+ */
+export type OutingConditionsBlock =
+  | {
+      readonly kind: 'unavailable';
+      readonly message: string;
+      readonly action: { readonly label: string; readonly href: string } | null;
+    }
+  | { readonly kind: 'waiting'; readonly message: string }
+  | {
+      readonly kind: 'forecast';
+      /** « sam. 12 sept. · 08:00 → 11:30 » */
+      readonly when: string;
+      /** §9 : l'horizon, en libellé qualitatif. */
+      readonly horizon: string;
+      /** §53 : « jeu. 10 sept. à 18:20 ». */
+      readonly updated: string;
+      readonly notices: readonly string[];
+      /** « 4 → 9 °C » ; nul si aucun point n'a de température. */
+      readonly range: string | null;
+      /** « Pluie jusqu’à 60 % » : une probabilité, sans seuil (§38). */
+      readonly rain: string | null;
+      /** « Rafales jusqu’à 52 km/h » */
+      readonly gust: string | null;
+      readonly nights: readonly string[];
+      readonly rows: readonly OutingConditionsRow[];
+    };
+
+/** Une ligne de « Voir sur le parcours » : heure, lieu, ciel, température, ressenti, pluie, vent. */
+export interface OutingConditionsRow {
+  readonly key: string;
+  readonly eta: string;
+  readonly name: string;
+  readonly meta: string;
+  readonly icon: IconName | null;
+  readonly temperature: string;
+  /** « Couvert · ressenti 9 ° · pluie 20 % · vent 12 km/h O » */
+  readonly detail: string;
+}
+
+export interface OutingConditionsScope {
+  readonly linkedRace: { readonly participantRaceId: string; readonly name: string } | null;
+  /** Où compléter le jour, l'heure ou la durée ; nul si la sortie ne se modifie pas. */
+  readonly editHref: string | null;
+}
+
+function nightLines(
+  nights: NonNullable<OutingConditionsView['forecast']>['nights'],
+  timeZone: string,
+): readonly string[] {
+  return nights.map((night) => {
+    const from = night.fromStart
+      ? 'dès le départ'
+      : `${day(night.startDatetime, timeZone)} ${formatClock(night.startDatetime, timeZone)}`;
+    const to = night.untilFinish
+      ? 'jusqu’à l’arrivée'
+      : `${day(night.endDatetime, timeZone)} ${formatClock(night.endDatetime, timeZone)}`;
+    return `Nuit : ${from} → ${to}`;
+  });
+}
+
+function completion(
+  message: string,
+  label: string,
+  scope: OutingConditionsScope,
+): OutingConditionsBlock {
+  return {
+    kind: 'unavailable',
+    message,
+    action: scope.editHref === null ? null : { label, href: scope.editHref },
+  };
+}
+
+export function outingConditionsBlock(
+  view: OutingConditionsView,
+  scope: OutingConditionsScope,
+): OutingConditionsBlock {
+  switch (view.status) {
+    // Dit en premier : sans ce droit, la sortie ne se modifie pas non plus (04 §36 à §38).
+    case 'not_entitled':
+      return scope.linkedRace === null
+        ? {
+            kind: 'unavailable',
+            message:
+              'Les conditions prévues sur tes sorties libres font partie de PLUKA+. Race Pass les inclut sur les deux sorties rattachées à ta course.',
+            action: { label: 'Découvrir PLUKA+', href: '/offre' },
+          }
+        : {
+            kind: 'unavailable',
+            message:
+              'Les conditions prévues sur tes sorties font partie de Race Pass et de PLUKA+.',
+            action: {
+              label: 'Découvrir Race Pass',
+              href: `/offre?course=${scope.linkedRace.participantRaceId}`,
+            },
+          };
+    case 'missing_date':
+      return completion(
+        'Ajoute une date pour voir les conditions prévues.',
+        'Ajouter une date',
+        scope,
+      );
+    case 'missing_time':
+      return completion(
+        'Ajoute ton heure de départ pour voir les conditions le long de ta sortie.',
+        'Ajouter mon heure de départ',
+        scope,
+      );
+    // Une sortie n'a pas de Plan à créer : sans durée visée, ses passages sont inconnus.
+    case 'missing_duration':
+    case 'no_plan':
+      return completion(
+        'Ajoute ta durée visée pour voir les conditions le long de ta sortie.',
+        'Ajouter ma durée visée',
+        scope,
+      );
+    case 'too_early':
+      return {
+        kind: 'unavailable',
+        message:
+          view.opensOn === null
+            ? 'Conditions disponibles à partir de J-14. PLUKA n’affiche aucune tendance avant cette échéance.'
+            : `Conditions disponibles à partir du ${longDay(view.opensOn)}, à J-14. PLUKA n’affiche aucune tendance avant cette échéance.`,
+        action: null,
+      };
+    case 'past':
+      return {
+        kind: 'unavailable',
+        message: 'Cette sortie est passée : PLUKA n’affiche pas de prévision rétroactive.',
+        action: null,
+      };
+    case 'eligible':
+      break;
+  }
+
+  if (view.forecast === null) {
+    return {
+      kind: 'waiting',
+      message: view.outdated
+        ? 'Ta sortie a changé : PLUKA recalcule les conditions sur tes nouveaux horaires.'
+        : view.lastFailureAt === null
+          ? 'PLUKA prépare la prévision le long de ta sortie. Elle s’affiche ici dans quelques instants.'
+          : 'Le fournisseur météo n’a pas répondu. PLUKA réessaiera à ta prochaine visite.',
+    };
+  }
+
+  const timeZone = view.timezone;
+  const forecast = view.forecast;
+  const first = forecast.points[0];
+  const last = forecast.points.at(-1);
+  const startDate = view.startAt === null ? null : localDate(view.startAt, timeZone);
+  // Un point posé sur la trace n'a pas de nom : sa distance le situe.
+  const summary = summaryOf(
+    forecast.points,
+    timeZone,
+    (point) =>
+      point.label ??
+      (point.distanceKm === null ? 'le parcours' : `km ${decimal.format(point.distanceKm)}`),
+  );
+  const notices = [
+    forecast.completeness === 'partial'
+      ? 'Certains points n’ont pas encore de prévision : ils sont trop loin dans le temps pour le fournisseur.'
+      : null,
+    view.lastFailureAt === null
+      ? null
+      : `La dernière mise à jour a échoué à ${formatClock(view.lastFailureAt, timeZone)} : la prévision affichée reste la précédente.`,
+  ].filter((notice): notice is string => notice !== null);
+
+  return {
+    kind: 'forecast',
+    when:
+      first === undefined || last === undefined
+        ? ''
+        : `${day(first.plannedDatetime, timeZone)} · ${formatClock(first.plannedDatetime, timeZone)} → ${formatClock(last.plannedDatetime, timeZone)}`,
+    horizon: view.horizon === null ? '' : (HORIZONS[view.horizon] ?? ''),
+    updated: `${day(forecast.fetchedAt, timeZone)} à ${formatClock(forecast.fetchedAt, timeZone)}`,
+    notices,
+    range: summary?.range ?? null,
+    rain: summary?.rain ?? null,
+    gust: summary === null || summary.gustMax === '—' ? null : `Rafales jusqu’à ${summary.gustMax}`,
+    nights: nightLines(forecast.nights, timeZone),
+    rows: forecast.points.map((point) => {
+      const line = pointLine(
+        point,
+        timeZone,
+        startDate,
+        (entry) => entry.label ?? 'Sur le parcours',
+      );
+      return {
+        key: line.key,
+        eta: line.eta,
+        name: line.name,
+        meta: line.meta,
+        icon: line.icon,
+        temperature: line.temperature,
+        detail: [
+          line.sky === '—' ? null : line.sky,
+          line.feelsLike,
+          `pluie ${line.rain}`,
+          `vent ${line.wind}${line.windFrom === null ? '' : ` ${line.windFrom}`}`,
+        ]
+          .filter((part) => part !== null)
+          .join(' · '),
+      };
+    }),
   };
 }
 

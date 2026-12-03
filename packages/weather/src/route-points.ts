@@ -93,7 +93,7 @@ export function planWeatherRoutePoints(
     if (distance <= 0) continue;
     const count =
       Math.max(
-        Math.ceil(distance / sampling.maxDistanceGapKm),
+        sampling.maxDistanceGapKm === null ? 0 : Math.ceil(distance / sampling.maxDistanceGapKm),
         Math.ceil(Math.max(0, moving) / sampling.maxTimeGapSeconds),
       ) - 1;
     for (let step = 1; step <= count; step += 1) {

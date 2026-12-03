@@ -3,7 +3,8 @@ import { defineRepository, type RepositoryContext } from '../repository.js';
 import { unwrap, unwrapMaybe } from '../results.js';
 
 /**
- * Conditions J-14 — WEATHER_CONDITIONS §28 à §35, §52 à §55 ; migration 0113.
+ * Conditions J-14 — WEATHER_CONDITIONS §28 à §35, §52 à §55 ; migrations 0113
+ * (courses) et 0124 (sorties).
  *
  * Lit les runs du coureur sous sa session (la RLS de 0005 ne lui ouvre que
  * les siens), et lui permet de demander un rafraîchissement. Le paquet ne
@@ -22,6 +23,8 @@ export interface ConditionsRunRecord {
 export interface ConditionsPointRecord {
   readonly pointKey: string;
   readonly raceWaypointId: string | null;
+  /** Le point de la sortie ; nul pour un point posé sur la trace, ou retiré depuis. */
+  readonly outingWaypointId: string | null;
   readonly distanceKm: number | null;
   readonly elapsedSeconds: number | null;
   readonly routeAltitudeM: number | null;
@@ -60,6 +63,21 @@ export interface ConditionsRepository {
   requestRefresh(participantRaceId: string): Promise<ConditionsRefreshRequest>;
 }
 
+/** Les Conditions d'une sortie (0124) : mêmes points et nuits, runs indexés par sortie. */
+export interface OutingConditionsRepository {
+  /** Le run qui fait foi pour la sortie ; nul sans prévision réussie. */
+  activeRun(outingId: string): Promise<ConditionsRunRecord | null>;
+  /** Le dernier run, échoué compris. */
+  latestRun(outingId: string): Promise<ConditionsRunRecord | null>;
+  listPoints(runId: string): Promise<readonly ConditionsPointRecord[]>;
+  listNights(runId: string): Promise<readonly ConditionsNightRecord[]>;
+  /**
+   * `request_outing_weather_refresh` : la base revérifie propriété, heure,
+   * durée et fenêtre J-14.
+   */
+  requestRefresh(outingId: string): Promise<ConditionsRefreshRequest>;
+}
+
 const RUN_COLUMNS = [
   'id',
   'status',
@@ -72,6 +90,7 @@ const RUN_COLUMNS = [
 const POINT_COLUMNS = [
   'point_key',
   'race_waypoint_id',
+  'outing_waypoint_id',
   'distance_km',
   'elapsed_seconds',
   'route_altitude_m',
@@ -119,6 +138,64 @@ function toRun(row: {
   };
 }
 
+async function listPoints(
+  context: RepositoryContext,
+  runId: string,
+): Promise<readonly ConditionsPointRecord[]> {
+  const rows = unwrap(
+    await context.client
+      .from('weather_forecast_points')
+      .select(selectColumns('weather_forecast_points', POINT_COLUMNS))
+      .eq('weather_run_id', runId)
+      .order('planned_datetime', { ascending: true }),
+    'weather_forecast_points.listPoints',
+  );
+  return rows.map((row) => ({
+    pointKey: row.point_key,
+    raceWaypointId: row.race_waypoint_id,
+    outingWaypointId: row.outing_waypoint_id,
+    distanceKm: numeric(row.distance_km),
+    elapsedSeconds: row.elapsed_seconds,
+    routeAltitudeM: row.route_altitude_m,
+    plannedDatetime: row.planned_datetime,
+    temperatureC: numeric(row.temperature_c),
+    apparentTemperatureC: numeric(row.apparent_temperature_c),
+    precipitationProbabilityPct: numeric(row.precipitation_probability_pct),
+    precipitationAmountMm: numeric(row.precipitation_amount_mm),
+    windSpeedKmh: numeric(row.wind_speed_kmh),
+    windGustKmh: numeric(row.wind_gust_kmh),
+    windDirectionDeg: row.wind_direction_deg,
+    weatherCode: row.weather_code,
+    fetchedAt: row.fetched_at,
+  }));
+}
+
+async function listNights(
+  context: RepositoryContext,
+  runId: string,
+): Promise<readonly ConditionsNightRecord[]> {
+  const rows = unwrap(
+    await context.client
+      .from('condition_periods')
+      .select(selectColumns('condition_periods', NIGHT_COLUMNS))
+      .eq('weather_run_id', runId)
+      .eq('condition_type', 'night')
+      .order('start_datetime', { ascending: true }),
+    'condition_periods.listNights',
+  );
+  return rows.map((row) => {
+    const summary = (row.summary ?? {}) as { fromStart?: unknown; untilFinish?: unknown };
+    return {
+      startDatetime: row.start_datetime,
+      endDatetime: row.end_datetime,
+      startElapsedSeconds: row.start_elapsed_seconds,
+      endElapsedSeconds: row.end_elapsed_seconds,
+      fromStart: summary.fromStart === true,
+      untilFinish: summary.untilFinish === true,
+    };
+  });
+}
+
 export const conditionsRepository = defineRepository<ConditionsRepository>(
   (context: RepositoryContext) => ({
     async activeRun(racePlanId) {
@@ -148,56 +225,8 @@ export const conditionsRepository = defineRepository<ConditionsRepository>(
       return row === null ? null : toRun(row);
     },
 
-    async listPoints(runId) {
-      const rows = unwrap(
-        await context.client
-          .from('weather_forecast_points')
-          .select(selectColumns('weather_forecast_points', POINT_COLUMNS))
-          .eq('weather_run_id', runId)
-          .order('planned_datetime', { ascending: true }),
-        'weather_forecast_points.listPoints',
-      );
-      return rows.map((row) => ({
-        pointKey: row.point_key,
-        raceWaypointId: row.race_waypoint_id,
-        distanceKm: numeric(row.distance_km),
-        elapsedSeconds: row.elapsed_seconds,
-        routeAltitudeM: row.route_altitude_m,
-        plannedDatetime: row.planned_datetime,
-        temperatureC: numeric(row.temperature_c),
-        apparentTemperatureC: numeric(row.apparent_temperature_c),
-        precipitationProbabilityPct: numeric(row.precipitation_probability_pct),
-        precipitationAmountMm: numeric(row.precipitation_amount_mm),
-        windSpeedKmh: numeric(row.wind_speed_kmh),
-        windGustKmh: numeric(row.wind_gust_kmh),
-        windDirectionDeg: row.wind_direction_deg,
-        weatherCode: row.weather_code,
-        fetchedAt: row.fetched_at,
-      }));
-    },
-
-    async listNights(runId) {
-      const rows = unwrap(
-        await context.client
-          .from('condition_periods')
-          .select(selectColumns('condition_periods', NIGHT_COLUMNS))
-          .eq('weather_run_id', runId)
-          .eq('condition_type', 'night')
-          .order('start_datetime', { ascending: true }),
-        'condition_periods.listNights',
-      );
-      return rows.map((row) => {
-        const summary = (row.summary ?? {}) as { fromStart?: unknown; untilFinish?: unknown };
-        return {
-          startDatetime: row.start_datetime,
-          endDatetime: row.end_datetime,
-          startElapsedSeconds: row.start_elapsed_seconds,
-          endElapsedSeconds: row.end_elapsed_seconds,
-          fromStart: summary.fromStart === true,
-          untilFinish: summary.untilFinish === true,
-        };
-      });
-    },
+    listPoints: (runId) => listPoints(context, runId),
+    listNights: (runId) => listNights(context, runId),
 
     async requestRefresh(participantRaceId) {
       const data = unwrap(
@@ -205,6 +234,48 @@ export const conditionsRepository = defineRepository<ConditionsRepository>(
           p_participant_race_id: participantRaceId,
         }),
         'request_weather_refresh',
+      );
+      return data === 'already_queued' ? 'already_queued' : 'queued';
+    },
+  }),
+);
+
+export const outingConditionsRepository = defineRepository<OutingConditionsRepository>(
+  (context: RepositoryContext) => ({
+    async activeRun(outingId) {
+      const row = unwrapMaybe(
+        await context.client
+          .from('weather_forecast_runs')
+          .select(selectColumns('weather_forecast_runs', RUN_COLUMNS))
+          .eq('outing_id', outingId)
+          .eq('status', 'active')
+          .maybeSingle(),
+        'weather_forecast_runs.activeOutingRun',
+      );
+      return row === null ? null : toRun(row);
+    },
+
+    async latestRun(outingId) {
+      const row = unwrapMaybe(
+        await context.client
+          .from('weather_forecast_runs')
+          .select(selectColumns('weather_forecast_runs', RUN_COLUMNS))
+          .eq('outing_id', outingId)
+          .order('fetched_at', { ascending: false })
+          .limit(1)
+          .maybeSingle(),
+        'weather_forecast_runs.latestOutingRun',
+      );
+      return row === null ? null : toRun(row);
+    },
+
+    listPoints: (runId) => listPoints(context, runId),
+    listNights: (runId) => listNights(context, runId),
+
+    async requestRefresh(outingId) {
+      const data = unwrap(
+        await context.client.rpc('request_outing_weather_refresh', { p_outing_id: outingId }),
+        'request_outing_weather_refresh',
       );
       return data === 'already_queued' ? 'already_queued' : 'queued';
     },

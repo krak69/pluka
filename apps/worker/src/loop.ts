@@ -37,6 +37,10 @@ import {
   handleWeatherRefreshMessage,
   isWeatherRefreshMessage,
 } from './jobs/weather-refresh.js';
+import {
+  handleOutingWeatherRefreshMessage,
+  isOutingWeatherRefreshMessage,
+} from './jobs/outing-weather-refresh.js';
 import { handleParseMessage, isParseMessage } from './jobs/source-parse.js';
 import type { QueueMessage, WorkerPorts } from './ports.js';
 
@@ -170,7 +174,10 @@ const CONSUMERS: readonly {
     handle: (ports, message) =>
       isWeatherRefreshMessage(message)
         ? handleWeatherRefreshMessage(ports, message)
-        : Promise.resolve({ kind: 'abandoned' as const }),
+        : // 0124 : la prévision d'une sortie.
+          isOutingWeatherRefreshMessage(message)
+          ? handleOutingWeatherRefreshMessage(ports, message)
+          : Promise.resolve({ kind: 'abandoned' as const }),
   },
 ];
 

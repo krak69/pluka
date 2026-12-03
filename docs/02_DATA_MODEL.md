@@ -1543,6 +1543,22 @@ Ces colonnes n'entrent jamais dans `input_hash` — voir `WEATHER_CONDITIONS.md`
 - Un point de course sans coordonnées officielles est placé sur la trace, à sa
   distance (`worker_weather_race_plan`).
 
+### Sorties (0124, 2026-12-03)
+
+- Un run de sortie (`scope = 'outing'`, `outing_id`) : un seul `active` par
+  sortie (`ux_weather_runs_active_outing`) ; un même calcul (sortie,
+  empreinte, heure d'obtention) n'est enregistré qu'une fois
+  (`ux_weather_runs_outing_hash_fetch`). `sampling_config_version` vaut
+  `outing-route-points-*`.
+- Ses points renvoient au point de la sortie (`outing_waypoint_id`) ; un point
+  virtuel n'en a pas. Aucune série n'est mise en cache : une sortie n'est
+  courue que par son coureur.
+- `request_outing_weather_refresh(sortie)` : le propriétaire demande une
+  prévision, avec une date, une heure de départ et une durée, dans la fenêtre
+  J-14. Le worker revérifie le droit (`conditions.outing.read`) avant tout
+  appel au fournisseur. Les fonctions `worker_*` de 0124 sont réservées à
+  `service_role`.
+
 ## 18.4 `condition_periods`
 
 Périodes continues significatives détectées :

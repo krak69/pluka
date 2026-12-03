@@ -2,6 +2,7 @@ import { getRaceConditions } from '@pluka/domain';
 import { SectionHeader } from '@pluka/ui';
 import Link from 'next/link';
 
+import { requestConditionsRefreshAction } from '@/app/(shell)/courses/[participantRaceId]/plan/conditions/actions';
 import { ConditionsPoints } from '@/app/(shell)/courses/[participantRaceId]/plan/conditions/conditions-points';
 import { ConditionsRefresh } from '@/app/(shell)/courses/[participantRaceId]/plan/conditions/conditions-refresh';
 import { Icon } from '@/components/icon';
@@ -89,7 +90,7 @@ export default async function ConditionsPage({
       </section>
 
       <ConditionsRefresh
-        participantRaceId={participantRaceId}
+        request={requestConditionsRefreshAction.bind(null, participantRaceId)}
         due={view.refreshDue}
         version={view.forecast?.fetchedAt ?? null}
       />

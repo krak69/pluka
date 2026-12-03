@@ -46,7 +46,7 @@ import type {
 export const WEATHER_QUEUE = 'pluka_weather';
 
 /** Au-delà, une panne du fournisseur s'enregistre au lieu de se retenter. */
-const MAX_ATTEMPTS = 3;
+export const MAX_WEATHER_ATTEMPTS = 3;
 
 interface WeatherRefreshPayload {
   readonly racePlanId: string;
@@ -110,7 +110,7 @@ function recordOf(
 }
 
 /** Une panne du fournisseur qui peut passer : lenteur, réseau, 429, 5xx. */
-function passing(error: WeatherProviderError): boolean {
+export function passingProviderFailure(error: WeatherProviderError): boolean {
   if (error.code === 'timeout' || error.code === 'network') return true;
   return error.code === 'http' && (error.status === 429 || (error.status ?? 0) >= 500);
 }
@@ -216,7 +216,7 @@ export async function handleWeatherRefreshMessage(
         if (fresh.length > 0) await weather.store.saveSeries(fresh);
       } catch (error) {
         if (!(error instanceof WeatherProviderError)) throw error;
-        if (passing(error) && message.readCount < MAX_ATTEMPTS) {
+        if (passingProviderFailure(error) && message.readCount < MAX_WEATHER_ATTEMPTS) {
           ports.logger.warn('fournisseur météo indisponible, nouvel essai', {
             racePlanId: plan.racePlanId,
             code: error.code,

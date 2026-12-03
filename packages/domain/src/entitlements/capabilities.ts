@@ -85,11 +85,15 @@ const PARTICIPANT_RACE_SCOPED: readonly Capability[] = [
   'assistance.edit',
   'assistance.share',
   'conditions.race.read',
-  'conditions.outing.read',
   'outing.create_linked',
   'postrace.read',
   'postrace.edit_advanced',
 ];
+
+// `conditions.outing.read` n'en est pas, comme `outing.edit` : il se juge sur
+// la course liée quand la sortie en a une (Race Pass, accès offert), et
+// globalement sinon — PLUKA+ ouvre les Conditions de toutes les sorties
+// (04 §36, §37, §59).
 
 export function requiresParticipantRaceScope(capability: Capability): boolean {
   return PARTICIPANT_RACE_SCOPED.includes(capability);

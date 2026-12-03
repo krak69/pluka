@@ -4,6 +4,7 @@ import type {
   HourlySeries,
   NormalizedWeatherPoint,
   RunCompleteness,
+  TracePosition,
   WeatherRoutePoint,
   WeatherTimeline,
 } from './contracts.js';
@@ -58,22 +59,20 @@ export interface BuiltRun {
 }
 
 /**
- * Construit le run d'un Plan à partir des séries de ses points, indexées par
- * identifiant de point de course. Les points virtuels ne sont pas couverts
- * par les séries partagées : la v1 n'en crée pas.
+ * Le run, à partir des points placés et d'une série par point : les points
+ * du scope, et les virtuels que la trace a su placer (§21).
  */
-export function buildRaceRun(
+function buildRun(
   timeline: WeatherTimeline,
-  series: ReadonlyMap<string, FetchedSeries>,
+  positions: ReadonlyMap<string, TracePosition | null>,
+  seriesOf: (point: WeatherRoutePoint) => FetchedSeries | undefined,
   provider: ProviderIdentity,
   config: WeatherEngineConfig,
 ): BuiltRun {
   const plan = planWeatherRoutePoints(timeline, config);
-  const { points, issues } = assembleWeatherRoutePoints(timeline, plan, new Map());
+  const { points, issues } = assembleWeatherRoutePoints(timeline, plan, positions);
 
-  const found = points.map((point) =>
-    point.raceWaypointId === null ? undefined : series.get(point.raceWaypointId),
-  );
+  const found = points.map(seriesOf);
   // La référence du run : la plus récente obtention parmi les points reçus (0004).
   const fetchedAt =
     found
@@ -120,4 +119,39 @@ export function buildRaceRun(
     },
     issues,
   };
+}
+
+/**
+ * Construit le run d'un Plan à partir des séries de ses points, indexées par
+ * identifiant de point de course. Les points virtuels ne sont pas couverts
+ * par les séries partagées : la v1 n'en crée pas.
+ */
+export function buildRaceRun(
+  timeline: WeatherTimeline,
+  series: ReadonlyMap<string, FetchedSeries>,
+  provider: ProviderIdentity,
+  config: WeatherEngineConfig,
+): BuiltRun {
+  return buildRun(
+    timeline,
+    new Map(),
+    (point) => (point.raceWaypointId === null ? undefined : series.get(point.raceWaypointId)),
+    provider,
+    config,
+  );
+}
+
+/**
+ * Construit le run d'une sortie (§16) : ses points et ceux que la trace a
+ * placés entre eux, `positions` indexées par clé de point virtuel. Les séries
+ * d'une sortie ne sont pas partagées : elles sont indexées par clé de point.
+ */
+export function buildOutingRun(
+  timeline: WeatherTimeline,
+  positions: ReadonlyMap<string, TracePosition | null>,
+  series: ReadonlyMap<string, FetchedSeries>,
+  provider: ProviderIdentity,
+  config: WeatherEngineConfig,
+): BuiltRun {
+  return buildRun(timeline, positions, (point) => series.get(point.pointKey), provider, config);
 }

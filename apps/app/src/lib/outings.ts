@@ -5,14 +5,18 @@ import {
   createParticipationRepositories,
   createPreparationRepositories,
   createRaceInformationRepositories,
+  outingConditionsRepository,
   outingEquipmentRepository,
 } from '@pluka/db';
 import {
   DomainError,
   getMyOuting,
   getMyOutingPaceNotes,
+  getOutingConditions,
   getOutingEquipment,
   getOutingNutrition,
+  type OutingConditionsContext,
+  type OutingConditionsView,
   type OutingContext,
   type OutingDetail,
   type OutingEquipmentContext,
@@ -122,4 +126,38 @@ export function outingEquipmentContext(session: Session): OutingEquipmentContext
 export async function readOutingEquipment(outingId: string): Promise<OutingEquipmentView> {
   const session = await requireSession(`/sorties/${outingId}/materiel`);
   return getOutingEquipment(outingEquipmentContext(session), { outingId });
+}
+
+/**
+ * Les Conditions d'une sortie (0124), sous la session du coureur : la RLS ne
+ * lui ouvre que ses runs ; la fenêtre J-14 et le droit se décident dans le
+ * domaine.
+ */
+export function outingConditionsContext(session: Session): OutingConditionsContext {
+  const client = createDataClient(session.accessToken);
+  return {
+    repositories: {
+      ...createEntitlementRepositories({ client }),
+      ...createOutingRepositories({ client }),
+      outingConditions: outingConditionsRepository({ client }),
+    },
+    actor: { userId: session.userId },
+    now: () => new Date(),
+  };
+}
+
+export async function readOutingConditions(outingId: string): Promise<OutingConditionsView> {
+  const session = await requireSession(`/sorties/${outingId}`);
+  try {
+    return await getOutingConditions(outingConditionsContext(session), { outingId });
+  } catch (error) {
+    // Lue avec la sortie : celle d'un autre est un 404, comme la sortie elle-même.
+    if (
+      error instanceof DomainError &&
+      (error.code === 'not_found' || error.code === 'validation')
+    ) {
+      notFound();
+    }
+    throw error;
+  }
 }

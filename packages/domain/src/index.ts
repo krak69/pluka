@@ -1040,6 +1040,13 @@ export {
   type RaceConditionsView,
 } from './conditions/race.js';
 export {
+  getOutingConditions,
+  requestOutingConditionsRefresh,
+  type OutingConditionsContext,
+  type OutingConditionsPointView,
+  type OutingConditionsView,
+} from './conditions/outing.js';
+export {
   COMMUNITY_BODY_MAX,
   COMMUNITY_CATEGORIES,
   COMMUNITY_MODERATION_NOTE_MAX,
@@ -1125,6 +1132,7 @@ export {
   addOutingPointCommandSchema,
   createOuting,
   createOutingCommandSchema,
+  decideOutingConditions,
   decideOutingEdit,
   deleteOuting,
   getMyOuting,

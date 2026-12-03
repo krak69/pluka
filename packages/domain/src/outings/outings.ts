@@ -485,6 +485,18 @@ export function decideOutingEdit(
   return decide(context, 'outing.edit', outing.linkedParticipantRaceId);
 }
 
+/**
+ * Les Conditions d'une sortie (04 §36 à §38) : le Race Pass ou l'accès offert
+ * de sa course pour une sortie liée, PLUKA+ pour toutes. Une sortie libre
+ * n'est jamais couverte par le Race Pass d'une course.
+ */
+export function decideOutingConditions(
+  context: OutingDecisionContext,
+  outing: Pick<OutingRecord, 'linkedParticipantRaceId'>,
+): Promise<EntitlementDecision> {
+  return decide(context, 'conditions.outing.read', outing.linkedParticipantRaceId);
+}
+
 /** La sortie se modifie avec le droit de sa course, ou celui de PLUKA+ (§57). */
 async function authorizeEdit(context: OutingContext, outing: OutingRecord): Promise<void> {
   await authorize(context, 'outing.edit', outing.linkedParticipantRaceId);

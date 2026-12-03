@@ -11841,6 +11841,171 @@ a.cm-tag-point:hover {
   color: var(--pk-text-secondary);
 }
 
+/* Conditions d'une sortie — 00 §19.4, prototype `sortie.wx` : ce que la sortie
+   réserve, puis, dépliés, ses points et ceux posés sur la trace, en liste
+   bord à bord. */
+.so-wx {
+  --so-wx-inset: var(--space-6);
+
+  gap: var(--space-4);
+}
+
+.so-wx-title,
+.so-wx-when,
+.so-wx-figures p {
+  margin: 0;
+}
+
+.so-wx-message {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-4);
+}
+
+.so-wx-when {
+  color: var(--pk-text-secondary);
+  font-size: 12px;
+}
+
+.so-wx-figures {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-6);
+}
+
+.so-wx-range {
+  color: var(--pk-text);
+  font-size: 21px;
+}
+
+.so-wx-fact {
+  color: var(--pk-text-secondary);
+  font-size: 14.5px;
+}
+
+.so-wx-nights {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  margin: 0;
+  padding: 0;
+  color: var(--pk-text-secondary);
+  font-size: 14px;
+  list-style: none;
+}
+
+.so-wx-nights li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Un <summary> n'hérite pas du border-box des boutons : sans lui, il dépasse les 52 px. */
+.so-wx-open {
+  box-sizing: border-box;
+  width: fit-content;
+  cursor: pointer;
+  list-style: none;
+}
+
+.so-wx-open::-webkit-details-marker {
+  display: none;
+}
+
+.so-wx-detail[open] > .so-wx-open {
+  margin-bottom: var(--space-4);
+}
+
+.so-wx-rows {
+  margin: 0 calc(-1 * var(--so-wx-inset));
+  padding: 0;
+  border-top: 1px solid var(--pk-hairline);
+  list-style: none;
+}
+
+.so-wx-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-3) var(--so-wx-inset);
+  border-bottom: 1px solid var(--pk-hairline);
+}
+
+.so-wx-eta {
+  flex: none;
+  min-width: 52px;
+  color: var(--pk-text);
+  font-size: 13.5px;
+}
+
+.so-wx-place,
+.so-wx-weather {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.so-wx-place {
+  flex: 1 1 140px;
+  min-width: 120px;
+}
+
+.so-wx-name {
+  color: var(--pk-text);
+  font-size: 14.5px;
+}
+
+.so-wx-meta {
+  color: var(--pk-text-secondary);
+  font-size: 11px;
+}
+
+.so-wx-weather {
+  flex: 0 1 auto;
+  justify-items: end;
+  min-width: 92px;
+  text-align: right;
+}
+
+.so-wx-temp {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--pk-text);
+  font-size: 14px;
+}
+
+.so-wx-icon {
+  display: inline-flex;
+  color: var(--pk-forest);
+}
+
+.so-wx-source {
+  margin: 0;
+  color: var(--pk-text-secondary);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.so-wx-source a {
+  color: var(--pk-forest);
+}
+
+@media (width <= 720px) {
+  .so-wx {
+    --so-wx-inset: var(--space-4);
+  }
+
+  /* Sur un écran étroit, la météo passe sous le lieu, alignée avec lui. */
+  .so-wx-weather {
+    flex-basis: 100%;
+    justify-items: start;
+    padding-left: calc(52px + var(--space-4));
+    text-align: left;
+  }
+}
+
 /* Nutrition d'une sortie — 00 §19.3, prototype `sortie.isNut` : tes cibles en
    cartes, les moments nutrition le long de la sortie, ce que tu emportes. */
 .onu-head {

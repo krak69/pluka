@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import {
   OPEN_METEO,
   WEATHER_ENGINE_V1,
+  WEATHER_OUTING_ENGINE_V1,
+  buildOutingRun,
   buildRaceRun,
   openMeteoSeriesQueries,
   seriesReusable,
@@ -179,5 +181,127 @@ describe('le run d’un coureur (§34)', () => {
     const day = { ...line, startAt: '2026-09-12T08:00:00.000Z' };
 
     expect(buildRaceRun(day, series, PROVIDER, WEATHER_ENGINE_V1).nights).toEqual([]);
+  });
+});
+
+describe('le run d’une sortie (§16, §19 ; décision du 2026-12-03)', () => {
+  const outingPoint = (
+    id: string,
+    distanceKm: number,
+    elapsedSeconds: number,
+    kind: 'start' | 'water' | 'finish',
+  ) =>
+    point(id, distanceKm, elapsedSeconds, { kind, source: 'outing_waypoint', nextSegmentId: null });
+  // Une sortie de 3 h 30, un point d'eau à 1 h 15, départ 08:00 à Paris.
+  const outing = timeline(
+    [
+      outingPoint('depart', 0, 0, 'start'),
+      outingPoint('eau', 12, 75 * 60, 'water'),
+      outingPoint('arrivee', 30, 3.5 * HOUR, 'finish'),
+    ],
+    {
+      scope: 'outing',
+      scopeId: 'outing-1',
+      startAt: '2026-09-12T06:00:00.000Z',
+      geometryKey: 'outing:outing-1',
+    },
+  );
+  const onTrace = (latitude: number) => ({ latitude, longitude: 6.9, altitudeM: 1200 });
+  const positions = new Map([
+    ['weather-mid-seg-01-01', onTrace(45.91)],
+    ['weather-mid-seg-02-01', onTrace(45.92)],
+    ['weather-mid-seg-02-02', onTrace(45.93)],
+  ]);
+  const fetched = (temperature: number): FetchedSeries => ({
+    series: hourly(temperature),
+    fetchedAt: '2026-09-10T08:00:00.000Z',
+  });
+
+  it('prend tous ses points, eau comprise, et en pose un sur la trace environ chaque heure', () => {
+    const run = buildOutingRun(outing, positions, new Map(), PROVIDER, WEATHER_OUTING_ENGINE_V1);
+
+    expect(
+      run.points.map((entry) => [entry.pointKey, entry.distanceKm, entry.plannedDatetime]),
+    ).toEqual([
+      ['wp-depart', 0, '2026-09-12T06:00:00.000Z'],
+      // 1 h 15 jusqu'au point d'eau : un point au milieu.
+      ['weather-mid-seg-01-01', 6, '2026-09-12T06:37:30.000Z'],
+      ['wp-eau', 12, '2026-09-12T07:15:00.000Z'],
+      // 2 h 15 jusqu'à l'arrivée : deux points, à intervalle régulier.
+      ['weather-mid-seg-02-01', 18, '2026-09-12T08:00:00.000Z'],
+      ['weather-mid-seg-02-02', 24, '2026-09-12T08:45:00.000Z'],
+      ['wp-arrivee', 30, '2026-09-12T09:30:00.000Z'],
+    ]);
+    expect(run.points[2]).toMatchObject({
+      sourceType: 'outing_waypoint',
+      outingWaypointId: 'eau',
+      raceWaypointId: null,
+    });
+    expect(run.points[3]).toMatchObject({
+      sourceType: 'virtual_checkpoint',
+      outingWaypointId: null,
+      latitude: 45.92,
+      routeAltitudeM: 1200,
+    });
+  });
+
+  it('projette une série par clé de point, sans cache partagé', () => {
+    const series = new Map(
+      ['wp-depart', 'weather-mid-seg-01-01', 'wp-eau', 'weather-mid-seg-02-01'].map(
+        (key, index) => [key, fetched(8 + index)] as const,
+      ),
+    );
+    const run = buildOutingRun(outing, positions, series, PROVIDER, WEATHER_OUTING_ENGINE_V1);
+
+    expect(run.points.map((entry) => entry.temperatureC)).toEqual([8, 9, 10, 11, null, null]);
+    expect(run.completeness).toBe('partial');
+  });
+
+  it('un point que la trace n’a pas su placer est écarté, jamais inventé (§21)', () => {
+    const partial = new Map(positions);
+    partial.delete('weather-mid-seg-02-02');
+    const run = buildOutingRun(outing, partial, new Map(), PROVIDER, WEATHER_OUTING_ENGINE_V1);
+
+    expect(run.points.map((entry) => entry.pointKey)).not.toContain('weather-mid-seg-02-02');
+    expect(run.issues).toContainEqual({
+      kind: 'virtual_unresolved',
+      pointKey: 'weather-mid-seg-02-02',
+    });
+  });
+
+  it('une sortie de deux heures pile reçoit un point à l’heure', () => {
+    const short = timeline(
+      [outingPoint('depart', 0, 0, 'start'), outingPoint('arrivee', 18, 2 * HOUR, 'finish')],
+      { scope: 'outing', scopeId: 'outing-2', startAt: '2026-09-12T06:00:00.000Z' },
+    );
+    const run = buildOutingRun(
+      short,
+      new Map([['weather-mid-seg-01-01', onTrace(45.95)]]),
+      new Map(),
+      PROVIDER,
+      WEATHER_OUTING_ENGINE_V1,
+    );
+
+    expect(run.points.map((entry) => [entry.pointKey, entry.plannedDatetime])).toEqual([
+      ['wp-depart', '2026-09-12T06:00:00.000Z'],
+      ['weather-mid-seg-01-01', '2026-09-12T07:00:00.000Z'],
+      ['wp-arrivee', '2026-09-12T08:00:00.000Z'],
+    ]);
+  });
+
+  it('l’empreinte change avec la configuration des sorties et avec l’heure de départ', () => {
+    const base = buildOutingRun(outing, positions, new Map(), PROVIDER, WEATHER_OUTING_ENGINE_V1);
+    const later = buildOutingRun(
+      { ...outing, startAt: '2026-09-12T07:00:00.000Z' },
+      positions,
+      new Map(),
+      PROVIDER,
+      WEATHER_OUTING_ENGINE_V1,
+    );
+
+    expect(later.inputHash).not.toBe(base.inputHash);
+    expect(
+      buildOutingRun(outing, positions, new Map(), PROVIDER, WEATHER_OUTING_ENGINE_V1).inputHash,
+    ).toBe(base.inputHash);
   });
 });

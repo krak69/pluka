@@ -1285,6 +1285,14 @@ Les Conditions sont disponibles uniquement si :
 
 Sinon PLUKA demande l’information manquante ou indique la date d’ouverture de la fenêtre.
 
+Décision du 2026-12-03 (migration 0124) :
+
+- **Emplacement**, comme le prototype : un bloc « Conditions » dans la Vue d'ensemble de la sortie, sans onglet. En tête, les horaires de la sortie, la température mini → maxi, la pluie (la probabilité la plus haute, sans seuil) et les rafales les plus fortes ; « Voir sur le parcours » déplie chaque point : heure de passage, ciel, température, ressenti, pluie, vent. La source et l'heure de la prévision sont citées sous le bloc.
+- **Points** : tous les points géolocalisés de la sortie (départ, eau, ravito, sommet, col, autre, arrivée), et un point posé sur la vraie trace environ toutes les heures entre deux points (`outing-route-points-1.0.0`, WEATHER_CONDITIONS §20). Un point que la trace ne permet pas de placer est écarté, jamais inventé.
+- **Ordre des messages** : sans le droit, le bloc le dit d'abord (Race Pass ou accès offert de la course liée, PLUKA+ sur toutes les sorties ; 04_ENTITLEMENTS §36 à §38) : sans ce droit, le coureur ne pourrait pas non plus compléter sa sortie. Puis la date, l'heure de départ et la durée visée manquantes, chacune avec un lien vers « Modifier la sortie » ; la fenêtre J-14, avec son jour d'ouverture ; la sortie passée, sans prévision rétroactive.
+- **Sortie modifiée** : une prévision calculée pour un autre départ, une autre durée ou d'autres points n'est plus montrée ; une nouvelle est demandée (WEATHER_CONDITIONS §103).
+- **Sans effet ailleurs** : les Conditions ne changent ni le Plan ni la Nutrition de la sortie ; les cases chaud, froid et nuit restent celles du coureur.
+
 ## 19.5 Tester ma stratégie
 
 Pour une course, un utilisateur éligible peut créer une sortie de test liée.

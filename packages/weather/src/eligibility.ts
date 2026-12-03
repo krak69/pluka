@@ -57,12 +57,25 @@ export interface WeatherEligibilityInput {
   readonly startDate: string | null;
   /** Une course a besoin d'un Plan actif (§11). */
   readonly hasPlan: boolean;
+  /**
+   * Une sortie a besoin de ses heures de passage, donc de sa durée prévue
+   * (00 §19.4). Vrai par défaut ; ignoré pour une course.
+   */
+  readonly passagesKnown?: boolean;
   /** Décidé par l'EntitlementService, jamais par le moteur (§10). */
   readonly entitled: boolean;
 }
 
 export type WeatherEligibilityStatus =
-  'eligible' | 'not_entitled' | 'too_early' | 'past' | 'no_plan' | 'missing_date' | 'missing_time';
+  | 'eligible'
+  | 'not_entitled'
+  | 'too_early'
+  | 'past'
+  | 'no_plan'
+  | 'missing_date'
+  | 'missing_time'
+  /** Une sortie sans durée prévue : ses heures de passage sont inconnues (00 §19.4). */
+  | 'missing_duration';
 
 export interface WeatherEligibility {
   readonly status: WeatherEligibilityStatus;
@@ -76,13 +89,24 @@ export interface WeatherEligibility {
 /**
  * Pourquoi des Conditions personnalisées sont, ou non, disponibles. Ordre :
  * la date, puis la fenêtre (une sortie à J-20 sans heure attend J-14 avant
- * qu'on lui demande son heure, §12), puis l'heure et le Plan, enfin les
- * droits — on ne propose pas un Race Pass pour une prévision qui n'existe pas
+ * qu'on lui demande son heure, §12), puis l'heure, le Plan d'une course ou la
+ * durée d'une sortie, enfin les droits d'une course — on ne propose pas un Race Pass pour une prévision qui n'existe pas
  * encore.
  */
 export function weatherEligibility(input: WeatherEligibilityInput): WeatherEligibility {
   const startDate =
     input.startAt === null ? input.startDate : localDate(input.startAt, input.timezone);
+  // Une sortie : le droit d'abord (prototype, `sortieWxState`). Sans lui, le
+  // coureur ne peut pas non plus modifier sa sortie (04 §36 à §38) : lui
+  // demander sa date, son heure ou sa durée serait une impasse.
+  if (input.scope === 'outing' && !input.entitled) {
+    return {
+      status: 'not_entitled',
+      daysToStart: null,
+      opensOn: null,
+      horizon: null,
+    };
+  }
   if (startDate === null) {
     return { status: 'missing_date', daysToStart: null, opensOn: null, horizon: null };
   }
@@ -102,9 +126,11 @@ export function weatherEligibility(input: WeatherEligibilityInput): WeatherEligi
           ? 'missing_time'
           : input.scope === 'race_plan' && !input.hasPlan
             ? 'no_plan'
-            : input.entitled
-              ? 'eligible'
-              : 'not_entitled';
+            : input.scope === 'outing' && input.passagesKnown === false
+              ? 'missing_duration'
+              : input.entitled
+                ? 'eligible'
+                : 'not_entitled';
   return { status, ...window };
 }
 

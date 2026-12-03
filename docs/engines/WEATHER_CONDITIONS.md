@@ -559,6 +559,14 @@ Le moteur reçoit :
 
 Comme `outing` n’est pas versionnée de la même façon qu’un RacePlan dans le schéma initial, `input_hash` doit permettre d’identifier le snapshot logique utilisé.
 
+> **Implémentation (0124, 2026-12-03)** : `worker_weather_outing` rend la
+> timeline — départ, durée, fuseau, points géolocalisés avec leur temps écoulé
+> calculé par le Plan de la sortie. Sans durée, les passages sont inconnus :
+> statut `missing_duration`, aucun appel au fournisseur. Les points virtuels
+> sont placés sur la trace de la sortie (`worker_outing_trace_positions`). Le
+> run d’une sortie n’est pas partagé : ses séries sont demandées pour elle
+> seule, sur la durée de la sortie à une heure près.
+
 ---
 
 # 17. Point météo
@@ -668,6 +676,14 @@ Avant production, ces valeurs doivent être validées sur des parcours tests.
 > virtuels (distance régulière dans l’écart, heure au même prorata du temps de
 > déplacement) reste dans le moteur, activable par une nouvelle version de
 > configuration. Code : `packages/weather/src/config.ts`.
+
+> **Décision du 2026-12-03 (`outing-route-points-1.0.0`, sorties seulement)** :
+> tous les points géolocalisés d’une sortie reçoivent une prévision (départ,
+> eau, ravito, sommet, col, autre, arrivée), et des points virtuels sont posés
+> entre deux points dès que leur écart dépasse une heure : autant que d’heures
+> commencées moins un, régulièrement espacés en distance et en temps. Pas de
+> seuil en distance (`maxDistanceGapKm: null`). Les courses gardent
+> `route-points-1.0.0`.
 
 Le moteur doit pouvoir créer plusieurs points virtuels dans une même longue section si nécessaire.
 
@@ -2431,6 +2447,14 @@ dans le run, contenant seulement les données météo nécessaires :
 - geometry/version key.
 
 Ne pas y dupliquer des données personnelles inutiles.
+
+> **Implémentation (0124, 2026-12-03)** : le domaine compare les points du run
+> actif à la sortie telle qu’elle est (mêmes points, mêmes distances, mêmes
+> heures de passage). Une prévision qui ne la décrit plus n’est pas montrée,
+> elle est redemandée. `worker_record_outing_weather_run` refuse un run calculé
+> pour un autre départ que celui de la sortie. La clé d’idempotence de
+> `request_outing_weather_refresh` porte l’état de la sortie (départ, durée,
+> points) et une tranche de 10 minutes.
 
 ---
 
