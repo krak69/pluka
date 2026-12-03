@@ -24,7 +24,15 @@ import {
   type OutingConditions,
 } from '@/app/(shell)/sorties/outing-fields';
 import { Icon } from '@/components/icon';
-import { conditionsLabel, formatGain, formatKm, outingDay } from '@/lib/outing-format';
+import {
+  conditionsLabel,
+  durationInputSeconds,
+  formatGain,
+  formatKm,
+  outingDay,
+  outingPace,
+  paceFigures,
+} from '@/lib/outing-format';
 import { OUTING_PROFILE_HEIGHT, OUTING_PROFILE_WIDTH } from '@/lib/outing-profile';
 
 const INITIAL: OutingFormState = {};
@@ -76,6 +84,24 @@ function whenText(draft: Draft): string | null {
   if (draft.day === '') return null;
   const day = outingDay(draft.day);
   return draft.start === '' ? day : `${day} · ${draft.start}`;
+}
+
+/** « 10:36 /km · 5,7 km/h » — l'allure et la vitesse que la durée visée demande. */
+function paceText(
+  trace: { readonly distanceKm: number; readonly elevationGainM: number } | undefined,
+  draft: Draft,
+): string | null {
+  if (trace === undefined) return null;
+  const pace = outingPace(
+    trace.distanceKm,
+    trace.elevationGainM,
+    durationInputSeconds(draft.hours, draft.minutes),
+  );
+  if (pace === null) return null;
+  return paceFigures(pace)
+    .slice(0, 2)
+    .map((figure) => `${figure.value} ${figure.unit}`)
+    .join(' · ');
 }
 
 function remainingText(quota: NonNullable<OutingLinkOption['quota']>): string {
@@ -214,6 +240,7 @@ export function NewOutingForm({ outingId, canCreatePersonal, linkOptions }: NewO
   const asksLink = linkOptions.length > 1 || (linkOptions.length > 0 && canCreatePersonal);
   const fixedLink = !asksLink && linkOptions.length === 1 ? chosen : undefined;
   const duration = durationText(draft);
+  const pace = paceText(trace, draft);
   const when = whenText(draft);
   const cost = chosen === undefined ? null : costText(chosen);
 
@@ -388,7 +415,14 @@ export function NewOutingForm({ outingId, canCreatePersonal, linkOptions }: NewO
               </p>
             </div>
           </header>
-          <OutingScheduleFields fieldErrors={fieldErrors} idPrefix="so-new" />
+          <OutingScheduleFields
+            fieldErrors={fieldErrors}
+            idPrefix="so-new"
+            pacing={{
+              distanceKm: trace?.distanceKm ?? null,
+              elevationGainM: trace?.elevationGainM ?? null,
+            }}
+          />
         </section>
 
         <section className="so-card so-part" aria-labelledby="so-step-conditions">
@@ -485,6 +519,12 @@ export function NewOutingForm({ outingId, canCreatePersonal, linkOptions }: NewO
                 {duration ?? 'À indiquer'}
               </dd>
             </div>
+            {pace === null ? null : (
+              <div>
+                <dt>Allure</dt>
+                <dd>{pace}</dd>
+              </div>
+            )}
             <div>
               <dt>Quand</dt>
               <dd data-empty={when === null ? 'true' : undefined}>{when ?? 'Jour à définir'}</dd>

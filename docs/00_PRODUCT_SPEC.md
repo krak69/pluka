@@ -1236,6 +1236,8 @@ Flow simple :
 
 Le produit peut analyser le profil de la trace.
 
+Décision du 2026-12-03 : dès que la trace et la durée prévue sont connues, PLUKA les relit en allure moyenne (min/km) et vitesse moyenne (km/h), et, avec le D+, en distance et allure à l'effort (km-effort = km + D+ / 100, la convention de `engines/REPERE_PLUKA.md` §3.1). À la création, à la modification et dans la vue d'ensemble. Moyennes sur la durée prévue, arrêts compris ; une lecture, ni saisie ni stockée. Sans trace ou sans durée, rien n'est affiché ; sans D+, pas d'allure à l'effort.
+
 ## 19.2 Points
 
 L’utilisateur peut ajouter des points simples :

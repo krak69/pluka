@@ -6,6 +6,7 @@ import { updateOutingAction, type OutingFormState } from '@/app/(shell)/sorties/
 import {
   OutingConditionsFields,
   OutingScheduleFields,
+  type OutingPacing,
   type OutingScheduleDefaults,
 } from '@/app/(shell)/sorties/outing-fields';
 
@@ -13,17 +14,19 @@ const INITIAL: OutingFormState = {};
 
 /**
  * Modifier une sortie : nom, jour, heure, durée, conditions. Les heures de
- * passage suivent. Ni la trace ni la course liée ne changent : ce serait une
- * autre sortie.
+ * passage suivent, et la durée se relit en allure sur la trace. Ni la trace ni
+ * la course liée ne changent : ce serait une autre sortie.
  */
 export function EditOutingForm({
   outingId,
   name,
   defaults,
+  pacing,
 }: {
   readonly outingId: string;
   readonly name: string;
   readonly defaults: OutingScheduleDefaults;
+  readonly pacing: OutingPacing;
 }) {
   const [state, update, pending] = useActionState(updateOutingAction, INITIAL);
   const [, start] = useTransition();
@@ -57,7 +60,12 @@ export function EditOutingForm({
         )}
       </div>
 
-      <OutingScheduleFields fieldErrors={fieldErrors} idPrefix="so-edit" defaults={defaults} />
+      <OutingScheduleFields
+        fieldErrors={fieldErrors}
+        idPrefix="so-edit"
+        defaults={defaults}
+        pacing={pacing}
+      />
       <OutingConditionsFields defaults={defaults} />
 
       {state.error === undefined ? null : (

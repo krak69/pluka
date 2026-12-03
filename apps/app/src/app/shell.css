@@ -11547,6 +11547,57 @@ a.cm-tag-point:hover {
   text-align: center;
 }
 
+/* Ce que la durée visée demande sur la trace : relu à chaque frappe. */
+.so-pace {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+  padding: var(--space-4);
+  background: var(--pk-limestone);
+  border-radius: var(--radius-sm);
+}
+
+.so-pace-figures {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin: 0;
+}
+
+.so-pace-figure {
+  display: grid;
+  gap: 2px;
+}
+
+.so-pace-figure dt {
+  font-size: 12.5px;
+  color: var(--pk-text-secondary);
+}
+
+.so-pace-figure dd {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 19px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.so-pace-note,
+.so-figures-note {
+  margin: 0;
+  font-size: 13px;
+  color: var(--pk-text-secondary);
+}
+
+/* L'unité d'un chiffre, plus petite que lui. */
+.so-unit {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--pk-text-secondary);
+}
+
 .so-chips {
   display: flex;
   flex-wrap: wrap;
@@ -11932,7 +11983,7 @@ a.cm-tag-point:hover {
 .so-figures {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--space-4);
+  gap: var(--space-5) var(--space-4);
   margin: 0;
   padding-top: var(--space-5);
   border-top: 1px solid var(--pk-hairline);
@@ -12104,7 +12155,8 @@ a.cm-tag-point:hover {
     padding: var(--space-5) var(--space-4);
   }
 
-  .so-figures {
+  .so-figures,
+  .so-pace-figures {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 

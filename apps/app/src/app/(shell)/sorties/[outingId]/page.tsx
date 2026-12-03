@@ -7,19 +7,20 @@ import { Icon } from '@/components/icon';
 import {
   conditionsLabel,
   durationParts,
-  formatGain,
-  formatKm,
+  outingFigures,
+  outingPace,
   outingWhen,
+  paceNote,
   startTimeValue,
 } from '@/lib/outing-format';
 import { readOuting } from '@/lib/outings';
-import { formatDuration } from '@/lib/plan-format';
 
 /**
  * Sortie · Vue d'ensemble — 00_PRODUCT_SPEC §19.1 ; prototype, `sortieTab`
  * « apercu ».
  *
- * Le profil et les chiffres de la trace dans une carte ; à côté, ce que le
+ * Le profil et les chiffres de la trace dans une carte, avec ce que la durée
+ * visée demande : allure, vitesse, allure à l'effort ; à côté, ce que le
  * coureur a prévu et le chemin vers ses heures de passage ; puis le modifier,
  * ou supprimer la sortie. Une sortie liée supprimée ne rend pas sa place parmi
  * les sorties incluses (04_ENTITLEMENTS §32).
@@ -39,24 +40,8 @@ export default async function OutingOverviewPage({
     (point) => point.pointType !== 'start' && point.pointType !== 'finish',
   ).length;
 
-  const figures = [
-    { key: 'Distance', value: outing.distanceKm === null ? '—' : formatKm(outing.distanceKm) },
-    {
-      key: 'D+',
-      value: outing.elevationGainM === null ? '—' : formatGain(outing.elevationGainM),
-    },
-    {
-      key: 'D−',
-      value: outing.elevationLossM === null ? '—' : formatGain(outing.elevationLossM),
-    },
-    {
-      key: 'Durée visée',
-      value:
-        outing.plannedDurationSeconds === null
-          ? '—'
-          : formatDuration(outing.plannedDurationSeconds),
-    },
-  ];
+  const figures = outingFigures(outing);
+  const pace = outingPace(outing.distanceKm, outing.elevationGainM, outing.plannedDurationSeconds);
 
   return (
     <div className="so-layout">
@@ -67,10 +52,19 @@ export default async function OutingOverviewPage({
             {figures.map((figure) => (
               <div key={figure.key} className="so-figure">
                 <dt>{figure.key}</dt>
-                <dd>{figure.value}</dd>
+                <dd>
+                  {figure.value}
+                  {figure.unit === '' ? null : (
+                    <>
+                      {' '}
+                      <span className="so-unit">{figure.unit}</span>
+                    </>
+                  )}
+                </dd>
               </div>
             ))}
           </dl>
+          {pace === null ? null : <p className="so-figures-note">{paceNote(pace)}</p>}
         </section>
 
         {detail.canEdit ? (
@@ -93,6 +87,7 @@ export default async function OutingOverviewPage({
                   cold: outing.manualConditions.cold,
                   night: outing.manualConditions.night,
                 }}
+                pacing={{ distanceKm: outing.distanceKm, elevationGainM: outing.elevationGainM }}
               />
             </div>
           </details>

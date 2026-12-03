@@ -2,10 +2,21 @@ import type { OutingDetail, OutingLinkOption, OutingSummary } from '@pluka/domai
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
+import { EditOutingForm } from '@/app/(shell)/sorties/[outingId]/edit-outing-form';
 import { OutingProfile } from '@/app/(shell)/sorties/[outingId]/outing-profile';
 import { AddPointForm } from '@/app/(shell)/sorties/[outingId]/plan/add-point-form';
 import { NewOutingForm } from '@/app/(shell)/sorties/new-outing-form';
-import { conditionsLabel, durationParts, outingMeta, startTimeValue } from '@/lib/outing-format';
+import {
+  conditionsLabel,
+  durationInputSeconds,
+  durationParts,
+  outingFigures,
+  outingMeta,
+  outingPace,
+  paceFigures,
+  paceNote,
+  startTimeValue,
+} from '@/lib/outing-format';
 import { outingProfilePaths, OUTING_PROFILE_HEIGHT } from '@/lib/outing-profile';
 
 /**
@@ -158,6 +169,9 @@ describe('Préparer une sortie', () => {
     expect(markup).toContain('<dt>Durée visée</dt><dd data-empty="true">À indiquer</dd>');
     expect(markup).toContain('<dt>Quand</dt><dd data-empty="true">Jour à définir</dd>');
     expect(markup).toContain('<dt>Conditions</dt><dd>Normal</dd>');
+    // L'allure se déduit de la trace et de la durée : sans elles, rien à relire.
+    expect(markup).not.toContain('<dt>Allure</dt>');
+    expect(markup).not.toContain('so-pace');
   });
 
   it('importe la trace par une zone accessible au clavier, et dit que le fichier n’est pas gardé', () => {
@@ -180,6 +194,67 @@ describe('Préparer une sortie', () => {
     expect(markup).toContain('Choisis d’abord un jour.');
     // « Normal » est coché tant qu'aucune condition n'est choisie, et n'est pas envoyé.
     expect(markup).toMatch(/<input type="checkbox" checked=""\/><span>Normal<\/span>/);
+  });
+});
+
+describe('Modifier une sortie', () => {
+  const defaults = {
+    plannedDate: '2027-05-08',
+    startTime: '07:30',
+    hours: '4',
+    minutes: '40',
+    hot: false,
+    cold: true,
+    night: false,
+  };
+
+  it('relit la durée visée en allure, vitesse et allure à l’effort', () => {
+    const markup = renderToStaticMarkup(
+      <EditOutingForm
+        outingId={OUTING_ID}
+        name="Reco du col"
+        defaults={defaults}
+        pacing={{ distanceKm: 26.4, elevationGainM: 1150 }}
+      />,
+    );
+
+    expect(markup).toContain('<dt>Allure moyenne</dt><dd>10:36 <span class="so-unit">/km</span>');
+    expect(markup).toContain('<dt>Vitesse moyenne</dt><dd>5,7 <span class="so-unit">km/h</span>');
+    expect(markup).toContain(
+      '<dt>Distance à l’effort</dt><dd>37,9 <span class="so-unit">km-effort</span>',
+    );
+    expect(markup).toContain(
+      '<dt>Allure à l’effort</dt><dd>7:23 <span class="so-unit">/km-effort</span>',
+    );
+    expect(markup).toContain('100 m de D+ comptent pour 1 km');
+    // Une lecture, pas un champ : rien de plus n'est envoyé.
+    expect(fieldNames(markup)).toEqual(
+      [
+        'cold',
+        'hot',
+        'hours',
+        'minutes',
+        'name',
+        'night',
+        'outingId',
+        'plannedDate',
+        'startTime',
+      ].sort(),
+    );
+  });
+
+  it('sans trace mesurée, ne lit aucune allure', () => {
+    const markup = renderToStaticMarkup(
+      <EditOutingForm
+        outingId={OUTING_ID}
+        name="Reco du col"
+        defaults={defaults}
+        pacing={{ distanceKm: null, elevationGainM: null }}
+      />,
+    );
+
+    expect(markup).not.toContain('so-pace');
+    expect(markup).toContain('L’allure et la vitesse suivront l’import de la trace.');
   });
 });
 
@@ -283,5 +358,70 @@ describe('vocabulaire d’une sortie', () => {
     expect(durationParts(null)).toEqual({ hours: '', minutes: '' });
     expect(conditionsLabel({ hot: true, cold: false, night: true })).toBe('Chaud · Nuit');
     expect(conditionsLabel({ hot: false, cold: false, night: false })).toBe('Normal');
+  });
+
+  it('dit l’allure, la vitesse et l’allure à l’effort qu’une durée demande', () => {
+    // 26,4 km et 1 150 m D+ en 4 h 40 : 37,9 km-effort (REPERE_PLUKA §3.1).
+    const pace = outingPace(26.4, 1150, 4 * 3600 + 40 * 60);
+
+    expect(pace).not.toBeNull();
+    expect(pace?.effortKm).toBeCloseTo(37.9, 6);
+    expect(paceFigures(pace!)).toEqual([
+      { key: 'Allure moyenne', value: '10:36', unit: '/km' },
+      { key: 'Vitesse moyenne', value: '5,7', unit: 'km/h' },
+      { key: 'Distance à l’effort', value: '37,9', unit: 'km-effort' },
+      { key: 'Allure à l’effort', value: '7:23', unit: '/km-effort' },
+    ]);
+    // À plat, l'allure à l'effort est l'allure tout court.
+    const flat = outingPace(10, 0, 3600);
+    expect(flat?.secondsPerKm).toBe(360);
+    expect(flat?.secondsPerEffortKm).toBe(360);
+  });
+
+  it('ne devine ni allure sans trace ou sans durée, ni effort sans D+', () => {
+    expect(outingPace(null, 1150, 16800)).toBeNull();
+    expect(outingPace(0, 0, 16800)).toBeNull();
+    expect(outingPace(26.4, 1150, null)).toBeNull();
+    expect(outingPace(26.4, 1150, 0)).toBeNull();
+
+    const noGain = outingPace(26.4, null, 16800);
+    expect(noGain?.effortKm).toBeNull();
+    expect(paceFigures(noGain!).map((figure) => figure.key)).toEqual([
+      'Allure moyenne',
+      'Vitesse moyenne',
+    ]);
+    expect(paceNote(noGain!)).not.toContain('km-effort');
+  });
+
+  it('relit la durée saisie sans la valider à la place du serveur', () => {
+    expect(durationInputSeconds('4', '40')).toBe(16800);
+    expect(durationInputSeconds('', '45')).toBe(2700);
+    expect(durationInputSeconds('3', '')).toBe(10800);
+    expect(durationInputSeconds('', '')).toBeNull();
+    expect(durationInputSeconds('0', '0')).toBeNull();
+    expect(durationInputSeconds('4', '75')).toBeNull();
+    expect(durationInputSeconds('-1', '')).toBeNull();
+    expect(durationInputSeconds('4,5', '')).toBeNull();
+  });
+
+  it('montre les chiffres de la trace, puis ce que la durée visée demande', () => {
+    expect(
+      outingFigures(summary()).map((figure) => `${figure.value} ${figure.unit}`.trim()),
+    ).toEqual([
+      '26,4 km',
+      '1 150 m',
+      '1 150 m',
+      '4 h 40',
+      '10:36 /km',
+      '5,7 km/h',
+      '37,9 km-effort',
+      '7:23 /km-effort',
+    ]);
+    expect(outingFigures(summary({ plannedDurationSeconds: null })).map((f) => f.key)).toEqual([
+      'Distance',
+      'D+',
+      'D−',
+      'Durée visée',
+    ]);
   });
 });

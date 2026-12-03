@@ -2,7 +2,13 @@
 
 import { useState } from 'react';
 
-import { OUTING_CONDITION_CHOICES } from '@/lib/outing-format';
+import {
+  durationInputSeconds,
+  OUTING_CONDITION_CHOICES,
+  outingPace,
+  paceFigures,
+  paceNote,
+} from '@/lib/outing-format';
 
 export interface OutingScheduleDefaults {
   readonly plannedDate: string;
@@ -26,6 +32,46 @@ const EMPTY: OutingScheduleDefaults = {
 
 type ConditionKey = (typeof OUTING_CONDITION_CHOICES)[number]['value'];
 
+/** La trace sur laquelle lire la durée visée ; sans distance, la lecture attend la trace. */
+export interface OutingPacing {
+  readonly distanceKm: number | null;
+  readonly elevationGainM: number | null;
+}
+
+/**
+ * Ce que la durée saisie demande sur la trace : allure et vitesse moyennes,
+ * distance et allure à l'effort. Relu à chaque frappe, jamais envoyé.
+ */
+function PaceReadout({
+  pacing,
+  seconds,
+}: {
+  readonly pacing: OutingPacing;
+  readonly seconds: number | null;
+}) {
+  const pace = outingPace(pacing.distanceKm, pacing.elevationGainM, seconds);
+  if (pace === null) {
+    return seconds !== null && pacing.distanceKm === null ? (
+      <p className="so-hint">L’allure et la vitesse suivront l’import de la trace.</p>
+    ) : null;
+  }
+  return (
+    <div className="so-pace">
+      <dl className="so-pace-figures">
+        {paceFigures(pace).map((figure) => (
+          <div key={figure.key} className="so-pace-figure">
+            <dt>{figure.key}</dt>
+            <dd>
+              {figure.value} <span className="so-unit">{figure.unit}</span>
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <p className="so-pace-note">{paceNote(pace)}</p>
+    </div>
+  );
+}
+
 /**
  * Jour, heure de départ et durée visée — 00_PRODUCT_SPEC §19.1 ; prototype,
  * `sortieNew`.
@@ -33,18 +79,23 @@ type ConditionKey = (typeof OUTING_CONDITION_CHOICES)[number]['value'];
  * Partagés par la création et la modification. Le jour et l'heure sont
  * facultatifs, mais une heure sans jour n'a pas de sens (0120) : le champ
  * d'heure attend qu'un jour soit choisi. La durée est obligatoire : c'est elle
- * que le moteur répartit sur le relief.
+ * que le moteur répartit sur le relief ; avec la trace, elle se lit aussitôt
+ * en allure, vitesse et allure à l'effort.
  */
 export function OutingScheduleFields({
   fieldErrors,
   idPrefix,
   defaults = EMPTY,
+  pacing,
 }: {
   readonly fieldErrors: Readonly<Record<string, string>>;
   readonly idPrefix: string;
   readonly defaults?: OutingScheduleDefaults;
+  readonly pacing?: OutingPacing;
 }) {
   const [day, setDay] = useState(defaults.plannedDate);
+  const [hours, setHours] = useState(defaults.hours);
+  const [minutes, setMinutes] = useState(defaults.minutes);
 
   const dateError = fieldErrors.plannedDate;
   const durationError = fieldErrors.plannedDurationMinutes;
@@ -107,6 +158,7 @@ export function OutingScheduleFields({
               placeholder="0"
               className="lb-input so-duration-input"
               defaultValue={defaults.hours}
+              onChange={(event) => setHours(event.currentTarget.value)}
               aria-label="Heures"
               aria-invalid={durationError === undefined ? undefined : true}
               aria-describedby={
@@ -128,6 +180,7 @@ export function OutingScheduleFields({
               placeholder="00"
               className="lb-input so-duration-input"
               defaultValue={defaults.minutes}
+              onChange={(event) => setMinutes(event.currentTarget.value)}
               aria-label="Minutes"
               aria-invalid={durationError === undefined ? undefined : true}
             />
@@ -143,6 +196,9 @@ export function OutingScheduleFields({
           <p id={`${idPrefix}-duration-error`} className="pk-field-error">
             {durationError}
           </p>
+        )}
+        {pacing === undefined ? null : (
+          <PaceReadout pacing={pacing} seconds={durationInputSeconds(hours, minutes)} />
         )}
       </fieldset>
     </>
