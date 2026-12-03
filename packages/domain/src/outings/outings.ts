@@ -35,10 +35,12 @@ import {
   OUTING_GPX_MAX_BYTES,
   OutingTrackError,
   outingElapsedSeconds,
+  outingPaceNotes,
   positionAt,
   prepareOutingTrack,
   profileSamples,
   trackFromCoordinates,
+  type OutingPaceNote,
   type OutingProfileSample,
   type OutingTrackPoint,
 } from './track.js';
@@ -571,6 +573,38 @@ export async function getMyOuting(context: OutingContext, input: unknown): Promi
     profile: profileSamples(track),
     canEdit: editDecision.allowed,
   };
+}
+
+/**
+ * PaceNotes d'une sortie — l'allure kilomètre par kilomètre (00_PRODUCT_SPEC
+ * §19.2, PLAN_ENGINE §64.1).
+ *
+ * Calculées à la lecture, jamais stockées : le même moteur, la même durée et
+ * les mêmes points que les heures de passage, qui tombent donc juste. Lisibles
+ * avec la sortie, comme son Plan (§57). Nulles sans durée, sans trace, ou quand
+ * le moteur ne peut pas répartir la durée.
+ */
+export async function getMyOutingPaceNotes(
+  context: OutingContext,
+  input: unknown,
+): Promise<readonly OutingPaceNote[] | null> {
+  const useCase = 'getMyOutingPaceNotes';
+  const query = parseCommand(outingQuerySchema, input, useCase);
+  const outing = await loadOwnOuting(context, query.outingId, useCase);
+  if (outing.plannedDurationSeconds === null) return null;
+
+  const [points, coordinates] = await Promise.all([
+    context.repositories.outings.listPoints(outing.id),
+    context.repositories.outings.readTrack(outing.id),
+  ]);
+  if (coordinates === null || coordinates.length < 2) return null;
+
+  const track = trackFromCoordinates(coordinates, outing.distanceKm);
+  const stops = [...points]
+    .sort((left, right) => left.distanceKm - right.distanceKm)
+    .map((point) => ({ key: point.id, distanceMeters: point.distanceKm * 1000 }));
+
+  return outingPaceNotes(track, stops, outing.plannedDurationSeconds);
 }
 
 /**

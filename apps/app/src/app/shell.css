@@ -12182,3 +12182,240 @@ a.cm-tag-point:hover {
     text-align: right;
   }
 }
+
+/* ============================================================
+   PaceNotes — l'allure km par km, dans le Plan d'une sortie
+   ============================================================ */
+
+.pn-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.pn-head .so-block-head {
+  flex: 1 1 320px;
+}
+
+.pn-print-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.pn-summary {
+  margin: 0;
+  font-size: 14px;
+  color: var(--pk-text-secondary);
+}
+
+.pn-summary strong {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  color: var(--pk-text);
+}
+
+.pn-table-wrap {
+  overflow-x: auto;
+}
+
+.pn-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pn-table th,
+.pn-table td {
+  padding: var(--space-2) var(--space-3);
+  border-top: 1px solid var(--pk-hairline);
+  text-align: left;
+  vertical-align: top;
+  white-space: nowrap;
+}
+
+.pn-table th:first-child,
+.pn-table td:first-child {
+  padding-left: 0;
+}
+
+.pn-table th:last-child,
+.pn-table td:last-child {
+  padding-right: 0;
+}
+
+.pn-table thead th {
+  border-top: 0;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--pk-text-secondary);
+}
+
+.pn-km-cell {
+  font-weight: 400;
+}
+
+.pn-km {
+  font-family: var(--font-heading);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.pn-partial {
+  margin-left: var(--space-2);
+  font-size: 12.5px;
+  color: var(--pk-text-secondary);
+}
+
+.pn-points {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-top: 2px;
+  font-size: 12.5px;
+  color: var(--pk-forest);
+  white-space: normal;
+}
+
+.pn-relief {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--pk-text-secondary);
+}
+
+.pn-pace-value {
+  display: inline-block;
+  min-width: 3.2em;
+  font-family: var(--font-heading);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* L'allure rapportée à la plus lente : un repère, le chiffre fait foi. */
+.pn-bar {
+  display: inline-block;
+  width: 88px;
+  height: 6px;
+  margin-left: var(--space-3);
+  overflow: hidden;
+  vertical-align: middle;
+  background: var(--pk-sand);
+  border-radius: 1px;
+}
+
+.pn-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--pk-forest);
+}
+
+.pn-elapsed,
+.pn-clock {
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+/* Sur un téléphone, le tableau tient dans la largeur : le chiffre suffit. */
+@media (width <= 720px) {
+  .pn-bar {
+    display: none;
+  }
+
+  .pn-table th,
+  .pn-table td {
+    padding-inline: var(--space-1);
+  }
+
+  .pn-partial {
+    display: block;
+    margin-left: 0;
+  }
+}
+
+/* Le bracelet : invisible à l'écran, seul sur la page à l'impression. */
+.pn-print {
+  display: none;
+}
+
+@media print {
+  @page {
+    margin: 10mm;
+  }
+
+  /* Seule une page qui porte un bracelet l'imprime seul : les autres s'impriment comme avant. */
+  body:has(> .pn-print) > :not(.pn-print) {
+    display: none !important;
+  }
+
+  body:has(> .pn-print) {
+    background: none;
+  }
+
+  .pn-print {
+    display: block;
+    color: var(--pk-ink);
+    font-family: var(--font-body);
+    font-size: 8.5pt;
+  }
+
+  .pn-print-title,
+  .pn-print-meta,
+  .pn-print-note {
+    margin: 0 0 2mm;
+  }
+
+  .pn-print-title {
+    font-size: 11pt;
+  }
+
+  .pn-print-note {
+    margin-top: 3mm;
+    font-size: 7.5pt;
+  }
+
+  /* Des bandes étroites, à découper le long du pointillé. */
+  .pn-strips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 4mm;
+  }
+
+  .pn-strip {
+    padding: 2mm;
+    border: 0.3mm dashed var(--pk-granite);
+    break-inside: avoid;
+  }
+
+  .pn-strip-row {
+    display: grid;
+    grid-template-columns: 6mm 11mm 15mm;
+    gap: 1mm;
+    padding: 0.8mm 0;
+    border-bottom: 0.2mm solid var(--pk-sand);
+    font-family: var(--font-mono);
+  }
+
+  .pn-strip[data-timed='true'] .pn-strip-row {
+    grid-template-columns: 6mm 11mm 15mm 10mm;
+  }
+
+  .pn-strip-head {
+    font-family: var(--font-body);
+    font-weight: 600;
+  }
+
+  .pn-strip-km {
+    font-weight: 700;
+  }
+
+  .pn-strip-point {
+    grid-column: 1 / -1;
+    font-family: var(--font-body);
+    font-size: 7.5pt;
+  }
+}

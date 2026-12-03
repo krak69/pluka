@@ -1,9 +1,11 @@
 import { haversineMeters, isGpxError, processGpx, toEwktLineStringZ } from '@pluka/gpx';
 import {
   calculatePlan,
+  distanceSplits,
   PLAN_ENGINE_V1,
   PlanEngineError,
   preprocessCourse,
+  type DistanceSplit,
   type PlanEngineConfig,
 } from '@pluka/plan-engine';
 
@@ -286,20 +288,28 @@ export interface TimelineStop {
 /** Départ conventionnel : seules les durées écoulées sortent du calcul. */
 const NEUTRAL_START = '2000-01-01T00:00:00.000Z';
 
+interface SolvedOuting {
+  readonly course: ReturnType<typeof preprocessCourse>;
+  readonly raceSegments: readonly {
+    readonly id: string;
+    readonly sortOrder: number;
+    readonly fromWaypointId: string;
+    readonly toWaypointId: string;
+  }[];
+  readonly result: ReturnType<typeof calculatePlan>;
+}
+
 /**
- * Les temps de passage, en secondes depuis le départ.
- *
- * `stops` va du départ (0) à l'arrivée (fin de trace), dans l'ordre, sans
- * doublon de position. Rend `null` quand le moteur ne peut pas répartir la
- * durée sur ce parcours : l'écran dit alors que les heures manquent, il n'en
- * fabrique pas (AGENTS §38).
+ * La durée répartie par le moteur Plan entre les points de la sortie : une
+ * section entre deux points, ni arrêt, ni barrière, ni ancre. Nulle quand le
+ * moteur ne peut pas répartir la durée sur ce parcours.
  */
-export function outingElapsedSeconds(
+function solveOuting(
   points: readonly OutingTrackPoint[],
   stops: readonly TimelineStop[],
   durationSeconds: number,
-  config: PlanEngineConfig = PLAN_ENGINE_V1,
-): ReadonlyMap<string, number> | null {
+  config: PlanEngineConfig,
+): SolvedOuting | null {
   if (stops.length < 2 || durationSeconds <= 0) return null;
 
   const waypoints = stops.map((stop, index) => ({
@@ -342,20 +352,65 @@ export function outingElapsedSeconds(
       engineConfig: config,
     });
 
-    if (result.status !== 'ok') return null;
-
-    const byWaypoint = new Map(
-      result.planWaypoints.map((waypoint) => [
-        waypoint.raceWaypointId,
-        waypoint.plannedElapsedSeconds,
-      ]),
-    );
-
-    return new Map(
-      stops.map((stop, index) => [stop.key, byWaypoint.get(`w${index}`) ?? 0] as const),
-    );
+    return result.status === 'ok' ? { course, raceSegments, result } : null;
   } catch (error) {
     if (error instanceof PlanEngineError) return null;
     throw error;
   }
+}
+
+/**
+ * Les temps de passage, en secondes depuis le départ.
+ *
+ * `stops` va du départ (0) à l'arrivée (fin de trace), dans l'ordre, sans
+ * doublon de position. Rend `null` quand le moteur ne peut pas répartir la
+ * durée sur ce parcours : l'écran dit alors que les heures manquent, il n'en
+ * fabrique pas (AGENTS §38).
+ */
+export function outingElapsedSeconds(
+  points: readonly OutingTrackPoint[],
+  stops: readonly TimelineStop[],
+  durationSeconds: number,
+  config: PlanEngineConfig = PLAN_ENGINE_V1,
+): ReadonlyMap<string, number> | null {
+  const solved = solveOuting(points, stops, durationSeconds, config);
+  if (solved === null) return null;
+
+  const byWaypoint = new Map(
+    solved.result.planWaypoints.map((waypoint) => [
+      waypoint.raceWaypointId,
+      waypoint.plannedElapsedSeconds,
+    ]),
+  );
+
+  return new Map(stops.map((stop, index) => [stop.key, byWaypoint.get(`w${index}`) ?? 0] as const));
+}
+
+/** Un kilomètre de PaceNotes : son allure et le temps écoulé à sa fin. */
+export type OutingPaceNote = DistanceSplit;
+
+/**
+ * PaceNotes — l'allure kilomètre par kilomètre (00_PRODUCT_SPEC §19.2).
+ *
+ * Le même calcul que les heures de passage, avec les mêmes points : la fin
+ * d'un kilomètre qui tombe sur un point en a l'heure, à la seconde. Nul quand
+ * le moteur ne peut pas répartir la durée.
+ */
+export function outingPaceNotes(
+  points: readonly OutingTrackPoint[],
+  stops: readonly TimelineStop[],
+  durationSeconds: number,
+  config: PlanEngineConfig = PLAN_ENGINE_V1,
+): readonly OutingPaceNote[] | null {
+  const solved = solveOuting(points, stops, durationSeconds, config);
+  if (solved === null) return null;
+
+  return distanceSplits({
+    microSegments: solved.course.microSegments,
+    raceSegments: solved.raceSegments,
+    planSegments: solved.result.planSegments,
+    planWaypoints: solved.result.planWaypoints,
+    stepMeters: 1000,
+    engineConfig: config,
+  });
 }

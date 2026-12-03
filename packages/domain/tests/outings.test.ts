@@ -15,8 +15,10 @@ import {
   deleteOuting,
   EntitlementError,
   getMyOuting,
+  getMyOutingPaceNotes,
   listMyOutings,
   outingElapsedSeconds,
+  outingPaceNotes,
   OutingTrackError,
   prepareOutingTrack,
   previewOutingGpx,
@@ -139,6 +141,30 @@ describe('la trace d’une sortie', () => {
     expect(elapsed?.get('finish')).toBe(7200);
     // À distance égale, la montée prend plus que la descente.
     expect(elapsed?.get('top')).toBeGreaterThan(3600);
+  });
+
+  it('PaceNotes : une allure par kilomètre, juste à la seconde sur les points', () => {
+    const track = prepareOutingTrack(gpx()).points;
+    const total = track[track.length - 1]?.distanceMeters ?? 0;
+    const stops = [
+      { key: 'start', distanceMeters: 0 },
+      { key: 'km5', distanceMeters: 5000 },
+      { key: 'finish', distanceMeters: total },
+    ];
+    const elapsed = outingElapsedSeconds(track, stops, 7200);
+    const notes = outingPaceNotes(track, stops, 7200);
+
+    expect(notes).not.toBeNull();
+    expect(notes?.length).toBe(Math.ceil(total / 1000));
+    // La fin du km 5 est le point posé au km 5 : la même seconde.
+    expect(notes?.[4]?.elapsedAtEndSeconds).toBe(elapsed?.get('km5'));
+    expect(notes?.at(-1)?.elapsedAtEndSeconds).toBe(7200);
+    expect(notes?.reduce((sum, note) => sum + note.movingSeconds, 0)).toBe(7200);
+    // 5 km de montée puis 5 de descente : la montée est plus lente et porte le D+.
+    expect(notes?.[1]?.paceSecondsPerKm).toBeGreaterThan(notes?.[7]?.paceSecondsPerKm ?? 0);
+    expect(notes?.[1]?.elevationGainMeters).toBeGreaterThan(50);
+    expect(notes?.[7]?.elevationGainMeters).toBe(0);
+    expect(notes?.[7]?.elevationLossMeters).toBeGreaterThan(50);
   });
 
   it('ne fabrique pas d’heures quand le moteur ne peut pas répartir', () => {
@@ -602,6 +628,40 @@ describe('Mes sorties — contenu', () => {
 
     await expect(getMyOuting(context, { outingId })).rejects.toMatchObject({ code: 'not_found' });
     await expect(deleteOuting(context, { outingId })).rejects.toMatchObject({
+      code: 'not_found',
+    });
+  });
+
+  it('PaceNotes d’une sortie : les mêmes secondes que ses heures de passage', async () => {
+    const { context, outingId } = await plusOuting();
+    await addOutingPoint(context, {
+      outingId,
+      name: 'Fontaine',
+      pointType: 'water',
+      distanceKm: 7,
+    });
+
+    const [detail, notes] = await Promise.all([
+      getMyOuting(context, { outingId }),
+      getMyOutingPaceNotes(context, { outingId }),
+    ]);
+    const fountain = detail.points.find((point) => point.name === 'Fontaine');
+
+    expect(notes).not.toBeNull();
+    expect(notes?.[6]?.elapsedAtEndSeconds).toBe(fountain?.plannedElapsedSeconds);
+    expect(notes?.at(-1)?.elapsedAtEndSeconds).toBe(7200);
+    expect(notes?.at(-1)?.endMeters).toBeCloseTo((detail.outing.distanceKm ?? 0) * 1000, 3);
+  });
+
+  it('PaceNotes d’un autre coureur : introuvables', async () => {
+    const { outingId, outings, state } = await plusOuting();
+    const other = setup(RUNNER_B);
+    const context: OutingContext = {
+      ...other.context,
+      repositories: { ...other.context.repositories, outings: fakeOutingsView(outings, state) },
+    };
+
+    await expect(getMyOutingPaceNotes(context, { outingId })).rejects.toMatchObject({
       code: 'not_found',
     });
   });

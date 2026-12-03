@@ -3,7 +3,14 @@ import {
   createOutingRepositories,
   createParticipationRepositories,
 } from '@pluka/db';
-import { DomainError, getMyOuting, type OutingContext, type OutingDetail } from '@pluka/domain';
+import {
+  DomainError,
+  getMyOuting,
+  getMyOutingPaceNotes,
+  type OutingContext,
+  type OutingDetail,
+  type OutingPaceNote,
+} from '@pluka/domain';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
 
@@ -57,4 +64,16 @@ export async function readOuting(outingId: string): Promise<OutingDetail> {
     }
     throw error;
   }
+}
+
+/**
+ * Les PaceNotes d'une sortie, calculées à la lecture. Nulles sans durée ou
+ * quand le moteur ne peut pas la répartir : la page n'affiche alors pas la
+ * carte. La sortie a déjà été lue par la page : celle d'un autre est un 404.
+ */
+export async function readOutingPaceNotes(
+  outingId: string,
+): Promise<readonly OutingPaceNote[] | null> {
+  const session = await requireSession(`/sorties/${outingId}/plan`);
+  return getMyOutingPaceNotes(outingContext(session), { outingId });
 }

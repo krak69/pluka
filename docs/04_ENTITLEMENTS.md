@@ -944,6 +944,10 @@ Cela inclut selon la Product Spec :
 - dérive ;
 - rebalance.
 
+## 42.2 PaceNotes
+
+Décision du 2026-12-03 (00_PRODUCT_SPEC §19.2). Les PaceNotes d'une course — l'allure kilomètre par kilomètre et son bracelet à imprimer — suivent `plan.edit` : Race Pass, Organizer Included et PLUKA+. Free voit le premier kilomètre en aperçu, avec ce que l'accès débloque. Les PaceNotes d'une sortie se lisent avec elle, comme son Plan (§57).
+
 ## 42.1 Exception : l'heure de départ déplacée par l'organisation
 
 Décision du 2026-11-10. Quand l'heure de départ d'un coureur change sans qu'il l'ait voulu (changement de vague, heure d'une vague, heure de l'épreuve), décaler son Plan sur la nouvelle heure est ouvert à **tous les accès, Free compris** : remettre le Plan à l'heure officielle n'est pas une personnalisation (§22 d'AGENTS : l'information officielle n'est jamais payante).

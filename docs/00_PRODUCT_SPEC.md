@@ -1246,6 +1246,12 @@ L’utilisateur peut ajouter des points simples :
 - ravito ;
 - autre.
 
+**PaceNotes (décision produit du 2026-12-03).** L'allure kilomètre par kilomètre, l'équivalent du PacePro de Garmin ou de la Pace Strategy de COROS. Pour chaque kilomètre : le relief, l'allure en mouvement, le temps écoulé à sa fin, l'heure quand le départ est fixé, et les points du coureur qui y tombent. Ce n'est pas un nouveau calcul : le Plan, déjà réparti sur le relief, est relu par tranche d'un kilomètre (`engines/PLAN_ENGINE.md` §64.1), et la fin d'un kilomètre qui tombe sur un point en a l'heure, à la seconde. Calculées à la lecture, jamais stockées.
+
+- Où : dans le Plan, sans nouvel onglet. D'abord celui de la sortie, sous les heures de passage ; ensuite celui de la course.
+- Vers la montre, première version : un tableau, et un bracelet à imprimer, en bandes à découper, que le coureur garde sur lui ou recopie dans sa montre. Aucun fichier pour la montre : ni Garmin, ni COROS, ni Suunto ne documentent l'import d'un plan d'allure fait ailleurs.
+- Droits : ceux du Plan qui les porte. Sur une sortie, lisibles avec elle. Sur une course, ceux de `plan.edit` (Race Pass, accès offert par l'organisation, PLUKA+) ; Free voit le premier kilomètre en aperçu (04_ENTITLEMENTS §42.2).
+
 ## 19.3 Nutrition
 
 Les sorties éligibles utilisent le même moteur Nutrition dans une interface plus légère.
