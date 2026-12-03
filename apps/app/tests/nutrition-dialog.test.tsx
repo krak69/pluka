@@ -64,6 +64,7 @@ function render(
           carbsG: 25,
           sodiumMg: 50,
           caffeineMg: 0,
+          imageUrl: null,
           hydrationMl: 0,
         },
       ]}

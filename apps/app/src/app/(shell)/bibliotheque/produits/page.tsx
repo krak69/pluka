@@ -13,6 +13,7 @@ import {
 } from '@/app/(shell)/bibliotheque/produits/actions';
 import { LibraryAdder, LibraryVolume } from '@/app/(shell)/bibliotheque/produits/library-products';
 import { Icon } from '@/components/icon';
+import { ProductPhoto } from '@/components/product-photo';
 import { nutritionLibraryContext } from '@/lib/library';
 import { nutritionCategoryLabel, productValueChips } from '@/lib/nutrition-products';
 import { requireSession } from '@/lib/session';
@@ -135,6 +136,7 @@ function ProductCard({
   return (
     <li className="lp-card">
       <div className="lp-card-head">
+        <ProductPhoto url={product.imageUrl} className="lp-photo" />
         <span className="lp-heading">
           <span className="lp-name">{name}</span>
           <span className="lp-type">{type}</span>

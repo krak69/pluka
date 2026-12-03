@@ -305,6 +305,7 @@ function context(userId: string = RUNNER_A): NutritionContext & PlanContext {
             sodiumMg: 50,
             caffeineMg: 0,
             hydrationMl: 0,
+            imageUrl: null,
             name: product.name,
           });
           return '0f000000-0000-4000-8000-000000000009';
@@ -366,6 +367,7 @@ beforeEach(() => {
       sodiumMg: 50,
       caffeineMg: 0,
       hydrationMl: 0,
+      imageUrl: null,
     },
   ];
 });
@@ -554,6 +556,7 @@ describe('prise personnalisée (§57, §58, 0106)', () => {
       sodiumMg: 100,
       caffeineMg: 0,
       hydrationMl: 0,
+      imageUrl: null,
     });
     await withPlan();
     await saveNutritionSettings(context(), {
@@ -1135,6 +1138,7 @@ describe('ravitaillements — contenu annoncé, note du coureur, boisson du ravi
       sodiumMg: 300,
       caffeineMg: 0,
       hydrationMl: 500,
+      imageUrl: null,
     });
     await saveNutritionSettings(context(), {
       participantRaceId: own,

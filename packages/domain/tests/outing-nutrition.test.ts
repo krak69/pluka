@@ -54,6 +54,7 @@ const GEL: MyProductRecord = {
   sodiumMg: 50,
   caffeineMg: 0,
   hydrationMl: 0,
+  imageUrl: null,
 };
 
 const DRINK: MyProductRecord = {
@@ -67,6 +68,7 @@ const DRINK: MyProductRecord = {
   sodiumMg: 300,
   caffeineMg: 0,
   hydrationMl: 500,
+  imageUrl: null,
 };
 
 const GOALS = {

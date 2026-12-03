@@ -1334,6 +1334,11 @@ Bibliothèque ; un produit ajouté dans la Bibliothèque se choisit dans la Nutr
   volume d'une boisson, et son origine (« Mon produit » ou « Catalogue PLUKA ») ; les favoris
   (étoile) en premier, puis par nom. On ajoute un produit du catalogue ou on crée un produit
   personnel avec les mêmes panneaux que dans la Nutrition, on met en favori, on retire.
+- **Photo** (demande du 2026-12-03) : pour reconnaître ses produits au moment de les choisir,
+  chaque produit du catalogue montre la photo de sa fiche dans la liste où l'on choisit ses
+  produits (Nutrition d'une course ou d'une sortie), dans la recherche du catalogue et sur les
+  fiches de la Bibliothèque. Un produit personnel, ou une photo qui ne charge pas, garde une
+  case neutre. « Ma stratégie » reste sans photo.
 - **Où sert chaque produit.** Chaque fiche dit « Utilisé dans » et nomme, avec un lien, les
   stratégies activées qui le retiennent : la plus récente de chaque course et celle de chaque
   sortie. Retirer un produit utilisé demande une confirmation qui nomme ces stratégies ; elles

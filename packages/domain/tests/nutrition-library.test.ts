@@ -39,6 +39,7 @@ function product(overrides: Partial<MyProductRecord> & Pick<MyProductRecord, 'id
     sodiumMg: 50,
     caffeineMg: 0,
     hydrationMl: 0,
+    imageUrl: null,
     ...overrides,
   } satisfies MyProductRecord;
 }

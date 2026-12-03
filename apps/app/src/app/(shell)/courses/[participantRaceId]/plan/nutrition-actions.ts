@@ -177,12 +177,13 @@ export interface PickableProduct {
   readonly sodiumMg: number;
   readonly caffeineMg: number;
   readonly hydrationMl: number;
+  /** La photo de sa fiche du catalogue, pour le reconnaître ; nulle pour un produit personnel. */
+  readonly imageUrl: string | null;
 }
 
 /** Un résultat du catalogue, avec la photo de sa fiche quand elle en a une. */
 export interface CatalogueResult extends PickableProduct {
   readonly catalogueId: string;
-  readonly imageUrl: string | null;
 }
 
 export async function searchCatalogueAction(

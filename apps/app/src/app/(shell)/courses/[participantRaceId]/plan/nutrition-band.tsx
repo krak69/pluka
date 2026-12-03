@@ -84,6 +84,7 @@ function pickableOf(view: NutritionStrategyView) {
     sodiumMg: product.sodiumMg,
     caffeineMg: product.caffeineMg,
     hydrationMl: product.hydrationMl,
+    imageUrl: product.imageUrl,
   }));
 }
 

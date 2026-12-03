@@ -12,6 +12,7 @@ import {
   type NutritionScope,
   type PickableProduct,
 } from '@/app/(shell)/courses/[participantRaceId]/plan/nutrition-actions';
+import { ProductPhoto } from '@/components/product-photo';
 import { NUTRITION_CATEGORY_LABELS } from '@/lib/nutrition-products';
 
 /**
@@ -112,6 +113,7 @@ export function ProductsStep({
                       <span className="nu-pick-box" aria-hidden="true">
                         {selected.has(product.id) ? '✓' : ''}
                       </span>
+                      <ProductPhoto url={product.imageUrl} />
                       <span className="nu-pick-text">
                         <span className="nu-pick-name">{product.name}</span>
                         <span className="nu-meta">{meta(product)}</span>
@@ -222,6 +224,7 @@ export function ProductAdder({
         sodiumMg: result.sodiumMg,
         caffeineMg: result.caffeineMg,
         hydrationMl: result.hydrationMl,
+        imageUrl: result.imageUrl,
       });
     });
 
@@ -251,6 +254,7 @@ export function ProductAdder({
         sodiumMg: product.sodiumMg,
         caffeineMg: product.caffeineMg,
         hydrationMl: product.hydrationMl,
+        imageUrl: null,
       });
       setPanel('none');
       setDraft(EMPTY_DRAFT);
@@ -313,22 +317,7 @@ export function ProductAdder({
             <ul className="nu-results">
               {results.map((result) => (
                 <li key={result.catalogueId} className="nu-result">
-                  <span className="nu-result-photo" aria-hidden="true">
-                    {result.imageUrl === null ? null : (
-                      // Photo de la marque, hors de notre domaine : aucune
-                      // adresse de page ne part avec la requête.
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={result.imageUrl}
-                        alt=""
-                        width={48}
-                        height={48}
-                        loading="lazy"
-                        decoding="async"
-                        referrerPolicy="no-referrer"
-                      />
-                    )}
-                  </span>
+                  <ProductPhoto url={result.imageUrl} />
                   <span className="nu-pick-text">
                     <span className="nu-pick-name">{result.name}</span>
                     <span className="nu-meta">{meta(result)}</span>
@@ -459,7 +448,7 @@ export function VolumeField({
   product,
   onSave,
 }: {
-  readonly product: PickableProduct;
+  readonly product: Omit<PickableProduct, 'imageUrl'>;
   readonly onSave: (milliliters: number) => void;
 }) {
   const [value, setValue] = useState('500');

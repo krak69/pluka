@@ -578,6 +578,11 @@ export interface MyProductRecord {
   readonly sodiumMg: number;
   readonly caffeineMg: number;
   readonly hydrationMl: number;
+  /**
+   * Photo de la fiche du catalogue (https, site de la marque), pour reconnaître
+   * le produit d'un coup d'œil ; nulle pour un produit personnel.
+   */
+  readonly imageUrl: string | null;
 }
 
 export interface CatalogueProductRecord {
@@ -640,6 +645,7 @@ type MyProductRow = {
     sodium_mg: number;
     caffeine_mg: number;
     hydration_ml: number;
+    image_url: string | null;
   } | null;
 };
 
@@ -682,7 +688,7 @@ export const myProductsRepository = defineRepository<MyProductsRepository>((cont
       await context.client
         .from('user_nutrition_products')
         .select(
-          'id, nutrition_product_id, custom_brand, custom_name, custom_serving_label, custom_carbs_g, custom_sodium_mg, custom_caffeine_mg, custom_hydration_ml, custom_category, nutrition_products(brand, name, variant, category, serving_label, carbs_g, sodium_mg, caffeine_mg, hydration_ml)',
+          'id, nutrition_product_id, custom_brand, custom_name, custom_serving_label, custom_carbs_g, custom_sodium_mg, custom_caffeine_mg, custom_hydration_ml, custom_category, nutrition_products(brand, name, variant, category, serving_label, carbs_g, sodium_mg, caffeine_mg, hydration_ml, image_url)',
         )
         .eq('user_id', userId)
         .order('created_at', { ascending: true }),
@@ -705,6 +711,7 @@ export const myProductsRepository = defineRepository<MyProductsRepository>((cont
             sodiumMg: row.custom_sodium_mg ?? canonical.sodium_mg,
             caffeineMg: row.custom_caffeine_mg ?? canonical.caffeine_mg,
             hydrationMl: row.custom_hydration_ml ?? canonical.hydration_ml,
+            imageUrl: canonical.image_url,
           },
         ];
       }
@@ -721,6 +728,7 @@ export const myProductsRepository = defineRepository<MyProductsRepository>((cont
           sodiumMg: row.custom_sodium_mg ?? 0,
           caffeineMg: row.custom_caffeine_mg ?? 0,
           hydrationMl: row.custom_hydration_ml ?? 0,
+          imageUrl: null,
         },
       ];
     });
