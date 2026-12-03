@@ -67,6 +67,7 @@ export {
   type PreprocessedCourse,
 } from './preprocessing.js';
 export { distributeSeconds, type RoundedItem, type RoundingItem } from './rounding.js';
+export { distanceSplits, type DistanceSplit, type DistanceSplitInput } from './splits.js';
 export { referenceDurations, solve, stopSeconds, type SolvedPlan } from './solver.js';
 export { technicalityFactor } from './technicality.js';
 export { buildTimeline } from './timeline.js';

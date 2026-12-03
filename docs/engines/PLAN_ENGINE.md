@@ -2266,6 +2266,18 @@ Le moteur ne produit pas :
 - composants ;
 - décisions de paywall.
 
+## 64.1 Découpage par distance — PaceNotes
+
+Décision du 2026-12-03 (00_PRODUCT_SPEC §19.2). `distanceSplits` relit un Plan calculé par tranches de distance — un kilomètre pour les PaceNotes. Il ne recalcule rien :
+
+- la durée de chaque section se répartit sur ses micro-segments au prorata de leur poids (§10) ; un micro-segment à cheval sur deux tranches se partage au prorata de sa distance, avec son D+ et son D− ;
+- le temps écoulé est arrondi à la seconde à la fin de chaque tranche, et chaque tranche prend l'écart avec la précédente : une fin de tranche qui tombe sur un waypoint en a exactement l'heure, et la dernière finit à l'arrivée du Plan (§16) ;
+- un arrêt compte dans la tranche où le coureur repart ; celui de l'arrivée ne compte pas ;
+- l'allure d'une tranche est son temps en mouvement, arrêts exclus ;
+- le relief d'une tranche est celui des micro-segments, celui sur lequel l'allure a été calculée. Il peut différer de quelques mètres du D+ mesuré sur le GPX.
+
+La fonction est pure et ne dépend que du Plan, des micro-segments et de la configuration : même Plan, mêmes tranches.
+
 ---
 
 # 65. Terminologie utilisateur
