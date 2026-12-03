@@ -7036,6 +7036,10 @@ export type Database = {
         Args: { p_participant_race_id: string }
         Returns: undefined
       }
+      disable_outing_nutrition: {
+        Args: { p_outing_id: string }
+        Returns: undefined
+      }
       discard_participant_import: {
         Args: { p_import_id: string }
         Returns: undefined
@@ -7570,6 +7574,25 @@ export type Database = {
           p_placement_interval_minutes: number
           p_placement_mode: string
           p_sodium_mg_per_hour: number
+          p_water_share_percent: number
+        }
+        Returns: string
+      }
+      save_outing_nutrition: {
+        Args: {
+          p_bladder_ml: number
+          p_caffeine_total_mg: number
+          p_carbs_g_per_hour: number
+          p_engine_config_version: string
+          p_engine_version: string
+          p_flask_capacity_ml: number
+          p_flask_count: number
+          p_hydration_ml_per_hour: number
+          p_input_hash: string
+          p_input_snapshot: Json
+          p_outing_id: string
+          p_sodium_mg_per_hour: number
+          p_user_product_ids: string[]
           p_water_share_percent: number
         }
         Returns: string

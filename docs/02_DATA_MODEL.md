@@ -1150,6 +1150,10 @@ Ils portent également le temps de passage prévu lorsque les données nécessai
 
 Précisé le 2026-12-02 (0120) : une sortie a un départ et une arrivée, au plus un de chaque (index uniques partiels), et les points du coureur entre les deux. Les heures de passage viennent du moteur Plan, qui répartit la durée visée sur le relief, sans arrêt ni barrière ; sans heure de départ, seule la durée depuis le départ est connue. Un nom de point fait 1 à 80 caractères. Les points sont réécrits par `update_outing` : un point gardé garde son identifiant.
 
+## 14.2 bis Nutrition d'une sortie
+
+Décidé le 2026-12-03 (migration 0121 ; 00_PRODUCT_SPEC §19.3) : une sortie a au plus une stratégie, la ligne de `nutrition_plans` dont `outing_id` est la sortie (`ux_nutrition_plan_outing`, 0001). `save_outing_nutrition` l'écrit ou la remplace après avoir vérifié que la sortie et chaque produit choisi appartiennent au coureur ; `disable_outing_nutrition` la désactive en gardant ses réglages. Placement, densité et réserve gardent leurs valeurs par défaut (intelligent, auto, 0). Le droit de régler (`outing.edit`) se décide dans le domaine. Aucune prise n'est stockée : le moteur recalcule la stratégie à la lecture, sur la durée et les points actuels de la sortie ; `input_hash` et `input_snapshot` gardent l'entrée du dernier réglage. La stratégie d'une course liée n'est jamais écrite. L'export du compte la donne avec la sortie.
+
 ## 14.3 `outing_equipment`
 
 Checklist matérielle légère d'une sortie.

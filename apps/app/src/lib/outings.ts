@@ -7,13 +7,16 @@ import {
   DomainError,
   getMyOuting,
   getMyOutingPaceNotes,
+  getOutingNutrition,
   type OutingContext,
   type OutingDetail,
+  type OutingNutritionView,
   type OutingPaceNote,
 } from '@pluka/domain';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
 
+import { outingNutritionContext } from '@/lib/nutrition';
 import { requireSession, type Session } from '@/lib/session';
 import { createDataClient } from '@/lib/supabase/data';
 
@@ -76,4 +79,13 @@ export async function readOutingPaceNotes(
 ): Promise<readonly OutingPaceNote[] | null> {
   const session = await requireSession(`/sorties/${outingId}/plan`);
   return getMyOutingPaceNotes(outingContext(session), { outingId });
+}
+
+/**
+ * La Nutrition d'une sortie, calculée à la lecture (00 §19.3, 0121). La
+ * sortie a déjà été lue par le layout : celle d'un autre est un 404.
+ */
+export async function readOutingNutrition(outingId: string): Promise<OutingNutritionView> {
+  const session = await requireSession(`/sorties/${outingId}/nutrition`);
+  return getOutingNutrition(outingNutritionContext(session), { outingId });
 }

@@ -14,10 +14,12 @@ import {
 import type { ActionState } from '@/app/actions';
 import {
   saveNutritionAction,
+  type NutritionScope,
   type PickableProduct,
 } from '@/app/(shell)/courses/[participantRaceId]/plan/nutrition-actions';
 import { ConditionsFields } from '@/app/(shell)/courses/[participantRaceId]/plan/nutrition-conditions';
 import { ProductsStep } from '@/app/(shell)/courses/[participantRaceId]/plan/nutrition-products-step';
+import { saveOutingNutritionAction } from '@/app/(shell)/sorties/[outingId]/nutrition/actions';
 import { Icon } from '@/components/icon';
 import type { ConditionsDraft } from '@/lib/nutrition-conditions';
 
@@ -58,10 +60,15 @@ function splitOf(percent: number): Split {
 }
 
 interface DialogProps {
-  readonly participantRaceId: string;
+  /** Une course, ou une sortie : la même modale, plus légère pour une sortie (00 §19.3). */
+  readonly scope: NutritionScope;
   readonly initial: NutritionGoals;
-  /** Temps chaud, froid, nuit et répartition de la caféine (0112), mis en forme côté serveur. */
-  readonly conditions: ConditionsDraft;
+  /**
+   * Temps chaud, froid, nuit et répartition de la caféine (0112), mis en forme
+   * côté serveur. Nuls sur une sortie : ses conditions viendront avec les
+   * Conditions de sortie (décision du 2026-12-03).
+   */
+  readonly conditions: ConditionsDraft | null;
   readonly triggerLabel: ReactNode;
   readonly triggerClassName: string;
   readonly submitLabel: string;
@@ -76,6 +83,9 @@ interface DialogProps {
  * ton hydratation, tes contenants, le placement des prises, les conditions
  * particulières, puis tes produits. Aucune valeur proposée : ce sont tes
  * objectifs (NUTRITION_ENGINE §1). Enregistrer active la Nutrition.
+ *
+ * Sur une sortie, l'interface est plus légère (00 §19.3) : ni placement
+ * avancé — il reste Intelligent —, ni conditions.
  *
  * En-tête et actions restent visibles, seul le contenu défile. Fermer — la
  * croix, « Annuler » ou Échap — n'enregistre rien et abandonne ce qui a été
@@ -134,7 +144,7 @@ function Section({ title, children }: { readonly title: string; readonly childre
 }
 
 function NutritionForm({
-  participantRaceId,
+  scope,
   initial,
   submitLabel,
   selectedIds,
@@ -152,7 +162,11 @@ function NutritionForm({
   const form = useRef<HTMLFormElement>(null);
   const scroll = useRef<HTMLDivElement>(null);
   const [step, setStep] = useState<1 | 2>(1);
-  const [state, save, pending] = useActionState(saveNutritionAction, INITIAL);
+  const outing = 'outingId' in scope;
+  const [state, save, pending] = useActionState(
+    outing ? saveOutingNutritionAction : saveNutritionAction,
+    INITIAL,
+  );
   const answered = useRef(state);
 
   const [hydration, setHydration] = useState(initial.hydrationMlPerHour ?? 0);
@@ -196,7 +210,11 @@ function NutritionForm({
         if (step === 1 && form.current?.reportValidity() !== false) goTo(2);
       }}
     >
-      <input type="hidden" name="participantRaceId" value={participantRaceId} />
+      {'outingId' in scope ? (
+        <input type="hidden" name="outingId" value={scope.outingId} />
+      ) : (
+        <input type="hidden" name="participantRaceId" value={scope.participantRaceId} />
+      )}
       <input type="hidden" name="waterSharePercent" value={share} />
       <input type="hidden" name="placementMode" value={mode} />
       <input type="hidden" name="intervalMinutes" value={interval} />
@@ -223,8 +241,8 @@ function NutritionForm({
       <div ref={scroll} className="nu-dialog-scroll">
         <div className="nu-step" hidden={step !== 1}>
           <p className="nu-dialog-body">
-            Tu choisis tes cibles horaires, PLUKA les répartit sur ton plan de course. Tu pourras
-            les modifier à tout moment.
+            Tu choisis tes cibles horaires, PLUKA les répartit sur{' '}
+            {outing ? 'ta sortie' : 'ton plan de course'}. Tu pourras les modifier à tout moment.
           </p>
 
           <Section title="Tes cibles">
@@ -318,7 +336,8 @@ function NutritionForm({
 
           <Section title="Tes contenants">
             <p className="pk-field-hint">
-              PLUKA te dit quoi mettre dans chaque flasque, et quoi faire à chaque ravito.
+              PLUKA te dit quoi mettre dans chaque flasque, et quoi faire à chaque{' '}
+              {outing ? 'point d’eau' : 'ravito'}.
             </p>
             <div className="nu-chips" role="group" aria-label="Nombre de flasques">
               {FLASK_COUNTS.map((count) => (
@@ -384,69 +403,73 @@ function NutritionForm({
             </div>
           </Section>
 
-          <Section title="Placement des prises">
-            <p className="nu-place">
-              <strong>
-                {mode === 'interval'
-                  ? `Rythme imposé — toutes les ${String(interval)} min`
-                  : 'Intelligent'}
-              </strong>
-              <span>
-                PLUKA place les prises selon ton plan, les ravitaillements et le terrain : en montée
-                ou sur le plat plutôt qu’en pleine descente.
-              </span>
-            </p>
-            <button
-              type="button"
-              className="pk-btn pk-button-ghost nu-advanced"
-              aria-expanded={advanced}
-              onClick={() => setAdvanced((open) => !open)}
-            >
-              {advanced ? 'Masquer les options avancées' : 'Options avancées'}
-              <span className="nu-cond-caret" aria-hidden="true">
-                <Icon name="CaretDown" size={14} />
-              </span>
-            </button>
-            {advanced ? (
-              <div className="nu-advanced-body">
-                <span className="pk-field-label">Rythme</span>
-                <div className="nu-chips">
-                  <button
-                    type="button"
-                    className="nu-chip"
-                    aria-pressed={mode === 'smart'}
-                    onClick={() => setMode('smart')}
-                  >
-                    Intelligent
-                  </button>
-                  {INTERVALS.map((minutes) => (
+          {outing ? null : (
+            <Section title="Placement des prises">
+              <p className="nu-place">
+                <strong>
+                  {mode === 'interval'
+                    ? `Rythme imposé — toutes les ${String(interval)} min`
+                    : 'Intelligent'}
+                </strong>
+                <span>
+                  PLUKA place les prises selon ton plan, les ravitaillements et le terrain : en
+                  montée ou sur le plat plutôt qu’en pleine descente.
+                </span>
+              </p>
+              <button
+                type="button"
+                className="pk-btn pk-button-ghost nu-advanced"
+                aria-expanded={advanced}
+                onClick={() => setAdvanced((open) => !open)}
+              >
+                {advanced ? 'Masquer les options avancées' : 'Options avancées'}
+                <span className="nu-cond-caret" aria-hidden="true">
+                  <Icon name="CaretDown" size={14} />
+                </span>
+              </button>
+              {advanced ? (
+                <div className="nu-advanced-body">
+                  <span className="pk-field-label">Rythme</span>
+                  <div className="nu-chips">
                     <button
-                      key={minutes}
                       type="button"
                       className="nu-chip"
-                      aria-pressed={mode === 'interval' && interval === minutes}
-                      onClick={() => {
-                        setMode('interval');
-                        setInterval(minutes);
-                      }}
+                      aria-pressed={mode === 'smart'}
+                      onClick={() => setMode('smart')}
                     >
-                      {minutes} min
+                      Intelligent
                     </button>
-                  ))}
+                    {INTERVALS.map((minutes) => (
+                      <button
+                        key={minutes}
+                        type="button"
+                        className="nu-chip"
+                        aria-pressed={mode === 'interval' && interval === minutes}
+                        onClick={() => {
+                          setMode('interval');
+                          setInterval(minutes);
+                        }}
+                      >
+                        {minutes} min
+                      </button>
+                    ))}
+                  </div>
+                  <label className="as-check">
+                    <input type="checkbox" name="aidBuffer" defaultChecked={initial.aidBuffer} />
+                    <span>Éviter une prise juste avant un ravitaillement</span>
+                  </label>
                 </div>
-                <label className="as-check">
-                  <input type="checkbox" name="aidBuffer" defaultChecked={initial.aidBuffer} />
-                  <span>Éviter une prise juste avant un ravitaillement</span>
-                </label>
-              </div>
-            ) : (
-              <input type="hidden" name="aidBuffer" value={initial.aidBuffer ? 'on' : ''} />
-            )}
-          </Section>
+              ) : (
+                <input type="hidden" name="aidBuffer" value={initial.aidBuffer ? 'on' : ''} />
+              )}
+            </Section>
+          )}
 
-          <div className="nu-part">
-            <ConditionsFields draft={conditions} />
-          </div>
+          {conditions === null ? null : (
+            <div className="nu-part">
+              <ConditionsFields draft={conditions} />
+            </div>
+          )}
 
           <p className="nu-dialog-note">
             Ce sont tes objectifs personnels, pas une recommandation médicale.
@@ -456,7 +479,7 @@ function NutritionForm({
         {/* Rendue tant que la modale est ouverte : la sélection part avec le formulaire. */}
         <div className="nu-step" hidden={step !== 2}>
           <ProductsStep
-            participantRaceId={participantRaceId}
+            scope={scope}
             products={library}
             onProducts={onLibrary}
             selectedIds={selectedIds}

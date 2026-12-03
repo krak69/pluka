@@ -2,8 +2,10 @@
 
 import {
   addCatalogueProduct,
+  addOutingCatalogueProduct,
   applyNutritionToActivePlan,
   createMyNutritionProduct,
+  createOutingNutritionProduct,
   placeNutritionOrphan,
   disableNutrition,
   DomainError,
@@ -11,8 +13,10 @@ import {
   saveNutritionSettings,
   resetNutritionMilestone,
   searchNutritionCatalogue,
+  searchOutingNutritionCatalogue,
   setNutritionMilestoneItems,
   setNutritionProductVolume,
+  setOutingNutritionProductVolume,
   setNutritionRefillPoint,
   setNutritionReserve,
   setNutritionSupplyPoint,
@@ -24,7 +28,7 @@ import { revalidatePath } from 'next/cache';
 
 import type { ActionState } from '@/app/actions';
 import { assistanceContext } from '@/lib/assistance';
-import { nutritionContext } from '@/lib/nutrition';
+import { nutritionContext, outingNutritionContext } from '@/lib/nutrition';
 import { CONDITION_PROBLEMS, conditionsFromForm } from '@/lib/nutrition-conditions';
 import { requireSession } from '@/lib/session';
 
@@ -43,6 +47,26 @@ function number(form: FormData, name: string): number {
 
 function pathOf(participantRaceId: string): string {
   return `/courses/${participantRaceId}/plan`;
+}
+
+/**
+ * La course ou la sortie dont la modale règle la Nutrition (00 §19.3) :
+ * « Mes produits » est le même, le droit d'y ajouter vient de l'une ou de
+ * l'autre — le Race Pass de la course, ou le droit de modifier la sortie.
+ */
+export type NutritionScope = { readonly participantRaceId: string } | { readonly outingId: string };
+
+function scopePath(scope: NutritionScope): string {
+  return 'outingId' in scope
+    ? `/sorties/${scope.outingId}/nutrition`
+    : pathOf(scope.participantRaceId);
+}
+
+/** Ce qu'un refus de droit dit au coureur, selon qu'il règle une course ou une sortie. */
+function productRightMessage(scope: NutritionScope, verb: 'Ajouter' | 'Créer'): string {
+  return 'outingId' in scope
+    ? `${verb} des produits sur une sortie demande le Race Pass de sa course, ou PLUKA+.`
+    : `${verb} des produits fait partie de la stratégie Nutrition, avec le Race Pass.`;
 }
 
 export async function saveNutritionAction(
@@ -147,15 +171,21 @@ export interface CatalogueResult extends PickableProduct {
 }
 
 export async function searchCatalogueAction(
-  participantRaceId: string,
+  scope: NutritionScope,
   query: string,
 ): Promise<readonly CatalogueResult[]> {
-  const session = await requireSession(pathOf(participantRaceId));
+  const session = await requireSession(scopePath(scope));
   try {
-    const rows = await searchNutritionCatalogue(nutritionContext(session), {
-      participantRaceId,
-      query,
-    });
+    const rows =
+      'outingId' in scope
+        ? await searchOutingNutritionCatalogue(outingNutritionContext(session), {
+            outingId: scope.outingId,
+            query,
+          })
+        : await searchNutritionCatalogue(nutritionContext(session), {
+            participantRaceId: scope.participantRaceId,
+            query,
+          });
     return rows.map((row) => ({
       id: row.id,
       catalogueId: row.id,
@@ -173,28 +203,34 @@ export async function searchCatalogueAction(
 }
 
 export async function addCatalogueProductAction(
-  participantRaceId: string,
+  scope: NutritionScope,
   catalogueProductId: string,
 ): Promise<{ readonly id?: string; readonly error?: string }> {
-  const session = await requireSession(pathOf(participantRaceId));
+  const session = await requireSession(scopePath(scope));
   try {
-    const id = await addCatalogueProduct(nutritionContext(session), {
-      participantRaceId,
-      catalogueProductId,
-    });
+    const id =
+      'outingId' in scope
+        ? await addOutingCatalogueProduct(outingNutritionContext(session), {
+            outingId: scope.outingId,
+            catalogueProductId,
+          })
+        : await addCatalogueProduct(nutritionContext(session), {
+            participantRaceId: scope.participantRaceId,
+            catalogueProductId,
+          });
     return { id };
   } catch (error) {
     return {
       error:
         error instanceof EntitlementError
-          ? 'Ajouter des produits fait partie de la stratégie Nutrition, avec le Race Pass.'
+          ? productRightMessage(scope, 'Ajouter')
           : 'Ce produit n’a pas pu être ajouté. Réessaie dans un instant.',
     };
   }
 }
 
 export async function createProductAction(
-  participantRaceId: string,
+  scope: NutritionScope,
   product: {
     readonly name: string;
     readonly brand: string;
@@ -205,12 +241,18 @@ export async function createProductAction(
     readonly hydrationMl: number;
   },
 ): Promise<{ readonly id?: string; readonly error?: string }> {
-  const session = await requireSession(pathOf(participantRaceId));
+  const session = await requireSession(scopePath(scope));
   try {
-    const id = await createMyNutritionProduct(nutritionContext(session), {
-      participantRaceId,
-      ...product,
-    });
+    const id =
+      'outingId' in scope
+        ? await createOutingNutritionProduct(outingNutritionContext(session), {
+            outingId: scope.outingId,
+            ...product,
+          })
+        : await createMyNutritionProduct(nutritionContext(session), {
+            participantRaceId: scope.participantRaceId,
+            ...product,
+          });
     return { id };
   } catch (error) {
     if (error instanceof DomainError && error.code === 'validation') {
@@ -219,24 +261,32 @@ export async function createProductAction(
     return {
       error:
         error instanceof EntitlementError
-          ? 'Créer des produits fait partie de la stratégie Nutrition, avec le Race Pass.'
+          ? productRightMessage(scope, 'Créer')
           : 'Ce produit n’a pas pu être créé. Réessaie dans un instant.',
     };
   }
 }
 
 export async function setProductVolumeAction(
-  participantRaceId: string,
+  scope: NutritionScope,
   userProductId: string,
   hydrationMl: number,
 ): Promise<{ readonly error?: string }> {
-  const session = await requireSession(pathOf(participantRaceId));
+  const session = await requireSession(scopePath(scope));
   try {
-    await setNutritionProductVolume(nutritionContext(session), {
-      participantRaceId,
-      userProductId,
-      hydrationMl,
-    });
+    if ('outingId' in scope) {
+      await setOutingNutritionProductVolume(outingNutritionContext(session), {
+        outingId: scope.outingId,
+        userProductId,
+        hydrationMl,
+      });
+    } else {
+      await setNutritionProductVolume(nutritionContext(session), {
+        participantRaceId: scope.participantRaceId,
+        userProductId,
+        hydrationMl,
+      });
+    }
     return {};
   } catch {
     return { error: 'Indique un volume entre 50 et 3000 ml.' };

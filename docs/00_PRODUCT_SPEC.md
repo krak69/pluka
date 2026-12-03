@@ -1258,6 +1258,13 @@ L’utilisateur peut ajouter des points simples :
 
 Les sorties éligibles utilisent le même moteur Nutrition dans une interface plus légère.
 
+Décision du 2026-12-03 (migration 0121) :
+
+- **Contenu**, comme le prototype : les cibles du coureur, les « Moments nutrition » le long de la sortie (heure ou temps écoulé, km, produits, et ce qu'il faut faire de chaque flasque au départ et aux points d'eau ou ravitos de la sortie), et « À emporter » (produits, doses de boisson, flasques et poche). Réglages : glucides, hydratation, sodium, caféine, produits de « Mes produits », flasques et poche. Placement intelligent, sans choix de densité ni d'intervalle ; pas de prise modifiable à la main, pas de réserve, pas de sacs.
+- **Point de départ** : une sortie liée à une course qui a une stratégie en reprend les cibles, les produits et les contenants au premier réglage, pour être ajustés. La course n'est jamais modifiée (NUTRITION_ENGINE §70). Sinon, les mêmes valeurs par défaut qu'une course.
+- **Droits** : la Nutrition se lit avec la sortie ; la régler demande le droit de modifier la sortie (`outing.edit` : Race Pass ou accès offert sur une sortie liée à la course couverte, PLUKA+ sur toutes). Un droit échu laisse la stratégie lisible, sans réglage ; la désactiver reste toujours possible.
+- **Conditions** : pas dans cette version. Les cibles s'appliquent sur toute la sortie ; les cases chaud, froid et nuit de la sortie restent indicatives.
+
 ## 19.4 Conditions
 
 Les Conditions sont disponibles uniquement si :

@@ -89,6 +89,14 @@ export interface OutingContext {
   readonly disabledCapabilities?: ReadonlySet<Capability>;
 }
 
+/** De quoi décider d'un droit sur une sortie : la session et les droits du coureur. */
+export type OutingDecisionContext = Pick<
+  OutingContext,
+  'actor' | 'now' | 'disabledCapabilities'
+> & {
+  readonly repositories: EntitlementRepositories;
+};
+
 export interface OutingLinkedRace {
   readonly participantRaceId: string;
   readonly name: string;
@@ -231,7 +239,7 @@ export const previewOutingGpxCommandSchema = z
 // ============================================================
 
 function entitlementContextOf(
-  context: OutingContext,
+  context: OutingDecisionContext,
   base: {
     readonly entitlements: Parameters<typeof resolveEntitlementContext>[0]['entitlements'];
     readonly betaGrants: Parameters<typeof resolveEntitlementContext>[0]['betaGrants'];
@@ -252,7 +260,7 @@ function entitlementContextOf(
   });
 }
 
-async function loadGrants(context: OutingContext) {
+async function loadGrants(context: OutingDecisionContext) {
   const [entitlements, betaGrants] = await Promise.all([
     context.repositories.entitlements.listByUser(context.actor.userId),
     context.repositories.entitlements.listBetaGrantsByUser(context.actor.userId),
@@ -262,7 +270,7 @@ async function loadGrants(context: OutingContext) {
 
 /** Le droit d'agir sur une sortie, relu à chaque mutation (04 §91). */
 async function decide(
-  context: OutingContext,
+  context: OutingDecisionContext,
   capability: Capability,
   participantRaceId: string | null,
 ): Promise<EntitlementDecision> {
@@ -464,6 +472,17 @@ async function loadTrack(context: OutingContext, outing: OutingRecord, useCase: 
     throw notFoundError(useCase, 'trace de la sortie');
   }
   return trackFromCoordinates(coordinates, outing.distanceKm);
+}
+
+/**
+ * Modifier une sortie, et ce qu'elle porte — sa Nutrition (décision du
+ * 2026-12-03) : le droit de sa course, ou celui de PLUKA+ (§57 à §60).
+ */
+export function decideOutingEdit(
+  context: OutingDecisionContext,
+  outing: Pick<OutingRecord, 'linkedParticipantRaceId'>,
+): Promise<EntitlementDecision> {
+  return decide(context, 'outing.edit', outing.linkedParticipantRaceId);
 }
 
 /** La sortie se modifie avec le droit de sa course, ou celui de PLUKA+ (§57). */

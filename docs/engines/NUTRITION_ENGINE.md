@@ -1663,6 +1663,8 @@ La sortie reste indépendante de la course liée.
 
 Un recalcul d’une sortie de test ne modifie pas la stratégie de la Race.
 
+Mise en œuvre V1 (2026-12-03, 00_PRODUCT_SPEC §19.3) : une sortie n'a pas de prise modifiée à la main. Sa stratégie se recalcule donc à la lecture sur la chronologie actuelle de la sortie, sans diff à confirmer : il n'y a aucune personnalisation à protéger. Les points eau et ravito de la sortie sont ses points de remplissage ; ses autres points sont de simples passages.
+
 ---
 
 # 63. Matching ancien → nouveau jalon

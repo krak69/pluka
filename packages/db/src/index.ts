@@ -347,6 +347,12 @@ export {
   type OutingTrackCoordinate,
 } from './repositories/outings.js';
 export {
+  outingNutritionRepository,
+  type OutingNutritionRecord,
+  type OutingNutritionRepository,
+  type SaveOutingNutrition,
+} from './repositories/outing-nutrition.js';
+export {
   bagRepository,
   createBagRepositories,
   type BagItemRecord,

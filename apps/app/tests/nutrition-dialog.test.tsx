@@ -19,6 +19,9 @@ vi.mock('@/app/(shell)/courses/[participantRaceId]/plan/nutrition-actions', () =
     setProductVolumeAction: noop,
   };
 });
+vi.mock('@/app/(shell)/sorties/[outingId]/nutrition/actions', () => ({
+  saveOutingNutritionAction: async () => ({}),
+}));
 
 const CONDITIONS: ConditionsDraft = {
   conditions: [],
@@ -27,10 +30,14 @@ const CONDITIONS: ConditionsDraft = {
   reference: null,
 };
 
-function render(): string {
+function render(
+  scope: { readonly participantRaceId: string } | { readonly outingId: string } = {
+    participantRaceId: 'pr-1',
+  },
+): string {
   return renderToStaticMarkup(
     <NutritionDialog
-      participantRaceId="pr-1"
+      scope={scope}
       initial={{
         carbsGPerHour: 60,
         hydrationMlPerHour: 500,
@@ -45,7 +52,7 @@ function render(): string {
         flaskCapacityMl: 500,
         bladderMl: null,
       }}
-      conditions={CONDITIONS}
+      conditions={'outingId' in scope ? null : CONDITIONS}
       triggerLabel="Mes paramètres"
       triggerClassName="pk-btn pk-button-secondary"
       submitLabel="Recalculer ma stratégie"
@@ -116,5 +123,29 @@ describe('la modale des objectifs', () => {
 
     expect(html).toContain('class="pk-btn pk-button-ghost nu-advanced"');
     expect(html).not.toContain('nu-text-button');
+  });
+
+  it('sur une sortie, reste légère : ni placement avancé, ni conditions (00 §19.3)', () => {
+    const html = render({ outingId: 'outing-1' });
+
+    expect(html).toContain('name="outingId" value="outing-1"');
+    expect(html).not.toContain('name="participantRaceId"');
+    expect(html).toContain('PLUKA les répartit sur ta sortie');
+    expect(html).toContain('quoi faire à chaque point d’eau');
+    for (const title of ['Tes cibles', 'Eau et boisson d’effort', 'Tes contenants']) {
+      expect(html).toContain(`class="nu-part-title">${title}</h3>`);
+    }
+    expect(html).not.toContain('Placement des prises');
+    expect(html).not.toContain('Options avancées');
+    expect(html).not.toContain('conditionsStep');
+    // Le placement reste Intelligent : la sortie n'envoie pas de rythme imposé.
+    expect(html).toContain('name="placementMode" value="smart"');
+  });
+
+  it('sur une course, garde l’identifiant de la participation', () => {
+    const html = render();
+
+    expect(html).toContain('name="participantRaceId" value="pr-1"');
+    expect(html).not.toContain('name="outingId"');
   });
 });

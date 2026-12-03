@@ -5,8 +5,10 @@ import {
   createBagRepositories,
   createEntitlementRepositories,
   createNutritionRepositories,
+  createOutingRepositories,
+  outingNutritionRepository,
 } from '@pluka/db';
-import type { NutritionContext } from '@pluka/domain';
+import type { NutritionContext, OutingNutritionContext } from '@pluka/domain';
 
 import type { Session } from '@/lib/session';
 import { createDataClient } from '@/lib/supabase/data';
@@ -29,6 +31,29 @@ export function nutritionContext(session: Session): NutritionContext {
       // Ce que proposent les ravitaillements, et la note du coureur (0110).
       aidStations: aidStationRepository({ client }),
       aidNotes: aidNoteRepository({ client }),
+    },
+    actor: { userId: session.userId },
+    now: () => new Date(),
+  };
+}
+
+/**
+ * Contexte de la Nutrition d'une sortie (00 §19.3, 0121). Le droit de la
+ * régler est celui de modifier la sortie, résolu dans le domaine ; la base
+ * vérifie la propriété de la sortie et des produits. La stratégie de la course
+ * liée n'est que lue, pour pré-remplir.
+ */
+export function outingNutritionContext(session: Session): OutingNutritionContext {
+  const client = createDataClient(session.accessToken);
+  const nutrition = createNutritionRepositories({ client });
+
+  return {
+    repositories: {
+      ...createEntitlementRepositories({ client }),
+      ...createOutingRepositories({ client }),
+      outingNutrition: outingNutritionRepository({ client }),
+      nutrition: nutrition.nutrition,
+      myProducts: nutrition.myProducts,
     },
     actor: { userId: session.userId },
     now: () => new Date(),

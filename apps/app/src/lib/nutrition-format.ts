@@ -670,7 +670,7 @@ function ml(value: number): string {
   return `${String(Math.round(value / 10) * 10)} ml`;
 }
 
-function doses(value: number): string {
+export function doses(value: number): string {
   if (value === 0.5) return '½ dose';
   return value === 1 ? '1 dose' : `${decimal.format(value)} doses`;
 }

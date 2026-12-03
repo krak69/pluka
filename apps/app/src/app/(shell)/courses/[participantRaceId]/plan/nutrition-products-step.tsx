@@ -8,6 +8,7 @@ import {
   searchCatalogueAction,
   setProductVolumeAction,
   type CatalogueResult,
+  type NutritionScope,
   type PickableProduct,
 } from '@/app/(shell)/courses/[participantRaceId]/plan/nutrition-actions';
 
@@ -48,12 +49,13 @@ function meta(product: PickableProduct): string {
 }
 
 export function ProductsStep({
-  participantRaceId,
+  scope,
   products,
   onProducts: setProducts,
   selectedIds,
 }: {
-  readonly participantRaceId: string;
+  /** La course ou la sortie dont la modale règle la Nutrition : le droit d'ajouter en dépend. */
+  readonly scope: NutritionScope;
   /**
    * « Mes produits », tenus par la modale : un produit ajouté ici reste dans
    * la liste quand on referme sans enregistrer, puis qu'on rouvre.
@@ -86,12 +88,12 @@ export function ProductsStep({
 
   const search = () =>
     startTransition(async () => {
-      setResults(await searchCatalogueAction(participantRaceId, query));
+      setResults(await searchCatalogueAction(scope, query));
     });
 
   const add = (result: CatalogueResult) =>
     startTransition(async () => {
-      const outcome = await addCatalogueProductAction(participantRaceId, result.catalogueId);
+      const outcome = await addCatalogueProductAction(scope, result.catalogueId);
       if (outcome.id === undefined) {
         setError(outcome.error ?? 'Ce produit n’a pas pu être ajouté.');
         return;
@@ -128,7 +130,7 @@ export function ProductsStep({
         caffeineMg: Math.round(Number(draft.caffeineMg || 0)),
         hydrationMl: Math.round(Number(draft.hydrationMl || 0)),
       };
-      const outcome = await createProductAction(participantRaceId, product);
+      const outcome = await createProductAction(scope, product);
       if (outcome.id === undefined) {
         setError(outcome.error ?? 'Ce produit n’a pas pu être créé.');
         return;
@@ -199,7 +201,7 @@ export function ProductsStep({
                         onSave={(milliliters) =>
                           startTransition(async () => {
                             const outcome = await setProductVolumeAction(
-                              participantRaceId,
+                              scope,
                               product.id,
                               milliliters,
                             );

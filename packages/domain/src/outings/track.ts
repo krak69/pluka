@@ -7,6 +7,7 @@ import {
   preprocessCourse,
   type DistanceSplit,
   type PlanEngineConfig,
+  type PlanMicroSegment,
 } from '@pluka/plan-engine';
 
 /**
@@ -359,20 +360,37 @@ function solveOuting(
   }
 }
 
+/** Une section de la sortie, d'un point au suivant : sa durée et son terrain. */
+export interface OutingSection {
+  readonly fromKey: string;
+  readonly toKey: string;
+  readonly durationSeconds: number;
+  /** Les micro-segments de la section, dans l'ordre du parcours. */
+  readonly microSegments: readonly PlanMicroSegment[];
+}
+
+export interface OutingSchedule {
+  /** Le temps de passage de chaque point, par clé, en secondes depuis le départ. */
+  readonly elapsed: ReadonlyMap<string, number>;
+  readonly sections: readonly OutingSection[];
+}
+
 /**
- * Les temps de passage, en secondes depuis le départ.
+ * La durée répartie sur la sortie : le temps de passage à chaque point, et
+ * la durée et le terrain de chaque section — de quoi placer les prises de la
+ * Nutrition là où le terrain s'y prête (NUTRITION_ENGINE §8, §35.9).
  *
  * `stops` va du départ (0) à l'arrivée (fin de trace), dans l'ordre, sans
  * doublon de position. Rend `null` quand le moteur ne peut pas répartir la
  * durée sur ce parcours : l'écran dit alors que les heures manquent, il n'en
  * fabrique pas (AGENTS §38).
  */
-export function outingElapsedSeconds(
+export function outingSchedule(
   points: readonly OutingTrackPoint[],
   stops: readonly TimelineStop[],
   durationSeconds: number,
   config: PlanEngineConfig = PLAN_ENGINE_V1,
-): ReadonlyMap<string, number> | null {
+): OutingSchedule | null {
   const solved = solveOuting(points, stops, durationSeconds, config);
   if (solved === null) return null;
 
@@ -382,8 +400,36 @@ export function outingElapsedSeconds(
       waypoint.plannedElapsedSeconds,
     ]),
   );
+  const durationOf = new Map(
+    solved.result.planSegments.map((segment) => [
+      segment.raceSegmentId,
+      segment.plannedDurationSeconds,
+    ]),
+  );
 
-  return new Map(stops.map((stop, index) => [stop.key, byWaypoint.get(`w${index}`) ?? 0] as const));
+  return {
+    elapsed: new Map(
+      stops.map((stop, index) => [stop.key, byWaypoint.get(`w${index}`) ?? 0] as const),
+    ),
+    sections: solved.raceSegments.map((segment, index) => ({
+      fromKey: (stops[index] as TimelineStop).key,
+      toKey: (stops[index + 1] as TimelineStop).key,
+      durationSeconds: durationOf.get(segment.id) ?? 0,
+      microSegments: solved.course.microSegments
+        .filter((micro) => micro.raceSegmentId === segment.id)
+        .sort((left, right) => left.sortOrder - right.sortOrder),
+    })),
+  };
+}
+
+/** Les temps de passage seuls, en secondes depuis le départ ; nuls comme `outingSchedule`. */
+export function outingElapsedSeconds(
+  points: readonly OutingTrackPoint[],
+  stops: readonly TimelineStop[],
+  durationSeconds: number,
+  config: PlanEngineConfig = PLAN_ENGINE_V1,
+): ReadonlyMap<string, number> | null {
+  return outingSchedule(points, stops, durationSeconds, config)?.elapsed ?? null;
 }
 
 /** Un kilomètre de PaceNotes : son allure et le temps écoulé à sa fin. */

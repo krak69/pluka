@@ -11676,6 +11676,144 @@ a.cm-tag-point:hover {
   color: var(--pk-text-secondary);
 }
 
+/* Nutrition d'une sortie — 00 §19.3, prototype `sortie.isNut` : tes cibles en
+   cartes, les moments nutrition le long de la sortie, ce que tu emportes. */
+.onu-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.onu-targets {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.onu-target {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 0 0 1px var(--pk-hairline);
+}
+
+.onu-target dt {
+  font-size: 13px;
+  color: var(--pk-text-secondary);
+}
+
+.onu-target dd {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.onu-warnings {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.onu-warnings li,
+.onu-alert {
+  padding-left: var(--space-3);
+  border-left: 2px solid var(--pk-dawn);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.onu-unlock {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+}
+
+.onu-moments {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--pk-hairline);
+}
+
+.onu-moment {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--pk-hairline);
+}
+
+.onu-moment:last-child {
+  border-bottom: 0;
+}
+
+.onu-when {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+}
+
+.onu-clock {
+  font-family: var(--font-mono);
+  font-size: 15px;
+}
+
+.onu-km,
+.onu-need {
+  font-size: 13.5px;
+  color: var(--pk-text-secondary);
+}
+
+.onu-body {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.onu-name {
+  font-weight: 600;
+}
+
+.onu-reason {
+  font-weight: 400;
+  color: var(--pk-text-secondary);
+}
+
+.onu-carry {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.onu-chip {
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 0 0 1px var(--pk-hairline);
+  font-size: 14px;
+}
+
+@media (max-width: 640px) {
+  .onu-moment {
+    grid-template-columns: 1fr;
+  }
+
+  .onu-when {
+    display: flex;
+    gap: var(--space-2);
+  }
+}
+
 /* Préparer une sortie — prototype, `sortieNew` : des cartes, et le récapitulatif à côté. */
 .so-new {
   display: grid;

@@ -112,7 +112,7 @@ export function NutritionBand({
         </span>
         {view.canEdit ? (
           <NutritionDialog
-            participantRaceId={participantRaceId}
+            scope={{ participantRaceId }}
             initial={goalsOf(view)}
             triggerLabel="Activer la nutrition"
             triggerClassName="pk-btn pk-button-secondary"
@@ -173,7 +173,7 @@ export function NutritionBand({
           <NutritionBarActions hasIntakes={intakes > 0} hasPreparation={preparation !== null} />
           {view.canEdit ? (
             <NutritionDialog
-              participantRaceId={participantRaceId}
+              scope={{ participantRaceId }}
               initial={goalsOf(view)}
               products={pickable}
               selectedIds={settings.selectedProductIds}

@@ -7,7 +7,6 @@ import type {
   AssistanceRepository,
   BagRepository,
   CaffeineSpreadValue,
-  CourseMicroSegmentRecord,
   CustomMilestoneRecord,
   EntitlementRepositories,
   NutritionConditionRecord,
@@ -34,7 +33,7 @@ import {
   proposeConditionTargets,
   reviewCustomizations,
 } from '@pluka/nutrition-engine';
-import { microSegmentWeight, PLAN_ENGINE_V1 } from '@pluka/plan-engine';
+import { microSegmentWeight, PLAN_ENGINE_V1, type PlanMicroSegment } from '@pluka/plan-engine';
 
 import type { Actor } from '../authorization/organization-role.js';
 import type { Capability } from '../entitlements/capabilities.js';
@@ -202,7 +201,7 @@ const participation = z.object({ participantRaceId: z.uuid() }).strict();
  * écartent une saisie absurde (une virgule oubliée), jamais un choix.
  */
 /** Bornes techniques des contenants (0107) : de quoi écarter une saisie absurde. */
-const containersSchema = z
+export const containersSchema = z
   .object({
     flaskCount: z.number().int().min(0).max(4),
     flaskCapacityMl: z.number().int().min(150).max(1000),
@@ -330,10 +329,11 @@ const AID_TYPES = new Set(['aid_station', 'water', 'assistance']);
 /**
  * Le terrain d'une section du Plan, tronçon par tronçon. Sa durée prévue se
  * répartit au poids d'effort du moteur Plan (pente, technicité, fatigue) :
- * une montée prend plus de temps qu'une descente, comme dans le Plan.
+ * une montée prend plus de temps qu'une descente, comme dans le Plan. Le même
+ * calcul pour une sortie (`./outing.ts`).
  */
-function sectionTerrain(
-  micros: readonly CourseMicroSegmentRecord[],
+export function sectionTerrain(
+  micros: readonly PlanMicroSegment[],
   departSeconds: number,
   durationSeconds: number,
   startKm: number,
@@ -436,7 +436,8 @@ async function timelineOf(
   };
 }
 
-function engineInput(
+/** L'entrée du moteur : timeline, cibles, placement, produits, logistique, conditions. */
+export function engineInput(
   timeline: NutritionTimeline,
   settings: Pick<
     NutritionSettingsRecord,
@@ -1013,13 +1014,15 @@ export async function disableNutrition(context: NutritionContext, input: unknown
 // « Mes produits » — choisir, ajouter, créer (0104). Pas de stock.
 // ------------------------------------------------------------
 
-const searchQuery = z.object({ participantRaceId: z.uuid(), query: z.string().max(80) }).strict();
+export const searchQuery = z
+  .object({ participantRaceId: z.uuid(), query: z.string().max(80) })
+  .strict();
 
-const addFromCatalogueCommand = z
+export const addFromCatalogueCommand = z
   .object({ participantRaceId: z.uuid(), catalogueProductId: z.uuid() })
   .strict();
 
-const createProductCommand = z
+export const createProductCommand = z
   .object({
     participantRaceId: z.uuid(),
     brand: z
@@ -1096,7 +1099,7 @@ export async function createMyNutritionProduct(context: NutritionContext, input:
   });
 }
 
-const volumeCommand = z
+export const volumeCommand = z
   .object({
     participantRaceId: z.uuid(),
     userProductId: z.uuid(),
