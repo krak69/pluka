@@ -299,6 +299,22 @@ describe('Nutrition d’une sortie — mise en mots', () => {
     expect(lines?.coverage).toBe('Couverture 92 %');
   });
 
+  it('dit ce que la stratégie fait vraiment consommer, à côté des cibles', () => {
+    // Cibles : 60 g/h et 500 mg/h. Les produits placés donnent 110 g et 820 mg sur 2 h.
+    expect(outingNutritionLines(view())?.planned).toEqual([
+      { label: 'Glucides', perHour: '55 g/h', total: '110 g' },
+      { label: 'Hydratation', perHour: '500 ml/h', total: '1 l' },
+      { label: 'Sodium', perHour: '410 mg/h', total: '820 mg' },
+      { label: 'Caféine', perHour: 'aucune', total: '0 mg' },
+    ]);
+  });
+
+  it('ne dit rien de consommé sans produits choisis', () => {
+    expect(
+      outingNutritionLines(view({ result: { ...result(), allocation: null } }))?.planned,
+    ).toBeNull();
+  });
+
   it('se tait tant que rien n’est calculé', () => {
     expect(
       outingNutritionLines(view({ state: 'off', result: null, preparation: null })),

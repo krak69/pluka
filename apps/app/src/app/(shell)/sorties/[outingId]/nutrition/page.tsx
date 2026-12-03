@@ -260,6 +260,25 @@ export default async function OutingNutritionPage({
               </li>
             ))}
           </ol>
+
+          {lines.planned === null ? null : (
+            <section className="nu-planned" aria-labelledby="onu-planned-title">
+              <h3 id="onu-planned-title" className="nu-planned-title">
+                Ce que prévoit ta stratégie
+              </h3>
+              <p className="nu-meta">Moyenne par heure de sortie, et total sur la sortie.</p>
+              <dl className="nu-planned-grid">
+                {lines.planned.map((row) => (
+                  <div key={row.label} className="nu-planned-row">
+                    <dt className="pk-label">{row.label}</dt>
+                    <dd className="nu-planned-value">
+                      {row.perHour} <span className="nu-planned-total">({row.total})</span>
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          )}
         </section>
       </div>
 

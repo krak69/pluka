@@ -5,6 +5,8 @@ import {
   type FlaskLine,
   flaskView,
   grams,
+  plannedIntake,
+  type PlannedIntakeRow,
   sodium,
   strategyLines,
   volume,
@@ -50,6 +52,12 @@ export interface OutingNutritionLines {
   readonly coverage: string | null;
   readonly warnings: readonly string[];
   readonly moments: readonly OutingMoment[];
+  /**
+   * Ce que la stratégie fait réellement consommer, en moyenne horaire et au
+   * total, à comparer aux cibles : les produits placés ne tombent jamais pile.
+   * Nul sans produits choisis.
+   */
+  readonly planned: readonly PlannedIntakeRow[] | null;
   /** « À emporter » : les produits, puis les contenants. */
   readonly carry: readonly string[];
   /** « Boisson : 1 dose à préparer avant le départ, 2 doses en sachet à emporter ». */
@@ -155,6 +163,7 @@ export function outingNutritionLines(view: OutingNutritionView): OutingNutrition
     coverage: strategy.summary.coverage,
     warnings: [...strategy.summary.warnings, ...(flasks?.warnings ?? [])],
     moments,
+    planned: plannedIntake(result),
     carry: [...products, ...containers(view.goals)],
     doses: flasks?.doses ?? null,
   };
