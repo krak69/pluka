@@ -1,15 +1,22 @@
 import {
   createEntitlementRepositories,
+  createLibraryRepositories,
   createOutingRepositories,
   createParticipationRepositories,
+  createPreparationRepositories,
+  createRaceInformationRepositories,
+  outingEquipmentRepository,
 } from '@pluka/db';
 import {
   DomainError,
   getMyOuting,
   getMyOutingPaceNotes,
+  getOutingEquipment,
   getOutingNutrition,
   type OutingContext,
   type OutingDetail,
+  type OutingEquipmentContext,
+  type OutingEquipmentView,
   type OutingNutritionView,
   type OutingPaceNote,
 } from '@pluka/domain';
@@ -88,4 +95,31 @@ export async function readOutingPaceNotes(
 export async function readOutingNutrition(outingId: string): Promise<OutingNutritionView> {
   const session = await requireSession(`/sorties/${outingId}/nutrition`);
   return getOutingNutrition(outingNutritionContext(session), { outingId });
+}
+
+/**
+ * Le matériel d'une sortie (00 §19.3 bis, 0123), sous la session du coureur.
+ * Le matériel de la course liée se lit pour être repris, jamais écrit.
+ */
+export function outingEquipmentContext(session: Session): OutingEquipmentContext {
+  const client = createDataClient(session.accessToken);
+
+  return {
+    repositories: {
+      ...createEntitlementRepositories({ client }),
+      ...createLibraryRepositories({ client }),
+      ...createOutingRepositories({ client }),
+      outingEquipment: outingEquipmentRepository({ client }),
+      preparation: createPreparationRepositories({ client }).preparation,
+      publishedFacts: createRaceInformationRepositories({ client }).publishedFacts,
+    },
+    actor: { userId: session.userId },
+    now: () => new Date(),
+  };
+}
+
+/** Le matériel d'une sortie. La sortie a déjà été lue par le layout : celle d'un autre est un 404. */
+export async function readOutingEquipment(outingId: string): Promise<OutingEquipmentView> {
+  const session = await requireSession(`/sorties/${outingId}/materiel`);
+  return getOutingEquipment(outingEquipmentContext(session), { outingId });
 }

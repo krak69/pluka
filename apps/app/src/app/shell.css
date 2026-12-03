@@ -11895,6 +11895,15 @@ a.cm-tag-point:hover {
   line-height: 1.5;
 }
 
+/* Sortie · Matériel : la liste se lit sans le droit de la modifier. */
+.ome-static {
+  cursor: default;
+}
+
+.ome-library form {
+  margin: 0;
+}
+
 .onu-unlock {
   display: grid;
   justify-items: start;

@@ -353,6 +353,12 @@ export {
   type SaveOutingNutrition,
 } from './repositories/outing-nutrition.js';
 export {
+  outingEquipmentRepository,
+  type OutingEquipmentReadiness,
+  type OutingEquipmentRecord,
+  type OutingEquipmentRepository,
+} from './repositories/outing-equipment.js';
+export {
   nutritionLibraryRepository,
   type NutritionLibraryRepository,
   type NutritionProductUsageRecord,

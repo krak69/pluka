@@ -1328,6 +1328,10 @@ sortie qu'on peut créer mais pas modifier n'est pas une capacité cohérente. L
 donc la création, et reste bornée au même scope — elle ne donne aucun droit sur une sortie
 personnelle, que §12 exclut explicitement.
 
+Décisions du 2026-12-03 : ce que porte une sortie suit le même droit. Sa Nutrition (00 §19.3)
+et son matériel (00 §19.3 bis) se lisent avec la sortie (`outing.read`) ; les régler ou les
+modifier demande `outing.edit`. Un droit échu les laisse lisibles.
+
 ### L'accès bêta n'a pas de quota de sorties liées
 
 Un `BETA_FULL_ACCESS`, global ou limité à une course, crée des sorties liées sans limite

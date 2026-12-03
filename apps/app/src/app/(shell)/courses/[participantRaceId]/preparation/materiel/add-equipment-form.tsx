@@ -2,23 +2,34 @@
 
 import { useActionState, useEffect, useRef } from 'react';
 
-import {
-  addPersonalEquipmentAction,
-  type EquipmentActionState,
-} from '@/app/(shell)/courses/[participantRaceId]/preparation/materiel/actions';
+import type { EquipmentActionState } from '@/app/(shell)/courses/[participantRaceId]/preparation/materiel/actions';
 
 const INITIAL: EquipmentActionState = {};
 
-/** Ajout d'une pièce personnelle — prototype, « Ajouter un élément à mon matériel… ». */
+/**
+ * Ajout d'une pièce personnelle — prototype, « Ajouter un élément à mon
+ * matériel… ». Le même formulaire pour une course et pour une sortie : l'action
+ * et ses champs cachés (la course ou la sortie) viennent de la page.
+ */
 export function AddEquipmentForm({
-  participantRaceId,
+  action,
+  fields,
   savesToLibrary,
+  saveLabel,
+  placeholder,
 }: {
-  readonly participantRaceId: string;
+  readonly action: (
+    previous: EquipmentActionState,
+    form: FormData,
+  ) => Promise<EquipmentActionState>;
+  readonly fields: Readonly<Record<string, string>>;
   /** Avec PLUKA+ : une case décide si la pièce rejoint aussi « Mon matériel ». */
   readonly savesToLibrary: boolean;
+  readonly saveLabel: string;
+  /** Ce que le champ propose d'ajouter : à « mon matériel » d'une course, à une sortie. */
+  readonly placeholder: string;
 }) {
-  const [state, add, pending] = useActionState(addPersonalEquipmentAction, INITIAL);
+  const [state, add, pending] = useActionState(action, INITIAL);
   const form = useRef<HTMLFormElement>(null);
 
   // Une pièce ajoutée vide le champ ; un refus le laisse tel quel, à corriger.
@@ -28,15 +39,17 @@ export function AddEquipmentForm({
 
   return (
     <form ref={form} action={add} className="eq-add">
-      <input type="hidden" name="participantRaceId" value={participantRaceId} />
+      {Object.entries(fields).map(([name, value]) => (
+        <input key={name} type="hidden" name={name} value={value} />
+      ))}
       <label htmlFor="eq-new" className="pk-visually-hidden">
-        Ajouter un élément à mon matériel
+        {placeholder.replace(/…$/u, '')}
       </label>
       <input
         id="eq-new"
         name="label"
         className="eq-add-input"
-        placeholder="Ajouter un élément à mon matériel…"
+        placeholder={placeholder}
         maxLength={120}
         required
         aria-describedby={state.error === undefined ? undefined : 'eq-add-error'}
@@ -47,7 +60,7 @@ export function AddEquipmentForm({
       {savesToLibrary ? (
         <label className="eq-add-save">
           <input type="checkbox" name="saveToLibrary" defaultChecked />
-          <span>Garder dans mon matériel, pour mes prochaines courses</span>
+          <span>{saveLabel}</span>
         </label>
       ) : null}
       {state.error === undefined ? null : (

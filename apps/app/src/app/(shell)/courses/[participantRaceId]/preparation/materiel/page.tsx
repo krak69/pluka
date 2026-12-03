@@ -9,6 +9,7 @@ import { notFound } from 'next/navigation';
 
 import {
   addFromLibraryAction,
+  addPersonalEquipmentAction,
   removePersonalEquipmentAction,
   setOfficialEquipmentAction,
   setPersonalEquipmentAction,
@@ -184,8 +185,11 @@ export default async function EquipmentPage({
               </ul>
             )}
             <AddEquipmentForm
-              participantRaceId={participantRaceId}
+              action={addPersonalEquipmentAction}
+              fields={{ participantRaceId }}
               savesToLibrary={checklist.savesToLibrary}
+              saveLabel="Garder dans mon matériel, pour mes prochaines courses"
+              placeholder="Ajouter un élément à mon matériel…"
             />
 
             {/* « Mon matériel » pas encore dans cette course : un clic par pièce. */}

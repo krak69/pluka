@@ -183,6 +183,23 @@ function officialItems(
     );
 }
 
+/**
+ * Le matériel d'une course en intitulés, sans doublon : celui de
+ * l'organisation dans l'ordre de lecture, puis le sien. Une sortie liée le
+ * reprend (00 §19.3 bis) ; la course n'en est pas modifiée.
+ */
+export function raceEquipmentLabels(
+  facts: readonly PublishedRaceFactRecord[],
+  rows: readonly ParticipantEquipmentRecord[],
+): readonly string[] {
+  return cleanLabels([
+    ...officialItems(facts, rows).map((item) => item.label),
+    ...rows
+      .filter((row) => row.origin === 'personal' && row.customLabel !== null)
+      .map((row) => row.customLabel as string),
+  ]);
+}
+
 /** La checklist d'une participation : le matériel de l'organisation, puis le sien. */
 export async function getEquipmentChecklist(
   context: PreparationContext,

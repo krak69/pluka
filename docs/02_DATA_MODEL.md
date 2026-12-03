@@ -1158,6 +1158,8 @@ Décidé le 2026-12-03 (migration 0121 ; 00_PRODUCT_SPEC §19.3) : une sortie a 
 
 Checklist matérielle légère d'une sortie.
 
+Décidé le 2026-12-03 (migration 0123 ; 00_PRODUCT_SPEC §19.3 bis) : une pièce est un intitulé libre (`custom_label`, 1 à 120 caractères), prête (`packed`) ou non (`planned`) ; `equipment_item_id` (catalogue inutilisé) n'est jamais écrit. Une sortie ne porte pas deux fois la même pièce (`ux_outing_equipment_label` sur `lower(btrim(custom_label))`). `add_outing_equipment(sortie, intitulés)` (invoker, sous la RLS du propriétaire de 0005) ajoute plusieurs pièces décochées en ignorant celles déjà présentes : un double envoi n'ajoute rien. Reprendre le matériel d'une course liée en lit les facts de matériel publiés et le matériel personnel de la participation, puis les copie : la course n'est pas écrite. Le droit de modifier la sortie (`outing.edit`) se décide dans le domaine. L'export du compte donne le matériel avec la sortie.
+
 ## 14.4 `outing_feedback`
 
 Retour court après une sortie test.

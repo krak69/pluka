@@ -1265,6 +1265,14 @@ Décision du 2026-12-03 (migration 0121) :
 - **Droits** : la Nutrition se lit avec la sortie ; la régler demande le droit de modifier la sortie (`outing.edit` : Race Pass ou accès offert sur une sortie liée à la course couverte, PLUKA+ sur toutes). Un droit échu laisse la stratégie lisible, sans réglage ; la désactiver reste toujours possible.
 - **Conditions** : pas dans cette version. Les cibles s'appliquent sur toute la sortie ; les cases chaud, froid et nuit de la sortie restent indicatives.
 
+## 19.3 bis Matériel
+
+Décision du 2026-12-03 (migration 0123) :
+
+- **Contenu**, comme le matériel personnel d'une course (§14) : une checklist de pièces à cocher « prêtes », avec le nombre de pièces prêtes ; ajouter une pièce par son nom (avec PLUKA+, elle rejoint aussi « Mon matériel » si le coureur laisse cochée « Garder dans mon matériel », cochée par défaut) ; « Depuis mon matériel » ajoute une pièce, ou toutes, d'un clic ; retirer une pièce. Une sortie ne porte pas deux fois la même pièce. Pas de modèles de matériel dans cette version : le prototype en montre, la Bibliothèque ne les a pas encore.
+- **Sortie liée** : un bouton « Reprendre le matériel de ma course » copie, d'un geste, le matériel de la course — celui de l'organisation et celui du coureur — dans la sortie, décoché, sans les pièces déjà présentes. La course n'est jamais modifiée (§19.5). Rien n'est copié sans ce geste.
+- **Droits** : ceux de la Nutrition de la sortie. Le matériel se lit avec la sortie ; ajouter, cocher et retirer demandent le droit de modifier la sortie (`outing.edit` : Race Pass ou accès offert sur une sortie liée à la course couverte, PLUKA+ sur toutes). Un droit échu laisse la liste lisible, et l'écran dit ce qui l'ouvre.
+
 ## 19.4 Conditions
 
 Les Conditions sont disponibles uniquement si :

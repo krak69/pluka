@@ -6518,6 +6518,10 @@ export type Database = {
         Args: { p_alt: string; p_event_id: string; p_path: string }
         Returns: undefined
       }
+      add_outing_equipment: {
+        Args: { p_labels: string[]; p_outing_id: string }
+        Returns: number
+      }
       add_race_equipment: {
         Args: {
           p_condition: string

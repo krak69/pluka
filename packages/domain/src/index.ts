@@ -868,6 +868,7 @@ export {
   addPersonalEquipment,
   addPersonalEquipmentFromLibrary,
   getEquipmentChecklist,
+  raceEquipmentLabels,
   removePersonalEquipment,
   setOfficialEquipmentReady,
   setPersonalEquipmentReady,
@@ -876,6 +877,17 @@ export {
   type PersonalEquipmentItem,
   type PreparationContext,
 } from './preparation/equipment.js';
+export {
+  addOutingEquipment,
+  addOutingEquipmentFromLibrary,
+  copyRaceEquipmentToOuting,
+  getOutingEquipment,
+  removeOutingEquipment,
+  setOutingEquipmentReady,
+  type OutingEquipmentContext,
+  type OutingEquipmentItem,
+  type OutingEquipmentView,
+} from './outings/equipment.js';
 export {
   addBagItems,
   createBag,
