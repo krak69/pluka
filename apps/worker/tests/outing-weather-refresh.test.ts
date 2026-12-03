@@ -89,7 +89,7 @@ function setup(options: Setup = {}) {
   const requests: SeriesRequest[] = [];
   const traced: (readonly number[])[] = [];
   const runs: { run: WeatherOutingRunRecord; points: number; nights: number }[] = [];
-  const entitledFor: (string | null)[] = [];
+  const entitledFor: { id: string; linkedParticipantRaceId: string | null }[] = [];
   const logs: unknown[][] = [];
   const log = (...args: unknown[]) => void logs.push(args);
 
@@ -106,8 +106,11 @@ function setup(options: Setup = {}) {
       entitled: async () => {
         throw new Error('une sortie ne passe pas par le droit d’une course');
       },
-      outingEntitled: async (_user: string, linked: string | null) => {
-        entitledFor.push(linked);
+      outingEntitled: async (
+        _user: string,
+        outing: { id: string; linkedParticipantRaceId: string | null },
+      ) => {
+        entitledFor.push(outing);
         return options.entitled ?? true;
       },
       provider: {
@@ -179,7 +182,8 @@ describe('la prévision d’une sortie', () => {
       completeness: 'complete',
       fetched: 4,
     });
-    expect(entitledFor).toEqual([null]);
+    // Le droit se juge sur la sortie elle-même : l'une des deux incluses (04 §36).
+    expect(entitledFor).toEqual([{ id: 'outing-1', linkedParticipantRaceId: null }]);
     // Deux heures entre le point d'eau et l'arrivée : un point au km 20.
     expect(traced).toEqual([[20]]);
     expect(requests).toHaveLength(1);

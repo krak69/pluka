@@ -115,14 +115,14 @@ export function createPorts(
         );
         return can(context, 'conditions.race.read').allowed;
       },
-      async outingEntitled(userId, linkedParticipantRaceId) {
+      async outingEntitled(userId, outing) {
         const decision = await decideOutingConditions(
           {
             repositories: createEntitlementRepositories({ client }),
             actor: { userId },
             now: () => new Date(),
           },
-          { linkedParticipantRaceId },
+          outing,
         );
         return decision.allowed;
       },

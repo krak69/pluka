@@ -660,9 +660,13 @@ export interface WeatherPorts {
   entitled(userId: string, participantRaceId: string): Promise<boolean>;
   /**
    * Et aux Conditions de cette sortie ? Le Race Pass ou l'accès offert de sa
-   * course liée, ou PLUKA+ (04 §36 à §38) — décidé par le domaine.
+   * course liée sur ses deux sorties incluses, ou PLUKA+ (04 §36 à §38) —
+   * décidé par le domaine.
    */
-  outingEntitled(userId: string, linkedParticipantRaceId: string | null): Promise<boolean>;
+  outingEntitled(
+    userId: string,
+    outing: { readonly id: string; readonly linkedParticipantRaceId: string | null },
+  ): Promise<boolean>;
   readonly now: () => Date;
 }
 

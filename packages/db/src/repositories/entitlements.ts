@@ -139,6 +139,13 @@ export interface EntitlementRepository {
    */
   countUsage(userId: string, capability: string, participantRaceId: string): Promise<number>;
   /**
+   * Cette consommation est-elle inscrite ? Par sa clé d'usage (§34) : une
+   * sortie liée créée sous Race Pass ou accès offert y figure, une sortie créée
+   * sous PLUKA+ ou la bêta non (§88). C'est ce qui fait d'elle l'une des deux
+   * sorties incluses (§36, §38).
+   */
+  hasUsage(userId: string, capability: string, usageKey: string): Promise<boolean>;
+  /**
    * Inscrit une consommation, une seule fois.
    *
    * `unique (user_id, capability, usage_key)` porte l'idempotence en base
@@ -190,6 +197,21 @@ export const entitlementRepository = defineRepository<EntitlementRepository>((co
     }
 
     return result.count ?? 0;
+  },
+
+  async hasUsage(userId, capability, usageKey) {
+    const result = await context.client
+      .from('entitlement_usage')
+      .select('id', { count: 'exact', head: true })
+      .eq('user_id', userId)
+      .eq('capability', capability)
+      .eq('usage_key', usageKey);
+
+    if (result.error !== null) {
+      throw mapPostgrestError(result.error, 'entitlement_usage.hasUsage');
+    }
+
+    return (result.count ?? 0) > 0;
   },
 
   async recordUsage(input) {

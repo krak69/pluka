@@ -15,6 +15,7 @@ import {
 import {
   createFakeEntitlementRepositories,
   entitlementBaseState,
+  grantBeta,
   grantEntitlement,
 } from './fixtures/entitlement-repositories.js';
 import {
@@ -34,6 +35,8 @@ const NOW = new Date('2026-09-10T08:00:00.000Z');
 const START = '2026-09-12T06:00:00.000Z';
 const FREE_OUTING = 'eeeeeeee-0000-4000-8000-000000000011';
 const LINKED_OUTING = 'eeeeeeee-0000-4000-8000-000000000012';
+/** Une troisième sortie liée, créée sous PLUKA+ : elle n'a pas consommé le quota. */
+const EXTRA_OUTING = 'eeeeeeee-0000-4000-8000-000000000013';
 const DEPART = 'eeeeeeee-0000-4000-8000-0000000000d1';
 const EAU = 'eeeeeeee-0000-4000-8000-0000000000d2';
 const ARRIVEE = 'eeeeeeee-0000-4000-8000-0000000000d3';
@@ -137,6 +140,7 @@ function setup(options: { userId?: string; runs?: ConditionsRunRecord[] } = {}) 
   const outings = new Map([
     [FREE_OUTING, outing(FREE_OUTING, null)],
     [LINKED_OUTING, outing(LINKED_OUTING, race.id)],
+    [EXTRA_OUTING, outing(EXTRA_OUTING, race.id)],
   ]);
   let waypoints: OutingPointRecord[] = [...WAYPOINTS];
   const runs = options.runs ?? [run()];
@@ -169,13 +173,45 @@ function setup(options: { userId?: string; runs?: ConditionsRunRecord[] } = {}) 
   return {
     context,
     requested,
-    racePass: () =>
-      grantEntitlement(state, {
+    /** Le Race Pass de la course, et sa sortie liée créée avec lui : elle a consommé le quota. */
+    racePass: () => {
+      const entitlement = grantEntitlement(state, {
         kind: 'race_pass',
         userId: RUNNER_A,
         participantRaceId: race.id,
+      });
+      state.usage.push({
+        userId: RUNNER_A,
+        entitlementId: entitlement.id,
+        capability: 'outing.create_linked',
+        participantRaceId: race.id,
+        outingId: LINKED_OUTING,
+        usageKey: `linked-outing:${LINKED_OUTING}`,
+        occurredAt: '2026-09-01T08:00:00.000Z',
+      });
+      return entitlement;
+    },
+    organizerIncluded: () =>
+      grantEntitlement(state, {
+        kind: 'organizer_included',
+        userId: RUNNER_A,
+        participantRaceId: race.id,
+        source: 'organization',
+        organizationId: 'aaaaaaaa-0000-4000-8000-000000000001',
       }),
     plus: () => grantEntitlement(state, { kind: 'plus', userId: RUNNER_A }),
+    beta: () => grantBeta(state, { userId: RUNNER_A, scopeType: 'global' }),
+    /** Inscrit la sortie au quota, comme sa création sous ce droit l'aurait fait. */
+    includeOuting: (outingId: string) =>
+      state.usage.push({
+        userId: RUNNER_A,
+        entitlementId: state.entitlements[0]?.id ?? 'ent',
+        capability: 'outing.create_linked',
+        participantRaceId: race.id,
+        outingId,
+        usageKey: `linked-outing:${outingId}`,
+        occurredAt: '2026-09-01T08:00:00.000Z',
+      }),
     patchOuting: (id: string, patch: Partial<OutingRecord>) => {
       outings.set(id, { ...(outings.get(id) as OutingRecord), ...patch });
     },
@@ -193,6 +229,7 @@ describe('Conditions d’une sortie — les droits (04 §36 à §38)', () => {
 
     expect(view).toMatchObject({
       status: 'not_entitled',
+      notIncluded: false,
       forecast: null,
       refreshDue: false,
       opensOn: null,
@@ -207,6 +244,7 @@ describe('Conditions d’une sortie — les droits (04 §36 à §38)', () => {
     const view = await getOutingConditions(context, { outingId: LINKED_OUTING });
 
     expect(view.status).toBe('eligible');
+    expect(view.notIncluded).toBe(false);
     expect(view.horizon).toBe('near');
     expect(view.outdated).toBe(false);
     expect(view.refreshDue).toBe(false);
@@ -232,6 +270,53 @@ describe('Conditions d’une sortie — les droits (04 §36 à §38)', () => {
     plus();
 
     expect((await getOutingConditions(context, { outingId: FREE_OUTING })).status).toBe('eligible');
+  });
+
+  it('§36 — le Race Pass n’ouvre que ses deux sorties incluses, pas une sortie liée créée sous PLUKA+', async () => {
+    const { context, racePass, requested } = setup();
+    racePass();
+
+    const view = await getOutingConditions(context, { outingId: EXTRA_OUTING });
+
+    expect(view).toMatchObject({
+      status: 'not_entitled',
+      notIncluded: true,
+      forecast: null,
+      refreshDue: false,
+    });
+    await expect(
+      requestOutingConditionsRefresh(context, { outingId: EXTRA_OUTING }),
+    ).resolves.toEqual({ result: 'unavailable', status: 'not_entitled' });
+    expect(requested).toEqual([]);
+  });
+
+  it('§38 — l’accès offert suit la même règle', async () => {
+    const { context, organizerIncluded, includeOuting } = setup();
+    organizerIncluded();
+
+    expect(await getOutingConditions(context, { outingId: LINKED_OUTING })).toMatchObject({
+      status: 'not_entitled',
+      notIncluded: true,
+    });
+    includeOuting(LINKED_OUTING);
+    expect((await getOutingConditions(context, { outingId: LINKED_OUTING })).status).toBe(
+      'eligible',
+    );
+  });
+
+  it('PLUKA+ et la bêta ouvrent une sortie liée hors quota', async () => {
+    const withPlus = setup();
+    withPlus.racePass();
+    withPlus.plus();
+    expect((await getOutingConditions(withPlus.context, { outingId: EXTRA_OUTING })).status).toBe(
+      'eligible',
+    );
+
+    const withBeta = setup();
+    withBeta.beta();
+    expect((await getOutingConditions(withBeta.context, { outingId: EXTRA_OUTING })).status).toBe(
+      'eligible',
+    );
   });
 
   it('la sortie d’un autre est introuvable', async () => {

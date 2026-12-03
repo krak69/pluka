@@ -197,6 +197,32 @@ describe('ledger de quota (§33, §34)', () => {
     ).resolves.toBe(0);
   });
 
+  it('retrouve une consommation par sa clé d’usage (§34, §36)', async () => {
+    const found = fakeClient(null, 1);
+    await expect(
+      entitlementRepository({ client: found.client }).hasUsage(
+        'user-1',
+        'outing.create_linked',
+        'linked-outing:out-1',
+      ),
+    ).resolves.toBe(true);
+    expect(filters(found.calls)).toEqual([
+      'eq:user_id=user-1',
+      'eq:capability=outing.create_linked',
+      'eq:usage_key=linked-outing:out-1',
+    ]);
+    expect(found.calls).toContain('select:id:{"count":"exact","head":true}');
+
+    const missing = fakeClient(null, 0);
+    await expect(
+      entitlementRepository({ client: missing.client }).hasUsage(
+        'user-1',
+        'outing.create_linked',
+        'linked-outing:out-2',
+      ),
+    ).resolves.toBe(false);
+  });
+
   it('laisse la contrainte d’unicité porter l’idempotence', async () => {
     // `on conflict do nothing` : pas de lecture préalable, donc pas de fenêtre
     // entre le contrôle et l'écriture.

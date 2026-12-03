@@ -862,12 +862,22 @@ Même règle que Race Pass pour les sorties liées incluses.
 
 Ne pas donner accès aux sorties indépendantes.
 
-> **Implémentation (2026-12-03)** : comme `outing.edit`, `conditions.outing.read`
-> se décide sur la course liée quand la sortie en a une (Race Pass, accès
-> offert), et globalement sinon : PLUKA+ l'ouvre sur toutes les sorties
-> (`decideOutingConditions`). Il n'est donc pas une capacité jugée seulement
-> sur une participation. Le worker refait la même décision avant d'appeler le
-> fournisseur.
+> **Implémentation (2026-12-03)** : `conditions.outing.read` se décide sur la
+> course liée quand la sortie en a une, et globalement sinon : PLUKA+ l'ouvre
+> sur toutes les sorties (`decideOutingConditions`). Il n'est donc pas une
+> capacité jugée seulement sur une participation. Le worker refait la même
+> décision avant d'appeler le fournisseur.
+>
+> **Décision du 2026-12-03 — « ses deux sorties liées »** : Race Pass et
+> Organizer Included n'ouvrent les Conditions que des sorties liées dont la
+> création a consommé leur quota, c'est-à-dire celles qui ont une ligne
+> `entitlement_usage` (`linked-outing:<outing_id>`, §33, §34). Une sortie liée
+> créée sous PLUKA+ ou pendant la bêta n'en a pas (§88) : quand ce droit
+> s'achève, le Race Pass ne l'ouvre pas, même s'il lui reste du quota. Le refus
+> porte la raison `quota_exceeded` ; l'écran dit que les Conditions sont
+> incluses sur les deux sorties rattachées à la course, et que PLUKA+ les ouvre
+> sur toutes. PLUKA+ et la bêta ne sont pas concernés. `outing.edit` reste
+> décidé sur la participation couverte (§57).
 
 ---
 

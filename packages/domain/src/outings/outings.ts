@@ -17,6 +17,7 @@ import type { Capability } from '../entitlements/capabilities.js';
 import { EntitlementError } from '../entitlements/errors.js';
 import {
   can,
+  linkedOutingUsageKey,
   QUOTA_CAPABILITY,
   resolveEntitlementContext,
   type EntitlementContext,
@@ -486,15 +487,39 @@ export function decideOutingEdit(
 }
 
 /**
- * Les Conditions d'une sortie (04 §36 à §38) : le Race Pass ou l'accès offert
- * de sa course pour une sortie liée, PLUKA+ pour toutes. Une sortie libre
- * n'est jamais couverte par le Race Pass d'une course.
+ * Les Conditions d'une sortie (04 §36 à §38) : PLUKA+ pour toutes ; le Race
+ * Pass ou l'accès offert de sa course, « uniquement sur ses deux sorties
+ * liées » — celles dont la création a consommé le quota (§27, §28, §33). Une
+ * sortie liée créée sous PLUKA+ ou la bêta n'en a pas consommé (§88) : quand
+ * ce droit s'achève, le Race Pass ne l'ouvre pas, même s'il lui reste du
+ * quota (décision du 2026-12-03). Une sortie libre n'est jamais couverte par
+ * le Race Pass d'une course.
+ *
+ * Refus : `quota_exceeded`, la sortie n'est pas l'une des deux incluses.
  */
-export function decideOutingConditions(
+export async function decideOutingConditions(
   context: OutingDecisionContext,
-  outing: Pick<OutingRecord, 'linkedParticipantRaceId'>,
+  outing: Pick<OutingRecord, 'id' | 'linkedParticipantRaceId'>,
 ): Promise<EntitlementDecision> {
-  return decide(context, 'conditions.outing.read', outing.linkedParticipantRaceId);
+  const decision = await decide(context, 'conditions.outing.read', outing.linkedParticipantRaceId);
+  if (
+    !decision.allowed ||
+    (decision.reason !== 'race_pass' && decision.reason !== 'organizer_included')
+  ) {
+    return decision;
+  }
+  const included = await context.repositories.entitlements.hasUsage(
+    context.actor.userId,
+    QUOTA_CAPABILITY,
+    linkedOutingUsageKey(outing.id),
+  );
+  return included
+    ? decision
+    : {
+        allowed: false,
+        reason: 'quota_exceeded',
+        sourceEntitlementId: decision.sourceEntitlementId,
+      };
 }
 
 /** La sortie se modifie avec le droit de sa course, ou celui de PLUKA+ (§57). */

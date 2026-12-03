@@ -49,6 +49,7 @@ function point(
 function view(patch: Partial<OutingConditionsView> = {}): OutingConditionsView {
   return {
     status: 'eligible',
+    notIncluded: false,
     daysToStart: 2,
     opensOn: '2026-08-29',
     horizon: 'near',
@@ -95,6 +96,17 @@ describe('le bloc Conditions d’une sortie', () => {
     expect(outingConditionsBlock(view({ status: 'not_entitled', ...CLOSED }), FREE)).toMatchObject({
       kind: 'unavailable',
       message: expect.stringContaining('sorties libres font partie de PLUKA+'),
+      action: { label: 'Découvrir PLUKA+', href: '/offre' },
+    });
+  });
+
+  it('§36 — avec le Race Pass, une sortie hors des deux incluses renvoie vers PLUKA+', () => {
+    expect(
+      outingConditionsBlock(view({ status: 'not_entitled', notIncluded: true, ...CLOSED }), LINKED),
+    ).toEqual({
+      kind: 'unavailable',
+      message:
+        'Les conditions sont incluses sur les deux sorties rattachées à ta course. PLUKA+ les ouvre sur toutes tes sorties.',
       action: { label: 'Découvrir PLUKA+', href: '/offre' },
     });
   });

@@ -108,6 +108,14 @@ export function createFakeEntitlementRepositories(
             entry.participantRaceId === participantRaceId,
         ).length,
 
+      hasUsage: async (userId, capability, usageKey) =>
+        state.usage.some(
+          (entry) =>
+            entry.userId === userId &&
+            entry.capability === capability &&
+            entry.usageKey === usageKey,
+        ),
+
       recordUsage: async (input) => {
         // `unique (user_id, capability, usage_key)` — la base refuse le
         // doublon, le fake aussi.

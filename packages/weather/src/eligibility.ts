@@ -96,9 +96,9 @@ export interface WeatherEligibility {
 export function weatherEligibility(input: WeatherEligibilityInput): WeatherEligibility {
   const startDate =
     input.startAt === null ? input.startDate : localDate(input.startAt, input.timezone);
-  // Une sortie : le droit d'abord (prototype, `sortieWxState`). Sans lui, le
-  // coureur ne peut pas non plus modifier sa sortie (04 §36 à §38) : lui
-  // demander sa date, son heure ou sa durée serait une impasse.
+  // Une sortie : le droit d'abord (prototype, `sortieWxState`). Sans lui,
+  // lui demander sa date, son heure ou sa durée ne mènerait à rien : les
+  // compléter ne lui ouvrirait pas les Conditions (04 §36 à §38).
   if (input.scope === 'outing' && !input.entitled) {
     return {
       status: 'not_entitled',

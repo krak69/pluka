@@ -33,10 +33,11 @@ import type { ConditionsRefreshOutcome } from './race.js';
  *
  * La prévision projetée sur les passages de la sortie : ses points, et ceux
  * que le moteur pose sur la trace environ toutes les heures. Disponible
- * seulement avec le droit (Race Pass ou accès offert de la course liée,
- * PLUKA+ pour toutes), un jour, une heure de départ, une durée, et à J-14 ou
- * moins. Sans le droit, rien d'autre n'est demandé au coureur : il ne pourrait
- * pas compléter sa sortie.
+ * seulement avec le droit (Race Pass ou accès offert de la course liée, sur
+ * ses deux sorties incluses ; PLUKA+ pour toutes), un jour, une heure de
+ * départ, une durée, et à J-14 ou moins. Sans le droit, rien d'autre n'est
+ * demandé au coureur : compléter sa sortie ne lui ouvrirait pas les
+ * Conditions.
  *
  * Une sortie se modifie après un run (§103) : une prévision calculée pour un
  * autre départ ou d'autres passages n'est pas montrée, elle est redemandée.
@@ -61,6 +62,11 @@ export interface OutingConditionsPointView extends ConditionsPointRecord {
 export interface OutingConditionsView {
   /** §6, §12 : pourquoi la prévision est, ou non, disponible. */
   readonly status: WeatherEligibilityStatus;
+  /**
+   * Sans droit, mais avec le Race Pass ou l'accès offert de la course liée :
+   * la sortie n'est pas l'une des deux incluses (04 §36). PLUKA+ l'ouvrirait.
+   */
+  readonly notIncluded: boolean;
   readonly daysToStart: number | null;
   /** Le jour où la fenêtre s'ouvre, dans le fuseau de la sortie. */
   readonly opensOn: string | null;
@@ -90,6 +96,7 @@ interface Loaded {
   readonly outing: OutingRecord;
   readonly waypoints: readonly OutingPointRecord[];
   readonly eligibility: WeatherEligibility;
+  readonly notIncluded: boolean;
   readonly now: string;
 }
 
@@ -123,7 +130,13 @@ async function load(
       waypoints.every((point) => point.plannedElapsedSeconds !== null),
     entitled: decision.allowed,
   });
-  return { outing, waypoints, eligibility, now };
+  return {
+    outing,
+    waypoints,
+    eligibility,
+    notIncluded: !decision.allowed && decision.reason === 'quota_exceeded',
+    now,
+  };
 }
 
 function waypointIdOf(pointKey: string): string | null {
@@ -167,9 +180,14 @@ export async function getOutingConditions(
   context: OutingConditionsContext,
   input: unknown,
 ): Promise<OutingConditionsView> {
-  const { outing, waypoints, eligibility, now } = await load(context, input, 'getOutingConditions');
+  const { outing, waypoints, eligibility, notIncluded, now } = await load(
+    context,
+    input,
+    'getOutingConditions',
+  );
   const base = {
     status: eligibility.status,
+    notIncluded: eligibility.status === 'not_entitled' && notIncluded,
     daysToStart: eligibility.daysToStart,
     opensOn: eligibility.opensOn,
     horizon: eligibility.horizon,

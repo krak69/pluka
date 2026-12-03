@@ -138,7 +138,10 @@ export async function handleOutingWeatherRefreshMessage(
     const points = timelinePoints(outing);
     if (points === null) return { kind: 'skipped', reason: 'no_passages' };
 
-    const entitled = await weather.outingEntitled(outing.userId, outing.linkedParticipantRaceId);
+    const entitled = await weather.outingEntitled(outing.userId, {
+      id: outing.outingId,
+      linkedParticipantRaceId: outing.linkedParticipantRaceId,
+    });
     const eligibility = weatherEligibility({
       scope: 'outing',
       now,

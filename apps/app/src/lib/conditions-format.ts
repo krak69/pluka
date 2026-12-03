@@ -401,8 +401,17 @@ export function outingConditionsBlock(
   scope: OutingConditionsScope,
 ): OutingConditionsBlock {
   switch (view.status) {
-    // Dit en premier : sans ce droit, la sortie ne se modifie pas non plus (04 §36 à §38).
+    // Dit en premier : compléter la sortie n'ouvrirait pas ses Conditions (04 §36 à §38).
     case 'not_entitled':
+      // Le Race Pass ou l'accès offert de la course, mais pas sur cette sortie : seul PLUKA+ l'ouvre (04 §36).
+      if (view.notIncluded) {
+        return {
+          kind: 'unavailable',
+          message:
+            'Les conditions sont incluses sur les deux sorties rattachées à ta course. PLUKA+ les ouvre sur toutes tes sorties.',
+          action: { label: 'Découvrir PLUKA+', href: '/offre' },
+        };
+      }
       return scope.linkedRace === null
         ? {
             kind: 'unavailable',
