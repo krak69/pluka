@@ -369,6 +369,18 @@ export {
   type StrategyEase,
 } from './repositories/outing-feedback.js';
 export {
+  postRaceReviewRepository,
+  type FeedbackRating,
+  type NutritionFeedback,
+  type OverallFeeling,
+  type PlanAccuracy,
+  type PostRaceAdvancedAnswers,
+  type PostRaceReviewRecord,
+  type PostRaceReviewRepository,
+  type ResultStatus,
+  type SavePostRaceReviewInput,
+} from './repositories/post-race.js';
+export {
   nutritionLibraryRepository,
   type NutritionLibraryRepository,
   type NutritionProductUsageRecord,

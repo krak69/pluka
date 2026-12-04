@@ -1089,6 +1089,13 @@ Capability :
 postrace.advanced
 ```
 
+**Décision du 2026-12-04.** Le statut de fin et le temps réel s'enregistrent pour tous, Free
+compris. Le reste du bilan — ressenti, Plan, Nutrition, Assistance, matériel, à refaire, à
+changer, note privée — demande `postrace.edit_advanced` (Race Pass de la course, accès offert,
+PLUKA+). Sans ce droit, l'écran montre ce que le bilan complet contient, verrouillé ; un
+enregistrement ne touche que le statut et le temps, et garde les réponses écrites pendant un
+accès terminé (§54).
+
 ---
 
 # 48. Bibliothèque

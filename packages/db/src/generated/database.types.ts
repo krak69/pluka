@@ -7633,6 +7633,23 @@ export type Database = {
         }
         Returns: string
       }
+      save_post_race_review: {
+        Args: {
+          p_actual_duration_seconds?: number
+          p_assistance_feedback?: Database["public"]["Enums"]["feedback_rating"]
+          p_change_text?: string
+          p_equipment_feedback?: string
+          p_include_advanced: boolean
+          p_nutrition_feedback?: Database["public"]["Enums"]["nutrition_feedback"]
+          p_overall_feeling?: Database["public"]["Enums"]["overall_feeling"]
+          p_participant_race_id: string
+          p_plan_accuracy?: Database["public"]["Enums"]["plan_accuracy"]
+          p_private_note?: string
+          p_repeat_same_text?: string
+          p_result_status: Database["public"]["Enums"]["result_status"]
+        }
+        Returns: string
+      }
       send_assistance_nutrition: {
         Args: { p_assignment_id: string; p_labels: string[] }
         Returns: undefined

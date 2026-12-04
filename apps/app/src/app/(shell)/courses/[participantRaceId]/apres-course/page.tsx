@@ -1,21 +1,44 @@
 import { SectionHeader } from '@pluka/ui';
 
-import { NotWired } from '@/components/not-wired';
+import { PostRaceReview } from '@/app/(shell)/courses/[participantRaceId]/apres-course/post-race-review';
+import { readPostRace, startDayLabel } from '@/lib/post-race';
 
 /**
- * Après-course — écran non branché.
+ * Après-course — 00_PRODUCT_SPEC §23 ; 05_ROUTES_FLOWS §5.2 ; décisions du
+ * 2026-12-04.
  *
- * Tables présentes, aucun service. La publication est soumise au consentement (03_PRIVACY_RLS §57).
+ * Le bilan privé d'une course : il s'ouvre le jour du départ, dans le fuseau
+ * de la course. La publication communautaire (03_PRIVACY_RLS §57) viendra
+ * séparément. Une participation qui n'est pas celle du coureur rend un 404.
  */
-export default function Page() {
-  return (
-    <div className="ap-page">
-      <SectionHeader eyebrow="Ma course" title="Après-course" />
 
-      <NotWired
-        area="Après-course"
-        purpose="Ton bilan une fois la course finie : ce qui a tenu, ce qui a lâché, ce que tu garderas pour la prochaine."
-        detail="Le bilan n'est pas encore branché."
+export const metadata = { title: 'Après-course' };
+
+export default async function PostRacePage({
+  params,
+  searchParams,
+}: {
+  readonly params: Promise<{ readonly participantRaceId: string }>;
+  readonly searchParams: Promise<{
+    readonly modifier?: string;
+    readonly enregistre?: string;
+    readonly erreur?: string;
+  }>;
+}) {
+  const [{ participantRaceId }, query] = await Promise.all([params, searchParams]);
+  const view = await readPostRace(participantRaceId);
+
+  return (
+    <div className="ap-page pr-page">
+      <SectionHeader
+        eyebrow={`${view.raceName} · ${startDayLabel(view.startDay)}`}
+        title={view.review === null ? 'Après-course' : 'Course terminée'}
+      />
+      <PostRaceReview
+        view={view}
+        editing={query.modifier === '1'}
+        saved={query.enregistre === '1'}
+        error={query.erreur}
       />
     </div>
   );

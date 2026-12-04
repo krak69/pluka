@@ -1465,6 +1465,14 @@ Le MVP ne nécessite pas une analyse avancée de données wearable.
 
 Les retours doivent pouvoir alimenter la mémoire personnelle de saison sans produire automatiquement de prescription.
 
+**Décisions du 2026-12-04 (0126).**
+
+- *Ouverture* : le jour du départ, dans le fuseau de la course — un finisher le remplit le soir même. Avant, l'écran dit quand il s'ouvrira. L'Accueil y invite dès ce jour.
+- *Accès* : tout coureur enregistre son statut (Finisher, Abandon, Hors délai, Non-partant) et son temps. Le reste — ressenti, justesse du Plan, Nutrition (si la course en avait une), Assistance (si elle était activée), matériel, à refaire, à changer, note privée — est le bilan complet, `postrace.edit_advanced` (04 §47). Un accès terminé garde ses réponses, en lecture.
+- *Statut* : le statut du bilan devient celui de la participation — Finisher → `finished`, Abandon et Hors délai → `dnf`, Non-partant → `dns`. Le bilan garde « Hors délai ». Corriger le bilan corrige le statut.
+- *Temps* : saisi par le coureur ; PLUKA ne lit aucun résultat officiel. L'écran montre l'objectif et l'écart, sans verdict : le coureur dit lui-même si son Plan était réaliste.
+- *Hors de cette tranche* : « Qu'est-ce qui t'a le plus aidé ? », le retour sur PLUKA, et la publication communautaire (03 §57), qui viendra avec son aperçu et son consentement.
+
 ---
 
 # 24. Expérience organisateur — principes

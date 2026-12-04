@@ -1179,6 +1179,13 @@ export {
   type OutingTargetKind,
 } from './outings/feedback.js';
 export {
+  getPostRaceReview,
+  savePostRaceReview,
+  type PostRaceContext,
+  type PostRaceView,
+  type SavePostRaceReviewCommand,
+} from './postrace/review.js';
+export {
   OUTING_GPX_MAX_BYTES,
   OUTING_TRACK_MIN_METERS,
   outingElapsedSeconds,

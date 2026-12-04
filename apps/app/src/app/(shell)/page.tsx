@@ -192,13 +192,29 @@ export default async function HomePage() {
           )}
         </p>
 
-        {overview === null ? (
+        {/* 00 §23 : le jour du départ venu, le bilan s'ouvre (décision du 2026-12-04). */}
+        {days <= 0 ? (
           <div className="hm-noplan">
-            <p>Fixe ton objectif : PLUKA construit ton plan sur le parcours officiel.</p>
-            <Link href={`${base}/objectif`} className="pk-btn pk-button-primary">
-              Fixer mon objectif
+            <p>
+              {days === 0
+                ? 'Une fois la ligne passée, deux minutes pour clôturer ta course.'
+                : 'Ta course est passée : deux minutes pour la clôturer.'}
+            </p>
+            <Link href={`${base}/apres-course`} className="pk-btn pk-button-primary">
+              Faire mon bilan
             </Link>
           </div>
+        ) : null}
+
+        {overview === null ? (
+          days <= 0 ? null : (
+            <div className="hm-noplan">
+              <p>Fixe ton objectif : PLUKA construit ton plan sur le parcours officiel.</p>
+              <Link href={`${base}/objectif`} className="pk-btn pk-button-primary">
+                Fixer mon objectif
+              </Link>
+            </div>
+          )
         ) : (
           <dl className="hm-stats">
             <div>
