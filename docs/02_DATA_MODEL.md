@@ -1166,6 +1166,8 @@ Retour court après une sortie test.
 
 `proposed_race_changes` peut contenir des suggestions à présenter au coureur, mais **aucun changement n'est appliqué automatiquement à la course**.
 
+Décidé le 2026-12-03 (0125 ; 00_PRODUCT_SPEC §19.5) : le retour pose les questions du produit — `strategy_ease` (`easy`, `hard`), `ate_enough` (`yes`, `not_enough`, `too_much`), `drank_enough` (`yes`, `not_enough`), `digestion` (`good`, `difficult`) — et `notes` porte « Que changerais-tu ? » (1 000 caractères au plus). Les colonnes de 0001 qui ne correspondent pas à ces questions (`overall_feeling`, `nutrition_feedback`, `equipment_feedback`, `actual_duration_seconds`) restent, inutilisées. Les ajustements à la course ne sont pas stockés : ils se calculent à la lecture, à partir du retour et des écarts entre la stratégie de la sortie et celle de la course, et `proposed_race_changes` reste vide. `race_changes_applied_at` note que le coureur les a appliqués lui-même, pour ne pas les reproposer.
+
 ## 14.5 Quota des sorties liées
 
 Décidé le 2026-12-02 (0120 ; 04_ENTITLEMENTS §31 et §32) : une sortie liée créée avec un Race Pass ou un accès offert écrit une ligne dans `entitlement_usage`, de clé `linked-outing:<outing_id>`. Le domaine décide du droit et passe le quota à `create_outing` ; la fonction compte les lignes sous un verrou propre au coureur et à la participation, refuse au-delà (`QUOTA_EXCEEDED`) et écrit la sortie et la ligne ensemble. L'identifiant de la sortie vient du formulaire : un double envoi retrouve la même sortie sans consommer deux fois. Supprimer la sortie met `outing_id` à null et garde la ligne : la place n'est pas rendue. PLUKA+ et l'accès bêta n'écrivent pas de ligne.

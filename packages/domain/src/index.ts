@@ -1170,6 +1170,15 @@ export {
   type RaceOutingTestContext,
 } from './outings/strategy-test.js';
 export {
+  applyOutingFeedbackToRace,
+  getOutingFeedback,
+  saveOutingFeedback,
+  type OutingAdjustment,
+  type OutingFeedbackContext,
+  type OutingFeedbackView,
+  type OutingTargetKind,
+} from './outings/feedback.js';
+export {
   OUTING_GPX_MAX_BYTES,
   OUTING_TRACK_MIN_METERS,
   outingElapsedSeconds,

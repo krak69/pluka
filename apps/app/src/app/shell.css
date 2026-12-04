@@ -13147,3 +13147,165 @@ a.cm-tag-point:hover {
 .nu-test {
   justify-self: start;
 }
+
+/* Le retour d'une sortie test (00 §19.5, prototype `sortieReview`) : le
+   bandeau qui y invite, le questionnaire, puis les ajustements proposés. */
+.fb-invite {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.fb-invite > svg {
+  flex: none;
+}
+
+.fb-invite-text {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
+.fb-invite-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.fb-card {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.fb-form {
+  display: grid;
+  gap: var(--space-5);
+  margin-top: var(--space-2);
+}
+
+.fb-question {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.fb-legend {
+  padding: 0;
+  margin-bottom: var(--space-2);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.fb-notes {
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+}
+
+.fb-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.fb-card a.pk-btn,
+.fb-invite a.pk-btn {
+  box-sizing: border-box;
+  text-decoration: none;
+}
+
+.fb-saved {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: 13.5px;
+}
+
+.fb-note {
+  margin: 0;
+  font-size: 14px;
+  color: var(--pk-text-secondary);
+}
+
+.fb-error {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-left: 3px solid var(--pk-error);
+  background: var(--pk-error-bg);
+  font-size: 14px;
+}
+
+.fb-adjustments {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  box-shadow: 0 -1px 0 var(--pk-hairline);
+}
+
+.fb-adjustment {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-1) var(--space-4);
+  align-items: center;
+  padding: var(--space-3) 0;
+  box-shadow: inset 0 -1px 0 var(--pk-hairline);
+}
+
+.fb-adjustment-check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.fb-adjustment-check input {
+  width: 20px;
+  height: 20px;
+}
+
+.fb-adjustment-label {
+  font-weight: 600;
+}
+
+.fb-adjustment-detail {
+  grid-column: 1 / -1;
+  font-size: 13.5px;
+  color: var(--pk-text-secondary);
+}
+
+.fb-adjustment-value {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  grid-column: 2;
+  grid-row: 1;
+  font-size: 14px;
+}
+
+.fb-adjustment-value input {
+  width: 6.5rem;
+  min-height: 44px;
+  box-sizing: border-box;
+  text-align: right;
+}
+
+.fb-edit {
+  justify-self: start;
+  font-size: 14px;
+  color: var(--pk-forest);
+  text-underline-offset: 3px;
+}
+
+.fb-link {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}

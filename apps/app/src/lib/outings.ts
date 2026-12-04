@@ -8,11 +8,14 @@ import {
   createRaceInformationRepositories,
   outingConditionsRepository,
   outingEquipmentRepository,
+  outingFeedbackRepository,
+  outingNutritionRepository,
 } from '@pluka/db';
 import {
   DomainError,
   getMyOuting,
   getMyOutingPaceNotes,
+  getOutingFeedback,
   getOutingConditions,
   getOutingEquipment,
   getOutingNutrition,
@@ -23,6 +26,8 @@ import {
   type OutingDetail,
   type OutingEquipmentContext,
   type OutingEquipmentView,
+  type OutingFeedbackContext,
+  type OutingFeedbackView,
   type OutingNutritionView,
   type OutingPaceNote,
   type RaceOutingTest,
@@ -30,7 +35,7 @@ import {
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
 
-import { outingNutritionContext } from '@/lib/nutrition';
+import { nutritionContext, outingNutritionContext } from '@/lib/nutrition';
 import { requireSession, type Session } from '@/lib/session';
 import { createDataClient } from '@/lib/supabase/data';
 
@@ -195,4 +200,30 @@ export async function readRaceOutingTest(
     if (error instanceof DomainError && error.code === 'validation') return null;
     throw error;
   }
+}
+
+/**
+ * Le retour d'une sortie test (00 §19.5, 0125), sous la session du coureur :
+ * la RLS réserve le retour au coureur de la sortie. Appliquer ses ajustements
+ * règle la Nutrition de la course comme à la main, d'où le contexte Nutrition.
+ */
+export function outingFeedbackContext(session: Session): OutingFeedbackContext {
+  const client = createDataClient(session.accessToken);
+  const base = nutritionContext(session);
+  return {
+    ...base,
+    repositories: {
+      ...base.repositories,
+      outings: createOutingRepositories({ client }).outings,
+      outingFeedback: outingFeedbackRepository({ client }),
+      outingNutrition: outingNutritionRepository({ client }),
+      participantRaces: createParticipationRepositories({ client }).participantRaces,
+    },
+  };
+}
+
+/** Le retour d'une sortie ; la sortie a déjà été lue par le layout : celle d'un autre est un 404. */
+export async function readOutingFeedback(outingId: string): Promise<OutingFeedbackView> {
+  const session = await requireSession(`/sorties/${outingId}`);
+  return getOutingFeedback(outingFeedbackContext(session), { outingId });
 }

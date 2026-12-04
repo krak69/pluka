@@ -359,6 +359,16 @@ export {
   type OutingEquipmentRepository,
 } from './repositories/outing-equipment.js';
 export {
+  outingFeedbackRepository,
+  type AteEnough,
+  type Digestion,
+  type DrankEnough,
+  type OutingFeedbackAnswers,
+  type OutingFeedbackRecord,
+  type OutingFeedbackRepository,
+  type StrategyEase,
+} from './repositories/outing-feedback.js';
+export {
   nutritionLibraryRepository,
   type NutritionLibraryRepository,
   type NutritionProductUsageRecord,

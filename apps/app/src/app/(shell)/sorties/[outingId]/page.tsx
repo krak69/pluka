@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { deleteOutingAction } from '@/app/(shell)/sorties/actions';
 import { EditOutingForm } from '@/app/(shell)/sorties/[outingId]/edit-outing-form';
 import { OutingConditions } from '@/app/(shell)/sorties/[outingId]/outing-conditions';
+import { OutingFeedback } from '@/app/(shell)/sorties/[outingId]/outing-feedback';
 import { OutingProfile } from '@/app/(shell)/sorties/[outingId]/outing-profile';
 import { Icon } from '@/components/icon';
 import { conditionsEnabled } from '@/lib/conditions';
@@ -15,7 +16,7 @@ import {
   startTimeValue,
 } from '@/lib/outing-format';
 import { averagePace, paceNote } from '@/lib/pace';
-import { readOuting, readOutingConditions } from '@/lib/outings';
+import { readOuting, readOutingConditions, readOutingFeedback } from '@/lib/outings';
 
 /**
  * Sortie · Vue d'ensemble — 00_PRODUCT_SPEC §19.1 ; prototype, `sortieTab`
@@ -31,6 +32,7 @@ import { readOuting, readOutingConditions } from '@/lib/outings';
  *
  * `?modifier=1` ouvre le panneau « Modifier la sortie » : c'est là que les
  * Conditions envoient le coureur ajouter un jour, une heure ou une durée.
+ * En tête, le retour d'une sortie test (00 §19.5) : `?retour=…`.
  */
 export const metadata = { title: 'Sortie' };
 
@@ -41,13 +43,19 @@ export default async function OutingOverviewPage({
   searchParams,
 }: {
   readonly params: Promise<{ readonly outingId: string }>;
-  readonly searchParams: Promise<{ readonly modifier?: string | readonly string[] }>;
+  readonly searchParams: Promise<{
+    readonly modifier?: string | readonly string[];
+    readonly retour?: string;
+    readonly erreur?: string;
+  }>;
 }) {
   const [{ outingId }, query] = await Promise.all([params, searchParams]);
   const [detail, conditions] = await Promise.all([
     readOuting(outingId),
     conditionsEnabled() ? readOutingConditions(outingId) : null,
   ]);
+  // 00 §19.5 : le retour d'une sortie liée, une fois son jour venu.
+  const feedback = detail.outing.linkedRace === null ? null : await readOutingFeedback(outingId);
   const { outing } = detail;
   const duration = durationParts(outing.plannedDurationSeconds);
   const runnerPoints = detail.points.filter(
@@ -65,6 +73,15 @@ export default async function OutingOverviewPage({
   return (
     <div className="so-layout">
       <div className="so-main">
+        {feedback === null ? null : (
+          <OutingFeedback
+            outingId={outing.id}
+            view={feedback}
+            step={query.retour}
+            error={query.erreur}
+          />
+        )}
+
         <section className="so-card so-block" aria-label="Profil et chiffres de la trace">
           <OutingProfile detail={detail} />
           <dl className="so-figures">

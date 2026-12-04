@@ -2700,7 +2700,10 @@ export type Database = {
       outing_feedback: {
         Row: {
           actual_duration_seconds: number | null
+          ate_enough: string | null
           created_at: string
+          digestion: string | null
+          drank_enough: string | null
           equipment_feedback: string | null
           notes: string | null
           nutrition_feedback:
@@ -2709,11 +2712,16 @@ export type Database = {
           outing_id: string
           overall_feeling: Database["public"]["Enums"]["overall_feeling"] | null
           proposed_race_changes: Json
+          race_changes_applied_at: string | null
+          strategy_ease: string | null
           updated_at: string
         }
         Insert: {
           actual_duration_seconds?: number | null
+          ate_enough?: string | null
           created_at?: string
+          digestion?: string | null
+          drank_enough?: string | null
           equipment_feedback?: string | null
           notes?: string | null
           nutrition_feedback?:
@@ -2724,11 +2732,16 @@ export type Database = {
             | Database["public"]["Enums"]["overall_feeling"]
             | null
           proposed_race_changes?: Json
+          race_changes_applied_at?: string | null
+          strategy_ease?: string | null
           updated_at?: string
         }
         Update: {
           actual_duration_seconds?: number | null
+          ate_enough?: string | null
           created_at?: string
+          digestion?: string | null
+          drank_enough?: string | null
           equipment_feedback?: string | null
           notes?: string | null
           nutrition_feedback?:
@@ -2739,6 +2752,8 @@ export type Database = {
             | Database["public"]["Enums"]["overall_feeling"]
             | null
           proposed_race_changes?: Json
+          race_changes_applied_at?: string | null
+          strategy_ease?: string | null
           updated_at?: string
         }
         Relationships: [
