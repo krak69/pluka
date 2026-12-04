@@ -1,7 +1,13 @@
-import { strategyTemplateRepository } from '@pluka/db';
-import type { PortableSettings, StrategyPayload, StrategyTemplateContext } from '@pluka/domain';
+import { createOutingRepositories, strategyTemplateRepository } from '@pluka/db';
+import type {
+  OutingPortableSettings,
+  PortableSettings,
+  StrategyOutingContext,
+  StrategyPayload,
+  StrategyTemplateContext,
+} from '@pluka/domain';
 
-import { nutritionContext } from '@/lib/nutrition';
+import { nutritionContext, outingNutritionContext } from '@/lib/nutrition';
 import type { Session } from '@/lib/session';
 import { createDataClient } from '@/lib/supabase/data';
 
@@ -20,6 +26,21 @@ export function strategyContext(session: Session): StrategyTemplateContext {
       strategyTemplates: strategyTemplateRepository({
         client: createDataClient(session.accessToken),
       }),
+    },
+  };
+}
+
+/** Tester une stratégie gardée sur une sortie : la Nutrition d'une sortie, et la stratégie. */
+export function strategyOutingContext(session: Session): StrategyOutingContext {
+  const outing = outingNutritionContext(session);
+  const client = createDataClient(session.accessToken);
+  return {
+    ...outing,
+    repositories: {
+      ...outing.repositories,
+      // Le dépôt entier : la liste de ses sorties en plus de leur trace.
+      outings: createOutingRepositories({ client }).outings,
+      strategyTemplates: strategyTemplateRepository({ client }),
     },
   };
 }
@@ -110,6 +131,31 @@ export function comparisonRows(
     ['Produits choisis', (s) => String(s.productCount)],
     ['Contenants', (s) => containers(s)],
     ['Conditions', (s) => conditionsLabel(s.conditions)],
+  ];
+  return rows.map(([label, format]) => {
+    const before = current === null ? '—' : format(current);
+    const after = format(next);
+    return { label, before, after, changed: before !== after };
+  });
+}
+
+export function outingApplyHref(templateId: string, outingId?: string): string {
+  const base = `${STRATEGY_PATH}/${templateId}/sortie`;
+  return outingId === undefined ? base : `${base}?sortie=${outingId}`;
+}
+
+/** L'avant / après sur une sortie : ni réserve, ni conditions (00 §19.3). */
+export function outingComparisonRows(
+  current: OutingPortableSettings | null,
+  next: OutingPortableSettings,
+): readonly ComparisonRow[] {
+  const rows: [string, (settings: OutingPortableSettings) => string][] = [
+    ['Glucides', (s) => `${number.format(s.carbsGPerHour)} g/h`],
+    ['Eau', (s) => `${number.format(s.hydrationMlPerHour)} ml/h`],
+    ['Sodium', (s) => `${number.format(s.sodiumMgPerHour)} mg/h`],
+    ['Caféine sur la sortie', (s) => caffeine(s.caffeineTotalMg)],
+    ['Produits choisis', (s) => String(s.productCount)],
+    ['Contenants', (s) => containers(s)],
   ];
   return rows.map(([label, format]) => {
     const before = current === null ? '—' : format(current);

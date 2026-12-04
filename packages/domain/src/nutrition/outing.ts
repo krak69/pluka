@@ -254,6 +254,19 @@ async function timelineOf(
   };
 }
 
+/**
+ * Ce qui manque à une sortie pour que sa Nutrition se calcule : sa durée
+ * visée, ou une trace sur laquelle la répartir (avec au moins deux points).
+ */
+export async function outingNutritionReadiness(
+  context: { readonly repositories: Pick<OutingNutritionContext['repositories'], 'outings'> },
+  outing: OutingRecord,
+): Promise<'ready' | 'no_duration' | 'no_track'> {
+  if (outing.plannedDurationSeconds === null) return 'no_duration';
+  const timeline = await timelineOf(context as OutingNutritionContext, outing);
+  return timeline === null ? 'no_track' : 'ready';
+}
+
 /** L'entrée du moteur pour une sortie : ses cibles, ses produits, ses contenants. */
 function outingEngineInput(
   timeline: NutritionTimeline,

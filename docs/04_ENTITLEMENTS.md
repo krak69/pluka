@@ -1145,6 +1145,9 @@ stratégies », la renommer et l'appliquer à une autre course demandent `strate
 droit, une stratégie déjà gardée se lit et se retire : elle n'est pas prise en otage.
 L'application passe ensuite par les mêmes contrôles que le réglage à la main (`nutrition.edit`
 sur la course visée, Plan actif).
+Appliquer une stratégie gardée à une sortie (« Tester sur une sortie ») demande aussi
+`strategy.reuse`, puis le droit de modifier la sortie (`outing.edit`). Le Race Pass continue de
+régler ses sorties liées à la main, la stratégie de sa course reprise au premier réglage (00 §19.3).
 
 ---
 

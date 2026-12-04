@@ -975,6 +975,14 @@ export {
   type StrategyTemplateView,
 } from './library/strategy-templates.js';
 export {
+  applyStrategyToOuting,
+  getStrategyOutingApplication,
+  type OutingPortableSettings,
+  type StrategyOutingApplication,
+  type StrategyOutingContext,
+  type StrategyTargetOuting,
+} from './library/strategy-outings.js';
+export {
   cleanTags,
   GEAR_CATEGORIES,
   guessGearCategory,

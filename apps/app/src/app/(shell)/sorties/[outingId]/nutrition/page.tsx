@@ -1,4 +1,9 @@
-import type { OutingDetail, OutingNutritionView } from '@pluka/domain';
+import {
+  listStrategyTemplates,
+  type OutingDetail,
+  type OutingNutritionView,
+  type StrategyLibrary,
+} from '@pluka/domain';
 import Link from 'next/link';
 
 import {
@@ -10,6 +15,8 @@ import { disableOutingNutritionAction } from '@/app/(shell)/sorties/[outingId]/n
 import { Icon } from '@/components/icon';
 import { outingNutritionLines, outingTargetCards } from '@/lib/outing-nutrition';
 import { readOuting, readOutingNutrition } from '@/lib/outings';
+import { requireSession } from '@/lib/session';
+import { outingApplyHref, strategyContext } from '@/lib/strategies';
 
 /**
  * Sortie · Nutrition — 00_PRODUCT_SPEC §19.3 ; prototype, `sortieTab` « nut ».
@@ -119,15 +126,56 @@ function Unlock({ detail }: { readonly detail: OutingDetail }) {
   );
 }
 
+/**
+ * « Partir d'une de mes stratégies » (04 §49, décisions du 2026-12-04) : ses
+ * stratégies gardées, chacune vers son avant / après sur cette sortie. Avec
+ * PLUKA+ et le droit de modifier la sortie seulement.
+ */
+function FromMyStrategies({
+  outingId,
+  library,
+}: {
+  readonly outingId: string;
+  readonly library: StrategyLibrary | null;
+}) {
+  const usable = library?.strategies.filter((strategy) => strategy.content !== null) ?? [];
+  if (library === null || !library.canReuse || usable.length === 0) return null;
+  return (
+    <details className="lb-classify onu-from">
+      <summary>
+        <Icon name="BookmarkSimple" size={16} />
+        Partir d’une de mes stratégies
+      </summary>
+      <ul className="onu-from-list">
+        {usable.map((strategy) => (
+          <li key={strategy.id}>
+            <Link href={outingApplyHref(strategy.id, outingId)} className="pk-link">
+              {strategy.name}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}
+
 export default async function OutingNutritionPage({
   params,
+  searchParams,
 }: {
   readonly params: Promise<{ readonly outingId: string }>;
+  readonly searchParams: Promise<{ readonly strategie?: string }>;
 }) {
-  const { outingId } = await params;
+  const [{ outingId }, { strategie }] = await Promise.all([params, searchParams]);
   const detail = await readOuting(outingId);
   const view = await readOutingNutrition(outingId);
   const race = detail.outing.linkedRace;
+  // Une lecture en échec n'empêche pas la Nutrition de s'afficher.
+  const library = view.canEdit
+    ? await listStrategyTemplates(
+        strategyContext(await requireSession(`/sorties/${outingId}/nutrition`)),
+      ).catch(() => null)
+    : null;
 
   if (view.state === 'no_timeline') {
     return (
@@ -180,6 +228,9 @@ export default async function OutingNutritionPage({
             className="pk-btn pk-button-primary so-side-button"
             submitLabel="Générer ma stratégie"
           />
+        ) : null}
+        {view.canEdit ? (
+          <FromMyStrategies outingId={outingId} library={library} />
         ) : (
           <Unlock detail={detail} />
         )}
@@ -230,6 +281,13 @@ export default async function OutingNutritionPage({
             </ul>
           )}
 
+          {strategie === 'appliquee' ? (
+            <p className="fb-saved" role="status">
+              <Icon name="CheckCircle" size={18} />
+              Stratégie appliquée : ta Nutrition est recalculée sur cette sortie.
+            </p>
+          ) : null}
+          <FromMyStrategies outingId={outingId} library={library} />
           {view.canEdit ? null : <Unlock detail={detail} />}
         </section>
 

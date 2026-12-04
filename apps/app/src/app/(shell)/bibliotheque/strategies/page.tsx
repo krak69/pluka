@@ -10,6 +10,7 @@ import { requireSession } from '@/lib/session';
 import {
   applyHref,
   keptOn,
+  outingApplyHref,
   STRATEGY_ERRORS,
   STRATEGY_PATH,
   strategyContext,
@@ -96,6 +97,12 @@ function StrategyCard({
         {canReuse && content !== null ? (
           <Link href={applyHref(strategy.id)} className="pk-btn pk-button-secondary">
             Appliquer à une course
+          </Link>
+        ) : null}
+        {canReuse && content !== null ? (
+          <Link href={outingApplyHref(strategy.id)} className="pk-btn pk-button-secondary">
+            <Icon name="Flask" size={16} />
+            Tester sur une sortie
           </Link>
         ) : null}
         {canReuse ? (

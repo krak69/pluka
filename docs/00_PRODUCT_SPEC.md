@@ -1343,7 +1343,8 @@ L’objectif est de réduire la re-saisie d’une préparation à l’autre.
 - *Garder* : « Garder dans ma bibliothèque » sous la stratégie Nutrition d'une course, ou « Réutiliser cette stratégie » dans Ma saison (§11). Le coureur la nomme ; sans nom, elle prend celui de la course. C'est une copie : une stratégie gardée ne suit pas la course, et l'inverse.
 - *Appliquer* : choisir une course active, avec un Plan, dont le départ n'est pas passé ; voir l'avant / après ; confirmer. Les réglages portables remplacent ceux de la course ; ses choix aux ravitaillements et les plages de ses conditions restent. Un produit retiré depuis de « Mes produits nutrition » n'est pas appliqué, et l'écran le dit. Jamais d'application sans confirmation.
 - *Renommer, retirer* : retirer une stratégie ne change aucune course.
-- *Plus tard* : appliquer à une sortie (« Tester sur une sortie »), dupliquer, créer une stratégie hors d'une course.
+- *Tester sur une sortie* (décisions du 2026-12-04) : depuis une stratégie de « Mes stratégies », ou « Partir d'une de mes stratégies » dans la Nutrition d'une sortie. Les sorties proposées sont celles à venir ou sans date, ni terminées, ni annulées ; une sortie dont les heures de passage ne se calculent pas se lit sans se choisir, avec ce qui manque. Même avant / après, même confirmation que pour une course. Une sortie prend de la stratégie ses cibles, sa caféine, sa part d'eau, ses produits encore présents et ses contenants ; réserve, placement et conditions n'existent pas sur une sortie (§19.3). La course liée n'est pas modifiée : le retour de sortie test la compare toujours à la sortie (§19.5). PLUKA+ (`strategy.reuse`), plus le droit de modifier la sortie.
+- *Plus tard* : dupliquer, créer une stratégie hors d'une course.
 
 **« Mes produits nutrition » (décisions produit du 2026-12-03).** Les produits que le coureur
 choisit en réglant la Nutrition d'une course ou d'une sortie et ceux de l'onglet « Produits

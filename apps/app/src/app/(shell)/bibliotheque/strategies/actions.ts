@@ -2,6 +2,7 @@
 
 import {
   applyStrategyTemplate,
+  applyStrategyToOuting,
   DomainError,
   EntitlementError,
   keepStrategyTemplate,
@@ -12,7 +13,13 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 
 import { requireSession } from '@/lib/session';
-import { applyHref, STRATEGY_PATH, strategyContext } from '@/lib/strategies';
+import {
+  applyHref,
+  outingApplyHref,
+  STRATEGY_PATH,
+  strategyContext,
+  strategyOutingContext,
+} from '@/lib/strategies';
 
 /**
  * Gestes de « Mes stratégies » — 04_ENTITLEMENTS §49 ; NUTRITION_ENGINE §71 ;
@@ -93,5 +100,21 @@ export async function applyStrategyAction(form: FormData): Promise<void> {
     target = `${applyHref(templateId, participantRaceId)}&erreur=${codeOf(error)}`;
   }
   revalidatePath(`/courses/${participantRaceId}/plan`);
+  redirect(target);
+}
+
+/** Tester une stratégie sur une sortie, une fois l'avant / après vu : sa Nutrition se recalcule. */
+export async function applyStrategyToOutingAction(form: FormData): Promise<void> {
+  const templateId = String(form.get('templateId') ?? '');
+  const outingId = String(form.get('outingId') ?? '');
+  const session = await requireSession(outingApplyHref(templateId));
+  let target: string;
+  try {
+    await applyStrategyToOuting(strategyOutingContext(session), { templateId, outingId });
+    target = `/sorties/${outingId}/nutrition?strategie=appliquee`;
+  } catch (error) {
+    target = `${outingApplyHref(templateId, outingId)}&erreur=${codeOf(error)}`;
+  }
+  revalidatePath(`/sorties/${outingId}/nutrition`);
   redirect(target);
 }

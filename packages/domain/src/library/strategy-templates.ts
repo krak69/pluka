@@ -2,12 +2,14 @@ import { z } from 'zod';
 
 import type {
   Json,
+  MyProductsRepository,
   NutritionConditionRecord,
   NutritionSettingsRecord,
   StrategyTemplateRecord,
   StrategyTemplateRepository,
 } from '@pluka/db';
 
+import type { Actor } from '../authorization/organization-role.js';
 import { can } from '../entitlements/resolver.js';
 import { authorizeCapability, resolveEntitlements } from '../entitlements/use-cases.js';
 import { invalidStateError, notFoundError, parseCommand } from '../errors.js';
@@ -39,6 +41,15 @@ import {
  * Garder, renommer, appliquer : PLUKA+ (`strategy.reuse`). Lister et retirer
  * restent permis sans PLUKA+ : une stratégie gardée n'est pas prise en otage.
  */
+
+/** Ce qu'il faut pour lire une stratégie gardée et ses produits. */
+export interface StrategyTemplateReader {
+  readonly repositories: {
+    readonly strategyTemplates: StrategyTemplateRepository;
+    readonly myProducts: Pick<MyProductsRepository, 'list'>;
+  };
+  readonly actor: Actor;
+}
 
 export interface StrategyTemplateContext extends NutritionContext {
   readonly repositories: NutritionContext['repositories'] & {
@@ -123,7 +134,7 @@ function productName(product: { readonly brand: string | null; readonly name: st
 }
 
 async function viewsOf(
-  context: StrategyTemplateContext,
+  context: StrategyTemplateReader,
   records: readonly StrategyTemplateRecord[],
 ): Promise<StrategyTemplateView[]> {
   const products = await context.repositories.myProducts.list(context.actor.userId);
@@ -349,7 +360,12 @@ function civilDay(instant: Date, timezone: string): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: timezone }).format(instant);
 }
 
-async function strategyOf(context: StrategyTemplateContext, templateId: string, useCase: string) {
+/** Une stratégie gardée lisible, sinon `not_found` ou `invalid_state`. */
+export async function strategyOf(
+  context: StrategyTemplateReader,
+  templateId: string,
+  useCase: string,
+): Promise<{ readonly view: StrategyTemplateView; readonly content: StrategyPayload }> {
   const record = await context.repositories.strategyTemplates.findById(templateId);
   if (record === null) throw notFoundError(useCase, 'stratégie');
   const [view] = await viewsOf(context, [record]);

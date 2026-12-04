@@ -13707,3 +13707,27 @@ a.cm-tag-point:hover {
   max-width: 32rem;
   padding-bottom: var(--space-1);
 }
+
+/* Tester une stratégie sur une sortie : une sortie incomplète se lit sans se
+   choisir ; dans la Nutrition d'une sortie, « Partir d'une de mes stratégies ». */
+.ls-course-off {
+  background: var(--pk-limestone);
+}
+
+.onu-from {
+  justify-self: start;
+}
+
+.onu-from > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.onu-from-list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0 0 var(--space-1);
+  list-style: none;
+}

@@ -1,7 +1,14 @@
 import type { PortableSettings, StrategyPayload } from '@pluka/domain';
 import { describe, expect, it } from 'vitest';
 
-import { applyHref, comparisonRows, strategyDetails, targetValues } from '@/lib/strategies';
+import {
+  applyHref,
+  comparisonRows,
+  outingApplyHref,
+  outingComparisonRows,
+  strategyDetails,
+  targetValues,
+} from '@/lib/strategies';
 
 /**
  * « Mes stratégies » — 04_ENTITLEMENTS §49 ; NUTRITION_ENGINE §71 ;
@@ -95,5 +102,39 @@ describe('l’avant / après', () => {
       ['Glucides', '60 g/h', '75 g/h'],
       ['Conditions', 'Aucune', 'Chaud'],
     ]);
+  });
+});
+
+describe('tester sur une sortie (00 §19.3)', () => {
+  const OUTING = {
+    carbsGPerHour: 75,
+    hydrationMlPerHour: 550,
+    sodiumMgPerHour: 500,
+    caffeineTotalMg: null,
+    productCount: 1,
+    flaskCount: 2,
+    flaskCapacityMl: 500,
+    bladderMl: null,
+  };
+
+  it('ni réserve ni conditions : une sortie n’en a pas', () => {
+    expect(outingComparisonRows(null, OUTING).map((row) => row.label)).toEqual([
+      'Glucides',
+      'Eau',
+      'Sodium',
+      'Caféine sur la sortie',
+      'Produits choisis',
+      'Contenants',
+    ]);
+  });
+
+  it('ne marque que ce qui change', () => {
+    const rows = outingComparisonRows({ ...OUTING, sodiumMgPerHour: 300 }, OUTING);
+    expect(rows.filter((row) => row.changed).map((row) => row.label)).toEqual(['Sodium']);
+  });
+
+  it('le lien, avec ou sans sortie choisie', () => {
+    expect(outingApplyHref('t-1')).toBe('/bibliotheque/strategies/t-1/sortie');
+    expect(outingApplyHref('t-1', 'o-1')).toBe('/bibliotheque/strategies/t-1/sortie?sortie=o-1');
   });
 });
