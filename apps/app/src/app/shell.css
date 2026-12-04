@@ -13537,3 +13537,173 @@ a.cm-tag-point:hover {
 .ss-actions form {
   display: contents;
 }
+
+/* Mes stratégies (04 §49, prototype `biblioStrats`) : une carte par
+   stratégie, ses cibles en chiffres, puis « Appliquer à une course ». */
+.ls-list {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ls-card {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-5);
+}
+
+.ls-card-new {
+  box-shadow: 0 0 0 1px var(--pk-forest);
+}
+
+.ls-head {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.ls-name {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.ls-source,
+.ls-details {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--pk-text-secondary);
+}
+
+.ls-values {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: var(--space-3) var(--space-5);
+  margin: 0;
+}
+
+.ls-value {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.ls-value dd {
+  margin: 0;
+  font-size: 17px;
+}
+
+.ls-note {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  background: var(--pk-limestone);
+  font-size: 13.5px;
+  color: var(--pk-text-secondary);
+}
+
+.ls-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-2) var(--space-4);
+}
+
+.ls-rename-form {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  padding-bottom: var(--space-1);
+}
+
+/* Appliquer à une course : choisir la course, puis l'avant / après. */
+.ls-apply {
+  max-width: 48rem;
+}
+
+.ls-courses {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ls-course {
+  display: grid;
+  gap: var(--space-1);
+  min-height: 44px;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 0 0 1px var(--pk-hairline);
+  color: inherit;
+  text-decoration: none;
+}
+
+.ls-course[aria-current='true'] {
+  box-shadow:
+    0 0 0 1px var(--pk-forest),
+    inset 3px 0 0 var(--pk-lichen);
+}
+
+.ls-course-name {
+  font-weight: 600;
+}
+
+.ls-course-meta {
+  font-size: 11.5px;
+  color: var(--pk-text-muted);
+}
+
+.ls-compare {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.ls-compare th,
+.ls-compare td {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--pk-hairline);
+  text-align: left;
+}
+
+.ls-compare td.pk-data {
+  font-size: 13.5px;
+}
+
+.ls-compare thead th {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--pk-text-secondary);
+}
+
+.ls-compare tr[data-changed='true'] td:last-child {
+  font-weight: 600;
+  box-shadow: inset 2px 0 0 var(--pk-lichen);
+}
+
+.ls-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* « Garder dans ma bibliothèque », sous la stratégie d'une course. */
+.nu-keep {
+  justify-self: start;
+}
+
+.nu-keep > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.nu-keep-form {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  max-width: 32rem;
+  padding-bottom: var(--space-1);
+}

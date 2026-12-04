@@ -1140,6 +1140,12 @@ réservée à PLUKA+ en V1.
 
 Une stratégie créée pendant un Race Pass peut être conservée historiquement, mais sa réutilisation sur d’autres scopes nécessite PLUKA+.
 
+**Décision du 2026-12-04 (0128).** Garder la stratégie Nutrition d'une course dans « Mes
+stratégies », la renommer et l'appliquer à une autre course demandent `strategy.reuse`. Sans ce
+droit, une stratégie déjà gardée se lit et se retire : elle n'est pas prise en otage.
+L'application passe ensuite par les mêmes contrôles que le réglage à la main (`nutrition.edit`
+sur la course visée, Plan actif).
+
 ---
 
 # 50. Mémoire de saison

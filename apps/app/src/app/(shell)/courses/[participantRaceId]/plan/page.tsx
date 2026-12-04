@@ -26,6 +26,7 @@ import {
   type PlanTimelineNutrition,
 } from '@/app/(shell)/courses/[participantRaceId]/plan/plan-points';
 import { CourseChangeAlert } from '@/components/course-change-alert';
+import { Icon } from '@/components/icon';
 import { PaceNotesCard, PaceNotesCourseChanged } from '@/components/pace-notes';
 import { StartChangeAlert } from '@/components/start-change-alert';
 import { communityContext, communityEnabled } from '@/lib/community';
@@ -78,10 +79,12 @@ function waveLabel(name: string | null): string {
  */
 export default async function PlanPage({
   params,
+  searchParams,
 }: {
   readonly params: Promise<{ readonly participantRaceId: string }>;
+  readonly searchParams: Promise<{ readonly strategie?: string }>;
 }) {
-  const { participantRaceId } = await params;
+  const [{ participantRaceId }, { strategie }] = await Promise.all([params, searchParams]);
   const returnTo = `/courses/${participantRaceId}/plan`;
 
   const session = await requireSession(returnTo);
@@ -336,6 +339,12 @@ export default async function PlanPage({
             <DriftDecision participantRaceId={participantRaceId} overview={overview} />
 
             {/* AGENTS §39 : la Nutrition vit sous le Plan, pas dans un onglet. */}
+            {strategie === 'appliquee' && nutrition?.state === 'ready' ? (
+              <p className="fb-saved" role="status">
+                <Icon name="CheckCircle" size={18} />
+                Stratégie appliquée : ta Nutrition est recalculée avec ses réglages.
+              </p>
+            ) : null}
             {nutrition === null ? null : (
               <NutritionBand participantRaceId={participantRaceId} view={nutrition} />
             )}

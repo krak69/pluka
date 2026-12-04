@@ -382,6 +382,11 @@ export {
 } from './repositories/post-race.js';
 export { seasonRepository, type SeasonRepository } from './repositories/season.js';
 export {
+  strategyTemplateRepository,
+  type StrategyTemplateRecord,
+  type StrategyTemplateRepository,
+} from './repositories/strategy-templates.js';
+export {
   nutritionLibraryRepository,
   type NutritionLibraryRepository,
   type NutritionProductUsageRecord,

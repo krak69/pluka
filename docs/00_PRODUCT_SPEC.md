@@ -698,7 +698,7 @@ Ma saison sert à :
 - *État* : une course close affiche Terminée, DNF ou DNS (statut du bilan, §23). Une course active affiche « Prête » si le coureur l'a déclaré (« Ma préparation est prête » / « Pas encore prête », proposé avec un Plan, avant le jour du départ), sinon « En préparation » avec un Plan, sinon « À préparer ». PLUKA ne décide pas qu'un coureur est prêt.
 - *Reprendre* : Démarrer la préparation (sans Plan), Continuer ma préparation, Faire mon bilan (le jour venu), Voir mon bilan (course close).
 - *Accès* : la liste, l'état et le résultat sont pour tous (`season.read`). La mémoire — sous une course passée, ce que le coureur changerait (à défaut, ce qu'il referait) et les cibles de sa stratégie Nutrition — est PLUKA+ (`season.memory`) ; sans PLUKA+, une ligne verrouillée là où un bilan existe. La note privée n'y apparaît jamais.
-- *Hors de cette tranche* : « Réutiliser cette stratégie » (`strategy.reuse`, Bibliothèque Stratégies).
+- *Réutiliser cette stratégie* : sous une course passée dont la mémoire montre une stratégie Nutrition, ce bouton la garde dans « Mes stratégies » puis ouvre le choix de la course où l'appliquer (§20).
 
 ---
 
@@ -1336,6 +1336,14 @@ Elle peut contenir notamment :
 - éléments réutilisables entre courses et sorties.
 
 L’objectif est de réduire la re-saisie d’une préparation à l’autre.
+
+**« Mes stratégies » (décisions produit du 2026-12-04, 0128).**
+
+- *Ce qu'une stratégie garde* : les réglages portables de la Nutrition d'une course — cibles (glucides, eau, sodium, caféine totale), part d'eau, densité, marge aux ravitaillements, placement, réserve, produits choisis, contenants, conditions chaud / froid / nuit avec leurs cibles. Rien de ce qui dépend des ravitaillements ou de la timeline d'une course : points de remplissage, sources des produits, boisson fournie, prises modifiées, ni les plages des conditions (des temps écoulés propres à une course).
+- *Garder* : « Garder dans ma bibliothèque » sous la stratégie Nutrition d'une course, ou « Réutiliser cette stratégie » dans Ma saison (§11). Le coureur la nomme ; sans nom, elle prend celui de la course. C'est une copie : une stratégie gardée ne suit pas la course, et l'inverse.
+- *Appliquer* : choisir une course active, avec un Plan, dont le départ n'est pas passé ; voir l'avant / après ; confirmer. Les réglages portables remplacent ceux de la course ; ses choix aux ravitaillements et les plages de ses conditions restent. Un produit retiré depuis de « Mes produits nutrition » n'est pas appliqué, et l'écran le dit. Jamais d'application sans confirmation.
+- *Renommer, retirer* : retirer une stratégie ne change aucune course.
+- *Plus tard* : appliquer à une sortie (« Tester sur une sortie »), dupliquer, créer une stratégie hors d'une course.
 
 **« Mes produits nutrition » (décisions produit du 2026-12-03).** Les produits que le coureur
 choisit en réglant la Nutrition d'une course ou d'une sortie et ceux de l'onglet « Produits

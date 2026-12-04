@@ -1,6 +1,7 @@
 import type { NutritionStrategyView } from '@pluka/domain';
 import Link from 'next/link';
 
+import { keepStrategyAction } from '@/app/(shell)/bibliotheque/strategies/actions';
 import { disableNutritionAction } from '@/app/(shell)/courses/[participantRaceId]/plan/nutrition-actions';
 import {
   NutritionDialog,
@@ -317,6 +318,35 @@ export function NutritionFoot({
           Tester cette stratégie sur une sortie
         </Link>
       )}
+
+      {/* 04 §49 : garder une copie pour une autre course (PLUKA+) ; le domaine
+          tranche, un refus mène à « Mes stratégies », qui le dit. */}
+      <details className="lb-classify nu-keep">
+        <summary>
+          <Icon name="BookmarkSimple" size={16} />
+          Garder dans ma bibliothèque
+        </summary>
+        <form action={keepStrategyAction} className="nu-keep-form">
+          <input type="hidden" name="participantRaceId" value={participantRaceId} />
+          <label className="pk-label" htmlFor="nu-keep-name">
+            Nom de la stratégie
+          </label>
+          <input
+            id="nu-keep-name"
+            name="name"
+            className="pk-input"
+            maxLength={80}
+            placeholder="Le nom de la course"
+          />
+          <p className="nu-meta">
+            Une copie de tes cibles, produits, contenants et conditions, à appliquer à une autre
+            course depuis ta bibliothèque.
+          </p>
+          <button type="submit" className="pk-btn pk-button-secondary">
+            Garder cette stratégie
+          </button>
+        </form>
+      </details>
 
       <form action={disableNutritionAction} className="nu-disable">
         <input type="hidden" name="participantRaceId" value={participantRaceId} />

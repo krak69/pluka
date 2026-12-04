@@ -12,6 +12,9 @@ import { memoryLine, raceMeta, startParts } from '@/lib/season';
 vi.mock('@/app/(shell)/saison/actions', () => ({
   setPreparationReadyAction: async () => undefined,
 }));
+vi.mock('@/app/(shell)/bibliotheque/strategies/actions', () => ({
+  keepStrategyAction: async () => undefined,
+}));
 
 const NOW = new Date('2026-12-04T10:00:00.000Z');
 
@@ -142,6 +145,26 @@ describe('l’écran Ma saison', () => {
     expect(markup).toContain('Terminée');
     expect(markup).toContain('Voir mon bilan');
     expect(markup).toContain('Tu referais : « Bâtons indispensables »');
+  });
+
+  it('une stratégie Nutrition retenue : la réutiliser (PLUKA+, 04 §49)', () => {
+    const markup = render([
+      race({
+        state: 'finished',
+        raceDayReached: true,
+        result: { status: 'finisher', durationSeconds: 18720 },
+        memory: {
+          note: null,
+          nutrition: { carbsGPerHour: 70, hydrationMlPerHour: 500, sodiumMgPerHour: 600 },
+        },
+      }),
+    ]);
+    expect(markup).toContain('Réutiliser cette stratégie');
+    expect(markup).toContain('name="then" value="apply"');
+    // Sans stratégie retenue, ou mémoire verrouillée : pas de réutilisation.
+    expect(render([race({ state: 'dnf', raceDayReached: true, memory: 'locked' })])).not.toContain(
+      'Réutiliser',
+    );
   });
 
   it('sans PLUKA+ : la mémoire verrouillée', () => {

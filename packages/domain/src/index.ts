@@ -960,6 +960,21 @@ export {
   type NutritionProductUse,
 } from './library/nutrition-library.js';
 export {
+  applyStrategyTemplate,
+  getStrategyApplication,
+  keepStrategyTemplate,
+  listStrategyTemplates,
+  removeStrategyTemplate,
+  renameStrategyTemplate,
+  type PortableSettings,
+  type StrategyApplication,
+  type StrategyLibrary,
+  type StrategyPayload,
+  type StrategyTargetCourse,
+  type StrategyTemplateContext,
+  type StrategyTemplateView,
+} from './library/strategy-templates.js';
+export {
   cleanTags,
   GEAR_CATEGORIES,
   guessGearCategory,

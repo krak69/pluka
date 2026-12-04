@@ -1373,6 +1373,23 @@ Le catalogue de produits personnels reste dans `user_nutrition_products`.
 
 La Bibliothèque ne doit pas devenir un système de documents arbitraires.
 
+**Migration 0128 (décisions produit du 2026-12-04).** « Mes stratégies » utilise
+`library_templates` avec `template_type = 'nutrition_strategy'`, sous la RLS du propriétaire
+(0005) ; le droit (`strategy.reuse`) se décide dans le domaine. La base vérifie un nom de 1 à 80
+caractères, un payload objet, et la présence de `version` pour une stratégie Nutrition. Le
+payload, version 1, validé par le domaine à la lecture :
+
+- `source` : `{ participantRaceId, raceName, raceStart }` de la course d'origine, ou nul ;
+- `targets` : `carbsGPerHour`, `hydrationMlPerHour`, `sodiumMgPerHour`, `caffeineTotalMg` ;
+- `settings` : `waterSharePercent`, `density`, `aidBuffer`, `placementMode`, `intervalMinutes`,
+  `reservePercent`, `caffeineSpread` ;
+- `productIds` : identifiants de `user_nutrition_products` ;
+- `containers` : `flaskCount`, `flaskCapacityMl`, `bladderMl` ;
+- `conditions` : `type`, `enabled` et les trois cibles par heure, sans plages.
+
+Une stratégie gardée est une copie : appliquer, c'est réécrire la Nutrition de la course visée
+par les mêmes chemins que le réglage à la main (`nutrition_plans`, `nutrition_conditions`).
+
 ## 17.2 `user_equipment_items` — « Mon matériel »
 
 **Migration 0092 (décisions produit du 2026-11-13).** L'inventaire du matériel que le coureur

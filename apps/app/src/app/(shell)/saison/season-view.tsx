@@ -1,6 +1,7 @@
 import type { SeasonRace, SeasonView, SeasonYear } from '@pluka/domain';
 import Link from 'next/link';
 
+import { keepStrategyAction } from '@/app/(shell)/bibliotheque/strategies/actions';
 import { setPreparationReadyAction } from '@/app/(shell)/saison/actions';
 import { Icon } from '@/components/icon';
 import { memoryLine, raceMeta, startParts, STATE_LABELS } from '@/lib/season';
@@ -139,6 +140,19 @@ function Race({ race, now }: { readonly race: SeasonRace; readonly now: Date }) 
               </button>
             </form>
           ) : null}
+          {/* 04 §49 : la stratégie d'une course passée, gardée puis appliquée à une autre. */}
+          {open ||
+          race.memory === null ||
+          race.memory === 'locked' ||
+          race.memory.nutrition === null ? null : (
+            <form action={keepStrategyAction}>
+              <input type="hidden" name="participantRaceId" value={race.participantRaceId} />
+              <input type="hidden" name="then" value="apply" />
+              <button type="submit" className="pk-btn pk-button-primary">
+                Réutiliser cette stratégie
+              </button>
+            </form>
+          )}
           {open ? null : (
             <Link href={`${base}/apres-course`} className="pk-btn pk-button-secondary">
               Voir mon bilan
