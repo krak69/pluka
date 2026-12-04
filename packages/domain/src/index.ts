@@ -1186,6 +1186,16 @@ export {
   type SavePostRaceReviewCommand,
 } from './postrace/review.js';
 export {
+  getSeason,
+  setPreparationReady,
+  type SeasonContext,
+  type SeasonMemory,
+  type SeasonRace,
+  type SeasonRaceState,
+  type SeasonView,
+  type SeasonYear,
+} from './season/season.js';
+export {
   OUTING_GPX_MAX_BYTES,
   OUTING_TRACK_MIN_METERS,
   outingElapsedSeconds,

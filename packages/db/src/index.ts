@@ -380,6 +380,7 @@ export {
   type ResultStatus,
   type SavePostRaceReviewInput,
 } from './repositories/post-race.js';
+export { seasonRepository, type SeasonRepository } from './repositories/season.js';
 export {
   nutritionLibraryRepository,
   type NutritionLibraryRepository,

@@ -1,22 +1,46 @@
-import { SectionHeader } from '@pluka/ui';
+import { getSeason } from '@pluka/domain';
+import { TerrainBand } from '@pluka/ui';
+import Link from 'next/link';
 
-import { NotWired } from '@/components/not-wired';
+import { SeasonYears } from '@/app/(shell)/saison/season-view';
+import { Icon } from '@/components/icon';
+import { seasonContext } from '@/lib/season';
+import { requireSession } from '@/lib/session';
 
 /**
- * Ma saison — écran non branché.
+ * Ma saison — 00_PRODUCT_SPEC §11 ; 05_ROUTES_FLOWS §5.1 ; 04_ENTITLEMENTS
+ * §50 ; décisions du 2026-12-04.
  *
- * Les participations et les plans sont persistés. La mémoire de saison est un droit PLUKA+ (04_ENTITLEMENTS §50) qu'aucun service ne calcule.
+ * La liste et l'état des courses sont pour tous ; ce que le coureur a retenu
+ * de chaque course passée est PLUKA+ (`season.memory`).
  */
-export default function Page() {
-  return (
-    <div className="ap-page">
-      <SectionHeader eyebrow="Ma saison" title="Ma saison" />
 
-      <NotWired
-        area="Ma saison"
-        purpose="Tes courses d'une saison à l'autre, avec ce que tu en as retenu."
-        detail="PLUKA conserve déjà tes participations et tes plans, mais ne sait pas encore en faire une mémoire de saison."
+export const metadata = { title: 'Ma saison' };
+
+export default async function SeasonPage() {
+  const session = await requireSession('/saison');
+  const view = await getSeason(seasonContext(session));
+
+  return (
+    <div className="so-page ss-page">
+      <TerrainBand
+        tone="dark"
+        topo
+        eyebrow="Mon espace"
+        title="Ma saison"
+        body={
+          <p className="so-band-text">
+            Tes courses, leur état de préparation et ce que tu en as retenu.
+          </p>
+        }
+        primaryAction={
+          <Link href="/recherche" className="pk-btn pk-button-ghost-dark ss-add">
+            <Icon name="Plus" size={18} />
+            Ajouter une course
+          </Link>
+        }
       />
+      <SeasonYears view={view} now={new Date()} />
     </div>
   );
 }

@@ -692,6 +692,14 @@ Ma saison sert à :
 - accéder à l’historique ;
 - capitaliser sur les stratégies et retours antérieurs.
 
+**Décisions du 2026-12-04 (0127).**
+
+- *Saisons* : une section par année civile de départ, la plus récente en haut, avec ses chiffres (courses, terminées, en préparation, à préparer) ; dans une année, les courses par date.
+- *État* : une course close affiche Terminée, DNF ou DNS (statut du bilan, §23). Une course active affiche « Prête » si le coureur l'a déclaré (« Ma préparation est prête » / « Pas encore prête », proposé avec un Plan, avant le jour du départ), sinon « En préparation » avec un Plan, sinon « À préparer ». PLUKA ne décide pas qu'un coureur est prêt.
+- *Reprendre* : Démarrer la préparation (sans Plan), Continuer ma préparation, Faire mon bilan (le jour venu), Voir mon bilan (course close).
+- *Accès* : la liste, l'état et le résultat sont pour tous (`season.read`). La mémoire — sous une course passée, ce que le coureur changerait (à défaut, ce qu'il referait) et les cibles de sa stratégie Nutrition — est PLUKA+ (`season.memory`) ; sans PLUKA+, une ligne verrouillée là où un bilan existe. La note privée n'y apparaît jamais.
+- *Hors de cette tranche* : « Réutiliser cette stratégie » (`strategy.reuse`, Bibliothèque Stratégies).
+
 ---
 
 # 12. Plan de course

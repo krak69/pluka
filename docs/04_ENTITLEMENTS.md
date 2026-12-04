@@ -1154,6 +1154,11 @@ réservée principalement à PLUKA+.
 
 Les autres tiers peuvent conserver les données nécessaires au fonctionnement / historique de la course sans bénéficier de toutes les vues multi-course et réutilisations.
 
+**Décision du 2026-12-04.** Ma saison — la liste des courses par année, leur état, leur résultat
+et les liens pour reprendre — est lue par tous (`season.read`). `season.memory` (PLUKA+) ouvre,
+sous chaque course passée, ce que le coureur en a retenu : une phrase de son bilan et les cibles
+de sa stratégie Nutrition. Sans ce droit, une ligne verrouillée la remplace là où un bilan existe.
+
 ---
 
 # 51. Fin d’un Race Pass

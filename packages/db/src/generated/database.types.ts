@@ -7743,6 +7743,10 @@ export type Database = {
         Args: { p_participant_race_id: string; p_withdrawn: boolean }
         Returns: undefined
       }
+      set_preparation_ready: {
+        Args: { p_participant_race_id: string; p_ready: boolean }
+        Returns: undefined
+      }
       set_purchase_checkout_reference: {
         Args: { p_purchase_id: string; p_reference: string }
         Returns: undefined

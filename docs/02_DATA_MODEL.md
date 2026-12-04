@@ -789,6 +789,12 @@ son état de préparation : il n'a plus d'objet.
 
 Aucune table « season » spécifique n'est nécessaire dans la V1.
 
+Décidé le 2026-12-04 (0126, 0127 ; 00_PRODUCT_SPEC §11, §23). `status` s'écrit par le bilan
+après-course (`save_post_race_review`). `preparation_state` ne s'écrit que par la déclaration du
+coureur (`set_preparation_ready`) : `ready`, ou `to_prepare` quand il revient dessus. Ma saison
+lit l'état d'une participation active ainsi : « Prête » si `ready`, sinon « En préparation »
+quand un Plan actif existe, sinon « À préparer ». `preparing` n'est pas écrit.
+
 ## 9.4 Création d'une participation
 
 Un coureur ne peut se rattacher lui-même qu'à une épreuve `published` dont l'édition et
