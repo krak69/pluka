@@ -1307,6 +1307,12 @@ Le but est de :
 
 Aucun changement ne doit être réappliqué automatiquement à la course sans confirmation.
 
+**Décisions du 2026-12-03.**
+
+- *Entrées.* La Préparation de la course porte, au-dessus de ses onglets, une bande « Sorties de préparation » : les sorties incluses utilisées (« 1 / 2 », absentes avec PLUKA+), « Mes sorties » et « Préparer une sortie test ». Quota épuisé, elle renvoie vers PLUKA+ ; sans droit, vers Race Pass. La Nutrition de la course (« Tester cette stratégie sur une sortie », sous la frise) et l'Accueil (« Tester ma stratégie {course} sur une sortie ») ne montrent leur bouton que lorsqu'une sortie test peut se préparer. Rien de tout cela une fois la course partie.
+- *La sortie test.* Les trois mènent au formulaire de sortie (`/sorties?nouvelle&course={participantRaceId}`), la course déjà choisie et le nom proposé « Test stratégie {course} ». Un encart rappelle les cibles de la stratégie Nutrition active de la course, reprises par la sortie à sa propre durée ; la course n'est pas modifiée. C'est une sortie liée ordinaire : même quota, mêmes droits (§19.3).
+- *Le retour* (tranche suivante) : sur une sortie liée, une fois son jour passé (sans jour, à tout moment) ; les questions du prototype (stratégie facile à suivre, assez mangé, assez bu, digestion, « Que changerais-tu ? ») ; les ajustements proposés sont les écarts entre la sortie et la course (glucides, hydratation, sodium par heure, produits) et, pour un « Pas assez » ou un « Trop », la cible actuelle à modifier par le coureur lui-même — PLUKA n'invente aucun chiffre. Rien n'est appliqué sans « Appliquer à {course} ».
+
 ---
 
 # 20. Bibliothèque

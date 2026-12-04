@@ -1,6 +1,7 @@
 import {
   createEntitlementRepositories,
   createLibraryRepositories,
+  createNutritionRepositories,
   createOutingRepositories,
   createParticipationRepositories,
   createPreparationRepositories,
@@ -15,6 +16,7 @@ import {
   getOutingConditions,
   getOutingEquipment,
   getOutingNutrition,
+  getRaceOutingTest,
   type OutingConditionsContext,
   type OutingConditionsView,
   type OutingContext,
@@ -23,6 +25,7 @@ import {
   type OutingEquipmentView,
   type OutingNutritionView,
   type OutingPaceNote,
+  type RaceOutingTest,
 } from '@pluka/domain';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
@@ -158,6 +161,38 @@ export async function readOutingConditions(outingId: string): Promise<OutingCond
     ) {
       notFound();
     }
+    throw error;
+  }
+}
+
+/**
+ * « Tester ma stratégie » (00 §19.5) : ce que la course permet — une sortie
+ * test liée, son quota, les cibles de sa stratégie. Nulle quand la
+ * participation n'est pas celle du coureur : la page de la course rend alors
+ * son propre 404.
+ */
+export async function readRaceOutingTest(
+  session: Session,
+  participantRaceId: string,
+): Promise<RaceOutingTest | null> {
+  const client = createDataClient(session.accessToken);
+  const participation = createParticipationRepositories({ client });
+  try {
+    return await getRaceOutingTest(
+      {
+        repositories: {
+          ...createEntitlementRepositories({ client }),
+          participantRaces: participation.participantRaces,
+          races: participation.races,
+          nutrition: createNutritionRepositories({ client }).nutrition,
+        },
+        actor: { userId: session.userId },
+        now: () => new Date(),
+      },
+      { participantRaceId },
+    );
+  } catch (error) {
+    if (error instanceof DomainError && error.code === 'validation') return null;
     throw error;
   }
 }

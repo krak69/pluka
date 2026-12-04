@@ -540,6 +540,17 @@ export function decideOutingConditions(
   return decideOnIncludedOuting(context, 'conditions.outing.read', outing);
 }
 
+/**
+ * Préparer une sortie liée à une course (04 §31) : le droit de sa course, dans
+ * la limite de ses deux sorties incluses, ou PLUKA+.
+ */
+export function decideLinkedOutingCreation(
+  context: OutingDecisionContext,
+  participantRaceId: string,
+): Promise<EntitlementDecision> {
+  return decide(context, QUOTA_CAPABILITY, participantRaceId);
+}
+
 async function authorizeEdit(context: OutingContext, outing: OutingRecord): Promise<void> {
   const decision = await decideOutingEdit(context, outing);
   if (!decision.allowed) throw new EntitlementError('outing.edit', decision);

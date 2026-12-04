@@ -280,9 +280,12 @@ export function NutritionBand({
 export function NutritionFoot({
   participantRaceId,
   view,
+  testHref = null,
 }: {
   readonly participantRaceId: string;
   readonly view: NutritionStrategyView;
+  /** 00 §19.5 : la sortie test liée à la course, quand elle peut se préparer. */
+  readonly testHref?: string | null;
 }) {
   if (view.state !== 'ready' || view.result === null || view.settings === null) return null;
   const planned = plannedIntake(view.result);
@@ -306,6 +309,13 @@ export function NutritionFoot({
             ))}
           </dl>
         </section>
+      )}
+
+      {testHref === null ? null : (
+        <Link href={testHref} className="pk-btn pk-button-secondary st-test nu-test">
+          <Icon name="Flask" size={18} />
+          Tester cette stratégie sur une sortie
+        </Link>
       )}
 
       <form action={disableNutritionAction} className="nu-disable">

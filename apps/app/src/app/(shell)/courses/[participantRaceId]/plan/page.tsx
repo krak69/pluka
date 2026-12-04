@@ -50,7 +50,9 @@ import {
   formatStartMoment,
   formatTotalStops,
 } from '@/lib/plan-format';
+import { readRaceOutingTest } from '@/lib/outings';
 import { requireSession } from '@/lib/session';
+import { strategyTestHref, strategyTestOpen } from '@/lib/strategy-test';
 import { startChangeContext } from '@/lib/start-changes';
 
 function waveLabel(name: string | null): string {
@@ -98,6 +100,11 @@ export default async function PlanPage({
   const nutrition = await getNutritionStrategy(nutritionContext(session), {
     participantRaceId,
   }).catch(() => null);
+  // 00 §19.5 : « Tester cette stratégie sur une sortie », quand une sortie test se prépare.
+  const outingTest =
+    nutrition?.state === 'ready'
+      ? await readRaceOutingTest(session, participantRaceId).catch(() => null)
+      : null;
   // Prototype : le bouton « Conditions » de la bande, une fois J-14 ouvert.
   const conditions = conditionsEnabled()
     ? await getRaceConditions(conditionsContext(session), { participantRaceId }).catch(() => null)
@@ -343,7 +350,11 @@ export default async function PlanPage({
           </PlanBoard>
 
           {nutrition === null ? null : (
-            <NutritionFoot participantRaceId={participantRaceId} view={nutrition} />
+            <NutritionFoot
+              participantRaceId={participantRaceId}
+              view={nutrition}
+              testHref={strategyTestOpen(outingTest) ? strategyTestHref(participantRaceId) : null}
+            />
           )}
 
           {paceNotes?.state === 'course_changed' ? <PaceNotesCourseChanged /> : null}

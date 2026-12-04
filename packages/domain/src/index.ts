@@ -1132,6 +1132,7 @@ export {
   addOutingPointCommandSchema,
   createOuting,
   createOutingCommandSchema,
+  decideLinkedOutingCreation,
   decideOutingConditions,
   decideOutingEdit,
   deleteOuting,
@@ -1163,6 +1164,11 @@ export {
   type OutingPointView,
   type OutingSummary,
 } from './outings/outings.js';
+export {
+  getRaceOutingTest,
+  type RaceOutingTest,
+  type RaceOutingTestContext,
+} from './outings/strategy-test.js';
 export {
   OUTING_GPX_MAX_BYTES,
   OUTING_TRACK_MIN_METERS,

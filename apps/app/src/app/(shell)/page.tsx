@@ -22,7 +22,9 @@ import { assistanceContext } from '@/lib/assistance';
 import { conditionsContext, conditionsEnabled } from '@/lib/conditions';
 import { conditionsNextPoint, conditionsTeaser } from '@/lib/conditions-format';
 import { bagsContext, preparationContext, tasksContext } from '@/lib/preparation';
+import { readRaceOutingTest } from '@/lib/outings';
 import { requireSession } from '@/lib/session';
+import { strategyTestHref, strategyTestOpen } from '@/lib/strategy-test';
 
 /**
  * Accueil coureur — `05_ROUTES_FLOWS.md` §5.1, prototype `tab: 'accueil'`.
@@ -117,6 +119,8 @@ export default async function HomePage() {
     // Prototype `wxCta` : le lien vers les Conditions, une fois J-14 ouvert.
     conditionsEnabled() ? orNull(getRaceConditions(conditionsContext(session), input)) : null,
   ]);
+  // Prototype `homeTestStrategy` (00 §19.5) : une sortie test liée à la course.
+  const outingTest = await orNull(readRaceOutingTest(session, current.participantRaceId));
   const conditionsSub = conditions === null ? null : conditionsTeaser(conditions);
   const nextPoint = conditions === null ? null : conditionsNextPoint(conditions, now);
   const actions = nextActions({
@@ -322,6 +326,18 @@ export default async function HomePage() {
           detail={assistanceDetail(assistance)}
         />
       </ul>
+
+      {strategyTestOpen(outingTest) ? (
+        <p className="hm-test">
+          <Link
+            href={strategyTestHref(current.participantRaceId)}
+            className="pk-btn pk-button-secondary st-test"
+          >
+            <Icon name="Flask" size={18} />
+            Tester ma stratégie {current.name} sur une sortie
+          </Link>
+        </p>
+      ) : null}
 
       <section className="hm-season" aria-labelledby="hm-season-title">
         <div>

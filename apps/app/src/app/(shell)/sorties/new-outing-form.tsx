@@ -123,6 +123,10 @@ export interface NewOutingFormProps {
   readonly canCreatePersonal: boolean;
   /** Les courses auxquelles la sortie peut être liée, quota non épuisé. */
   readonly linkOptions: readonly OutingLinkOption[];
+  /** « Tester ma stratégie » (00 §19.5) : la course déjà choisie. */
+  readonly initialLink?: string;
+  /** Et le nom proposé, que la trace ne remplace pas. */
+  readonly initialName?: string;
 }
 
 /**
@@ -136,15 +140,25 @@ export interface NewOutingFormProps {
  * refus garde tout ce qui a été saisi, fichier compris, et mène au premier
  * champ à corriger.
  */
-export function NewOutingForm({ outingId, canCreatePersonal, linkOptions }: NewOutingFormProps) {
+export function NewOutingForm({
+  outingId,
+  canCreatePersonal,
+  linkOptions,
+  initialLink,
+  initialName = '',
+}: NewOutingFormProps) {
   const [state, create, creating] = useActionState(createOutingAction, INITIAL);
   const [preview, setPreview] = useState<OutingPreviewState>({});
   const [fileName, setFileName] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
   const [reading, startReading] = useTransition();
   const [, startSubmit] = useTransition();
-  const [name, setName] = useState('');
-  const [link, setLink] = useState(linkOptions[0]?.participantRaceId ?? 'personal');
+  const [name, setName] = useState(initialName);
+  const [link, setLink] = useState(
+    linkOptions.find((option) => option.participantRaceId === initialLink)?.participantRaceId ??
+      linkOptions[0]?.participantRaceId ??
+      'personal',
+  );
   const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT);
   const [conditions, setConditions] = useState<OutingConditions>(NORMAL);
   // Les champs corrigés depuis la dernière réponse : leur erreur s'efface.

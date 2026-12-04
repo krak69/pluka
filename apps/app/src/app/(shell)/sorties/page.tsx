@@ -14,8 +14,9 @@ import {
   outingDuration,
   outingShortWhen,
 } from '@/lib/outing-format';
-import { outingContext } from '@/lib/outings';
+import { outingContext, readRaceOutingTest } from '@/lib/outings';
 import { requireSession } from '@/lib/session';
+import { strategyTargetsLine, strategyTestHref } from '@/lib/strategy-test';
 
 /**
  * Mes sorties — 00_PRODUCT_SPEC §19 ; 04_ENTITLEMENTS §27 à §32 ;
@@ -137,14 +138,26 @@ const STEPS = [
 export default async function OutingsPage({
   searchParams,
 }: {
-  readonly searchParams: Promise<{ readonly nouvelle?: string }>;
+  readonly searchParams: Promise<{ readonly nouvelle?: string; readonly course?: string }>;
 }) {
-  const { nouvelle } = await searchParams;
-  const session = await requireSession(nouvelle === undefined ? '/sorties' : '/sorties?nouvelle');
+  const { nouvelle, course } = await searchParams;
+  const session = await requireSession(
+    nouvelle === undefined
+      ? '/sorties'
+      : course === undefined
+        ? '/sorties?nouvelle'
+        : strategyTestHref(course),
+  );
   const mine = await listMyOutings(outingContext(session));
   const { access } = mine;
 
   if (nouvelle !== undefined && access.canCreate) {
+    const linkOptions = access.linkOptions.filter((option) => option.allowed);
+    // 00 §19.5 « Tester ma stratégie » : la sortie arrive déjà liée à sa course.
+    const tested = linkOptions.find((option) => option.participantRaceId === course);
+    const test =
+      tested === undefined ? null : await readRaceOutingTest(session, tested.participantRaceId);
+
     return (
       <div className="so-page">
         <Link href="/sorties" className="so-back">
@@ -154,19 +167,47 @@ export default async function OutingsPage({
         <TerrainBand
           tone="dark"
           topo
-          eyebrow="Mes sorties · nouvelle sortie"
-          title="Préparer une sortie"
+          eyebrow={
+            tested === undefined ? 'Mes sorties · nouvelle sortie' : 'Mes sorties · sortie test'
+          }
+          title={tested === undefined ? 'Préparer une sortie' : 'Tester ma stratégie'}
           body={
             <p className="so-band-text">
-              Une sortie personnelle n’est pas une course&nbsp;: pas de barrières, pas de règlement.
-              Juste ton parcours, ta durée et les conditions que tu attends.
+              {tested === undefined
+                ? 'Une sortie personnelle n’est pas une course : pas de barrières, pas de règlement. Juste ton parcours, ta durée et les conditions que tu attends.'
+                : 'Une sortie longue liée à ta course : ta stratégie Nutrition et ton matériel, mis à l’épreuve avant le jour J.'}
             </p>
           }
         />
+        {tested === undefined ? null : (
+          <section className="st-note" aria-labelledby="st-note-title">
+            <Icon name="Flask" size={20} />
+            <div>
+              <h2 id="st-note-title" className="st-note-title">
+                Test de ta stratégie {tested.raceName}
+              </h2>
+              {test?.targets == null ? null : (
+                <p className="st-note-line">{strategyTargetsLine(test.targets)}</p>
+              )}
+              <p className="st-note-sub">
+                {test?.targets == null
+                  ? 'Ta sortie sera rattachée à ta préparation de cette course.'
+                  : 'Ta sortie reprend ces cibles, à sa propre durée.'}{' '}
+                Ta course n’est pas modifiée.
+              </p>
+            </div>
+          </section>
+        )}
         <NewOutingForm
           outingId={randomUUID()}
           canCreatePersonal={access.canCreatePersonal}
-          linkOptions={access.linkOptions.filter((option) => option.allowed)}
+          linkOptions={linkOptions}
+          {...(tested === undefined
+            ? {}
+            : {
+                initialLink: tested.participantRaceId,
+                initialName: `Test stratégie ${tested.raceName}`,
+              })}
         />
       </div>
     );
