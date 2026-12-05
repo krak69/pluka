@@ -244,6 +244,31 @@ describe('RI16 — l’analyse dans le Brief', () => {
         providerUpdatedAt: '2027-10-02T04:00:00Z',
       },
     ],
+    weatherSegments: [
+      {
+        raceSegmentId: 's2',
+        fromName: 'Col',
+        toName: 'Refuge',
+        conditionType: 'night',
+        startDatetime: '2027-10-10T17:35:00Z',
+        endDatetime: '2027-10-11T04:55:00Z',
+        expectedExposedPct: 62.4,
+        lowerExposedCount: 26,
+        upperExposedCount: 34,
+        modeledParticipantCount: 48,
+        summary: {
+          temperatureMinC: 1,
+          temperatureMaxC: 6,
+          apparentTemperatureMinC: -3,
+          windMaxKmh: 30,
+          gustMaxKmh: 45,
+          precipitationMm: 0,
+          precipitationProbabilityMaxPct: 10,
+          hours: 11,
+        },
+        providerUpdatedAt: '2027-10-02T03:00:00Z',
+      },
+    ],
   };
 
   function flow(raceWaypointId: string, name: string, peak: number) {
@@ -336,6 +361,32 @@ describe('RI16 — l’analyse dans le Brief', () => {
     ]);
   });
 
+  it('§88 — flag tronçon allumé : la nuit entre deux points, après les points', () => {
+    const lines = section(
+      briefPresentation(ANALYSED, J8, { ...ON, weatherSegmentsEnabled: true }),
+      'conditions',
+    );
+    expect(lines).toHaveLength(3);
+    expect(lines[0]).toContain('Nuit à Col');
+    expect(lines[1]).toBe(
+      'Les 9 clochers — Nuit entre Col et Refuge, 19:35 – 06:55 (J+1) : environ 62 % du peloton sur ce tronçon à un moment de la nuit, entre 26 et 34 des 48 participants. De 1 à 6 °C · Ressenti jusqu’à -3 °C · Vent jusqu’à 30 km/h, rafales 45 km/h · Pluie : 0 mm (probabilité jusqu’à 10 %). Prévision aux deux points du 2 octobre.',
+    );
+    expect(lines[2]).toBe('Une information : la décision reste celle de l’organisation.');
+  });
+
+  it('§88 — flag tronçon coupé, ou météo coupée : aucun tronçon', () => {
+    expect(JSON.stringify(briefPresentation(ANALYSED, J8, ON))).not.toContain('Nuit entre');
+    expect(
+      JSON.stringify(
+        briefPresentation(ANALYSED, J8, {
+          ...ON,
+          weatherEnabled: false,
+          weatherSegmentsEnabled: true,
+        }),
+      ),
+    ).not.toContain('Nuit entre');
+  });
+
   it('flag météo coupé : ni Conditions, ni nuit dans les conclusions', () => {
     const dry = briefPresentation(ANALYSED, J8, { ...ON, weatherEnabled: false });
     expect(section(dry, 'conditions')).toEqual([]);
@@ -349,6 +400,7 @@ describe('RI16 — l’analyse dans le Brief', () => {
       flows: [],
       cutoffs: [],
       weather: [],
+      weatherSegments: [],
       observations: [
         {
           code: 'flows_unavailable',

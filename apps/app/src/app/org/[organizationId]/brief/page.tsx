@@ -14,7 +14,11 @@ import {
   updatedLine,
 } from '@/lib/organizer-brief';
 import { courseHref } from '@/lib/organizer-course';
-import { raceIntelligenceEnabled, raceIntelligenceWeatherEnabled } from '@/lib/race-intelligence';
+import {
+  raceIntelligenceEnabled,
+  raceIntelligenceWeatherEnabled,
+  raceIntelligenceWeatherSegmentsEnabled,
+} from '@/lib/race-intelligence';
 import { requireSession } from '@/lib/session';
 
 /**
@@ -76,6 +80,10 @@ export default async function OrganizerBriefPage({
           communityEnabled: communityEnabled(),
           intelligenceEnabled: raceIntelligenceEnabled(),
           weatherEnabled: raceIntelligenceEnabled() && raceIntelligenceWeatherEnabled(),
+          weatherSegmentsEnabled:
+            raceIntelligenceEnabled() &&
+            raceIntelligenceWeatherEnabled() &&
+            raceIntelligenceWeatherSegmentsEnabled(),
         });
   const selection = { event: event.slug, year: edition.year };
   const analysis = {

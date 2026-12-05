@@ -4519,7 +4519,7 @@ Le Brief (§117 à §119) lit la **dernière analyse terminée** (`beta` ou `pro
 | Fraîcheur | un run terminé régénère le Brief de son édition à l'engagement de sa transaction (contrainte différée, §185 étape 10) ; un échec de régénération ne fait pas perdre le run |
 | Flags | `race_intelligence` coupé : aucune section ni conclusion ; `weather_b2b_exposure` coupé : ni Conditions ni nuit |
 
-Les nuits par tronçon (§195.4) n'entrent pas encore dans le Brief.
+Depuis 0136, les nuits par tronçon (§195.4) entrent aussi dans le Brief : `races[].intelligence.weatherSegments`, sous les nuits aux points, nommées par leurs deux points, sans décomposition par vague, population modélisée d'au moins 10. Affichées seulement avec `weather_b2b_segment_exposure` en plus de `weather_b2b_exposure`.
 
 ## 195.4 Exposition par tronçon `ri-config-beta.3` — §87, §88, décisions du 2026-12-05
 
@@ -4536,7 +4536,7 @@ Les nuits par tronçon (§195.4) n'entrent pas encore dans le Brief.
 | Prévision | les séries des deux bouts, lues au même cache partagé ; le départ s'ajoute aux points lus quand un tronçon en part. Résumé : minimum des minima, maximum des maxima, pluie = le plus fort cumul des deux bouts (jamais la somme), heures = le moins couvert ; un bout sans série, pas d'exposition ; date = la prévision la plus ancienne des deux |
 | Seuils, plage, vagues | ceux de §195.2 : au moins 10 passages attendus, μ ± 1,64 σ, dénominateur = participants modélisés sur le tronçon, vagues d'au moins 10 |
 | Écran | sous les nuits aux points, « Entre deux points » : « Nuit entre A et B », la part du peloton attendue sur le tronçon à un moment de la nuit, sa plage, les faits « aux deux points » et leur date ; la méthode dit en une phrase qui compte |
-| Brief | pas encore |
+| Brief | depuis 0136 : « Nuit entre A et B », la part du peloton sur le tronçon, sa plage, les faits aux deux points et leur date, après les nuits aux points (§195.3) |
 
 Flag : `weather_b2b_segment_exposure`, en plus de `weather_b2b_exposure` (§88). Coupé, le worker ne lit pas la série du départ et n'écrit aucune exposition de tronçon ; l'écran n'en montre aucune.
 

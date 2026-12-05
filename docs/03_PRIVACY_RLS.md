@@ -1685,7 +1685,7 @@ Le Brief partagé contient uniquement :
 - Conditions agrégées ;
 - état de préparation organisation.
 
-Depuis 0134 (RI16), les conclusions Race Intelligence du snapshot reprennent les seuils de §71 : aucune vague, barrière ou point sous 10, aucune observation dont l'entité est masquée, aucune tranche de flux, aucun identifiant de participant.
+Depuis 0134 (RI16), les conclusions Race Intelligence du snapshot reprennent les seuils de §71 : aucune vague, barrière ou point sous 10, aucune observation dont l'entité est masquée, aucune tranche de flux, aucun identifiant de participant. Depuis 0136, les nuits par tronçon y entrent sous les mêmes règles : population modélisée d'au moins 10, sans décomposition par vague.
 
 Jamais :
 

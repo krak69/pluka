@@ -238,9 +238,12 @@ export interface BriefOptions {
   readonly intelligenceEnabled: boolean;
   /** Flag `weather_b2b_exposure` : les nuits, dans la fenêtre J-14. */
   readonly weatherEnabled: boolean;
+  /** Flag `weather_b2b_segment_exposure` (§88) : les nuits entre deux points, en plus. */
+  readonly weatherSegmentsEnabled?: boolean;
 }
 
 type Race = OrganizerBriefContent['races'][number];
+type Night = OrganizerBriefIntelligence['weather'][number];
 
 /** Les épreuves dont l'analyse se lit, flag allumé. */
 function analysedRaces(
@@ -329,17 +332,33 @@ function intelligenceLines(content: OrganizerBriefContent, options: BriefOptions
 /** Les nuits (RI15), avec leurs faits et leur âge ; jamais une décision (RI30). */
 function conditionLines(content: OrganizerBriefContent, options: BriefOptions): string[] {
   if (!options.weatherEnabled) return [];
-  const lines = analysedRaces(content, options).flatMap(({ race, intelligence }) =>
-    intelligence.weather.map((exposure) => {
-      const at = (iso: string) => clockOf(iso, content.timezone, race.startAt);
-      const facts = weatherFactsOf(exposure.summary);
+  const lines = analysedRaces(content, options).flatMap(({ race, intelligence }) => {
+    const at = (iso: string) => clockOf(iso, content.timezone, race.startAt);
+    const prefix = prefixOf(content, race);
+    const factsOf = (summary: Night['summary']) => {
+      const facts = weatherFactsOf(summary);
+      return facts.length === 0 ? '' : ` ${facts.join(' · ')}.`;
+    };
+    const points = intelligence.weather.map((exposure) => {
       const forecast =
         exposure.providerUpdatedAt === null
           ? ''
           : ` Prévision du ${longDay(exposure.providerUpdatedAt, content.timezone)}.`;
-      return `${prefixOf(content, race)}Nuit à ${exposure.name}, ${at(exposure.startDatetime)} – ${at(exposure.endDatetime)} : ${exposureShare(exposure)}, ${exposureRange(exposure)}.${facts.length === 0 ? '' : ` ${facts.join(' · ')}.`}${forecast}`;
-    }),
-  );
+      return `${prefix}Nuit à ${exposure.name}, ${at(exposure.startDatetime)} – ${at(exposure.endDatetime)} : ${exposureShare(exposure)}, ${exposureRange(exposure)}.${factsOf(exposure.summary)}${forecast}`;
+    });
+    // §87, §88 : après les points, dans l'ordre du parcours ; les faits des deux bouts.
+    const segments =
+      options.weatherSegmentsEnabled === true
+        ? intelligence.weatherSegments.map((exposure) => {
+            const forecast =
+              exposure.providerUpdatedAt === null
+                ? ''
+                : ` Prévision aux deux points du ${longDay(exposure.providerUpdatedAt, content.timezone)}.`;
+            return `${prefix}Nuit entre ${exposure.fromName} et ${exposure.toName}, ${at(exposure.startDatetime)} – ${at(exposure.endDatetime)} : ${exposureShare(exposure)} sur ce tronçon à un moment de la nuit, ${exposureRange(exposure)}.${factsOf(exposure.summary)}${forecast}`;
+          })
+        : [];
+    return [...points, ...segments];
+  });
   return lines.length === 0
     ? []
     : [...lines, 'Une information : la décision reste celle de l’organisation.'];

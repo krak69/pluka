@@ -127,6 +127,63 @@ describe('lire le Brief', () => {
     expect(view.content?.races[0]?.intelligence).toBeNull();
   });
 
+  describe('§87, §88 — les nuits par tronçon (0136)', () => {
+    const NIGHT = {
+      conditionType: 'night',
+      startDatetime: '2027-10-10T17:30:00Z',
+      endDatetime: '2027-10-11T05:00:00Z',
+      expectedExposedPct: '55.4',
+      lowerExposedCount: 20,
+      upperExposedCount: 30,
+      modeledParticipantCount: 48,
+      summary: {
+        temperatureMinC: 1,
+        temperatureMaxC: 6,
+        apparentTemperatureMinC: -3,
+        windMaxKmh: 30,
+        gustMaxKmh: 45,
+        precipitationMm: 0,
+        precipitationProbabilityMaxPct: 10,
+        hours: 11,
+      },
+      providerUpdatedAt: '2027-10-02T04:00:00Z',
+    };
+    const INTELLIGENCE = {
+      completedAt: '2027-10-02T06:00:00Z',
+      mode: 'beta',
+      coveragePct: 62,
+      coverageLabel: 'good',
+      participantCount: 48,
+      planCount: 30,
+      peloton: null,
+      observations: [],
+      waves: [],
+      flows: [],
+      cutoffs: [],
+      weather: [],
+    };
+    const read = (intelligence: unknown) =>
+      getOrganizerBrief(
+        setup(VIEWER, { ...CONTENT, races: [{ ...CONTENT.races[0]!, intelligence }] }).context,
+        QUERY,
+      );
+
+    it('un Brief d’avant 0136 se lit sans tronçon', async () => {
+      const view = await read(INTELLIGENCE);
+      expect(view.content?.races[0]?.intelligence?.weatherSegments).toEqual([]);
+    });
+
+    it('le tronçon se lit, nommé par ses deux points', async () => {
+      const view = await read({
+        ...INTELLIGENCE,
+        weatherSegments: [{ ...NIGHT, raceSegmentId: 's1', fromName: 'Col', toName: 'Refuge' }],
+      });
+      expect(view.content?.races[0]?.intelligence?.weatherSegments).toMatchObject([
+        { raceSegmentId: 's1', fromName: 'Col', toName: 'Refuge', expectedExposedPct: 55.4 },
+      ]);
+    });
+  });
+
   it('hors de l’organisation : refusé', async () => {
     await expect(getOrganizerBrief(setup(STRANGER).context, QUERY)).rejects.toMatchObject({
       code: 'forbidden',

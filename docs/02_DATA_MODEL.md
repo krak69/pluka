@@ -1889,7 +1889,7 @@ Un lien de partage facultatif utilise un token hashé et révocable.
 
 Le Brief ne doit jamais contenir de donnée privée individuelle.
 
-Depuis 0131 : une ligne par édition (`race_id` nul, index unique), réécrite à chaque génération ; le contenu est construit par `private.organizer_brief_content`. Le lien de partage porte aussi `share_created_at`, `share_created_by_user_id`, `share_open_count` et `share_last_opened_on`. Depuis 0134 (RI16), chaque épreuve du contenu porte `intelligence` : les conclusions masquées de sa dernière analyse Race Intelligence (nul hors pilote ou sans analyse), et un run terminé régénère le Brief de son édition.
+Depuis 0131 : une ligne par édition (`race_id` nul, index unique), réécrite à chaque génération ; le contenu est construit par `private.organizer_brief_content`. Le lien de partage porte aussi `share_created_at`, `share_created_by_user_id`, `share_open_count` et `share_last_opened_on`. Depuis 0134 (RI16), chaque épreuve du contenu porte `intelligence` : les conclusions masquées de sa dernière analyse Race Intelligence (nul hors pilote ou sans analyse), et un run terminé régénère le Brief de son édition. Depuis 0136, `intelligence.weatherSegments` porte les nuits par tronçon ; un snapshot plus ancien se lit sans elles.
 
 ---
 

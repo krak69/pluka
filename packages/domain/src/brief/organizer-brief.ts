@@ -38,6 +38,28 @@ const measure = z.coerce.number().nullable();
  * RI16 (0134) : les conclusions de la dernière analyse d'une épreuve pilote,
  * masquées comme l'Analyse — aucun groupe sous 10, aucun bucket.
  */
+/** Une nuit croisée avec le peloton (RI15), au point ou sur un tronçon. */
+const nightSchema = z.object({
+  conditionType: z.enum(['night']),
+  startDatetime: z.string(),
+  endDatetime: z.string(),
+  expectedExposedPct: percent,
+  lowerExposedCount: count.nullable(),
+  upperExposedCount: count.nullable(),
+  modeledParticipantCount: count,
+  summary: z.object({
+    temperatureMinC: measure,
+    temperatureMaxC: measure,
+    apparentTemperatureMinC: measure,
+    windMaxKmh: measure,
+    gustMaxKmh: measure,
+    precipitationMm: measure,
+    precipitationProbabilityMaxPct: measure,
+    hours: count,
+  }),
+  providerUpdatedAt: z.string().nullable(),
+});
+
 const intelligenceSchema = z.object({
   completedAt: z.string(),
   mode: z.enum(['beta', 'production']),
@@ -102,29 +124,21 @@ const intelligenceSchema = z.object({
     }),
   ),
   weather: z.array(
-    z.object({
+    nightSchema.extend({
       raceWaypointId: z.string(),
       name: z.string(),
-      conditionType: z.enum(['night']),
-      startDatetime: z.string(),
-      endDatetime: z.string(),
-      expectedExposedPct: percent,
-      lowerExposedCount: count.nullable(),
-      upperExposedCount: count.nullable(),
-      modeledParticipantCount: count,
-      summary: z.object({
-        temperatureMinC: measure,
-        temperatureMaxC: measure,
-        apparentTemperatureMinC: measure,
-        windMaxKmh: measure,
-        gustMaxKmh: measure,
-        precipitationMm: measure,
-        precipitationProbabilityMaxPct: measure,
-        hours: count,
-      }),
-      providerUpdatedAt: z.string().nullable(),
     }),
   ),
+  // §87, §88 (0136) : absent des Briefs générés avant.
+  weatherSegments: z
+    .array(
+      nightSchema.extend({
+        raceSegmentId: z.string(),
+        fromName: z.string(),
+        toName: z.string(),
+      }),
+    )
+    .default([]),
 });
 
 export type OrganizerBriefIntelligence = z.infer<typeof intelligenceSchema>;

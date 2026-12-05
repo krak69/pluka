@@ -6,7 +6,11 @@ import { PrintButton } from '@/app/org/[organizationId]/brief/brief-share';
 import { BriefBody } from '@/components/organizer-brief';
 import { communityEnabled } from '@/lib/community';
 import { briefPresentation, sharedOrganizerBriefContext, updatedLine } from '@/lib/organizer-brief';
-import { raceIntelligenceEnabled, raceIntelligenceWeatherEnabled } from '@/lib/race-intelligence';
+import {
+  raceIntelligenceEnabled,
+  raceIntelligenceWeatherEnabled,
+  raceIntelligenceWeatherSegmentsEnabled,
+} from '@/lib/race-intelligence';
 import { underRateLimit } from '@/lib/rate-limit';
 
 /**
@@ -85,6 +89,10 @@ export default async function SharedBriefPage({
     communityEnabled: communityEnabled(),
     intelligenceEnabled: raceIntelligenceEnabled(),
     weatherEnabled: raceIntelligenceEnabled() && raceIntelligenceWeatherEnabled(),
+    weatherSegmentsEnabled:
+      raceIntelligenceEnabled() &&
+      raceIntelligenceWeatherEnabled() &&
+      raceIntelligenceWeatherSegmentsEnabled(),
   });
 
   return (
