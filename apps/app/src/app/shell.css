@@ -14148,6 +14148,28 @@ a.cm-tag-point:hover {
   margin: 0;
 }
 
+/* 05_ROUTES_FLOWS §12.2 : une section ou un point se partage par son ancre. */
+.ri-anchor {
+  color: inherit;
+  text-decoration: none;
+}
+
+.ri-anchor:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.ri-section,
+.ri-target {
+  scroll-margin-top: calc(var(--space-20) + var(--space-6));
+}
+
+.ri-section:target,
+.ri-target:target {
+  outline: 2px solid var(--pk-dawn);
+  outline-offset: 2px;
+}
+
 .ri-takeaways,
 .ri-waves,
 .ri-flows,

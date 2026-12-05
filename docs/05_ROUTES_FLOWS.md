@@ -712,7 +712,7 @@ Une route protégée atteinte sans session redirige vers `/connexion` en conserv
 
 # 12. Cas non tranchés
 
-Ces dix points ne se déduisent pas des neuf règles de §1. Ils sont listés, pas décidés — sauf §12.1 et §12.6, tranchés depuis.
+Ces dix points ne se déduisent pas des neuf règles de §1. Ils sont listés, pas décidés — sauf §12.1, §12.2, §12.3, §12.4 et §12.6, tranchés depuis.
 
 Trois cas de la première version ont été tranchés depuis, et sont devenus les règles §1.7, §1.8 et §1.9 : la portée des étapes d'entonnoir, la page publique de course, et la forme des identifiants publics.
 
@@ -729,6 +729,8 @@ Peloton, flux, barrières et conditions sont quatre vues expertes atteintes par 
 Elles ne sont ni des onglets, ni des tiroirs, ni des modales, ni des étapes de formulaire : la règle §1.2 ne les classe pas. Son critère — « qu'on voudrait partager par lien » — est ce qui reste à décider.
 
 Le prototype tranche explicitement dans l'autre sens : `orgGo()` remet `riExpert: null` à chaque navigation, avec le commentaire « Analyse rouvre toujours sur les conclusions ». Un back-office où l'on ne peut pas envoyer un lien vers une conclusion précise est un choix, pas un oubli.
+
+**Tranché le 2026-12-05 : une ancre, pas une route.** Les quatre vues sont des sections de `/org/[organizationId]/analyse`, sous les conclusions de chaque course. Chacune porte une ancre stable préfixée par la course (`#peloton-<raceId>`, `#passages-<raceId>`, `#barrieres-<raceId>`, `#conditions-<raceId>`). Chaque point de passage (`#passage-<raceWaypointId>`) et chaque barrière (`#barriere-<raceCutoffId>`) a aussi la sienne. Le titre d'une section et le nom d'un point mènent à cette ancre, et l'adresse se copie depuis le navigateur. On peut ainsi envoyer un lien vers une conclusion précise à un autre membre de l'organisation, qui garde le même contrôle d'accès. L'onglet Analyse, lui, rouvre toujours en haut, sur les conclusions, comme dans le prototype. Le détail par tranche d'un flux reste un état replié (`<details>`, §1.2), sans adresse propre.
 
 ## 12.3 Partage du Brief organisateur hors compte
 

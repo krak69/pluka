@@ -163,6 +163,7 @@ export default async function AnalysisPage({
                   </p>
                 )}
                 <RaceAnalysisBody
+                  raceId={race.id}
                   analysis={view}
                   timezone={race.timezone}
                   raceStart={race.startDatetime}

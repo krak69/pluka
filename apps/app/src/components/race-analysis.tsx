@@ -28,13 +28,38 @@ import {
 type Flow = ReadyRaceIntelligence['flows'][number];
 type SegmentExposure = ReadyRaceIntelligence['weatherSegments'][number];
 
+/**
+ * 05_ROUTES_FLOWS §12.2 : une vue de l'Analyse se partage par une ancre
+ * stable de la page, pas par une route. Sans ancre, l'onglet rouvre sur les
+ * conclusions ; avec, le lien mène à la section ou au point visé.
+ */
+export function analysisAnchor(
+  kind: 'peloton' | 'passages' | 'barrieres' | 'conditions' | 'passage' | 'barriere',
+  id: string,
+): string {
+  return `${kind}-${id}`;
+}
+
+function SectionTitle({ id, children }: { readonly id: string; readonly children: string }) {
+  return (
+    <h3 className="pk-label">
+      <a href={`#${id}`} className="ri-anchor">
+        {children}
+      </a>
+    </h3>
+  );
+}
+
 export function RaceAnalysisBody({
+  raceId,
   analysis,
   timezone,
   raceStart,
   weatherWindow,
   weatherSegments = false,
 }: {
+  /** Préfixe des ancres : plusieurs courses partagent la page. */
+  readonly raceId: string;
   readonly analysis: ReadyRaceIntelligence;
   readonly timezone: string;
   readonly raceStart: string;
@@ -70,8 +95,8 @@ export function RaceAnalysisBody({
         </section>
       )}
 
-      <section className="ri-section" aria-label="Peloton">
-        <h3 className="pk-label">Peloton</h3>
+      <section className="ri-section" aria-label="Peloton" id={analysisAnchor('peloton', raceId)}>
+        <SectionTitle id={analysisAnchor('peloton', raceId)}>Peloton</SectionTitle>
         <dl className="ri-facts">
           <dt>Participants</dt>
           <dd>{String(run.participantCount ?? 0)}</dd>
@@ -106,8 +131,12 @@ export function RaceAnalysisBody({
         </details>
       </section>
 
-      <section className="ri-section" aria-label="Passages prévus">
-        <h3 className="pk-label">Passages prévus</h3>
+      <section
+        className="ri-section"
+        aria-label="Passages prévus"
+        id={analysisAnchor('passages', raceId)}
+      >
+        <SectionTitle id={analysisAnchor('passages', raceId)}>Passages prévus</SectionTitle>
         {analysis.flows.length === 0 ? (
           <p className="ri-empty">
             Les passages s’afficheront ici dès que l’estimation sera possible.
@@ -127,13 +156,26 @@ export function RaceAnalysisBody({
       </section>
 
       {analysis.cutoffs.length === 0 ? null : (
-        <section className="ri-section" aria-label="Barrières horaires">
-          <h3 className="pk-label">Barrières horaires</h3>
+        <section
+          className="ri-section"
+          aria-label="Barrières horaires"
+          id={analysisAnchor('barrieres', raceId)}
+        >
+          <SectionTitle id={analysisAnchor('barrieres', raceId)}>Barrières horaires</SectionTitle>
           <ul className="ri-cutoffs">
             {analysis.cutoffs.map((cutoff) => (
-              <li key={cutoff.raceCutoffId}>
+              <li
+                key={cutoff.raceCutoffId}
+                id={analysisAnchor('barriere', cutoff.raceCutoffId)}
+                className="ri-target"
+              >
                 <p className="ri-cutoff-head">
-                  <span className="ri-point">{cutoff.waypointName}</span>
+                  <a
+                    href={`#${analysisAnchor('barriere', cutoff.raceCutoffId)}`}
+                    className="ri-point ri-anchor"
+                  >
+                    {cutoff.waypointName}
+                  </a>
                   <span className="ri-mono">
                     {cutoff.basis === 'departure' ? 'Départ avant ' : 'Arrivée avant '}
                     {clockOf(cutoff.cutoffDatetime, timezone, raceStart)}
@@ -171,6 +213,7 @@ export function RaceAnalysisBody({
 
       {weatherWindow === null ? null : (
         <WeatherSection
+          id={analysisAnchor('conditions', raceId)}
           analysis={analysis}
           window={weatherWindow}
           segments={weatherSegments ? analysis.weatherSegments : []}
@@ -188,12 +231,14 @@ export function RaceAnalysisBody({
  * consigne. Les faits de la prévision, sans qualificatif non calibré.
  */
 function WeatherSection({
+  id,
   analysis,
   window,
   segments,
   timezone,
   raceStart,
 }: {
+  readonly id: string;
   readonly analysis: ReadyRaceIntelligence;
   readonly window: RaceIntelligenceWeatherWindow;
   readonly segments: readonly SegmentExposure[];
@@ -208,8 +253,8 @@ function WeatherSection({
     return null;
   }
   return (
-    <section className="ri-section" aria-label="Conditions">
-      <h3 className="pk-label">Conditions</h3>
+    <section className="ri-section" aria-label="Conditions" id={id}>
+      <SectionTitle id={id}>Conditions</SectionTitle>
       {nothing ? (
         <p className="ri-empty">
           {window.kind === 'not_yet'
@@ -315,9 +360,14 @@ function FlowItem({
   const at = (iso: string) => clockOf(iso, timezone, raceStart);
   const summary = flow.summary;
   return (
-    <li className="ri-flow">
+    <li className="ri-flow ri-target" id={analysisAnchor('passage', flow.raceWaypointId)}>
       <p className="ri-flow-head">
-        <span className="ri-point">{flow.name}</span>
+        <a
+          href={`#${analysisAnchor('passage', flow.raceWaypointId)}`}
+          className="ri-point ri-anchor"
+        >
+          {flow.name}
+        </a>
         {flow.distanceKm === null ? null : (
           <span className="ri-mono">km {flow.distanceKm.toLocaleString('fr-FR')}</span>
         )}

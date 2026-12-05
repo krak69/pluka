@@ -103,6 +103,7 @@ function render(
 ): string {
   return renderToStaticMarkup(
     <RaceAnalysisBody
+      raceId="r1"
       analysis={analysis(weather, segments.list ?? [])}
       timezone={TZ}
       raceStart={START}
@@ -164,5 +165,20 @@ describe('Analyse — section Conditions', () => {
     const html = render([], { kind: 'open' }, { list: [SEGMENT], on: true });
     expect(html).toContain('Nuit entre Refuge et Col');
     expect(html).not.toContain('ne passe de nuit à aucun point estimé');
+  });
+});
+
+describe('Analyse — liens vers une vue (05_ROUTES_FLOWS §12.2)', () => {
+  it('chaque section a une ancre stable, préfixée par la course, et un titre qui y mène', () => {
+    const html = render([NIGHT], { kind: 'open' });
+    for (const id of ['peloton-r1', 'passages-r1', 'conditions-r1']) {
+      expect(html).toContain(`id="${id}"`);
+      expect(html).toContain(`href="#${id}"`);
+    }
+  });
+
+  it('aucune route ni paramètre : la page reste celle des conclusions', () => {
+    const html = render([NIGHT], { kind: 'open' });
+    expect(html).not.toMatch(/href="[^#"][^"]*"/);
   });
 });
