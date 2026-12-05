@@ -12,6 +12,7 @@ import {
 } from 'react';
 
 import type { ActionState } from '@/app/actions';
+import { saveStrategyTemplateAction } from '@/app/(shell)/bibliotheque/strategies/actions';
 import {
   saveNutritionAction,
   type StrategyScope,
@@ -24,6 +25,19 @@ import { Icon } from '@/components/icon';
 import type { ConditionsDraft } from '@/lib/nutrition-conditions';
 
 const INITIAL: ActionState = {};
+
+/**
+ * Une stratégie de la bibliothèque (décisions du 2026-12-05) : la même
+ * modale, sans course. Elle règle aussi le nom et la réserve ; ses conditions
+ * n'ont pas de plages. `templateId` nul : une nouvelle stratégie.
+ */
+export interface StrategyTemplateScope {
+  readonly templateId: string | null;
+  readonly name: string;
+  readonly reservePercent: number;
+}
+
+const RESERVES = [0, 10, 20] as const;
 
 export interface NutritionGoals {
   readonly carbsGPerHour: number | null;
@@ -60,8 +74,13 @@ function splitOf(percent: number): Split {
 }
 
 interface DialogProps {
-  /** Une course, ou une sortie : la même modale, plus légère pour une sortie (00 §19.3). */
-  readonly scope: StrategyScope;
+  /**
+   * Une course, une sortie — plus légère (00 §19.3) —, ou une stratégie de la
+   * bibliothèque.
+   */
+  readonly scope: StrategyScope | StrategyTemplateScope;
+  /** S'ouvre dès l'affichage : une copie qu'on vient de créer, à renommer ou modifier. */
+  readonly openOnMount?: boolean | undefined;
   readonly initial: NutritionGoals;
   /**
    * Temps chaud, froid, nuit et répartition de la caféine (0112), mis en forme
@@ -98,6 +117,11 @@ export function NutritionDialog(props: DialogProps) {
   // « Mes produits nutrition » survit aux fermetures : un produit ajouté est déjà enregistré.
   const [library, setLibrary] = useState<readonly PickableProduct[]>(props.products);
   const titleId = useId();
+  const openOnMount = props.openOnMount === true;
+
+  useEffect(() => {
+    if (openOnMount) dialog.current?.showModal();
+  }, [openOnMount]);
 
   return (
     <>
@@ -163,10 +187,16 @@ function NutritionForm({
   const scroll = useRef<HTMLDivElement>(null);
   const [step, setStep] = useState<1 | 2>(1);
   const outing = 'outingId' in scope;
+  const template = 'templateId' in scope ? scope : null;
   const [state, save, pending] = useActionState(
-    outing ? saveOutingNutritionAction : saveNutritionAction,
+    template !== null
+      ? saveStrategyTemplateAction
+      : outing
+        ? saveOutingNutritionAction
+        : saveNutritionAction,
     INITIAL,
   );
+  const [reserve, setReserve] = useState(template?.reservePercent ?? 10);
   const answered = useRef(state);
 
   const [hydration, setHydration] = useState(initial.hydrationMlPerHour ?? 0);
@@ -210,7 +240,12 @@ function NutritionForm({
         if (step === 1 && form.current?.reportValidity() !== false) goTo(2);
       }}
     >
-      {'outingId' in scope ? (
+      {'templateId' in scope ? (
+        <>
+          <input type="hidden" name="templateId" value={scope.templateId ?? ''} />
+          <input type="hidden" name="reservePercent" value={reserve} />
+        </>
+      ) : 'outingId' in scope ? (
         <input type="hidden" name="outingId" value={scope.outingId} />
       ) : (
         <input type="hidden" name="participantRaceId" value={scope.participantRaceId} />
@@ -240,10 +275,31 @@ function NutritionForm({
 
       <div ref={scroll} className="nu-dialog-scroll">
         <div className="nu-step" hidden={step !== 1}>
-          <p className="nu-dialog-body">
-            Tu choisis tes cibles horaires, PLUKA les répartit sur{' '}
-            {outing ? 'ta sortie' : 'ton plan de course'}. Tu pourras les modifier à tout moment.
-          </p>
+          {template === null ? (
+            <p className="nu-dialog-body">
+              Tu choisis tes cibles horaires, PLUKA les répartit sur{' '}
+              {outing ? 'ta sortie' : 'ton plan de course'}. Tu pourras les modifier à tout moment.
+            </p>
+          ) : (
+            <>
+              <p className="nu-dialog-body">
+                Une stratégie se règle sans course : tu l’appliques ensuite à une course ou à une
+                sortie, après un avant / après. La modifier ne change aucune course.
+              </p>
+              <Section title="Nom">
+                <label className="pk-field">
+                  <span className="pk-field-label">Nom de la stratégie</span>
+                  <input
+                    name="name"
+                    className="pk-input"
+                    required
+                    maxLength={80}
+                    defaultValue={template.name}
+                  />
+                </label>
+              </Section>
+            </>
+          )}
 
           <Section title="Tes cibles">
             <div className="nu-fields">
@@ -465,6 +521,32 @@ function NutritionForm({
             </Section>
           )}
 
+          {template === null ? null : (
+            <Section title="Réserve">
+              <p className="pk-field-hint">
+                Ce que tu emportes en plus de tes prises prévues, en part de ce que tu consommes.
+              </p>
+              <div className="nu-chips">
+                {(RESERVES as readonly number[]).includes(reserve) ? null : (
+                  <button type="button" className="nu-chip" aria-pressed="true">
+                    +{reserve} %
+                  </button>
+                )}
+                {RESERVES.map((percent) => (
+                  <button
+                    key={percent}
+                    type="button"
+                    className="nu-chip"
+                    aria-pressed={reserve === percent}
+                    onClick={() => setReserve(percent)}
+                  >
+                    {percent === 0 ? 'Aucune' : `+${String(percent)} %`}
+                  </button>
+                ))}
+              </div>
+            </Section>
+          )}
+
           {conditions === null ? null : (
             <div className="nu-part">
               <ConditionsFields draft={conditions} />
@@ -479,7 +561,7 @@ function NutritionForm({
         {/* Rendue tant que la modale est ouverte : la sélection part avec le formulaire. */}
         <div className="nu-step" hidden={step !== 2}>
           <ProductsStep
-            scope={scope}
+            scope={'templateId' in scope ? { library: true } : scope}
             products={library}
             onProducts={onLibrary}
             selectedIds={selectedIds}
@@ -537,7 +619,7 @@ function NutritionForm({
                 className="pk-btn pk-button-primary"
                 disabled={pending}
               >
-                {pending ? 'Calcul…' : submitLabel}
+                {pending ? (template === null ? 'Calcul…' : 'Enregistrement…') : submitLabel}
               </button>
             </>
           )}

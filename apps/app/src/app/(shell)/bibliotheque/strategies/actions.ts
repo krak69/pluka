@@ -4,14 +4,18 @@ import {
   applyStrategyTemplate,
   applyStrategyToOuting,
   DomainError,
+  duplicateStrategyTemplate,
   EntitlementError,
   keepStrategyTemplate,
   removeStrategyTemplate,
   renameStrategyTemplate,
+  saveStrategyTemplate,
 } from '@pluka/domain';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 
+import type { ActionState } from '@/app/actions';
+import { conditionsFromForm } from '@/lib/nutrition-conditions';
 import { requireSession } from '@/lib/session';
 import {
   applyHref,
@@ -116,5 +120,94 @@ export async function applyStrategyToOutingAction(form: FormData): Promise<void>
     target = `${outingApplyHref(templateId, outingId)}&erreur=${codeOf(error)}`;
   }
   revalidatePath(`/sorties/${outingId}/nutrition`);
+  redirect(target);
+}
+
+function number(form: FormData, name: string): number {
+  const raw = String(form.get(name) ?? '')
+    .trim()
+    .replace(',', '.');
+  return raw === '' ? Number.NaN : Number(raw);
+}
+
+/**
+ * L'éditeur de stratégie (décisions du 2026-12-05) : la modale de la
+ * Nutrition, sans course. Une nouvelle stratégie, ou une stratégie gardée
+ * réécrite ; aucune course ne change.
+ */
+export async function saveStrategyTemplateAction(
+  _previous: ActionState,
+  form: FormData,
+): Promise<ActionState> {
+  const session = await requireSession(STRATEGY_PATH);
+  const conditions = conditionsFromForm(form);
+  if ('error' in conditions) return { error: conditions.error };
+  const templateId = String(form.get('templateId') ?? '');
+  const caffeine = String(form.get('caffeineTotalMg') ?? '').trim();
+  const mode = String(form.get('placementMode') ?? 'smart');
+
+  try {
+    await saveStrategyTemplate(strategyContext(session), {
+      templateId: templateId === '' ? null : templateId,
+      name: String(form.get('name') ?? ''),
+      targets: {
+        carbsGPerHour: number(form, 'carbsGPerHour'),
+        hydrationMlPerHour: Math.round(number(form, 'hydrationMlPerHour')),
+        sodiumMgPerHour: Math.round(number(form, 'sodiumMgPerHour')),
+        caffeineTotalMg: caffeine === '' ? null : Math.round(number(form, 'caffeineTotalMg')),
+      },
+      settings: {
+        waterSharePercent: number(form, 'waterSharePercent'),
+        density: String(form.get('density') ?? 'auto'),
+        aidBuffer: form.get('aidBuffer') === 'on',
+        placementMode: mode,
+        intervalMinutes: mode === 'interval' ? Math.round(number(form, 'intervalMinutes')) : null,
+        reservePercent: number(form, 'reservePercent'),
+        caffeineSpread: conditions.caffeineSpread,
+      },
+      productIds: form.getAll('productIds').map((value) => String(value)),
+      containers: {
+        flaskCount: Math.round(number(form, 'flaskCount')),
+        flaskCapacityMl: Math.round(number(form, 'flaskCapacityMl')),
+        bladderMl: form.get('bladder') === 'on' ? Math.round(number(form, 'bladderMl')) : null,
+      },
+      // Une stratégie n'a pas de plages : elles se placent sur chaque course.
+      conditions: conditions.conditions.map(({ ranges: _ranges, ...condition }) => condition),
+    });
+  } catch (error) {
+    if (error instanceof EntitlementError) {
+      return { error: 'Créer et modifier une stratégie fait partie de PLUKA+.' };
+    }
+    if (error instanceof DomainError && error.code === 'validation') {
+      return {
+        error:
+          'productIds' in error.details
+            ? 'Un produit choisi n’est plus dans tes produits nutrition.'
+            : 'Vérifie le nom et tes objectifs : des nombres positifs, sans unité.',
+      };
+    }
+    if (error instanceof DomainError && error.code === 'not_found') {
+      return { error: 'Cette stratégie n’existe plus.' };
+    }
+    throw error;
+  }
+
+  revalidatePath(STRATEGY_PATH);
+  return {};
+}
+
+/** Dupliquer : « <nom> (copie) », ouverte aussitôt pour la renommer ou la modifier. */
+export async function duplicateStrategyAction(form: FormData): Promise<void> {
+  const session = await requireSession(STRATEGY_PATH);
+  let target: string;
+  try {
+    const id = await duplicateStrategyTemplate(strategyContext(session), {
+      templateId: String(form.get('templateId') ?? ''),
+    });
+    target = `${STRATEGY_PATH}?copie=${id}#strategie-${id}`;
+  } catch (error) {
+    target = `${STRATEGY_PATH}?erreur=${codeOf(error)}`;
+  }
+  revalidatePath(STRATEGY_PATH);
   redirect(target);
 }

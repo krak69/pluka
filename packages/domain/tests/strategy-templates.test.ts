@@ -14,7 +14,10 @@ import {
   EntitlementError,
   applyStrategyTemplate,
   generateRacePlan,
+  duplicateStrategyTemplate,
   getStrategyApplication,
+  getStrategyEditor,
+  saveStrategyTemplate,
   keepStrategyTemplate,
   listStrategyTemplates,
   removeStrategyTemplate,
@@ -174,6 +177,11 @@ function fakeTemplates(userId: string): StrategyTemplateRepository {
     rename: async (id, name) => {
       templates = templates.map((row) =>
         row.id === id && row.userId === userId ? { ...row, name } : row,
+      );
+    },
+    update: async (id, name, payload) => {
+      templates = templates.map((row) =>
+        row.id === id && row.userId === userId ? { ...row, name, payload } : row,
       );
     },
     remove: async (id) => {
@@ -473,5 +481,116 @@ describe('appliquer à une course — avant / après, puis confirmation', () => 
       applyStrategyTemplate(context(), { templateId: id, participantRaceId: other }),
     ).rejects.toMatchObject({ code: 'not_found' });
     expect(stored.find((entry) => entry.participantRaceId === own)?.carbsGPerHour).toBe(60);
+  });
+});
+
+describe('créer, dupliquer, modifier (décisions du 2026-12-05)', () => {
+  const EDIT = {
+    templateId: null,
+    name: '  Chaleur  ',
+    targets: {
+      carbsGPerHour: 70,
+      hydrationMlPerHour: 700,
+      sodiumMgPerHour: 600,
+      caffeineTotalMg: null,
+    },
+    settings: {
+      waterSharePercent: 50,
+      density: 'auto',
+      aidBuffer: true,
+      placementMode: 'smart',
+      intervalMinutes: 30,
+      reservePercent: 10,
+      caffeineSpread: 'auto',
+    },
+    productIds: [GEL, GEL],
+    containers: { flaskCount: 2, flaskCapacityMl: 500, bladderMl: null },
+    conditions: [
+      {
+        type: 'hot',
+        enabled: true,
+        carbsGPerHour: null,
+        hydrationMlPerHour: 800,
+        sodiumMgPerHour: null,
+      },
+    ],
+  };
+
+  it('créer part de la dernière course qui a une Nutrition, sinon de cibles vides', async () => {
+    plus();
+    const blank = await getStrategyEditor(context());
+    expect(blank.templateId).toBeNull();
+    expect(blank.startedFrom).toBeNull();
+    expect(blank.content.targets.carbsGPerHour).toBeNull();
+    expect(blank.conditionProposals).toBeNull();
+
+    stored.push(settingsRecord(own));
+    const fromCourse = await getStrategyEditor(context());
+    expect(fromCourse.startedFrom).not.toBeNull();
+    expect(fromCourse.content.targets.carbsGPerHour).toBe(60);
+    expect(fromCourse.conditionProposals?.hot).toBeDefined();
+    expect(fromCourse.canEdit).toBe(true);
+  });
+
+  it('enregistre une nouvelle stratégie, sans course d’origine, produits sans doublon', async () => {
+    plus();
+    const id = await saveStrategyTemplate(context(), EDIT);
+    const saved = templates.find((row) => row.id === id);
+    expect(saved?.name).toBe('Chaleur');
+    expect(saved?.payload).toMatchObject({
+      version: 1,
+      source: null,
+      productIds: [GEL],
+      settings: { intervalMinutes: null },
+      conditions: [{ type: 'hot', hydrationMlPerHour: 800 }],
+    });
+  });
+
+  it('modifie une stratégie gardée et garde sa course d’origine ; aucune course ne change', async () => {
+    plus();
+    const id = seedTemplate();
+    const before = JSON.stringify(stored);
+    const source = (templates[0]?.payload as { source: unknown }).source;
+    await saveStrategyTemplate(context(), { ...EDIT, templateId: id, name: 'Ultra modifiée' });
+    expect(templates[0]?.name).toBe('Ultra modifiée');
+    expect(templates[0]?.payload).toMatchObject({ source, targets: { carbsGPerHour: 70 } });
+    expect(JSON.stringify(stored)).toBe(before);
+  });
+
+  it('un produit hors de « Mes produits nutrition » est refusé', async () => {
+    plus();
+    await expect(
+      saveStrategyTemplate(context(), { ...EDIT, productIds: [GONE] }),
+    ).rejects.toMatchObject({ code: 'validation' });
+  });
+
+  it('dupliquer crée « <nom> (copie) » avec le même contenu', async () => {
+    plus();
+    const id = seedTemplate();
+    const copy = await duplicateStrategyTemplate(context(), { templateId: id });
+    const row = templates.find((entry) => entry.id === copy);
+    expect(row?.name).toBe('Ultra 8-15 h (copie)');
+    expect(row?.payload).toEqual(templates.find((entry) => entry.id === id)?.payload);
+  });
+
+  it('sans PLUKA+, ni créer, ni dupliquer, ni modifier', async () => {
+    const id = seedTemplate();
+    expect((await getStrategyEditor(context(), { templateId: id })).canEdit).toBe(false);
+    await expect(saveStrategyTemplate(context(), EDIT)).rejects.toBeInstanceOf(EntitlementError);
+    await expect(duplicateStrategyTemplate(context(), { templateId: id })).rejects.toBeInstanceOf(
+      EntitlementError,
+    );
+    expect(templates).toHaveLength(1);
+  });
+
+  it('pas la stratégie d’un autre', async () => {
+    plus(RUNNER_B);
+    const id = seedTemplate();
+    await expect(
+      saveStrategyTemplate(context(RUNNER_B), { ...EDIT, templateId: id }),
+    ).rejects.toMatchObject({ code: 'not_found' });
+    await expect(
+      duplicateStrategyTemplate(context(RUNNER_B), { templateId: id }),
+    ).rejects.toMatchObject({ code: 'not_found' });
   });
 });

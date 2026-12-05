@@ -1,13 +1,25 @@
-import { createOutingRepositories, strategyTemplateRepository } from '@pluka/db';
-import type {
-  OutingPortableSettings,
-  PortableSettings,
-  StrategyOutingContext,
-  StrategyPayload,
-  StrategyTemplateContext,
+import {
+  createOutingRepositories,
+  strategyTemplateRepository,
+  type MyProductRecord,
+} from '@pluka/db';
+import {
+  strategyConditionProposals,
+  type OutingPortableSettings,
+  type PortableSettings,
+  type StrategyEditorContent,
+  type StrategyOutingContext,
+  type StrategyPayload,
+  type StrategyTemplateContext,
 } from '@pluka/domain';
 
+import type { PickableProduct } from '@/app/(shell)/courses/[participantRaceId]/plan/nutrition-actions';
+import type {
+  NutritionGoals,
+  StrategyTemplateScope,
+} from '@/app/(shell)/courses/[participantRaceId]/plan/nutrition-dialog';
 import { nutritionContext, outingNutritionContext } from '@/lib/nutrition';
+import { type ConditionsDraft, strategyConditionsDraft } from '@/lib/nutrition-conditions';
 import type { Session } from '@/lib/session';
 import { createDataClient } from '@/lib/supabase/data';
 
@@ -170,4 +182,62 @@ export function keptOn(createdAt: string): string {
     month: 'long',
     year: 'numeric',
   }).format(new Date(createdAt));
+}
+
+/**
+ * Les réglages de la modale Nutrition pour une stratégie de la bibliothèque
+ * (décisions du 2026-12-05) : ses cibles, ses contenants, son placement, ses
+ * conditions sans plages, ses produits encore dans « Mes produits nutrition ».
+ */
+export function strategyEditorProps(
+  content: StrategyEditorContent,
+  options: {
+    readonly templateId: string | null;
+    readonly name: string;
+    readonly presentProductIds: readonly string[];
+  },
+): {
+  readonly scope: StrategyTemplateScope;
+  readonly initial: NutritionGoals;
+  readonly conditions: ConditionsDraft;
+  readonly selectedIds: readonly string[];
+} {
+  const { targets, settings, containers } = content;
+  const present = new Set(options.presentProductIds);
+  return {
+    scope: {
+      templateId: options.templateId,
+      name: options.name,
+      reservePercent: settings.reservePercent,
+    },
+    initial: {
+      ...targets,
+      waterSharePercent: settings.waterSharePercent,
+      density: settings.density,
+      aidBuffer: settings.aidBuffer,
+      placementMode: settings.placementMode,
+      intervalMinutes: settings.intervalMinutes,
+      ...containers,
+    },
+    conditions: strategyConditionsDraft(
+      content.conditions,
+      settings.caffeineSpread,
+      strategyConditionProposals(targets),
+    ),
+    selectedIds: content.productIds.filter((id) => present.has(id)),
+  };
+}
+
+/** « Mes produits nutrition », pour le choix des produits de la modale. */
+export function pickableProducts(products: readonly MyProductRecord[]): PickableProduct[] {
+  return products.map((product) => ({
+    id: product.id,
+    name: product.brand === null ? product.name : `${product.brand} ${product.name}`,
+    category: product.category,
+    carbsG: product.carbsG,
+    sodiumMg: product.sodiumMg,
+    caffeineMg: product.caffeineMg,
+    hydrationMl: product.hydrationMl,
+    imageUrl: product.imageUrl,
+  }));
 }

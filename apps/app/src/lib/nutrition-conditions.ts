@@ -189,6 +189,11 @@ export interface ConditionsDraft {
    * repère des plages ; nul sans Plan.
    */
   readonly reference: string | null;
+  /**
+   * Faux dans une stratégie de la bibliothèque : ses conditions n'ont pas de
+   * plages, qui se placent sur chaque course (décisions du 2026-12-05).
+   */
+  readonly withRanges: boolean;
 }
 
 const decimal = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 });
@@ -259,6 +264,55 @@ export function conditionsDraft(view: NutritionStrategyView): ConditionsDraft {
       : 'auto',
     caffeineOptions: CAFFEINE_SPREADS,
     reference: referenceOf(view),
+    withRanges: true,
+  };
+}
+
+/**
+ * Les conditions d'une stratégie de la bibliothèque : cochées, avec leurs
+ * cibles, sans plages (décisions du 2026-12-05).
+ */
+export function strategyConditionsDraft(
+  conditions: readonly {
+    readonly type: ConditionType;
+    readonly enabled: boolean;
+    readonly carbsGPerHour: number | null;
+    readonly hydrationMlPerHour: number | null;
+    readonly sodiumMgPerHour: number | null;
+  }[],
+  caffeineSpread: string,
+  proposals: NutritionStrategyView['conditionProposals'],
+): ConditionsDraft {
+  const stored = new Map(conditions.map((condition) => [condition.type, condition]));
+  return {
+    conditions: CONDITION_TYPES.map((type): ConditionDraft => {
+      const record = stored.get(type);
+      const proposal = type === 'night' ? null : (proposals?.[type] ?? null);
+      return {
+        type,
+        label: CONDITION_LABELS[type],
+        shortLabel: SHORT_LABELS[type],
+        enabled: record?.enabled ?? false,
+        carbs: record?.carbsGPerHour == null ? '' : String(record.carbsGPerHour),
+        hydration: record?.hydrationMlPerHour == null ? '' : String(record.hydrationMlPerHour),
+        sodium: record?.sodiumMgPerHour == null ? '' : String(record.sodiumMgPerHour),
+        proposal:
+          proposal === null
+            ? null
+            : {
+                carbs: decimal.format(proposal.carbsGPerHour),
+                hydration: String(proposal.hydrationMlPerHour),
+                sodium: String(proposal.sodiumMgPerHour),
+              },
+        ranges: [],
+      };
+    }),
+    caffeineSpread: CAFFEINE_SPREADS.some((option) => option.value === caffeineSpread)
+      ? (caffeineSpread as CaffeineSpread)
+      : 'auto',
+    caffeineOptions: CAFFEINE_SPREADS,
+    reference: null,
+    withRanges: false,
   };
 }
 

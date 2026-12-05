@@ -13609,6 +13609,19 @@ a.cm-tag-point:hover {
   gap: var(--space-2) var(--space-4);
 }
 
+/* Créer une stratégie, sous l'intro (décisions du 2026-12-05). */
+.ls-create {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  margin-top: var(--space-2);
+}
+
+.ls-create .pk-field-hint {
+  margin: 0;
+}
+
 .ls-rename-form {
   display: grid;
   justify-items: start;

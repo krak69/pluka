@@ -178,6 +178,7 @@ function TargetsPanel({
 
 function ConditionBlock({
   draft,
+  withRanges,
   state,
   focusRow,
   onChange,
@@ -185,6 +186,8 @@ function ConditionBlock({
   onAddRow,
 }: {
   readonly draft: ConditionDraft;
+  /** Faux dans une stratégie de la bibliothèque : pas de plages. */
+  readonly withRanges: boolean;
   readonly state: BlockState;
   /** La plage qui vient d'être ajoutée, à qui donner le focus. */
   readonly focusRow: number | null;
@@ -217,7 +220,9 @@ function ConditionBlock({
           <Icon name={ICONS[draft.type]} />
         </span>
         <span className="nu-cond-name">{draft.label}</span>
-        {state.enabled ? <span className="nu-cond-count">{rangesCount(state.rows)}</span> : null}
+        {state.enabled && withRanges ? (
+          <span className="nu-cond-count">{rangesCount(state.rows)}</span>
+        ) : null}
       </label>
 
       {/* Masqué mais envoyé : une condition décochée garde ses plages. */}
@@ -228,66 +233,69 @@ function ConditionBlock({
           <TargetsPanel draft={draft} state={state} onChange={onChange} />
         )}
 
-        <div className="nu-cond-ranges-block">
-          <span id={rangesId} className="pk-field-label">
-            Plages, en temps de course
-          </span>
-          {state.rows.length === 0 ? null : (
-            <ul className="nu-cond-ranges" aria-labelledby={rangesId}>
-              {state.rows.map((row, index) => (
-                <li key={row.id} className="nu-cond-range">
-                  <input
-                    name={`${prefix}_from`}
-                    className="pk-input nu-cond-time"
-                    inputMode="numeric"
-                    placeholder="4:10"
-                    aria-label={`${draft.label}, début de la plage ${String(index + 1)}`}
-                    value={row.from}
-                    autoFocus={row.id === focusRow}
-                    onChange={(event) => edit(row.id, 'from', event.target.value)}
-                  />
-                  <span className="nu-cond-arrow" aria-hidden="true">
-                    <Icon name="ArrowRight" size={16} />
-                  </span>
-                  <input
-                    name={`${prefix}_to`}
-                    className="pk-input nu-cond-time"
-                    inputMode="numeric"
-                    placeholder="9:00"
-                    aria-label={`${draft.label}, fin de la plage ${String(index + 1)}`}
-                    value={row.to}
-                    onChange={(event) => edit(row.id, 'to', event.target.value)}
-                  />
-                  <button
-                    type="button"
-                    className="pk-btn pk-button-ghost nu-cond-remove"
-                    aria-label={`Retirer la plage ${String(index + 1)} (${draft.label})`}
-                    onClick={() =>
-                      onChange({ rows: state.rows.filter((entry) => entry.id !== row.id) })
-                    }
-                  >
-                    Retirer
-                  </button>
-                  {row.clock === null ? null : <span className="nu-cond-clock">{row.clock}</span>}
-                </li>
-              ))}
-            </ul>
-          )}
-          <button
-            type="button"
-            className="pk-btn pk-button-secondary nu-cond-add"
-            onClick={onAddRow}
-          >
-            <Icon name="Plus" size={16} />
-            Ajouter une plage
-          </button>
-        </div>
+        {withRanges ? (
+          <div className="nu-cond-ranges-block">
+            <span id={rangesId} className="pk-field-label">
+              Plages, en temps de course
+            </span>
+            {state.rows.length === 0 ? null : (
+              <ul className="nu-cond-ranges" aria-labelledby={rangesId}>
+                {state.rows.map((row, index) => (
+                  <li key={row.id} className="nu-cond-range">
+                    <input
+                      name={`${prefix}_from`}
+                      className="pk-input nu-cond-time"
+                      inputMode="numeric"
+                      placeholder="4:10"
+                      aria-label={`${draft.label}, début de la plage ${String(index + 1)}`}
+                      value={row.from}
+                      autoFocus={row.id === focusRow}
+                      onChange={(event) => edit(row.id, 'from', event.target.value)}
+                    />
+                    <span className="nu-cond-arrow" aria-hidden="true">
+                      <Icon name="ArrowRight" size={16} />
+                    </span>
+                    <input
+                      name={`${prefix}_to`}
+                      className="pk-input nu-cond-time"
+                      inputMode="numeric"
+                      placeholder="9:00"
+                      aria-label={`${draft.label}, fin de la plage ${String(index + 1)}`}
+                      value={row.to}
+                      onChange={(event) => edit(row.id, 'to', event.target.value)}
+                    />
+                    <button
+                      type="button"
+                      className="pk-btn pk-button-ghost nu-cond-remove"
+                      aria-label={`Retirer la plage ${String(index + 1)} (${draft.label})`}
+                      onClick={() =>
+                        onChange({ rows: state.rows.filter((entry) => entry.id !== row.id) })
+                      }
+                    >
+                      Retirer
+                    </button>
+                    {row.clock === null ? null : <span className="nu-cond-clock">{row.clock}</span>}
+                  </li>
+                ))}
+              </ul>
+            )}
+            <button
+              type="button"
+              className="pk-btn pk-button-secondary nu-cond-add"
+              onClick={onAddRow}
+            >
+              <Icon name="Plus" size={16} />
+              Ajouter une plage
+            </button>
+          </div>
+        ) : null}
       </div>
     </div>
   );
 }
 
 function initialBlocks(draft: ConditionsDraft): BlockStates {
+  const withRanges = draft.withRanges;
   let id = 0;
   return Object.fromEntries(
     draft.conditions.map((condition) => [
@@ -296,7 +304,7 @@ function initialBlocks(draft: ConditionsDraft): BlockStates {
         enabled: condition.enabled,
         // Cochée sans plage (venue d'une stratégie gardée) : une ligne prête à remplir.
         rows:
-          condition.enabled && condition.ranges.length === 0
+          withRanges && condition.enabled && condition.ranges.length === 0
             ? [{ id: (id += 1), from: '', to: '', clock: null }]
             : condition.ranges.map((range) => {
                 id += 1;
@@ -316,7 +324,8 @@ export function ConditionsFields({ draft }: { readonly draft: ConditionsDraft })
   // Les plages enregistrées portent les numéros 1 à n ; les nouvelles suivent.
   const lastRow = useRef(
     draft.conditions.reduce(
-      (count, condition) => count + Math.max(condition.ranges.length, condition.enabled ? 1 : 0),
+      (count, condition) =>
+        count + Math.max(condition.ranges.length, draft.withRanges && condition.enabled ? 1 : 0),
       0,
     ),
   );
@@ -326,8 +335,10 @@ export function ConditionsFields({ draft }: { readonly draft: ConditionsDraft })
   };
 
   // Une condition cochée sans plage ne s'applique nulle part : la section s'ouvre dessus.
-  const [open, setOpen] = useState(() =>
-    draft.conditions.some((condition) => condition.enabled && condition.ranges.length === 0),
+  const [open, setOpen] = useState(
+    () =>
+      draft.withRanges &&
+      draft.conditions.some((condition) => condition.enabled && condition.ranges.length === 0),
   );
   const [spread, setSpread] = useState<CaffeineSpread>(draft.caffeineSpread);
   const [focusRow, setFocusRow] = useState<number | null>(null);
@@ -341,6 +352,10 @@ export function ConditionsFields({ draft }: { readonly draft: ConditionsDraft })
   const tags = draft.conditions.flatMap((condition) => {
     const block = blocks[condition.type];
     if (!block.enabled) return [];
+    // Sans plages (stratégie de la bibliothèque), l'en-tête dit les conditions cochées.
+    if (!draft.withRanges) {
+      return [{ key: condition.type, type: condition.type, text: condition.label }];
+    }
     return block.rows.filter(filled).map((row) => ({
       key: `${condition.type}-${String(row.id)}`,
       type: condition.type,
@@ -390,14 +405,16 @@ export function ConditionsFields({ draft }: { readonly draft: ConditionsDraft })
       {/* Masqué mais envoyé : refermer la section ne retire rien. */}
       <div id={panelId} className="nu-cond-panel" hidden={!open}>
         <p className="pk-field-hint">
-          {draft.reference === null ? '' : `${draft.reference}. `}
-          Les plages se comptent en temps écoulé depuis le départ, par exemple 4:10 → 9:00.
+          {draft.withRanges
+            ? `${draft.reference === null ? '' : `${draft.reference}. `}Les plages se comptent en temps écoulé depuis le départ, par exemple 4:10 → 9:00.`
+            : 'Tes cibles par condition. Les plages se placent sur chaque course, une fois la stratégie appliquée.'}
         </p>
 
         {draft.conditions.map((condition) => (
           <ConditionBlock
             key={condition.type}
             draft={condition}
+            withRanges={draft.withRanges}
             state={blocks[condition.type]}
             focusRow={focusRow}
             onChange={(patch) => update(condition.type, patch)}
@@ -405,7 +422,7 @@ export function ConditionsFields({ draft }: { readonly draft: ConditionsDraft })
               // Cocher une condition sans plage en ouvre une, prête à remplir.
               update(condition.type, {
                 enabled,
-                ...(enabled && blocks[condition.type].rows.length === 0
+                ...(enabled && draft.withRanges && blocks[condition.type].rows.length === 0
                   ? { rows: [newRow()] }
                   : {}),
               })

@@ -29,6 +29,8 @@ export interface StrategyTemplateRepository {
   /** Rend l'identifiant de la stratégie gardée. */
   create(userId: string, name: string, payload: Json): Promise<string>;
   rename(templateId: string, name: string): Promise<void>;
+  /** Le nom et le contenu, réécrits par l'éditeur de stratégie. */
+  update(templateId: string, name: string, payload: Json): Promise<void>;
   remove(templateId: string): Promise<void>;
 }
 
@@ -96,6 +98,16 @@ export const strategyTemplateRepository = defineRepository<StrategyTemplateRepos
       unwrapMaybe(
         await context.client.from('library_templates').update({ name }).eq('id', templateId),
         'library_templates.renameStrategy',
+      );
+    },
+
+    async update(templateId, name, payload) {
+      unwrapMaybe(
+        await context.client
+          .from('library_templates')
+          .update({ name, payload })
+          .eq('id', templateId),
+        'library_templates.updateStrategy',
       );
     },
 

@@ -1148,6 +1148,8 @@ sur la course visée, Plan actif).
 Appliquer une stratégie gardée à une sortie (« Tester sur une sortie ») demande aussi
 `strategy.reuse`, puis le droit de modifier la sortie (`outing.edit`). Le Race Pass continue de
 régler ses sorties liées à la main, la stratégie de sa course reprise au premier réglage (00 §19.3).
+Créer une stratégie hors d'une course, la modifier ou la dupliquer (décisions du 2026-12-05)
+demandent aussi `strategy.reuse`.
 
 ---
 

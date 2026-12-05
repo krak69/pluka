@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import type {
   Json,
+  MyProductRecord,
   MyProductsRepository,
   NutritionConditionRecord,
   NutritionSettingsRecord,
@@ -12,8 +13,9 @@ import type {
 import type { Actor } from '../authorization/organization-role.js';
 import { can } from '../entitlements/resolver.js';
 import { authorizeCapability, resolveEntitlements } from '../entitlements/use-cases.js';
-import { invalidStateError, notFoundError, parseCommand } from '../errors.js';
+import { invalidStateError, notFoundError, parseCommand, validationError } from '../errors.js';
 import {
+  conditionProposalsOf,
   containersSchema,
   saveNutritionSettings,
   setNutritionReserve,
@@ -40,6 +42,12 @@ import {
  *
  * Garder, renommer, appliquer : PLUKA+ (`strategy.reuse`). Lister et retirer
  * restent permis sans PLUKA+ : une stratégie gardée n'est pas prise en otage.
+ *
+ * Créer, dupliquer, modifier (décisions du 2026-12-05) : un éditeur règle ce
+ * qu'une stratégie garde, sans course. Créer part des réglages de la dernière
+ * course qui a une Nutrition, sinon de cibles vides — aucune valeur proposée,
+ * ce sont ses objectifs (NUTRITION_ENGINE §1). Dupliquer crée « <nom>
+ * (copie) ». Modifier une stratégie ne change aucune course. PLUKA+.
  */
 
 /** Ce qu'il faut pour lire une stratégie gardée et ses produits. */
@@ -535,4 +543,215 @@ export async function applyStrategyTemplate(
     participantRaceId: command.participantRaceId,
     reservePercent: content.settings.reservePercent,
   });
+}
+
+// --- Créer, dupliquer, modifier (décisions du 2026-12-05) -------------------
+
+/** Ce que l'éditeur règle : le contenu d'une stratégie, cibles encore vides à la création. */
+export interface StrategyEditorContent extends Omit<
+  StrategyPayload,
+  'version' | 'source' | 'targets'
+> {
+  readonly targets: {
+    readonly carbsGPerHour: number | null;
+    readonly hydrationMlPerHour: number | null;
+    readonly sodiumMgPerHour: number | null;
+    readonly caffeineTotalMg: number | null;
+  };
+}
+
+export interface StrategyEditor {
+  /** PLUKA+ : créer, dupliquer, modifier. */
+  readonly canEdit: boolean;
+  /** Nul pour une nouvelle stratégie. */
+  readonly templateId: string | null;
+  readonly name: string;
+  /** La course dont une nouvelle stratégie reprend les réglages ; nulle sinon. */
+  readonly startedFrom: string | null;
+  readonly content: StrategyEditorContent;
+  /** Les propositions PLUKA chaud et froid, sur les cibles de base ; nulles sans cibles. */
+  readonly conditionProposals: ReturnType<typeof conditionProposalsOf> | null;
+  /** « Mes produits nutrition », pour le choix des produits. */
+  readonly products: readonly MyProductRecord[];
+}
+
+/** Les réglages d'une Nutrition jamais réglée (comme la modale d'une course). */
+const BLANK: StrategyEditorContent = {
+  targets: {
+    carbsGPerHour: null,
+    hydrationMlPerHour: null,
+    sodiumMgPerHour: null,
+    caffeineTotalMg: null,
+  },
+  settings: {
+    waterSharePercent: 50,
+    density: 'auto',
+    aidBuffer: true,
+    placementMode: 'smart',
+    intervalMinutes: null,
+    reservePercent: 10,
+    caffeineSpread: 'auto',
+  },
+  productIds: [],
+  containers: { flaskCount: 2, flaskCapacityMl: 500, bladderMl: null },
+  conditions: [],
+};
+
+/** La dernière course du coureur qui a une Nutrition activée, avec ses réglages. */
+async function lastCourseSettings(context: StrategyTemplateContext) {
+  const entries = await context.repositories.participantRaces.listForUser(context.actor.userId);
+  const candidates = await Promise.all(
+    entries
+      .filter((entry) => entry.status !== 'archived')
+      .map(async (entry) => {
+        const [settings, race] = await Promise.all([
+          context.repositories.nutrition.findLatest(entry.participantRaceId),
+          context.repositories.races.findById(entry.raceId),
+        ]);
+        return settings?.enabled === true && race !== null ? { settings, race } : null;
+      }),
+  );
+  const latest = candidates
+    .filter((candidate) => candidate !== null)
+    .sort((left, right) => right.race.startDatetime.localeCompare(left.race.startDatetime))[0];
+  if (latest === undefined) return null;
+  const conditions = await context.repositories.nutrition.listConditions(latest.settings.id);
+  return { ...latest, conditions };
+}
+
+const editorQuery = z.object({ templateId: z.uuid().optional() }).strict();
+
+/** L'éditeur : une stratégie gardée à modifier, ou une nouvelle à créer. */
+export async function getStrategyEditor(
+  context: StrategyTemplateContext,
+  input: unknown = {},
+): Promise<StrategyEditor> {
+  const useCase = 'getStrategyEditor';
+  const query = parseCommand(editorQuery, input, useCase);
+  const [products, entitlements] = await Promise.all([
+    context.repositories.myProducts.list(context.actor.userId),
+    resolveEntitlements(context, {}),
+  ]);
+  const canEdit = can(entitlements, 'strategy.reuse').allowed;
+
+  let templateId: string | null = null;
+  let name = 'Nouvelle stratégie';
+  let startedFrom: string | null = null;
+  let content: StrategyEditorContent = BLANK;
+  if (query.templateId !== undefined) {
+    const kept = await strategyOf(context, query.templateId, useCase);
+    templateId = kept.view.id;
+    name = kept.view.name;
+    content = kept.content;
+  } else {
+    const last = await lastCourseSettings(context);
+    if (last !== null) {
+      startedFrom = last.race.name;
+      content = payloadFrom(null, last.settings, last.conditions);
+    }
+  }
+
+  return {
+    canEdit,
+    templateId,
+    name,
+    startedFrom,
+    content,
+    conditionProposals: strategyConditionProposals(content.targets),
+    products,
+  };
+}
+
+/** Les propositions PLUKA chaud et froid sur les cibles d'une stratégie ; nulles sans cibles. */
+export function strategyConditionProposals(
+  targets: StrategyEditorContent['targets'],
+): ReturnType<typeof conditionProposalsOf> | null {
+  const { carbsGPerHour, hydrationMlPerHour, sodiumMgPerHour } = targets;
+  return carbsGPerHour === null || hydrationMlPerHour === null || sodiumMgPerHour === null
+    ? null
+    : conditionProposalsOf({ carbsGPerHour, hydrationMlPerHour, sodiumMgPerHour });
+}
+
+const saveCommand = payloadV1
+  .omit({ version: true, source: true })
+  .extend({ templateId: z.uuid().nullable(), name: nameSchema })
+  .strict();
+
+export type SaveStrategyTemplateCommand = z.input<typeof saveCommand>;
+
+/**
+ * Enregistrer l'éditeur : une nouvelle stratégie, ou la stratégie gardée
+ * réécrite. Les produits doivent être dans « Mes produits nutrition ». Rend
+ * l'identifiant. Aucune course ne change.
+ */
+export async function saveStrategyTemplate(
+  context: StrategyTemplateContext,
+  input: unknown,
+): Promise<string> {
+  const useCase = 'saveStrategyTemplate';
+  const command = parseCommand(saveCommand, input, useCase);
+  await authorizeCapability(context, { capability: 'strategy.reuse' });
+
+  const mine = new Set(
+    (await context.repositories.myProducts.list(context.actor.userId)).map((product) => product.id),
+  );
+  if (command.productIds.some((id) => !mine.has(id))) {
+    throw validationError(useCase, 'produit hors de « Mes produits nutrition »', {
+      productIds: 'Un produit choisi n’est plus dans tes produits nutrition.',
+    });
+  }
+  const types = command.conditions.map((condition) => condition.type);
+  if (new Set(types).size !== types.length) {
+    throw validationError(useCase, 'condition en double');
+  }
+
+  const { templateId, name, ...rest } = command;
+  const body = {
+    ...rest,
+    productIds: [...new Set(rest.productIds)],
+    settings: {
+      ...rest.settings,
+      intervalMinutes:
+        rest.settings.placementMode === 'interval' ? rest.settings.intervalMinutes : null,
+    },
+  };
+
+  if (templateId === null) {
+    const payload: StrategyPayload = { version: 1, source: null, ...body };
+    return context.repositories.strategyTemplates.create(
+      context.actor.userId,
+      name,
+      payload as unknown as Json,
+    );
+  }
+  const record = await context.repositories.strategyTemplates.findById(templateId);
+  if (record === null) throw notFoundError(useCase, 'stratégie');
+  // La course d'origine reste dite : « gardée depuis … », même modifiée.
+  const payload: StrategyPayload = {
+    version: 1,
+    source: readPayload(record)?.source ?? null,
+    ...body,
+  };
+  await context.repositories.strategyTemplates.update(templateId, name, payload as unknown as Json);
+  return templateId;
+}
+
+const duplicateCommand = z.object({ templateId: z.uuid() }).strict();
+
+/** Dupliquer une stratégie gardée : « <nom> (copie) ». Rend l'identifiant de la copie. */
+export async function duplicateStrategyTemplate(
+  context: StrategyTemplateContext,
+  input: unknown,
+): Promise<string> {
+  const useCase = 'duplicateStrategyTemplate';
+  const command = parseCommand(duplicateCommand, input, useCase);
+  await authorizeCapability(context, { capability: 'strategy.reuse' });
+  const { view, content } = await strategyOf(context, command.templateId, useCase);
+  const suffix = ' (copie)';
+  const name = `${view.name.slice(0, 80 - suffix.length)}${suffix}`;
+  return context.repositories.strategyTemplates.create(
+    context.actor.userId,
+    name,
+    content as unknown as Json,
+  );
 }

@@ -19,11 +19,16 @@ vi.mock('@/app/(shell)/courses/[participantRaceId]/plan/nutrition-actions', () =
     setProductVolumeAction: noop,
   };
 });
+vi.mock('@/app/(shell)/bibliotheque/strategies/actions', () => ({
+  saveStrategyTemplateAction: async () => ({}),
+}));
+
 vi.mock('@/app/(shell)/sorties/[outingId]/nutrition/actions', () => ({
   saveOutingNutritionAction: async () => ({}),
 }));
 
 const CONDITIONS: ConditionsDraft = {
+  withRanges: true,
   conditions: [],
   caffeineSpread: 'auto',
   caffeineOptions: [],
@@ -31,9 +36,17 @@ const CONDITIONS: ConditionsDraft = {
 };
 
 function render(
-  scope: { readonly participantRaceId: string } | { readonly outingId: string } = {
+  scope:
+    | { readonly participantRaceId: string }
+    | { readonly outingId: string }
+    | {
+        readonly templateId: string | null;
+        readonly name: string;
+        readonly reservePercent: number;
+      } = {
     participantRaceId: 'pr-1',
   },
+  conditions: ConditionsDraft = CONDITIONS,
 ): string {
   return renderToStaticMarkup(
     <NutritionDialog
@@ -52,7 +65,7 @@ function render(
         flaskCapacityMl: 500,
         bladderMl: null,
       }}
-      conditions={'outingId' in scope ? null : CONDITIONS}
+      conditions={'outingId' in scope ? null : conditions}
       triggerLabel="Mes paramètres"
       triggerClassName="pk-btn pk-button-secondary"
       submitLabel="Recalculer ma stratégie"
@@ -148,5 +161,45 @@ describe('la modale des objectifs', () => {
 
     expect(html).toContain('name="participantRaceId" value="pr-1"');
     expect(html).not.toContain('name="outingId"');
+  });
+});
+
+describe('une stratégie de la bibliothèque (décisions du 2026-12-05)', () => {
+  const HOT: ConditionsDraft = {
+    ...CONDITIONS,
+    withRanges: false,
+    conditions: [
+      {
+        type: 'hot',
+        label: 'Chaleur',
+        shortLabel: 'Chaud',
+        enabled: true,
+        carbs: '',
+        hydration: '800',
+        sodium: '',
+        proposal: null,
+        ranges: [],
+      },
+    ],
+  };
+
+  it('règle le nom et la réserve, et envoie la stratégie à modifier', () => {
+    const html = render({ templateId: 'tpl-1', name: 'Ultra chaud', reservePercent: 20 }, HOT);
+
+    expect(html).toContain('name="templateId" value="tpl-1"');
+    expect(html).toContain('name="reservePercent" value="20"');
+    expect(html).toContain('value="Ultra chaud"');
+    expect(html).toContain('Réserve');
+    expect(html).not.toContain('name="participantRaceId"');
+  });
+
+  it('garde les cibles par condition, sans plages', () => {
+    const html = render({ templateId: null, name: 'Nouvelle stratégie', reservePercent: 10 }, HOT);
+
+    expect(html).toContain('name="cond_hot_enabled"');
+    expect(html).toContain('name="cond_hot_hydration"');
+    expect(html).not.toContain('Ajouter une plage');
+    expect(html).not.toContain('name="cond_hot_from"');
+    expect(html).toContain('name="templateId" value=""');
   });
 });

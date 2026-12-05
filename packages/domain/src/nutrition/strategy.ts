@@ -175,7 +175,7 @@ export interface NutritionPlanReview {
 }
 
 /** Les propositions PLUKA pour les profils Chaud et Froid, sur les cibles de base (§14 bis). */
-function conditionProposalsOf(
+export function conditionProposalsOf(
   settings: Pick<
     NutritionSettingsRecord,
     'carbsGPerHour' | 'hydrationMlPerHour' | 'sodiumMgPerHour'

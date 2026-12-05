@@ -1,20 +1,25 @@
-import { listStrategyTemplates, type StrategyTemplateView } from '@pluka/domain';
+import { getStrategyEditor, listStrategyTemplates, type StrategyTemplateView } from '@pluka/domain';
 import Link from 'next/link';
 
 import {
+  duplicateStrategyAction,
   removeStrategyAction,
   renameStrategyAction,
 } from '@/app/(shell)/bibliotheque/strategies/actions';
+import { NutritionDialog } from '@/app/(shell)/courses/[participantRaceId]/plan/nutrition-dialog';
+import type { PickableProduct } from '@/app/(shell)/courses/[participantRaceId]/plan/nutrition-actions';
 import { Icon } from '@/components/icon';
 import { requireSession } from '@/lib/session';
 import {
   applyHref,
   keptOn,
   outingApplyHref,
+  pickableProducts,
   STRATEGY_ERRORS,
   STRATEGY_PATH,
   strategyContext,
   strategyDetails,
+  strategyEditorProps,
   targetValues,
 } from '@/lib/strategies';
 
@@ -27,6 +32,10 @@ import {
  * d'abord : ses cibles et ce qu'elle garde d'autre, la course d'où elle vient,
  * et « Appliquer à une course ». Garder, renommer, appliquer : PLUKA+. Sans
  * PLUKA+, une stratégie déjà gardée se lit et se retire.
+ *
+ * Créer, modifier, dupliquer (décisions du 2026-12-05) : la modale Nutrition,
+ * sans course. Créer part de la dernière course qui a une Nutrition, sinon
+ * de cibles vides. Dupliquer crée « <nom> (copie) » et l'ouvre aussitôt.
  */
 export const metadata = { title: 'Stratégies · Bibliothèque' };
 
@@ -38,10 +47,15 @@ function StrategyCard({
   strategy,
   canReuse,
   highlighted,
+  products,
+  openEditor,
 }: {
   readonly strategy: StrategyTemplateView;
   readonly canReuse: boolean;
   readonly highlighted: boolean;
+  readonly products: readonly PickableProduct[];
+  /** Une copie qu'on vient de créer : l'éditeur s'ouvre aussitôt. */
+  readonly openEditor: boolean;
 }) {
   const content = strategy.content;
   const titleId = `st-name-${strategy.id}`;
@@ -57,9 +71,11 @@ function StrategyCard({
           {strategy.name}
         </h2>
         <p className="ls-source">
-          {content?.source == null
+          {content === null
             ? `Gardée le ${keptOn(strategy.createdAt)}`
-            : `Depuis ${content.source.raceName} · gardée le ${keptOn(strategy.createdAt)}`}
+            : content.source === null
+              ? `Créée le ${keptOn(strategy.createdAt)}`
+              : `Depuis ${content.source.raceName} · gardée le ${keptOn(strategy.createdAt)}`}
         </p>
       </div>
 
@@ -105,6 +121,29 @@ function StrategyCard({
             Tester sur une sortie
           </Link>
         ) : null}
+        {canReuse && content !== null ? (
+          <NutritionDialog
+            {...strategyEditorProps(content, {
+              templateId: strategy.id,
+              name: strategy.name,
+              presentProductIds: strategy.products.map((product) => product.id),
+            })}
+            products={products}
+            triggerLabel="Modifier"
+            triggerClassName="pk-btn pk-button-secondary"
+            submitLabel="Enregistrer la stratégie"
+            openOnMount={openEditor}
+          />
+        ) : null}
+        {canReuse && content !== null ? (
+          <form action={duplicateStrategyAction}>
+            <input type="hidden" name="templateId" value={strategy.id} />
+            <button type="submit" className="pk-btn pk-button-ghost">
+              <Icon name="Copy" size={16} />
+              Dupliquer
+            </button>
+          </form>
+        ) : null}
         {canReuse ? (
           <details className="lb-classify ls-rename">
             <summary>Renommer</summary>
@@ -147,11 +186,20 @@ function StrategyCard({
 export default async function StrategiesPage({
   searchParams,
 }: {
-  readonly searchParams: Promise<{ readonly gardee?: string; readonly erreur?: string }>;
+  readonly searchParams: Promise<{
+    readonly gardee?: string;
+    readonly copie?: string;
+    readonly erreur?: string;
+  }>;
 }) {
-  const { gardee, erreur } = await searchParams;
+  const { gardee, copie, erreur } = await searchParams;
   const session = await requireSession(STRATEGY_PATH);
-  const library = await listStrategyTemplates(strategyContext(session));
+  const context = strategyContext(session);
+  const [library, editor] = await Promise.all([
+    listStrategyTemplates(context),
+    getStrategyEditor(context),
+  ]);
+  const products = pickableProducts(editor.products);
   const error =
     erreur === undefined ? null : (STRATEGY_ERRORS[erreur] ?? STRATEGY_ERRORS.not_found);
 
@@ -160,10 +208,36 @@ export default async function StrategiesPage({
       <header className="lb-intro">
         <h1 className="lb-title">Mes stratégies</h1>
         <p className="lb-sub">
-          {countLine(library.strategies.length)} Nutrition, gardées depuis tes courses. Appliquer
-          une stratégie à une autre course reprend ses cibles, ses produits, ses contenants et ses
-          conditions ; les choix propres à chaque ravitaillement restent ceux de la course.
+          {countLine(library.strategies.length)} Nutrition, gardées depuis tes courses ou créées
+          ici. Appliquer une stratégie à une autre course reprend ses cibles, ses produits, ses
+          contenants et ses conditions ; les choix propres à chaque ravitaillement restent ceux de
+          la course.
         </p>
+        {editor.canEdit ? (
+          <div className="ls-create">
+            <NutritionDialog
+              {...strategyEditorProps(editor.content, {
+                templateId: null,
+                name: editor.name,
+                presentProductIds: editor.products.map((product) => product.id),
+              })}
+              products={products}
+              triggerLabel={
+                <>
+                  <Icon name="Plus" size={16} />
+                  Créer une stratégie
+                </>
+              }
+              triggerClassName="pk-btn pk-button-secondary"
+              submitLabel="Créer la stratégie"
+            />
+            <p className="pk-field-hint">
+              {editor.startedFrom === null
+                ? 'Tes cibles sont à remplir : ce sont tes objectifs, PLUKA n’en propose pas.'
+                : `Elle part des réglages de ${editor.startedFrom}, ta dernière course avec une Nutrition.`}
+            </p>
+          </div>
+        ) : null}
       </header>
 
       {error === null ? null : (
@@ -177,12 +251,18 @@ export default async function StrategiesPage({
           Stratégie gardée dans ta bibliothèque.
         </p>
       )}
+      {copie === undefined || error !== null ? null : (
+        <p className="fb-saved" role="status">
+          <Icon name="CheckCircle" size={18} />
+          Copie créée : renomme-la ou modifie-la.
+        </p>
+      )}
 
       {library.strategies.length === 0 ? (
         <p className="lb-empty">
           Aucune stratégie pour l’instant.{' '}
           {library.canReuse
-            ? 'Depuis la Nutrition d’une course, « Garder dans ma bibliothèque » en fait une copie ici.'
+            ? 'Crée-en une ici, ou depuis la Nutrition d’une course, « Garder dans ma bibliothèque ».'
             : null}
         </p>
       ) : (
@@ -192,7 +272,9 @@ export default async function StrategiesPage({
               key={strategy.id}
               strategy={strategy}
               canReuse={library.canReuse}
-              highlighted={strategy.id === gardee}
+              highlighted={strategy.id === gardee || strategy.id === copie}
+              products={products}
+              openEditor={strategy.id === copie}
             />
           ))}
         </ul>
@@ -201,8 +283,8 @@ export default async function StrategiesPage({
       {library.canReuse ? null : (
         <section className="eq-locked" aria-label="Mes stratégies avec PLUKA+">
           <p>
-            Avec PLUKA+, garde la stratégie Nutrition d’une course et applique-la à la suivante,
-            sans tout ressaisir.
+            Avec PLUKA+, garde la stratégie Nutrition d’une course, crée-en ou duplique-en, et
+            applique-la à la suivante, sans tout ressaisir.
           </p>
           <Link href="/offre" className="pk-btn pk-button-secondary">
             Découvrir PLUKA+
