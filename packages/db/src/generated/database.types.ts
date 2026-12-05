@@ -6633,6 +6633,10 @@ export type Database = {
         Args: { p_organization_id: string }
         Returns: undefined
       }
+      admin_delete_race_intelligence_backtest: {
+        Args: { p_backtest_id: string }
+        Returns: undefined
+      }
       admin_dismiss_report: {
         Args: { p_report_id: string }
         Returns: undefined
@@ -6911,6 +6915,25 @@ export type Database = {
           reports_open: number
           sources_failed: number
         }[]
+      }
+      admin_race_intelligence_backtest_input: {
+        Args: { p_race_id: string }
+        Returns: Json
+      }
+      admin_race_intelligence_backtests: {
+        Args: { p_race_id: string }
+        Returns: Json
+      }
+      admin_record_race_intelligence_backtest: {
+        Args: {
+          p_race_id: string
+          p_report: Json
+          p_rights_confirmed: boolean
+          p_row_count: number
+          p_run_id: string
+          p_source_label: string
+        }
+        Returns: string
       }
       admin_refresh_event_discovery: {
         Args: { p_event_id: string }

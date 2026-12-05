@@ -1794,6 +1794,10 @@ Organisations pilotes de Race Intelligence bêta (0132) : `organization_id` (cl�
 
 `input_snapshot` est public B2B mais contient **uniquement des agrégats / versions safe** : jamais de participant IDs, Plan IDs, indices individuels ou ETA.
 
+## 23.1 ter `private.race_intelligence_backtests`
+
+Rapports de backtest pilote (RI17, 0137 ; RACE_INTELLIGENCE §195.5) : `race_id`, `run_id` (la dernière analyse terminée avant le départ, en cascade), `backtest_version`, `source_label`, `rights_confirmed_at`, `row_count` (≥ 10), `report` (mesures de §122 et §123, et histogramme des passages réels par point à 5 min), `created_by_user_id` (mis à nul à la suppression du compte), `created_at`. Aucun identifiant de coureur, aucun fichier source. Écrite et lue par les fonctions `admin_*_race_intelligence_backtest*`, pluka_admin seulement, journalisées.
+
 ## 23.2 `private.race_intelligence_run_members`
 
 Snapshot privé minimal des inputs individuels d'un run :

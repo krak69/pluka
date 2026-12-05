@@ -29,6 +29,7 @@ import {
   aidStationContext,
   factEditingContext,
   factReviewContext,
+  raceIntelligenceEnabled,
   redirectOnDomainError,
   requireAdminContext,
   requireGpxImportContext,
@@ -366,6 +367,11 @@ export default async function RacePage({
             <Link href={`${eventHref}/documents?edition=${edition.id}`} className="pk-link">
               Documents de l’édition
             </Link>
+            {raceIntelligenceEnabled() ? (
+              <Link href={`/courses/${race.id}/backtest`} className="pk-link">
+                Backtest de l’analyse bêta
+              </Link>
+            ) : null}
           </div>
         </section>
       </div>

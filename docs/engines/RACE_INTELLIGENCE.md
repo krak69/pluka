@@ -4540,6 +4540,26 @@ Depuis 0136, les nuits par tronçon (§195.4) entrent aussi dans le Brief : `rac
 
 Flag : `weather_b2b_segment_exposure`, en plus de `weather_b2b_exposure` (§88). Coupé, le worker ne lit pas la série du départ et n'écrit aucune exposition de tronçon ; l'écran n'en montre aucune.
 
+## 195.5 Backtest pilote — RI17, décisions du 2026-12-05
+
+RI17 livre l'**outil** de backtest de §122 et §123 (migration 0137, version de rapport `ri-backtest-v1`). Il ne livre pas encore de backtest : il faut d'abord une course pilote courue, avec ses passages réels. Il ne fixe aucun seuil d'acceptation ; ceux-ci appartiennent à RI18 et à §127.6.
+
+| Point | Choix |
+| --- | --- |
+| Qui | l'équipe PLUKA seulement, dans la console admin (`/courses/[raceId]/backtest`), après le départ. L'organisation n'en voit rien |
+| Prévision comparée | la dernière analyse terminée avant le départ de la course (`completed_at ≤ start_datetime`). Une analyse terminée après le départ n'est jamais une prévision |
+| Passages réels | un CSV de résultats que PLUKA a le droit d'utiliser (§121) : une ligne par coureur, une colonne par point nommé comme dans PLUKA (sans accent ni casse), en temps écoulé depuis le départ (`H:MM` ou `H:MM:SS`, au-delà de 24 h compris). Une colonne « Vague » prend le départ de la vague. Une cellule vide ou sans temps (« DNF ») ne compte pas. Les autres colonnes (nom, dossard…) ne sont pas lues. Il faut au moins 10 lignes |
+| Droits | la source est nommée et l'usage confirmé à chaque import ; sinon rien n'est enregistré |
+| Conservé | ni le fichier ni une seule ligne par coureur : l'histogramme des passages par point à 5 min, les mesures, la source, le nombre de lignes. Un point de moins de 10 passages réels n'entre pas au rapport. Import et retrait journalisés |
+| Flux (§122), sur les tranches de la prévision | écart du pic (pic prévu − pic réel, en minutes ; à égalité, la première tranche), volume du pic prévu − volume du pic réel, distance de Wasserstein entre les deux formes ramenées chacune à 1 (en minutes), écart absolu moyen par tranche (en passages), part des tranches où le réel tombe dans la plage modèle `[lower, upper]` |
+| Barrières (§123) | les parts réelles des passages observés au point de barrière dans les tranches du moteur (plus de 60 min, 30 à 60, 0 à 30, au-delà), face aux parts prévues ; le plus grand écart en points. Les passages réels n'incluent pas les coureurs arrêtés avant le point, et un temps de passage tient lieu de base « départ » comme « arrivée » |
+| Synthèse | la moyenne des écarts absolus de pic, des distances, des parts dans la plage et des plus grands écarts aux barrières |
+
+Non couvert par RI17 :
+- le biais de cohorte (§125) : il faudrait relier un temps réel à un participant PLUKA. Cette liaison individuelle demande une décision de confidentialité à part ;
+- la calibration elle-même (§124, RI18) : changer les paramètres et produire une `calibration_version` à partir de plusieurs backtests ;
+- le gate production (§127, RI19).
+
 ---
 
 # 196. Consigne finale

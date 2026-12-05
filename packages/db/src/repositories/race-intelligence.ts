@@ -22,6 +22,20 @@ export interface RaceIntelligenceRepository {
   pilot(organizationId: string): Promise<RaceIntelligencePilotRecord | null>;
   /** Console admin, pluka_admin seulement. */
   setPilot(organizationId: string, enabled: boolean): Promise<void>;
+  /** RI17 (0137) : course, points, vagues et prévision avant départ. pluka_admin. */
+  backtestInput(raceId: string): Promise<Json>;
+  recordBacktest(record: RaceIntelligenceBacktestRecord): Promise<string>;
+  backtests(raceId: string): Promise<Json>;
+  deleteBacktest(backtestId: string): Promise<void>;
+}
+
+export interface RaceIntelligenceBacktestRecord {
+  readonly raceId: string;
+  readonly runId: string;
+  readonly sourceLabel: string;
+  readonly rightsConfirmed: boolean;
+  readonly rowCount: number;
+  readonly report: Json;
 }
 
 export interface RaceIntelligenceWorkerRepository {
@@ -63,6 +77,43 @@ export const raceIntelligenceRepository = defineRepository<RaceIntelligenceRepos
           p_enabled: enabled,
         }),
         'admin_set_race_intelligence_pilot',
+      );
+    },
+
+    async backtestInput(raceId) {
+      return unwrap(
+        await context.client.rpc('admin_race_intelligence_backtest_input', { p_race_id: raceId }),
+        'admin_race_intelligence_backtest_input',
+      );
+    },
+
+    async recordBacktest(record) {
+      return unwrap(
+        await context.client.rpc('admin_record_race_intelligence_backtest', {
+          p_race_id: record.raceId,
+          p_run_id: record.runId,
+          p_source_label: record.sourceLabel,
+          p_rights_confirmed: record.rightsConfirmed,
+          p_row_count: record.rowCount,
+          p_report: record.report,
+        }),
+        'admin_record_race_intelligence_backtest',
+      );
+    },
+
+    async backtests(raceId) {
+      return unwrap(
+        await context.client.rpc('admin_race_intelligence_backtests', { p_race_id: raceId }),
+        'admin_race_intelligence_backtests',
+      );
+    },
+
+    async deleteBacktest(backtestId) {
+      unwrapMaybe(
+        await context.client.rpc('admin_delete_race_intelligence_backtest', {
+          p_backtest_id: backtestId,
+        }),
+        'admin_delete_race_intelligence_backtest',
       );
     },
   }),

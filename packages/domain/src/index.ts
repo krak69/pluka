@@ -1321,3 +1321,16 @@ export {
   type RaceIntelligenceWeatherPoint,
   type RaceIntelligenceWeatherSegment,
 } from './race-intelligence/weather.js';
+export {
+  actualPassagesOf,
+  backtestReportOf,
+  deleteRaceIntelligenceBacktest,
+  elapsedSecondsOf,
+  getRaceIntelligenceBacktestInput,
+  listRaceIntelligenceBacktests,
+  runRaceIntelligenceBacktest,
+  type ActualPassages,
+  type RaceIntelligenceBacktest,
+  type RaceIntelligenceBacktestInput,
+  type RaceIntelligenceBacktestReport,
+} from './race-intelligence/backtest.js';

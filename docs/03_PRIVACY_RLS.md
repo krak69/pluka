@@ -1646,6 +1646,8 @@ Ces services :
 
 **Tronçons (0135).** La même fonction rend `weatherSegments` : les expositions de tronçon, nommées par leurs deux points, sous les mêmes règles (population modélisée d'au moins 10, vagues d'au moins 10, aucun identifiant de participant). La table reste fermée à `authenticated`.
 
+**Backtests (0137, RI17).** Les passages réels importés après une course ne servent qu'à l'équipe PLUKA : `private.race_intelligence_backtests` est fermée à tous, et ses fonctions `admin_*` refusent (`42501`) quiconque n'est pas pluka_admin, membres de l'organisation compris. L'import exige une source nommée et la confirmation des droits d'usage. Le fichier est lu en mémoire puis oublié ; seules les colonnes nommées comme un point de la course, et la vague, sont lues. Seuls des agrégats sont conservés : l'histogramme par point à 5 min (aucun point sous 10 passages) et les mesures. Import et retrait sont journalisés.
+
 ---
 
 # 75. Organizer brief

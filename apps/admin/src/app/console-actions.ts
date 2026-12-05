@@ -9,6 +9,8 @@ import {
   hideReportedContent,
   updateOrganization,
   retryAdminJob,
+  deleteRaceIntelligenceBacktest,
+  runRaceIntelligenceBacktest,
   setRaceIntelligencePilot,
   validateNutritionProduct,
 } from '@pluka/domain';
@@ -17,7 +19,13 @@ import { redirect } from 'next/navigation';
 
 import type { ActionState } from '@/app/actions';
 import { actionFailure, adminActionsContext, raceIntelligenceContext } from '@/lib/admin';
-import { checked, createOrganizationCommand, text, updateOrganizationCommand } from '@/lib/form';
+import {
+  checked,
+  createOrganizationCommand,
+  file,
+  text,
+  updateOrganizationCommand,
+} from '@/lib/form';
 import { requireSession } from '@/lib/session';
 
 /**
@@ -242,6 +250,56 @@ export async function setRaceIntelligencePilotAction(
 
   revalidatePath(`/organisations/${organizationId}`);
   redirect(`/organisations/${organizationId}?fait=${enabled ? 'pilote-active' : 'pilote-retire'}`);
+}
+
+/**
+ * Backtest pilote de Race Intelligence — RI17, migration 0137.
+ *
+ * Le fichier est lu ici, transmis en texte, puis oublié : le domaine n'en
+ * garde que les passages agrégés et les mesures. La confirmation des droits
+ * d'usage est revérifiée par le domaine et par la base.
+ */
+export async function runRaceIntelligenceBacktestAction(
+  _previous: ActionState,
+  form: FormData,
+): Promise<ActionState> {
+  const raceId = text(form, 'raceId') ?? '';
+  const context = raceIntelligenceContext(await requireSession(`/courses/${raceId}/backtest`));
+  const upload = file(form, 'passages');
+
+  try {
+    await runRaceIntelligenceBacktest(context, {
+      raceId,
+      csv: upload === undefined ? '' : await upload.text(),
+      sourceLabel: text(form, 'sourceLabel') ?? '',
+      rightsConfirmed: checked(form, 'rightsConfirmed'),
+    });
+  } catch (error) {
+    return actionFailure(error);
+  }
+
+  revalidatePath(`/courses/${raceId}/backtest`);
+  redirect(`/courses/${raceId}/backtest?fait=backtest-enregistre`);
+}
+
+export async function deleteRaceIntelligenceBacktestAction(
+  _previous: ActionState,
+  form: FormData,
+): Promise<ActionState> {
+  const raceId = text(form, 'raceId') ?? '';
+  const context = raceIntelligenceContext(await requireSession(`/courses/${raceId}/backtest`));
+
+  try {
+    await deleteRaceIntelligenceBacktest(context, {
+      backtestId: text(form, 'backtestId') ?? '',
+      confirmed: checked(form, 'confirmed'),
+    });
+  } catch (error) {
+    return actionFailure(error);
+  }
+
+  revalidatePath(`/courses/${raceId}/backtest`);
+  redirect(`/courses/${raceId}/backtest?fait=backtest-retire`);
 }
 
 /**

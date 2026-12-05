@@ -219,7 +219,9 @@ select set_eq(
     -- Le lien de partage du Brief reste à l'organisation, sans son créateur (0131).
     'organizer_briefs.share_created_by_user_id:n',
     -- Un pilote Race Intelligence reste à l'organisation, sans qui l'a activé (0132).
-    'private.race_intelligence_pilots.enabled_by_user_id:n'
+    'private.race_intelligence_pilots.enabled_by_user_id:n',
+    -- Un rapport de backtest reste à PLUKA, sans qui l'a importé (0137).
+    'private.race_intelligence_backtests.created_by_user_id:n'
   ],
   'DEL-21 — chaque clé vers un compte ou une participation a une règle décidée');
 

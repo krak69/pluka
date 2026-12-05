@@ -489,6 +489,7 @@ Garder en ligne classe ensemble les signalements d'un contenu : l'écran les pr�
 /courses/[raceId]/revue          Revue des extractions de cette course
 /courses/[raceId]/informations   Informations publiées : corriger, supprimer (retrait), restaurer (0043)
 /courses/[raceId]/informations/[factId]  Une information : correction, retrait, historique (0043)
+/courses/[raceId]/backtest       Backtest de l'analyse bêta, après la course (RI17, 0137 ; flag race_intelligence)
 /sources
 /sources/[sourceId]              pas d’écran — voir §7.2
 /produits                        → redirige vers /produits/catalogue

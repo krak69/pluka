@@ -2855,7 +2855,6 @@ a.ad-card:hover {
   justify-content: space-between;
 }
 
-
 /* ── Tableau du matériel (0048) ───────────────────────────────────────────
  * Une ligne par pièce, une colonne par épreuve, une case par exigence. Les
  * pictos montent en remplissage avec l'exigence : point (non concernée),
@@ -4222,4 +4221,43 @@ a.ad-card:hover {
   margin: 0;
   font-size: 13px;
   color: var(--pk-forest);
+}
+
+/* ══ Backtest de l'analyse bêta — RI17 (0137) ══════════════════════════════ */
+
+.ad-backtest {
+  display: grid;
+  gap: var(--space-5);
+  max-width: var(--content-main);
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-6);
+}
+
+.ad-backtest-lede {
+  max-width: 70ch;
+  margin: 0;
+}
+
+.ad-backtest-form {
+  display: grid;
+  gap: var(--space-5);
+  max-width: 40rem;
+}
+
+.ad-backtest-reports {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.ad-backtest-summary {
+  display: grid;
+  grid-template-columns: minmax(12rem, max-content) 1fr;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+  font-size: 14px;
+}
+
+.ad-backtest-summary dd {
+  margin: 0;
+  font-family: var(--font-mono);
 }

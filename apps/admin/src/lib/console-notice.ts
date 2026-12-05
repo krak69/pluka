@@ -81,6 +81,10 @@ export function consoleNotice(params: ConsoleNoticeParams): string | null {
       return 'Analyse bêta activée : les courses à venir de l’organisation sont calculées dans les prochaines minutes, puis chaque nuit.';
     case 'pilote-retire':
       return 'Analyse bêta retirée : l’organisation retrouve l’écran Analyse sans calcul. Les analyses déjà faites restent en base.';
+    case 'backtest-enregistre':
+      return 'Backtest enregistré : seuls les passages agrégés et les mesures sont gardés, pas le fichier.';
+    case 'backtest-retire':
+      return 'Rapport de backtest retiré. Le journal garde la trace du retrait.';
     case 'organisation-inchangee':
       return 'Aucune modification : la fiche était déjà à jour.';
     default:

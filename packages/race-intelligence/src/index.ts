@@ -18,3 +18,21 @@ export { empiricalQuantile, roundHalfAwayFromZero } from './math.js';
 export { calculateWeatherExposure } from './weather.js';
 export { calculateSegmentExposure, traversalOverlap } from './segments.js';
 export { triangularCdf, triangularMass, halfWidthSeconds } from './kernels.js';
+export {
+  ACTUAL_BUCKET_MINUTES,
+  RACE_INTELLIGENCE_BACKTEST_VERSION,
+  actualMarginShares,
+  backtestCutoff,
+  backtestFlow,
+  histogramOf,
+  summarizeBacktest,
+} from './backtest.js';
+export type {
+  ActualHistogram,
+  BacktestSummary,
+  CutoffBacktest,
+  FlowBacktest,
+  ForecastCutoffInput,
+  ForecastFlowInput,
+  MarginShares,
+} from './backtest.js';

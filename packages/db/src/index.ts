@@ -409,6 +409,7 @@ export {
   createRaceIntelligenceRepositories,
   raceIntelligenceRepository,
   raceIntelligenceWorkerRepository,
+  type RaceIntelligenceBacktestRecord,
   type RaceIntelligencePilotRecord,
   type RaceIntelligenceRepositories,
   type RaceIntelligenceRepository,
