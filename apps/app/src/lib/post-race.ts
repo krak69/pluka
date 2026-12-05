@@ -1,13 +1,19 @@
 import {
+  accountIdentityRepository,
   createEntitlementRepositories,
   createNutritionRepositories,
   createParticipationRepositories,
+  editionRepository,
   postRaceReviewRepository,
+  raceWaypointRepository,
 } from '@pluka/db';
 import {
   DomainError,
   getPostRaceReview,
+  getPostRaceShare,
   type PostRaceContext,
+  type PostRacePublicationContext,
+  type PostRaceShareView,
   type PostRaceView,
 } from '@pluka/domain';
 import { notFound } from 'next/navigation';
@@ -39,6 +45,53 @@ export function postRaceContext(session: Session): PostRaceContext {
   };
 }
 
+/** Partager son bilan (0129) : le bilan, plus l'édition, les points et son prénom. */
+export function postRacePublicationContext(session: Session): PostRacePublicationContext {
+  const base = postRaceContext(session);
+  const client = createDataClient(session.accessToken);
+  return {
+    ...base,
+    repositories: {
+      ...base.repositories,
+      postRaceReviews: postRaceReviewRepository({ client }),
+      editions: editionRepository({ client }),
+      waypoints: raceWaypointRepository({ client }),
+      identity: accountIdentityRepository({ client }),
+    },
+  };
+}
+
+export function postRaceSharePath(participantRaceId: string): string {
+  return `/courses/${participantRaceId}/apres-course/partager`;
+}
+
+/** Ce qu'il faut pour partager son bilan ; la course d'un autre est un 404. */
+export async function readPostRaceShare(participantRaceId: string): Promise<PostRaceShareView> {
+  const session = await requireSession(postRaceSharePath(participantRaceId));
+  try {
+    return await getPostRaceShare(postRacePublicationContext(session), { participantRaceId });
+  } catch (error) {
+    if (error instanceof DomainError && ['not_found', 'validation'].includes(error.code)) {
+      notFound();
+    }
+    throw error;
+  }
+}
+
+export const SHARE_ERRORS = {
+  titre: 'Donne un titre de 3 à 140 caractères à ton retour.',
+  conseil: 'Écris ton conseil aux futurs participants, 2 000 caractères au plus.',
+  deja: 'Un retour est déjà publié pour cette course.',
+  bilan: 'Fais d’abord ton bilan.',
+  ferme: 'La Communauté n’est pas ouverte pour l’instant.',
+} as const;
+
+export type ShareErrorCode = keyof typeof SHARE_ERRORS;
+
+export function shareError(code: string | undefined): string | null {
+  return code !== undefined && code in SHARE_ERRORS ? SHARE_ERRORS[code as ShareErrorCode] : null;
+}
+
 /** Le bilan d'une course du coureur ; celle d'un autre est un 404. */
 export async function readPostRace(participantRaceId: string): Promise<PostRaceView> {
   const session = await requireSession(`/courses/${participantRaceId}/apres-course`);
@@ -52,48 +105,16 @@ export async function readPostRace(participantRaceId: string): Promise<PostRaceV
   }
 }
 
-export interface Choice {
-  readonly value: string;
-  readonly label: string;
-}
-
-export const RESULT_CHOICES: readonly Choice[] = [
-  { value: 'finisher', label: 'Finisher' },
-  { value: 'dnf', label: 'Abandon' },
-  { value: 'cutoff', label: 'Hors délai' },
-  { value: 'dns', label: 'Non-partant' },
-];
-
-export const FEELING_CHOICES: readonly Choice[] = [
-  { value: 'very_good', label: 'Très bien' },
-  { value: 'good', label: 'Bien' },
-  { value: 'difficult', label: 'Difficile' },
-  { value: 'very_difficult', label: 'Très difficile' },
-];
-
-export const PLAN_CHOICES: readonly Choice[] = [
-  { value: 'realistic', label: 'Oui' },
-  { value: 'optimistic', label: 'Un peu optimiste' },
-  { value: 'prudent', label: 'Un peu prudent' },
-  { value: 'not_relevant', label: 'Pas vraiment' },
-];
-
-export const NUTRITION_CHOICES: readonly Choice[] = [
-  { value: 'adapted', label: 'Oui' },
-  { value: 'adjust', label: 'À ajuster' },
-  { value: 'not_followed', label: 'Je ne l’ai pas suivi' },
-];
-
-export const ASSISTANCE_CHOICES: readonly Choice[] = [
-  { value: 'worked', label: 'Oui' },
-  { value: 'partial', label: 'Partiellement' },
-  { value: 'failed', label: 'Non' },
-];
-
-/** Le libellé d'une réponse, ou nul sans réponse. */
-export function choiceLabel(choices: readonly Choice[], value: string | null): string | null {
-  return choices.find((choice) => choice.value === value)?.label ?? null;
-}
+export {
+  ASSISTANCE_CHOICES,
+  choiceLabel,
+  FEELING_CHOICES,
+  formatChrono,
+  NUTRITION_CHOICES,
+  PLAN_CHOICES,
+  RESULT_CHOICES,
+  type Choice,
+} from '@/lib/post-race-labels';
 
 /**
  * Un chrono saisi : `12:41:08` ou `12:41`. Nul pour une saisie vide ou qui
@@ -109,12 +130,6 @@ export function parseChrono(value: string): number | null | 'invalid' {
 }
 
 /** `12:41:08` — le chrono comme on l'écrit sur un résultat. */
-export function formatChrono(seconds: number): string {
-  const hours = Math.floor(seconds / 3600);
-  const minutes = Math.floor((seconds % 3600) / 60);
-  const rest = seconds % 60;
-  return `${String(hours)}:${String(minutes).padStart(2, '0')}:${String(rest).padStart(2, '0')}`;
-}
 
 /**
  * L'écart à l'objectif, « +12 min » ou « −1 h 05 » : une comparaison, pas un

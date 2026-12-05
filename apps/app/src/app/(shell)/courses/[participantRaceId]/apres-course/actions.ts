@@ -1,10 +1,24 @@
 'use server';
 
-import { DomainError, EntitlementError, savePostRaceReview } from '@pluka/domain';
+import {
+  DomainError,
+  EntitlementError,
+  publishPostRaceReview,
+  savePostRaceReview,
+  withdrawPostRaceReview,
+} from '@pluka/domain';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 
-import { parseChrono, postRaceContext, type PostRaceErrorCode } from '@/lib/post-race';
+import { communityEnabled } from '@/lib/community';
+import {
+  parseChrono,
+  postRaceContext,
+  postRacePublicationContext,
+  postRaceSharePath,
+  type PostRaceErrorCode,
+  type ShareErrorCode,
+} from '@/lib/post-race';
 import { requireSession } from '@/lib/session';
 
 /**
@@ -67,4 +81,50 @@ export async function savePostRaceAction(form: FormData): Promise<void> {
   // saison le relisent.
   revalidatePath('/', 'layout');
   redirect(`${self}?enregistre=1`);
+}
+
+/**
+ * Publier son retour aux futurs participants, après l'aperçu (0129 ; décisions
+ * du 2026-12-05). Sans JavaScript, le formulaire envoie ses cases cochées.
+ */
+export async function publishPostRaceAction(form: FormData): Promise<void> {
+  const participantRaceId = text(form, 'participantRaceId') ?? '';
+  const share = postRaceSharePath(encodeURIComponent(participantRaceId));
+  const session = await requireSession(share);
+
+  let failure: ShareErrorCode | null = communityEnabled() ? null : 'ferme';
+  let threadId: string | null = null;
+  if (failure === null) {
+    try {
+      threadId = await publishPostRaceReview(postRacePublicationContext(session), {
+        participantRaceId,
+        title: text(form, 'title') ?? '',
+        advice: text(form, 'advice') ?? '',
+        showFirstName: form.get('showFirstName') === '1',
+        showFinishTime: form.get('showFinishTime') === '1',
+        showChange: form.get('showChange') === '1',
+        waypointId: text(form, 'waypointId'),
+      });
+    } catch (error) {
+      if (!(error instanceof DomainError)) throw error;
+      if (error.code === 'validation') failure = 'title' in error.details ? 'titre' : 'conseil';
+      else if (error.code === 'conflict') failure = 'deja';
+      else if (error.code === 'invalid_state') failure = 'bilan';
+      else throw error;
+    }
+  }
+
+  if (failure !== null || threadId === null) redirect(`${share}?erreur=${failure ?? 'bilan'}`);
+  revalidatePath('/communaute', 'layout');
+  redirect(`${share}?publie=1`);
+}
+
+/** Retirer son retour, de son édition comme des suivantes. */
+export async function withdrawPostRaceAction(form: FormData): Promise<void> {
+  const participantRaceId = text(form, 'participantRaceId') ?? '';
+  const share = postRaceSharePath(encodeURIComponent(participantRaceId));
+  const session = await requireSession(share);
+  await withdrawPostRaceReview(postRacePublicationContext(session), { participantRaceId });
+  revalidatePath('/communaute', 'layout');
+  redirect(`${share}?retire=1`);
 }

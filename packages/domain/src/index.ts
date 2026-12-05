@@ -1209,6 +1209,16 @@ export {
   type SavePostRaceReviewCommand,
 } from './postrace/review.js';
 export {
+  getPostRaceShare,
+  POST_RACE_SHARE_ADVICE_MAX,
+  POST_RACE_SHARE_TITLE_MAX,
+  publishPostRaceReview,
+  withdrawPostRaceReview,
+  type PostRacePublicationContext,
+  type PostRaceShareView,
+  type PublishPostRaceReviewCommand,
+} from './postrace/publication.js';
+export {
   getSeason,
   setPreparationReady,
   type SeasonContext,

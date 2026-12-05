@@ -1,15 +1,17 @@
 import { SectionHeader } from '@pluka/ui';
 
 import { PostRaceReview } from '@/app/(shell)/courses/[participantRaceId]/apres-course/post-race-review';
-import { readPostRace, startDayLabel } from '@/lib/post-race';
+import { communityEnabled } from '@/lib/community';
+import { readPostRace, readPostRaceShare, startDayLabel } from '@/lib/post-race';
 
 /**
  * Après-course — 00_PRODUCT_SPEC §23 ; 05_ROUTES_FLOWS §5.2 ; décisions du
  * 2026-12-04.
  *
  * Le bilan privé d'une course : il s'ouvre le jour du départ, dans le fuseau
- * de la course. La publication communautaire (03_PRIVACY_RLS §57) viendra
- * séparément. Une participation qui n'est pas celle du coureur rend un 404.
+ * de la course. Relu, il propose d'en partager un retour aux futurs
+ * participants (03_PRIVACY_RLS §57, 0129), si la Communauté est ouverte. Une
+ * participation qui n'est pas celle du coureur rend un 404.
  */
 
 export const metadata = { title: 'Après-course' };
@@ -27,6 +29,10 @@ export default async function PostRacePage({
 }) {
   const [{ participantRaceId }, query] = await Promise.all([params, searchParams]);
   const view = await readPostRace(participantRaceId);
+  const share =
+    view.review !== null && communityEnabled()
+      ? (await readPostRaceShare(participantRaceId)).publication
+      : undefined;
 
   return (
     <div className="ap-page pr-page">
@@ -39,6 +45,7 @@ export default async function PostRacePage({
         editing={query.modifier === '1'}
         saved={query.enregistre === '1'}
         error={query.erreur}
+        share={share}
       />
     </div>
   );

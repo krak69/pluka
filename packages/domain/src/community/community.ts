@@ -176,6 +176,19 @@ const postViewSchema = z.object({
   hiddenNote: z.string().nullable().default(null),
 });
 
+/** L'instantané d'un retour publié (0129) ; nul pour un autre sujet. */
+const reviewSnapshotSchema = z
+  .object({
+    resultStatus: z.enum(['finisher', 'dnf', 'cutoff', 'dns']).nullable(),
+    durationSeconds: z.number().int().positive().nullable(),
+    overallFeeling: z.enum(['very_good', 'good', 'difficult', 'very_difficult']).nullable(),
+    planAccuracy: z.enum(['realistic', 'optimistic', 'prudent', 'not_relevant']).nullable(),
+    changeText: z.string().nullable(),
+    editionYear: z.number().int(),
+  })
+  .nullable()
+  .default(null);
+
 const threadViewSchema = z.object({
   id: z.string(),
   editionId: z.string(),
@@ -198,6 +211,9 @@ const threadViewSchema = z.object({
   openReportCount: z.number().int().nonnegative().default(0),
   hiddenReason: z.enum(COMMUNITY_REPORT_REASONS).nullable().default(null),
   hiddenNote: z.string().nullable().default(null),
+  /** Un retour publié lu depuis une édition suivante : sans ses réponses (0129). */
+  fromEarlierEdition: z.boolean().default(false),
+  review: reviewSnapshotSchema,
   posts: z.array(postViewSchema),
 });
 

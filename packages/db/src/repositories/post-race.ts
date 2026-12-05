@@ -1,3 +1,4 @@
+import { mapPostgrestError } from '../errors.js';
 import { defineRepository } from '../repository.js';
 import { unwrap, unwrapMaybe } from '../results.js';
 import type { Enum } from '../types.js';
@@ -47,6 +48,50 @@ export interface SavePostRaceReviewInput {
   readonly advanced: PostRaceAdvancedAnswers | null;
 }
 
+/** Son retour publié (0129), tel que `my_post_race_publication` le rend. */
+export interface PostRacePublicationRecord {
+  readonly threadId: string;
+  /** `hidden` : masqué par la modération ; l'auteur le voit avec son motif. */
+  readonly status: 'published' | 'hidden';
+  readonly title: string;
+  readonly publishedAt: string;
+  readonly showFirstName: boolean;
+  readonly showFinishTime: boolean;
+  readonly showChange: boolean;
+}
+
+export interface PublishPostRaceReviewInput {
+  readonly participantRaceId: string;
+  readonly title: string;
+  readonly advice: string;
+  readonly showFirstName: boolean;
+  readonly showFinishTime: boolean;
+  readonly showChange: boolean;
+  readonly waypointId: string | null;
+}
+
+function toPublication(value: unknown): PostRacePublicationRecord | null {
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) return null;
+  const raw = value as Record<string, unknown>;
+  if (
+    typeof raw.threadId !== 'string' ||
+    (raw.status !== 'published' && raw.status !== 'hidden') ||
+    typeof raw.title !== 'string' ||
+    typeof raw.publishedAt !== 'string'
+  ) {
+    return null;
+  }
+  return {
+    threadId: raw.threadId,
+    status: raw.status,
+    title: raw.title,
+    publishedAt: raw.publishedAt,
+    showFirstName: raw.showFirstName === true,
+    showFinishTime: raw.showFinishTime === true,
+    showChange: raw.showChange === true,
+  };
+}
+
 export interface PostRaceReviewRepository {
   /** Nul sans bilan, ou pour la participation d'un autre. */
   findByParticipantRace(participantRaceId: string): Promise<PostRaceReviewRecord | null>;
@@ -58,6 +103,12 @@ export interface PostRaceReviewRepository {
   ): Promise<readonly PostRaceReviewRecord[]>;
   /** Rend l'identifiant du bilan. */
   save(input: SavePostRaceReviewInput): Promise<string>;
+  /** Son retour publié pour cette course ; nul sans retour en ligne. */
+  findPublication(participantRaceId: string): Promise<PostRacePublicationRecord | null>;
+  /** Publie un retour tiré du bilan ; rend l'identifiant du sujet. */
+  publish(input: PublishPostRaceReviewInput): Promise<string>;
+  /** Retire son retour ; sans retour publié, ne fait rien. */
+  withdraw(participantRaceId: string): Promise<void>;
 }
 
 const COLUMNS =
@@ -153,5 +204,40 @@ export const postRaceReviewRepository = defineRepository<PostRaceReviewRepositor
       }),
       'post_race_reviews.save',
     );
+  },
+
+  async findPublication(participantRaceId) {
+    const result = await context.client.rpc('my_post_race_publication', {
+      p_participant_race_id: participantRaceId,
+    });
+    if (result.error !== null) {
+      throw mapPostgrestError(result.error, 'post_race_reviews.findPublication');
+    }
+    return toPublication(result.data);
+  },
+
+  async publish(input) {
+    return unwrap(
+      await context.client.rpc('publish_post_race_review', {
+        p_participant_race_id: input.participantRaceId,
+        p_title: input.title,
+        p_advice: input.advice,
+        p_show_first_name: input.showFirstName,
+        p_show_finish_time: input.showFinishTime,
+        p_show_change: input.showChange,
+        ...(input.waypointId === null ? {} : { p_waypoint_id: input.waypointId }),
+      }),
+      'post_race_reviews.publish',
+    );
+  },
+
+  // `returns void` : une réponse sans données n'est pas une absence (0127).
+  async withdraw(participantRaceId) {
+    const result = await context.client.rpc('withdraw_post_race_review', {
+      p_participant_race_id: participantRaceId,
+    });
+    if (result.error !== null) {
+      throw mapPostgrestError(result.error, 'post_race_reviews.withdraw');
+    }
   },
 }));

@@ -22,6 +22,7 @@ import {
 } from '@/app/(shell)/communaute/moderation-forms';
 import { ReplyForm, ReportForm } from '@/app/(shell)/communaute/thread-forms';
 import { CommunityText } from '@/components/community-text';
+import { ReviewFacts } from '@/components/review-facts';
 import { Icon } from '@/components/icon';
 import { communityContext, communityEnabled } from '@/lib/community';
 import {
@@ -107,14 +108,19 @@ export default async function CommunityThreadPage({
   // La course du sujet quand c'est l'une des siennes : son Plan et La course sont à un clic.
   const sameRace = community?.myRaces.find((race) => race.raceId === thread.raceId);
   const mine = sameRace ?? community?.myRaces[0];
+  // Un retour d'une édition passée : sa communauté n'est pas celle du lecteur (0129).
+  const earlier = thread.fromEarlierEdition;
   const pointHref =
-    thread.waypointId === null
+    thread.waypointId === null || earlier
       ? null
       : communityListHref(thread.editionId, { point: thread.waypointId });
 
   return (
     <div className="cm-page">
-      <Link href={communityListHref(thread.editionId)} className="cm-back">
+      <Link
+        href={earlier ? '/communaute' : communityListHref(thread.editionId)}
+        className="cm-back"
+      >
         <Icon name="ArrowLeft" size={18} />
         {community === undefined ? 'Communauté' : `Communauté · ${communityName(community)}`}
       </Link>
@@ -147,6 +153,9 @@ export default async function CommunityThreadPage({
               {thread.raceName === null ? null : (
                 <span className="pk-label cm-tag">{thread.raceName}</span>
               )}
+              {thread.review === null ? null : (
+                <span className="pk-label cm-tag">Édition {thread.review.editionYear}</span>
+              )}
               <TrustBadge level="community" />
             </div>
             <h1 id="cm-thread-title" className="cm-thread-heading">
@@ -158,6 +167,7 @@ export default async function CommunityThreadPage({
               mine={thread.isMine}
               when={communityWhen(thread.createdAt, now, timeZone)}
             />
+            {thread.review === null ? null : <ReviewFacts review={thread.review} />}
             {thread.body === '' ? null : <CommunityText text={thread.body} />}
             <div className="cm-message-foot cm-gestures">
               {thread.isMine || !published || reading ? (
@@ -183,86 +193,93 @@ export default async function CommunityThreadPage({
             </div>
           </article>
 
-          <section className="cm-answers" aria-labelledby="cm-answers-title">
-            <h2 id="cm-answers-title" className="cm-section-title">
-              Conseils de participants
-              <span className="cm-count-pill">{answers}</span>
-            </h2>
+          {earlier ? (
+            <p className="cm-answers-empty">
+              Un retour d’une édition précédente&nbsp;: les échanges qui l’ont suivi restent dans la
+              communauté de son édition.
+            </p>
+          ) : (
+            <section className="cm-answers" aria-labelledby="cm-answers-title">
+              <h2 id="cm-answers-title" className="cm-section-title">
+                Conseils de participants
+                <span className="cm-count-pill">{answers}</span>
+              </h2>
 
-            {posts.length === 0 ? (
-              <p className="cm-answers-empty">
-                {!published
-                  ? 'Aucune réponse.'
-                  : reading
-                    ? 'Pas encore de réponse.'
-                    : 'Pas encore de réponse. Tu connais ce point, ou tu as déjà couru ici\u00a0? Ta réponse aidera les autres.'}
-              </p>
-            ) : (
-              <ol className="cm-posts">
-                {posts.map((post) => {
-                  const postPublished = post.status === 'published';
-                  return (
-                    <li key={post.id} id={`reponse-${post.id}`} className="cm-card cm-message">
-                      <Byline
-                        label={post.authorLabel}
-                        avatar={post.authorAvatar}
-                        mine={post.isMine}
-                        when={communityWhen(post.createdAt, now, timeZone)}
-                      />
-                      <CommunityText text={post.body} />
-                      {postPublished ? null : (
-                        <HiddenNotice
-                          reason={post.hiddenReason}
-                          note={post.hiddenNote}
+              {posts.length === 0 ? (
+                <p className="cm-answers-empty">
+                  {!published
+                    ? 'Aucune réponse.'
+                    : reading
+                      ? 'Pas encore de réponse.'
+                      : 'Pas encore de réponse. Tu connais ce point, ou tu as déjà couru ici\u00a0? Ta réponse aidera les autres.'}
+                </p>
+              ) : (
+                <ol className="cm-posts">
+                  {posts.map((post) => {
+                    const postPublished = post.status === 'published';
+                    return (
+                      <li key={post.id} id={`reponse-${post.id}`} className="cm-card cm-message">
+                        <Byline
+                          label={post.authorLabel}
+                          avatar={post.authorAvatar}
                           mine={post.isMine}
-                          what="réponse"
+                          when={communityWhen(post.createdAt, now, timeZone)}
                         />
-                      )}
-                      <div className="cm-message-foot cm-gestures">
-                        {post.isMine || !postPublished || !published || reading ? (
-                          <UsefulCount count={post.usefulCount} />
-                        ) : (
-                          <UsefulButton
-                            threadId={thread.id}
-                            postId={post.id}
-                            useful={post.usefulByMe}
-                            count={post.usefulCount}
-                          />
-                        )}
-                        {post.isMine || !postPublished || !published || reading ? null : (
-                          <ReportForm threadId={thread.id} postId={post.id} />
-                        )}
-                        {thread.canModerate ? (
-                          <ModerationTools
-                            threadId={thread.id}
-                            postId={post.id}
-                            published={postPublished}
-                            openReports={post.openReportCount}
-                          />
-                        ) : null}
-                        {post.isMine ? (
-                          <DeleteForm
-                            threadId={thread.id}
-                            postId={post.id}
-                            editionId={thread.editionId}
+                        <CommunityText text={post.body} />
+                        {postPublished ? null : (
+                          <HiddenNotice
+                            reason={post.hiddenReason}
+                            note={post.hiddenNote}
+                            mine={post.isMine}
                             what="réponse"
                           />
-                        ) : null}
-                      </div>
-                    </li>
-                  );
-                })}
-              </ol>
-            )}
+                        )}
+                        <div className="cm-message-foot cm-gestures">
+                          {post.isMine || !postPublished || !published || reading ? (
+                            <UsefulCount count={post.usefulCount} />
+                          ) : (
+                            <UsefulButton
+                              threadId={thread.id}
+                              postId={post.id}
+                              useful={post.usefulByMe}
+                              count={post.usefulCount}
+                            />
+                          )}
+                          {post.isMine || !postPublished || !published || reading ? null : (
+                            <ReportForm threadId={thread.id} postId={post.id} />
+                          )}
+                          {thread.canModerate ? (
+                            <ModerationTools
+                              threadId={thread.id}
+                              postId={post.id}
+                              published={postPublished}
+                              openReports={post.openReportCount}
+                            />
+                          ) : null}
+                          {post.isMine ? (
+                            <DeleteForm
+                              threadId={thread.id}
+                              postId={post.id}
+                              editionId={thread.editionId}
+                              what="réponse"
+                            />
+                          ) : null}
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ol>
+              )}
 
-            {thread.canReply ? (
-              <div className="cm-card cm-reply-card">
-                <ReplyForm threadId={thread.id} />
-              </div>
-            ) : published ? null : (
-              <p className="cm-answers-empty">Ce sujet ne reçoit plus de réponses.</p>
-            )}
-          </section>
+              {thread.canReply ? (
+                <div className="cm-card cm-reply-card">
+                  <ReplyForm threadId={thread.id} />
+                </div>
+              ) : published ? null : (
+                <p className="cm-answers-empty">Ce sujet ne reçoit plus de réponses.</p>
+              )}
+            </section>
+          )}
         </div>
 
         <aside className="cm-aside" aria-label="À propos de cette discussion">
@@ -271,7 +288,14 @@ export default async function CommunityThreadPage({
               Cette discussion
             </p>
             <dl className="cm-facts">
-              {community === undefined ? null : (
+              {community === undefined ? (
+                thread.review === null ? null : (
+                  <div>
+                    <dt>Édition</dt>
+                    <dd>{thread.review.editionYear}</dd>
+                  </div>
+                )
+              ) : (
                 <div>
                   <dt>Édition</dt>
                   <dd>{communityName(community)}</dd>
@@ -287,10 +311,12 @@ export default async function CommunityThreadPage({
                   <dd>{thread.waypointName}</dd>
                 </div>
               )}
-              <div>
-                <dt>Réponses</dt>
-                <dd>{replyCount(answers)}</dd>
-              </div>
+              {earlier ? null : (
+                <div>
+                  <dt>Réponses</dt>
+                  <dd>{replyCount(answers)}</dd>
+                </div>
+              )}
             </dl>
             <div className="cm-side-links">
               {pointHref === null ? null : (

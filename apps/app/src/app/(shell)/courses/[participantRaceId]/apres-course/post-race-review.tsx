@@ -1,3 +1,4 @@
+import type { PostRacePublicationRecord } from '@pluka/db';
 import type { PostRaceView } from '@pluka/domain';
 import { Input } from '@pluka/ui';
 import Link from 'next/link';
@@ -26,8 +27,8 @@ import {
  *
  * Avant le jour du départ, il dit quand il s'ouvrira. Ensuite, le
  * questionnaire, puis le bilan relu. Le statut et le temps s'écrivent pour
- * tous ; le reste est le bilan complet (Race Pass, PLUKA+). Rien n'est publié :
- * le bilan reste privé.
+ * tous ; le reste est le bilan complet (Race Pass, PLUKA+). Le bilan reste
+ * privé ; relu, il propose d'en partager un retour choisi (0129).
  *
  * `?modifier=1` rouvre le questionnaire ; `?enregistre=1` revient de l'envoi.
  */
@@ -36,11 +37,14 @@ export function PostRaceReview({
   editing,
   saved,
   error,
+  share,
 }: {
   readonly view: PostRaceView;
   readonly editing: boolean;
   readonly saved: boolean;
   readonly error: string | undefined;
+  /** Son retour publié, nul sans retour ; absent quand la Communauté est coupée. */
+  readonly share?: PostRacePublicationRecord | null | undefined;
 }) {
   if (view.status === 'too_early') {
     return (
@@ -118,7 +122,47 @@ export function PostRaceReview({
       >
         Modifier mon bilan
       </Link>
+      {share === undefined ? null : (
+        <ShareInvite participantRaceId={view.participantRaceId} share={share} />
+      )}
     </section>
+  );
+}
+
+/** Prototype, `postSaved` : transmettre un retour aux prochains participants. */
+function ShareInvite({
+  participantRaceId,
+  share,
+}: {
+  readonly participantRaceId: string;
+  readonly share: PostRacePublicationRecord | null;
+}) {
+  const href = `/courses/${participantRaceId}/apres-course/partager`;
+  return (
+    <div className="pr-share">
+      {share === null ? (
+        <>
+          <p>
+            Tu peux transmettre un retour aux prochains participants&nbsp;: tu choisis exactement ce
+            qui sera visible.
+          </p>
+          <Link href={href} className="pk-btn pk-button-secondary">
+            Partager un retour aux futurs participants
+          </Link>
+        </>
+      ) : (
+        <>
+          <p>
+            {share.status === 'hidden'
+              ? 'Ton retour public a été masqué par la modération.'
+              : `Ton retour « ${share.title} » est publié dans la communauté.`}
+          </p>
+          <Link href={href} className="pk-link">
+            Gérer mon retour public
+          </Link>
+        </>
+      )}
+    </div>
   );
 }
 

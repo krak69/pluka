@@ -16,6 +16,7 @@ import Link from 'next/link';
 
 import { Byline, TrustNote } from '@/app/(shell)/communaute/community-ui';
 import { HiddenCard } from '@/app/org/[organizationId]/communaute/moderation-queue';
+import { reviewFactLines } from '@/components/review-facts';
 import { Icon } from '@/components/icon';
 import { NotWired } from '@/components/not-wired';
 import { communityContext, communityEnabled } from '@/lib/community';
@@ -419,11 +420,17 @@ function ThreadCard({
         {thread.raceName === null || !showRace ? null : (
           <span className="pk-label cm-tag">{thread.raceName}</span>
         )}
+        {thread.editionYear === null ? null : (
+          <span className="pk-label cm-tag">Édition {thread.editionYear}</span>
+        )}
         {thread.status === 'hidden' ? (
           <span className="cm-flag">Masqué par la modération</span>
         ) : null}
       </span>
       <span className="cm-thread-title">{thread.title}</span>
+      {thread.review === null || reviewFactLines(thread.review).length === 0 ? null : (
+        <span className="cm-thread-review">{reviewFactLines(thread.review).join(' · ')}</span>
+      )}
       <span className="cm-thread-foot">
         <Byline
           label={thread.authorLabel}
@@ -432,13 +439,16 @@ function ThreadCard({
           when={when}
         />
         <span className="cm-thread-stats">
-          <span className="cm-stat">
-            <Icon name="ChatCircle" size={16} />
-            {thread.replyCount}
-            <span className="pk-visually-hidden">
-              {thread.replyCount > 1 ? ' réponses' : ' réponse'}
+          {/* Les réponses d'une édition passée restent à son édition (0129). */}
+          {thread.editionYear === null ? (
+            <span className="cm-stat">
+              <Icon name="ChatCircle" size={16} />
+              {thread.replyCount}
+              <span className="pk-visually-hidden">
+                {thread.replyCount > 1 ? ' réponses' : ' réponse'}
+              </span>
             </span>
-          </span>
+          ) : null}
           {thread.usefulCount > 0 ? (
             <span className="cm-stat">
               <Icon name="ThumbsUp" size={16} />

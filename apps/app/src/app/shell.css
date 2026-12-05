@@ -13731,3 +13731,178 @@ a.cm-tag-point:hover {
   padding: 0 0 var(--space-1);
   list-style: none;
 }
+
+/* Partager son bilan (00 §23, 0129 ; prototype, retour public et aperçu). */
+.ps-page {
+  max-width: 64rem;
+}
+
+.ps-intro {
+  margin: 0;
+  color: var(--pk-text-secondary);
+}
+
+.ps-layout {
+  display: grid;
+  gap: var(--space-4);
+  align-items: start;
+}
+
+@media (min-width: 900px) {
+  .ps-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(18rem, 22rem);
+  }
+
+  .ps-preview {
+    position: sticky;
+    top: var(--space-4);
+  }
+}
+
+.ps-fields,
+.ps-preview {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.ps-field {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.ps-advice {
+  min-height: 8rem;
+  resize: vertical;
+}
+
+.ps-options {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.ps-options legend {
+  margin-bottom: var(--space-2);
+}
+
+.ps-option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 56px;
+  padding: var(--space-2) 0;
+  box-shadow: inset 0 -1px 0 var(--pk-hairline);
+  cursor: pointer;
+}
+
+.ps-option input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--pk-ink);
+}
+
+.ps-option-text {
+  display: grid;
+  gap: 2px;
+}
+
+.ps-option-hint {
+  font-size: 13.5px;
+  color: var(--pk-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.ps-preview-author {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--pk-text-secondary);
+}
+
+.ps-preview-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.ps-preview-advice {
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.ps-preview-point,
+.ps-preview-note {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--pk-text-secondary);
+}
+
+.ps-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.ps-actions a.pk-btn,
+.pr-share a.pk-btn {
+  box-sizing: border-box;
+  text-decoration: none;
+}
+
+.pr-share {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  box-shadow: 0 -1px 0 var(--pk-hairline);
+}
+
+.pr-share p {
+  margin: 0;
+}
+
+/* Ce qu'un retour publié montre de son bilan : aperçu et Communauté. */
+.rv-facts {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.rv-facts-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rv-facts-list li {
+  padding: 2px var(--space-2);
+  font-size: 13.5px;
+  background: var(--pk-limestone);
+  border-radius: var(--radius-sm);
+}
+
+.rv-change {
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.rv-change span {
+  font-weight: 600;
+}
+
+.cm-thread-review {
+  font-size: 13.5px;
+  color: var(--pk-text-secondary);
+}

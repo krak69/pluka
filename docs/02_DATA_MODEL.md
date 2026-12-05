@@ -1640,6 +1640,8 @@ Les contenus communautaires ne deviennent jamais des faits officiels par simple 
 
 Le modèle sépare donc le bilan privé de sa version publiée.
 
+Décidé le 2026-12-05 (0129 ; 00_PRODUCT_SPEC §23) : une publication par bilan (`review_id` unique), écrite par `publish_post_race_review` et retirée par `withdraw_post_race_review`, jamais directement. `community_thread_id` pointe le sujet `review` ouvert dans l'édition ; `published_change_text` est ajouté. Le chrono n'est copié que si `show_finish_time` ; `published_author_name` est nul sans prénom. Un sujet supprimé passe `is_published` à faux ; une publication supprimée (bilan supprimé) supprime son sujet.
+
 Décidé le 2026-12-04 (0126 ; 00_PRODUCT_SPEC §23) : le bilan s'écrit par `save_post_race_review`, qui vérifie la propriété et le jour du départ (fuseau de la course), puis écrit le bilan et `participant_races.status` ensemble — `finisher` → `finished`, `dnf` et `cutoff` → `dnf`, `dns` → `dns` (§9.3). Le coureur n'écrit plus la table directement : les policies d'insertion et de mise à jour de 0005 sont retirées, la lecture et la suppression restent. Le droit au bilan complet est décidé par le domaine ; sans lui, la fonction ne touche que le statut et le temps. Un non-partant n'a pas de temps (contrainte) ; les textes sont bornés (2 000 caractères, 4 000 pour la note privée). `pluka_helpfulness` et `pluka_feedback` ne sont pas encore écrits.
 
 ---

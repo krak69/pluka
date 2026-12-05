@@ -3892,6 +3892,7 @@ export type Database = {
           published_advice_text: string | null
           published_at: string | null
           published_author_name: string | null
+          published_change_text: string | null
           published_overall_feeling:
             | Database["public"]["Enums"]["overall_feeling"]
             | null
@@ -3916,6 +3917,7 @@ export type Database = {
           published_advice_text?: string | null
           published_at?: string | null
           published_author_name?: string | null
+          published_change_text?: string | null
           published_overall_feeling?:
             | Database["public"]["Enums"]["overall_feeling"]
             | null
@@ -3940,6 +3942,7 @@ export type Database = {
           published_advice_text?: string | null
           published_at?: string | null
           published_author_name?: string | null
+          published_change_text?: string | null
           published_overall_feeling?:
             | Database["public"]["Enums"]["overall_feeling"]
             | null
@@ -6983,12 +6986,14 @@ export type Database = {
           author_label: string
           category: Database["public"]["Enums"]["community_category"]
           created_at: string
+          edition_year: number
           id: string
           is_mine: boolean
           last_activity_at: string
           race_id: string
           race_name: string
           reply_count: number
+          review: Json
           status: Database["public"]["Enums"]["community_content_status"]
           title: string
           useful_by_me: boolean
@@ -7274,6 +7279,10 @@ export type Database = {
           user_product_id: string
         }[]
       }
+      my_post_race_publication: {
+        Args: { p_participant_race_id: string }
+        Returns: Json
+      }
       my_staff_role: {
         Args: never
         Returns: Database["public"]["Enums"]["staff_role"]
@@ -7478,6 +7487,18 @@ export type Database = {
           superseded_version_id: string
           version_number: number
         }[]
+      }
+      publish_post_race_review: {
+        Args: {
+          p_advice: string
+          p_participant_race_id: string
+          p_show_change: boolean
+          p_show_finish_time: boolean
+          p_show_first_name: boolean
+          p_title: string
+          p_waypoint_id?: string
+        }
+        Returns: string
       }
       remove_event_site_gallery_photo: {
         Args: { p_photo_id: string }
@@ -7833,6 +7854,10 @@ export type Database = {
       }
       validate_participant_import: {
         Args: { p_import_id: string; p_mapping: Json; p_rows: Json }
+        Returns: undefined
+      }
+      withdraw_post_race_review: {
+        Args: { p_participant_race_id: string }
         Returns: undefined
       }
       worker_analyze_change_impact: {

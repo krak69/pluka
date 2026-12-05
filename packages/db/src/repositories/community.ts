@@ -33,6 +33,44 @@ export function toCommunityAvatar(value: unknown): CommunityAvatar {
   return { kind: 'neutral' };
 }
 
+/**
+ * Ce qu'un retour publié montre (0129) : l'instantané choisi par son coureur,
+ * jamais son bilan brut.
+ */
+export interface CommunityReviewSnapshot {
+  readonly resultStatus: Enum<'result_status'> | null;
+  readonly durationSeconds: number | null;
+  readonly overallFeeling: Enum<'overall_feeling'> | null;
+  readonly planAccuracy: Enum<'plan_accuracy'> | null;
+  readonly changeText: string | null;
+  readonly editionYear: number;
+}
+
+const RESULT_STATUSES = ['finisher', 'dnf', 'cutoff', 'dns'] as const;
+const FEELINGS = ['very_good', 'good', 'difficult', 'very_difficult'] as const;
+const ACCURACIES = ['realistic', 'optimistic', 'prudent', 'not_relevant'] as const;
+
+function oneOf<T extends string>(values: readonly T[], value: unknown): T | null {
+  return typeof value === 'string' && (values as readonly string[]).includes(value)
+    ? (value as T)
+    : null;
+}
+
+/** Nul pour un sujet qui n'est pas un retour publié. */
+export function toCommunityReviewSnapshot(value: unknown): CommunityReviewSnapshot | null {
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) return null;
+  const raw = value as Record<string, unknown>;
+  if (typeof raw.editionYear !== 'number') return null;
+  return {
+    resultStatus: oneOf(RESULT_STATUSES, raw.resultStatus),
+    durationSeconds: typeof raw.durationSeconds === 'number' ? raw.durationSeconds : null,
+    overallFeeling: oneOf(FEELINGS, raw.overallFeeling),
+    planAccuracy: oneOf(ACCURACIES, raw.planAccuracy),
+    changeText: typeof raw.changeText === 'string' ? raw.changeText : null,
+    editionYear: raw.editionYear,
+  };
+}
+
 /** Exactement un sujet ou une réponse. */
 export type CommunityTarget =
   | { readonly threadId: string; readonly postId?: undefined }
@@ -55,6 +93,9 @@ export interface CommunityThreadSummaryRecord {
   readonly replyCount: number;
   readonly usefulCount: number;
   readonly usefulByMe: boolean;
+  /** L'année d'une édition passée, pour un retour qui en vient ; nulle sinon. */
+  readonly editionYear: number | null;
+  readonly review: CommunityReviewSnapshot | null;
 }
 
 export interface CreateCommunityThreadInput {
@@ -150,6 +191,8 @@ export const communityRepository = defineRepository<CommunityRepository>(
         replyCount: row.reply_count,
         usefulCount: row.useful_count,
         usefulByMe: row.useful_by_me,
+        editionYear: (row.edition_year as number | null) ?? null,
+        review: toCommunityReviewSnapshot(row.review),
       }));
     },
 

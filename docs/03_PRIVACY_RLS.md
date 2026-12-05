@@ -1332,6 +1332,8 @@ Publier un retour :
 - ne rend pas les notes privées publiques ;
 - ne rend pas Nutrition / Assistance privées publiques.
 
+Décidé le 2026-12-05 (0129 ; 00_PRODUCT_SPEC §23). L'instantané ne copie que ce que le coureur a choisi : titre, conseil, statut de fin, chrono s'il le montre, ressenti et justesse du Plan s'il les a remplis, « ce que je changerais » s'il le publie, son nom affiché ou rien. Les écritures directes dans la table sont fermées ; `publish_post_race_review` vérifie la propriété du bilan et ouvre un sujet `review` dans son édition, `withdraw_post_race_review` le supprime ; un sujet supprimé dépublie, un bilan supprimé (ou un compte) retire son sujet. Sans prénom, les lectures de la Communauté affichent « Participant · <course> · édition <année> » et une illustration neutre, y compris pour les réponses de l'auteur sous ce retour. Les participants et la modération d'une édition suivante du même événement lisent un retour publié par `community_threads_list` / `community_thread_read` — sans ses réponses — et peuvent le dire utile ou le signaler (`community_target_edition`), jamais y répondre.
+
 ---
 
 # 58. Imports participants
@@ -1930,7 +1932,7 @@ Ne pas implémenter des durées arbitraires sans validation juridique.
 
 Durées décidées le 2026-11-09 (usages de la CNIL, `docs/legal/RGPD_AUTO_EVALUATION.md`) et appliquées par `private.purge_expired_data` (0077, chaque nuit) : liste importée et données déclaratives 12 mois après l'édition, journal 1 an. Compte inactif (0079) : 30 jours avant les 3 ans sans connexion, un e-mail prévient le coureur ; l'effacement suit 30 jours après l'envoi, sauf reconnexion, et n'a jamais lieu si l'e-mail n'est pas parti.
 
-Décidé le 2026-12-02 (0119) : la Communauté d'une édition — sujets, réponses, « utile », signalements, avis de modération — est effacée 12 mois après la fin de l'édition (`coalesce(end_date, start_date)`), comme la liste importée. La purge de la nuit efface les signalements d'abord, puis les sujets ; réponses, réactions et avis suivent en cascade.
+Décidé le 2026-12-02 (0119) : la Communauté d'une édition — sujets, réponses, « utile », signalements, avis de modération — est effacée 12 mois après la fin de l'édition (`coalesce(end_date, start_date)`), comme la liste importée. La purge de la nuit efface les signalements d'abord, puis les sujets ; réponses, réactions et avis suivent en cascade. Décidé le 2026-12-05 (0129) : un retour après-course publié n'est pas effacé à cette échéance — ses réponses et leurs signalements le sont — et reste jusqu'à ce que son auteur le retire, supprime son bilan ou son compte.
 
 ---
 

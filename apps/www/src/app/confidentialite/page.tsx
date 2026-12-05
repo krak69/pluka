@@ -164,7 +164,9 @@ export default function PrivacyPage() {
           <li>
             <strong>Dans la Communauté,</strong> les participants de l’édition voient ce que vous
             publiez, signé de votre prénom et de l’initiale de votre nom, avec votre photo ou votre
-            illustration. Votre photo n’apparaît que là où vous avez écrit.
+            illustration. Votre photo n’apparaît que là où vous avez écrit. Un retour après-course
+            que vous publiez se lit aussi aux éditions suivantes de la même épreuve, avec ou sans
+            votre prénom, comme vous l’avez choisi.
           </li>
           <li>
             <strong>Vos accompagnants :</strong> si vous créez pour l’un d’eux un lien privé depuis
@@ -233,7 +235,10 @@ export default function PrivacyPage() {
             après la fin de l’édition, quand toute sa Communauté est effacée — signalements et avis
             de modération compris. Supprimées par vous, elles disparaissent pour tous ; à la
             fermeture de votre compte, elles restent sans votre nom ni votre photo jusqu’à cette
-            échéance.
+            échéance. Un retour après-course que vous publiez fait exception : il reste lisible des
+            participants des éditions suivantes jusqu’à ce que vous le retiriez, ou que vous
+            supprimiez votre bilan ou votre compte ; les réponses qu’il a reçues suivent la règle
+            des 12 mois.
           </li>
           <li>
             Votre contact d’urgence : avec la course à laquelle il est rattaché, et vous pouvez le

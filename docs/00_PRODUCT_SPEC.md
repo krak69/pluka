@@ -1488,7 +1488,16 @@ Les retours doivent pouvoir alimenter la mémoire personnelle de saison sans pro
 - *Accès* : tout coureur enregistre son statut (Finisher, Abandon, Hors délai, Non-partant) et son temps. Le reste — ressenti, justesse du Plan, Nutrition (si la course en avait une), Assistance (si elle était activée), matériel, à refaire, à changer, note privée — est le bilan complet, `postrace.edit_advanced` (04 §47). Un accès terminé garde ses réponses, en lecture.
 - *Statut* : le statut du bilan devient celui de la participation — Finisher → `finished`, Abandon et Hors délai → `dnf`, Non-partant → `dns`. Le bilan garde « Hors délai ». Corriger le bilan corrige le statut.
 - *Temps* : saisi par le coureur ; PLUKA ne lit aucun résultat officiel. L'écran montre l'objectif et l'écart, sans verdict : le coureur dit lui-même si son Plan était réaliste.
-- *Hors de cette tranche* : « Qu'est-ce qui t'a le plus aidé ? », le retour sur PLUKA, et la publication communautaire (03 §57), qui viendra avec son aperçu et son consentement.
+- *Hors de cette tranche* : « Qu'est-ce qui t'a le plus aidé ? » et le retour sur PLUKA.
+
+**Décisions du 2026-12-05 (0129) — partager son bilan.**
+
+- *Entrée* : le bilan relu propose « Partager un retour aux futurs participants » (prototype, `postSaved`), si la Communauté est ouverte. Le bilan, lui, reste privé.
+- *Contenu* : un titre, un conseil écrit pour les futurs participants (proposé à partir de « je referais pareil »), et trois cases — afficher mon prénom et afficher mon chrono (cochées), publier « ce que je changerais » (décochée). Le ressenti et la justesse du Plan viennent du bilan quand le coureur les a remplis. Un point du parcours en option. L'aperçu suit ce qui est coché. La note privée, la Nutrition, l'Assistance et le matériel ne sont jamais publiés (03 §57).
+- *Anonymat* : sans prénom, le retour se lit « Participant · <course> · édition <année> », sans photo, jusque dans les réponses de son auteur sous ce retour. La modération sait toujours qui l'a écrit.
+- *Visibilité* : un sujet « Retours » dans la communauté de son édition, et lisible des éditions suivantes du même événement — le retour seul, sans les réponses de son édition ; elles peuvent le dire utile ou le signaler, pas y répondre. Il échappe à l'effacement de la Communauté à 12 mois ; ses réponses, non (03 §93).
+- *Retrait* : le coureur le retire quand il veut, puis peut en publier un autre ; pas de modification d'un retour publié. Supprimer son bilan, ou son compte, le retire aussi.
+- *Droits* : tout coureur qui a fait son bilan et participe à l'édition, Free compris. Aucun droit premium.
 
 ---
 
