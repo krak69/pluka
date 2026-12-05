@@ -22,6 +22,9 @@ export const FEATURE_FLAGS = [
   'participant_invitations',
   // Conditions J-14 : coupé en production tant que le fournisseur n'est pas souscrit.
   'weather_conditions',
+  // RI15 : la nuit et sa prévision dans l'Analyse (WEATHER_CONDITIONS §105).
+  // Même fournisseur que les Conditions : coupé tant qu'il n'est pas souscrit.
+  'weather_b2b_exposure',
 ] as const;
 
 export type FeatureFlag = (typeof FEATURE_FLAGS)[number];
@@ -42,6 +45,7 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlagSet = {
   advanced_offline: false,
   participant_invitations: false,
   weather_conditions: false,
+  weather_b2b_exposure: false,
 };
 
 /** Nom de la variable d'environnement portant un flag : `advanced_offline` → `FLAG_ADVANCED_OFFLINE`. */
@@ -76,6 +80,10 @@ export const featureFlagEnvSchema = z
       'FLAG_WEATHER_CONDITIONS',
       DEFAULT_FEATURE_FLAGS.weather_conditions,
     ),
+    FLAG_WEATHER_B2B_EXPOSURE: booleanEnv(
+      'FLAG_WEATHER_B2B_EXPOSURE',
+      DEFAULT_FEATURE_FLAGS.weather_b2b_exposure,
+    ),
   })
   .transform((raw): FeatureFlagSet => ({
     repere_pluka: raw.FLAG_REPERE_PLUKA,
@@ -84,4 +92,5 @@ export const featureFlagEnvSchema = z
     advanced_offline: raw.FLAG_ADVANCED_OFFLINE,
     participant_invitations: raw.FLAG_PARTICIPANT_INVITATIONS,
     weather_conditions: raw.FLAG_WEATHER_CONDITIONS,
+    weather_b2b_exposure: raw.FLAG_WEATHER_B2B_EXPOSURE,
   }));

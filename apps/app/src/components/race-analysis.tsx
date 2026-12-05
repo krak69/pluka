@@ -1,4 +1,4 @@
-import type { ReadyRaceIntelligence } from '@pluka/domain';
+import type { RaceIntelligenceWeatherWindow, ReadyRaceIntelligence } from '@pluka/domain';
 
 import {
   BASIS_LABELS,
@@ -8,9 +8,13 @@ import {
   SENSITIVITY_LABELS,
   clockOf,
   coverageLines,
+  exposureRange,
+  opensOnOf,
   pelotonLine,
   percentOf,
   takeawaysOf,
+  updatedOf,
+  weatherFactsOf,
 } from '@/lib/race-intelligence';
 
 /**
@@ -27,10 +31,13 @@ export function RaceAnalysisBody({
   analysis,
   timezone,
   raceStart,
+  weatherWindow,
 }: {
   readonly analysis: ReadyRaceIntelligence;
   readonly timezone: string;
   readonly raceStart: string;
+  /** Nul : flag `weather_b2b_exposure` coupé, la section n'existe pas. */
+  readonly weatherWindow: RaceIntelligenceWeatherWindow | null;
 }) {
   const takeaways = takeawaysOf(analysis, timezone, raceStart);
   const peloton = pelotonLine(analysis);
@@ -157,7 +164,92 @@ export function RaceAnalysisBody({
           </ul>
         </section>
       )}
+
+      {weatherWindow === null ? null : (
+        <WeatherSection
+          analysis={analysis}
+          window={weatherWindow}
+          timezone={timezone}
+          raceStart={raceStart}
+        />
+      )}
     </div>
+  );
+}
+
+/**
+ * Conditions — 00_PRODUCT_SPEC §33 ; RACE_INTELLIGENCE §83 à §90 (RI15).
+ * Une information pour décider, jamais une décision : aucun bouton, aucune
+ * consigne. Les faits de la prévision, sans qualificatif non calibré.
+ */
+function WeatherSection({
+  analysis,
+  window,
+  timezone,
+  raceStart,
+}: {
+  readonly analysis: ReadyRaceIntelligence;
+  readonly window: RaceIntelligenceWeatherWindow;
+  readonly timezone: string;
+  readonly raceStart: string;
+}) {
+  const at = (iso: string) => clockOf(iso, timezone, raceStart);
+  const exposures = analysis.weather;
+  // Sans passages estimés, rien à croiser : la section des flux le dit déjà.
+  if (exposures.length === 0 && (window.kind === 'past' || !analysis.run.readiness.flows)) {
+    return null;
+  }
+  return (
+    <section className="ri-section" aria-label="Conditions">
+      <h3 className="pk-label">Conditions</h3>
+      {exposures.length === 0 ? (
+        <p className="ri-empty">
+          {window.kind === 'not_yet'
+            ? `Les Conditions croisées avec les passages s’afficheront à partir du ${opensOnOf(window.opensOn)}, à J-14. Aucune tendance avant.`
+            : 'Dans la prévision actuelle, le peloton ne passe de nuit à aucun point estimé.'}
+        </p>
+      ) : (
+        <ul className="ri-weather">
+          {exposures.map((exposure) => (
+            <li key={`${exposure.raceWaypointId}:${exposure.startDatetime}`}>
+              <p className="ri-cutoff-head">
+                <span className="ri-point">Nuit à {exposure.name}</span>
+                <span className="ri-mono">
+                  {at(exposure.startDatetime)} – {at(exposure.endDatetime)}
+                </span>
+              </p>
+              <p>
+                Environ {percentOf(exposure.expectedExposedPct)} du peloton devrait y passer pendant
+                la nuit, {exposureRange(exposure)}.
+              </p>
+              {exposure.waves.length === 0 ? null : (
+                <p className="ri-note">
+                  {exposure.waves
+                    .map((wave) => `${wave.name} : ${percentOf(wave.expectedExposedPct)}`)
+                    .join(' · ')}
+                </p>
+              )}
+              {weatherFactsOf(exposure.summary).length === 0 ? null : (
+                <ul className="ri-facts-inline" aria-label="Prévision sur la période">
+                  {weatherFactsOf(exposure.summary).map((fact) => (
+                    <li key={fact}>{fact}</li>
+                  ))}
+                </ul>
+              )}
+              {exposure.providerUpdatedAt === null ? null : (
+                <p className="ri-note">
+                  Prévision du {updatedOf(exposure.providerUpdatedAt, timezone)}.
+                </p>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="ri-note">
+        PLUKA informe : la décision sur le matériel, le parcours ou les horaires reste celle de
+        l’organisation.
+      </p>
+    </section>
   );
 }
 
@@ -309,6 +401,10 @@ export function RaceAnalysisMethod() {
         sont disponibles, des signaux de niveau utilisés uniquement de manière relative.
       </p>
       <p>Les participants sans signal précis sont intégrés dans une estimation agrégée.</p>
+      <p>
+        À partir de J-14, PLUKA croise ces passages avec la nuit à chaque point et avec la prévision
+        du fournisseur météo, sans jamais utiliser la prévision personnelle d’un coureur.
+      </p>
       <p>
         Aucune préparation individuelle n’est visible par l’organisation, et aucun groupe de moins
         de 10 participants n’est affiché. C’est une prévision : les plages comptent plus que les

@@ -78,11 +78,54 @@ export interface PerformanceSignalInput {
   readonly category: string | null;
 }
 
+/**
+ * Les Conditions qui ne dépendent d'aucun seuil non calibré — RI15, §83 à
+ * §90, §156. La nuit se calcule par l'astronomie ; chaleur, froid, vent et
+ * pluie attendent leur `ConditionDetectionConfig` (WEATHER_CONDITIONS §38).
+ */
+export type WeatherConditionType = 'night';
+
+/**
+ * Les faits de la prévision sur la période, sans interprétation (§89) :
+ * minimum et maximum, jamais un ressenti inventé. Null quand le fournisseur
+ * ne donne pas la valeur (AGENTS §38).
+ */
+export interface WeatherSummary {
+  readonly temperatureMinC: number | null;
+  readonly temperatureMaxC: number | null;
+  readonly apparentTemperatureMinC: number | null;
+  readonly windMaxKmh: number | null;
+  readonly gustMaxKmh: number | null;
+  readonly precipitationMm: number | null;
+  readonly precipitationProbabilityMaxPct: number | null;
+  /** Les heures de prévision lues sur la période. */
+  readonly hours: number;
+}
+
+/**
+ * Une Condition à un point de la course, résolue hors du moteur : la période
+ * vient de l'astronomie, le résumé du cache technique du fournisseur — jamais
+ * d'un run météo personnel (§84). Fournie seulement dans la fenêtre J-14
+ * (§83, §156) ; absente, aucune exposition.
+ */
+export interface WeatherConditionInput {
+  readonly raceWaypointId: string;
+  readonly conditionType: WeatherConditionType;
+  readonly startDatetime: string;
+  readonly endDatetime: string;
+  readonly provider: string;
+  /** La date de la prévision, pour dire son âge (AGENTS §97). */
+  readonly providerUpdatedAt: string;
+  readonly summary: WeatherSummary;
+}
+
 export interface RaceIntelligenceInput {
   readonly race: RaceSnapshot;
   readonly participants: readonly ParticipantInput[];
   readonly planAnchors: readonly PlanAnchorInput[];
   readonly performanceSignals: readonly PerformanceSignalInput[];
+  /** RI15 : vide hors fenêtre J-14, flag coupé ou prévision absente. */
+  readonly weatherConditions?: readonly WeatherConditionInput[];
   readonly mode: RaceIntelligenceMode;
   readonly config: RaceIntelligenceConfig;
   readonly calibrationVersion: string | null;
@@ -205,18 +248,45 @@ export interface CutoffSummaryResult {
   >;
 }
 
+/**
+ * Exposition agrégée à une Condition — §85, §86, §137. Le dénominateur est
+ * dit : tous les participants éligibles, pool générique compris.
+ */
+export interface WeatherExposureResult {
+  readonly raceWaypointId: string;
+  readonly conditionType: WeatherConditionType;
+  readonly startDatetime: string;
+  readonly endDatetime: string;
+  readonly expectedExposedCount: number;
+  readonly lowerExposedCount: number;
+  readonly upperExposedCount: number;
+  readonly expectedExposedPct: number;
+  /** Participants modélisés au point : le dénominateur du pourcentage. */
+  readonly modeledParticipantCount: number;
+  /** Part modélisée par un Plan ou un signal. */
+  readonly coveragePct: number;
+  /** Par vague affichable seulement (§82, RI29). */
+  readonly waveBreakdown: Readonly<
+    Record<string, { readonly participantCount: number; readonly expectedExposedPct: number }>
+  >;
+  readonly summary: WeatherSummary;
+  readonly provider: string;
+  readonly providerUpdatedAt: string;
+}
+
 export type ObservationCode =
   | 'flows_unavailable'
   | 'cutoff_high'
   | 'cutoff_watch'
   | 'wave_dispersion_high'
   | 'waypoint_peak'
+  | 'weather_exposure'
   | 'coverage_limited';
 
 export interface RaceIntelligenceObservation {
   readonly code: ObservationCode;
   readonly attention: 'know' | 'verify';
-  readonly entityType: 'race' | 'wave' | 'waypoint' | 'cutoff';
+  readonly entityType: 'race' | 'wave' | 'waypoint' | 'cutoff' | 'weather';
   readonly entityId: string | null;
   readonly metrics: Readonly<Record<string, number | string | null>>;
 }
@@ -251,7 +321,7 @@ export interface RaceIntelligenceReadiness {
   readonly peloton: boolean;
   readonly flows: boolean;
   readonly cutoffs: boolean;
-  /** RI15 n'est pas implémenté : toujours faux en beta.1. */
+  /** Au moins une exposition affichable (§156). */
   readonly weatherExposure: boolean;
 }
 
@@ -282,6 +352,7 @@ export interface RaceIntelligenceResult {
   readonly waveSummaries: readonly WaveSummaryResult[];
   readonly waypointFlows: readonly WaypointFlowResult[];
   readonly cutoffSummaries: readonly CutoffSummaryResult[];
+  readonly weatherExposures: readonly WeatherExposureResult[];
   readonly observations: readonly RaceIntelligenceObservation[];
   readonly issues: readonly RaceIntelligenceIssue[];
   readonly inputSnapshot: PublicInputSnapshot;

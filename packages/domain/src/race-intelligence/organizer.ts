@@ -31,15 +31,47 @@ const observationSchema = z.object({
     'cutoff_watch',
     'wave_dispersion_high',
     'waypoint_peak',
+    'weather_exposure',
     'coverage_limited',
   ]),
   attention: z.enum(['know', 'verify']),
-  entityType: z.enum(['race', 'wave', 'waypoint', 'cutoff']),
+  entityType: z.enum(['race', 'wave', 'waypoint', 'cutoff', 'weather']),
   entityId: z.string().nullable(),
   metrics: z.record(z.string(), z.union([z.number(), z.string(), z.null()])),
 });
 
 const marginBucket = z.object({ expectedCount: count, expectedPct: percent });
+
+const measure = z.coerce.number().nullable();
+
+/** RI15 (0133) : une nuit à un point, la part attendue du peloton, les faits. */
+const weatherSchema = z.object({
+  raceWaypointId: z.string(),
+  name: z.string(),
+  distanceKm: z.coerce.number().nullable(),
+  conditionType: z.enum(['night']),
+  startDatetime: z.string(),
+  endDatetime: z.string(),
+  expectedExposedPct: percent,
+  lowerExposedCount: count.nullable(),
+  upperExposedCount: count.nullable(),
+  modeledParticipantCount: count,
+  coveragePct: percent.nullable(),
+  summary: z.object({
+    temperatureMinC: measure,
+    temperatureMaxC: measure,
+    apparentTemperatureMinC: measure,
+    windMaxKmh: measure,
+    gustMaxKmh: measure,
+    precipitationMm: measure,
+    precipitationProbabilityMaxPct: measure,
+    hours: count,
+  }),
+  providerUpdatedAt: z.string().nullable(),
+  waves: z.array(
+    z.object({ startWaveId: z.string(), name: z.string(), expectedExposedPct: percent }),
+  ),
+});
 
 const readySchema = z.object({
   state: z.literal('ready'),
@@ -147,6 +179,7 @@ const readySchema = z.object({
       ),
     }),
   ),
+  weather: z.array(weatherSchema).default([]),
 });
 
 const viewSchema = z.discriminatedUnion('state', [

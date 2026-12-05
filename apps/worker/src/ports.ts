@@ -678,6 +678,11 @@ export interface RaceIntelligencePorts {
   readonly store: RaceIntelligenceWorkerRepository;
   /** Flag `race_intelligence` : coupé, la fonctionnalité n'existe pas (AGENTS §47). */
   readonly enabled: boolean;
+  /**
+   * Flag `weather_b2b_exposure` (RI15) : la nuit et sa prévision. Les séries
+   * passent par les ports météo, partagées avec les Conditions des coureurs.
+   */
+  readonly weatherEnabled: boolean;
   readonly now: () => Date;
 }
 

@@ -134,6 +134,9 @@ export function createPorts(
       store: raceIntelligenceWorkerRepository({ client }),
       enabled: loadFeatureFlags({ FLAG_RACE_INTELLIGENCE: process.env.FLAG_RACE_INTELLIGENCE })
         .race_intelligence,
+      weatherEnabled: loadFeatureFlags({
+        FLAG_WEATHER_B2B_EXPOSURE: process.env.FLAG_WEATHER_B2B_EXPOSURE,
+      }).weather_b2b_exposure,
       now: () => new Date(),
     },
     discoveries: createDiscoveryStore(client),

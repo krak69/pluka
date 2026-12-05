@@ -1,14 +1,22 @@
 import type { Json } from '@pluka/db';
-import { raceIntelligenceInputOf } from '@pluka/domain';
 import {
-  RACE_INTELLIGENCE_BETA_1,
+  raceIntelligenceInputOf,
+  raceIntelligenceWeatherConditionsOf,
+  raceIntelligenceWeatherPlanOf,
+  type RaceIntelligenceInputResolution,
+} from '@pluka/domain';
+import {
+  RACE_INTELLIGENCE_BETA_2,
   applyRaceIntelligencePrivacyMask,
   calculateRaceIntelligence,
   type RaceIntelligenceConfig,
   type RaceIntelligenceMode,
+  type WeatherConditionInput,
 } from '@pluka/race-intelligence';
+import { WEATHER_ENGINE_V1, WeatherProviderError } from '@pluka/weather';
 
 import type { QueueMessage, WorkerPorts } from '../ports.js';
+import { loadSharedSeries } from './weather-series.js';
 
 /**
  * Job `race-intelligence.compute` — RACE_INTELLIGENCE §142 à §149, §185, §186 ;
@@ -17,9 +25,13 @@ import type { QueueMessage, WorkerPorts } from '../ports.js';
  * 1. le flag coupé, rien n'existe ; une organisation retirée des pilotes ou
  *    une course annulée, rien à calculer ;
  * 2. le snapshot se relit en base (le message ne porte que la course) ;
- * 3. le moteur pur calcule ; le PrivacyMask passe avant toute écriture
+ * 3. RI15 (flag `weather_b2b_exposure`, J-14) : les nuits des points de
+ *    flux, avec les faits de leur prévision, tirés des séries partagées ;
+ *    une panne du fournisseur n'empêche pas l'analyse, qui se calcule sans
+ *    météo (AGENTS §37) ;
+ * 4. le moteur pur calcule ; le PrivacyMask passe avant toute écriture
  *    publique ; les membres du run vont dans `private` ;
- * 4. l'écriture est une transaction, idempotente sur le hash d'entrée : un
+ * 5. l'écriture est une transaction, idempotente sur le hash d'entrée : un
  *    retry ne crée pas de second run (§143).
  *
  * Le mode est décidé ici, jamais par le message : `demo` ne se calcule pas
@@ -51,7 +63,7 @@ function modeOf(requested: unknown): RaceIntelligenceMode | null {
 export async function handleRaceIntelligenceMessage(
   ports: WorkerPorts,
   message: QueueMessage,
-  config: RaceIntelligenceConfig = RACE_INTELLIGENCE_BETA_1,
+  config: RaceIntelligenceConfig = RACE_INTELLIGENCE_BETA_2,
 ): Promise<RaceIntelligenceOutcome> {
   const { raceIntelligence, logger } = ports;
   const raceId = message.payload.raceId;
@@ -76,7 +88,10 @@ export async function handleRaceIntelligenceMessage(
       return { kind: 'skipped', reason: resolution.reason };
     }
 
-    const result = calculateRaceIntelligence(resolution.input);
+    const weatherConditions = raceIntelligence.weatherEnabled
+      ? await weatherConditionsOf(ports, raceId, resolution, config, startedAt)
+      : [];
+    const result = calculateRaceIntelligence({ ...resolution.input, weatherConditions });
     if (result.status === 'error') {
       await raceIntelligence.store.recordFailure(
         raceId,
@@ -113,6 +128,8 @@ export async function handleRaceIntelligenceMessage(
       waypoints: result.waypointFlows.length,
       buckets: result.waypointFlows.reduce((total, flow) => total + flow.buckets.length, 0),
       cutoffs: result.cutoffSummaries.length,
+      weatherConditions: weatherConditions.length,
+      weatherExposures: result.weatherExposures.length,
       issues: result.issues.map((issue) => issue.code),
       durationMs: raceIntelligence.now().getTime() - startedAt.getTime(),
       algorithmVersion: config.algorithmVersion,
@@ -131,5 +148,51 @@ export async function handleRaceIntelligenceMessage(
       .catch(() => undefined);
     logger.error('Race Intelligence abandonné', { raceId, error: name });
     return { kind: 'abandoned', code: 'DB_UNAVAILABLE' };
+  }
+}
+
+/**
+ * Les Conditions de la course pour RI15, ou rien : hors J-14, sans point
+ * situé, ou fournisseur en panne. Une panne de base remonte et se retente.
+ */
+async function weatherConditionsOf(
+  ports: WorkerPorts,
+  raceId: string,
+  resolution: Extract<RaceIntelligenceInputResolution, { kind: 'ready' }>,
+  config: RaceIntelligenceConfig,
+  startedAt: Date,
+): Promise<WeatherConditionInput[]> {
+  const now = startedAt.toISOString();
+  const plan = raceIntelligenceWeatherPlanOf(
+    resolution.input,
+    resolution.places,
+    now,
+    config,
+    WEATHER_ENGINE_V1,
+  );
+  if (plan.kind === 'skipped') return [];
+  try {
+    const shared = await loadSharedSeries(
+      ports.weather,
+      plan.points,
+      plan.window,
+      plan.horizon,
+      now,
+      WEATHER_ENGINE_V1,
+    );
+    return raceIntelligenceWeatherConditionsOf(
+      plan,
+      shared.series,
+      ports.weather.identity.provider,
+      WEATHER_ENGINE_V1,
+    );
+  } catch (error) {
+    if (!(error instanceof WeatherProviderError)) throw error;
+    ports.logger.warn('Race Intelligence sans météo : fournisseur indisponible', {
+      raceId,
+      code: error.code,
+      status: error.status,
+    });
+    return [];
   }
 }

@@ -4485,7 +4485,26 @@ Accès bêta : flag `race_intelligence`, puis organisations **pilotes** activée
 
 Recalcul (§93, §144) : chaque changement utile d'une course pilote (inscriptions, Plans, signaux, vagues, points, barrières, départ) demande un calcul par l'outbox, une fois par course et par tranche de 10 minutes, disponible à la fin de la tranche ; plus une passe chaque nuit (pg_cron, 03:27). Rien pour une course annulée, archivée ou partie depuis plus d'un jour.
 
-Non couvert par cette tranche : l'exposition météo (RI15, §156) et l'intégration au Brief (RI16).
+Non couvert par cette tranche : l'intégration au Brief (RI16).
+
+## 195.2 Exposition météo `ri-config-beta.2` — RI15, décisions du 2026-12-05
+
+`RACE_INTELLIGENCE_BETA_2` reprend beta.1 et ajoute l'exposition (§85 à §90) ; algorithme `race-intelligence-v1-beta.2`. beta.1 reste lisible et ne calcule aucune exposition. Toujours **non calibrée**.
+
+| Point | Choix bêta |
+| --- | --- |
+| Conditions | la **nuit** seule (centre du soleil sous −0,833°, algorithme de `WEATHER_CONDITIONS.md` §44 à §49, à un lieu fixe). Chaleur, froid, froid + vent et pluie attendent une `ConditionDetectionConfig` calibrée (§38 de cette spec météo) : PLUKA n'invente aucun seuil |
+| Zone | le point de flux (§85) ; l'exposition par segment (§87, §88) reste à faire |
+| Fenêtre | J-14 à J0 dans le fuseau de la course (§83) ; avant, ni appel au fournisseur ni tendance |
+| Source | le cache technique des séries par point de course (`private.weather_series`), partagé avec les Conditions des coureurs et rafraîchi selon l'horizon ; jamais un run personnel (§84). Une nuit sans heure de prévision n'est pas exposée (§156) |
+| Calcul | pour chaque contribution, la masse du kernel dans la période ; espérance = somme, plage μ ± 1,64 σ (même modèle que les flux) ; dénominateur = participants modélisés au point, pool générique compris (§86) |
+| Seuil d'affichage | au moins 10 passages attendus dans la période ; vagues décomposées seulement si elles comptent au moins 10 participants (RI29) |
+| Résumé (§89) | minimum et maximum de température, ressenti minimal, vent et rafales maximaux, cumul de pluie, probabilité de pluie maximale, nombre d'heures lues, date de la prévision — des faits, sans qualificatif |
+| Observation | `weather_exposure`, attention `know`, l'exposition la plus large ; jamais une consigne (RI30) |
+| Panne | fournisseur indisponible : l'analyse se calcule sans météo et le journal le dit ; pas de nouvel essai pour la météo seule |
+| Recalcul | la passe de nuit et chaque changement de la course ; une prévision plus récente change le hash d'entrée |
+
+Flag : `weather_b2b_exposure`, en plus de `race_intelligence`.
 
 ---
 

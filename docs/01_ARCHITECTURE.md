@@ -1018,7 +1018,7 @@ Créer des types de jobs explicites.
 | `participant.enrich` | fichier enrichi | matching |
 | `question.rollup` | cron / volume | insights agrégés |
 | `organizer-brief.generate` | changement utile / cron | Brief — en V1 (0131), une fonction SQL courte lancée chaque nuit par pg_cron, et à l'ouverture : sans appel extérieur, elle ne passe pas par une file |
-| `race-intelligence.compute` | données disponibles | agrégats B2B — en bêta (0132) : file `pluka_insights`, une demande par course et par tranche de 10 min, plus une passe chaque nuit ; organisations pilotes seulement |
+| `race-intelligence.compute` | données disponibles | agrégats B2B — en bêta (0132) : file `pluka_insights`, une demande par course et par tranche de 10 min, plus une passe chaque nuit ; organisations pilotes seulement. Avec `weather_b2b_exposure`, à J-14 : séries partagées des points de flux (cache `private.weather_series`, comme `weather.refresh`), nuits par l'astronomie ; une panne du fournisseur laisse calculer l'analyse sans météo (0133) |
 | `analytics.rollup` | cron | snapshots adoption |
 | `email.send` | invitation / notification | envoi |
 | `racepack.build` | demande / approche course | bundle offline |
@@ -1641,13 +1641,16 @@ community
 advanced_offline
 participant_invitations
 weather_conditions
+weather_b2b_exposure
 ```
 
 `repere_pluka` ouvre le Repère PLUKA V0 (`engines/REPERE_PLUKA.md`), non calibré : allumé pour les testeurs, coupé en production jusqu'au calibrage.
 
 `participant_invitations` tient les invitations des participants (0069) hors de la production tant que l'envoi d'emails aux inscrits n'est pas validé juridiquement : coupé, ni le bouton d'envoi, ni la page `/invitation/[token]` n'existent.
 
-`weather_conditions` ouvre les Conditions J-14 point par point (`engines/WEATHER_CONDITIONS.md` §105, 2026-11-25) : allumé pour les testeurs, coupé en production tant que l'abonnement au fournisseur météo n'est pas pris. Les flags `weather_auto_detection`, `weather_condition_proposals` et `weather_b2b_exposure` du même §105 s'ajouteront avec leurs tranches.
+`weather_conditions` ouvre les Conditions J-14 point par point (`engines/WEATHER_CONDITIONS.md` §105, 2026-11-25) : allumé pour les testeurs, coupé en production tant que l'abonnement au fournisseur météo n'est pas pris. Les flags `weather_auto_detection` et `weather_condition_proposals` du même §105 s'ajouteront avec leurs tranches.
+
+`weather_b2b_exposure` (2026-12-05, RI15, 0133) ouvre la nuit et sa prévision dans l'Analyse de Race Intelligence. Il s'ajoute à `race_intelligence` et sert le même fournisseur que `weather_conditions` : coupé en production pour la même raison. Coupé, le worker n'appelle pas le fournisseur pour Race Intelligence et l'écran n'a pas de section Conditions.
 
 Les flags ne doivent pas remplacer les entitlements.
 

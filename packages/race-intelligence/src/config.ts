@@ -77,6 +77,19 @@ export interface RaceIntelligenceConfig {
     /** Part au-delà seule qui suffit à rendre la sensibilité forte. */
     readonly highBeyondThreshold: number;
   };
+
+  /**
+   * RI15 — exposition aux Conditions (§85 à §90). Nul : la version ne calcule
+   * aucune exposition (beta.1).
+   */
+  readonly weather: {
+    /**
+     * Une exposition se dit si au moins ce nombre de passages est attendu
+     * dans la période : en dessous, elle ne sert pas la décision et
+     * approcherait un petit groupe.
+     */
+    readonly minExpectedExposed: number;
+  } | null;
 }
 
 export interface UncertaintyConfig {
@@ -85,11 +98,11 @@ export interface UncertaintyConfig {
   readonly maxSeconds: number;
 }
 
-export const RACE_INTELLIGENCE_ALGORITHM_VERSION = 'race-intelligence-v1-beta.1';
+export const RACE_INTELLIGENCE_ALGORITHM_VERSION = 'race-intelligence-v1-beta.2';
 
-/** beta.1 — décisions du 2026-12-05. Non calibrée. */
+/** beta.1 — décisions du 2026-12-05. Non calibrée. Sans exposition météo. */
 export const RACE_INTELLIGENCE_BETA_1: RaceIntelligenceConfig = {
-  algorithmVersion: RACE_INTELLIGENCE_ALGORITHM_VERSION,
+  algorithmVersion: 'race-intelligence-v1-beta.1',
   configVersion: 'ri-config-beta.1',
   approvedForProduction: false,
   privacy: { minGroupSize: 10 },
@@ -129,4 +142,16 @@ export const RACE_INTELLIGENCE_BETA_1: RaceIntelligenceConfig = {
   },
   dispersion: { minValues: 10, minCoveragePct: 30, lowMax: 0.15, mediumMax: 0.3 },
   cutoffs: { watchThreshold: 0.1, highThreshold: 0.25, highBeyondThreshold: 0.1 },
+  weather: null,
+};
+
+/**
+ * beta.2 — RI15, 2026-12-05 : beta.1 plus l'exposition à la nuit. Non
+ * calibrée. Le seuil d'exposition reprend celui de la confidentialité.
+ */
+export const RACE_INTELLIGENCE_BETA_2: RaceIntelligenceConfig = {
+  ...RACE_INTELLIGENCE_BETA_1,
+  algorithmVersion: RACE_INTELLIGENCE_ALGORITHM_VERSION,
+  configVersion: 'ri-config-beta.2',
+  weather: { minExpectedExposed: 10 },
 };

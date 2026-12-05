@@ -46,6 +46,10 @@ const snapshotSchema = z.object({
         'finish',
         'other',
       ]),
+      // RI15 (0133) : le lieu du point, pour sa nuit et sa prévision.
+      latitude: z.coerce.number().nullable().optional(),
+      longitude: z.coerce.number().nullable().optional(),
+      altitudeM: z.number().int().nullable().optional(),
     }),
   ),
   cutoffs: z.array(
@@ -92,8 +96,20 @@ const snapshotSchema = z.object({
 
 export type RaceIntelligenceSnapshot = z.infer<typeof snapshotSchema>;
 
+/** Le lieu d'un point de la course ; hors du moteur, qui ne lit que des heures. */
+export interface RaceWaypointPlace {
+  readonly latitude: number;
+  readonly longitude: number;
+  readonly elevationM: number | null;
+}
+
 export type RaceIntelligenceInputResolution =
-  | { readonly kind: 'ready'; readonly input: RaceIntelligenceInput }
+  | {
+      readonly kind: 'ready';
+      readonly input: RaceIntelligenceInput;
+      /** Les points situés, par identifiant — pour RI15. */
+      readonly places: ReadonlyMap<string, RaceWaypointPlace>;
+    }
   | { readonly kind: 'skipped'; readonly reason: 'not_pilot' | 'race_closed' | 'invalid_snapshot' };
 
 /** §14 : le statut, traduit pour le moteur ; nul = pas un départ attendu. */
@@ -144,15 +160,40 @@ export function raceIntelligenceInputOf(
     });
   }
 
+  const places = new Map<string, RaceWaypointPlace>();
+  for (const waypoint of snapshot.waypoints) {
+    if (
+      typeof waypoint.latitude === 'number' &&
+      typeof waypoint.longitude === 'number' &&
+      Number.isFinite(waypoint.latitude) &&
+      Number.isFinite(waypoint.longitude)
+    ) {
+      places.set(waypoint.id, {
+        latitude: waypoint.latitude,
+        longitude: waypoint.longitude,
+        elevationM: waypoint.altitudeM ?? null,
+      });
+    }
+  }
+
   return {
     kind: 'ready',
+    places,
     input: {
       race: {
         raceId: snapshot.raceId,
         timezone: snapshot.timezone,
         startDatetime: snapshot.startDatetime,
         waves: snapshot.waves,
-        waypoints: snapshot.waypoints,
+        // Le moteur ne lit que l'ordre, la distance et le type : le lieu n'entre
+        // pas dans son hash, la prévision qu'on en tire, si.
+        waypoints: snapshot.waypoints.map((waypoint) => ({
+          id: waypoint.id,
+          sortOrder: waypoint.sortOrder,
+          label: waypoint.label,
+          distanceKm: waypoint.distanceKm,
+          type: waypoint.type,
+        })),
         cutoffs: snapshot.cutoffs,
       },
       participants,

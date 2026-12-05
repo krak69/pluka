@@ -63,6 +63,13 @@ export {
   type RunPoint,
 } from './run.js';
 export {
+  nightWindowsAt,
+  summarizeSeriesPeriod,
+  type FixedPlace,
+  type NightWindow,
+  type WeatherPeriodSummary,
+} from './period.js';
+export {
   SUNRISE_ALTITUDE_DEG,
   nightPeriods,
   solarAltitudeDeg,

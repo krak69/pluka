@@ -1642,6 +1642,8 @@ Ces services :
 
 **Livré le 2026-12-05 (0132).** `authenticated` n'a plus `select` sur les cinq tables Race Intelligence. L'organisation lit par `public.organizer_race_intelligence(race)` seulement : viewer de l'organisation ou équipe PLUKA, sinon `42501`. La fonction rend le dernier run `beta` ou `production` d'une organisation pilote, déjà passé au PrivacyMask par le worker ; elle écarte en plus les vagues et les barrières sous 10 participants. Le worker lit son snapshot et écrit le run par des fonctions `worker_*` réservées à `service_role` ; les membres du run restent dans `private`.
 
+**RI15 (0133).** La même fonction rend `weather` : les expositions d'un run dont la population modélisée atteint 10, avec les seules vagues d'au moins 10 participants. Le calcul lit le cache technique des séries par point de course (`private.weather_series`), jamais un run météo personnel (RACE_INTELLIGENCE §84). Aucun identifiant de participant ; le résumé météo a des clés fixes, posées par le PrivacyMask.
+
 ---
 
 # 75. Organizer brief

@@ -6,6 +6,7 @@ import type {
   RaceIntelligenceReadiness,
   WaveSummaryResult,
   WaypointFlowResult,
+  WeatherExposureResult,
 } from './contracts.js';
 
 /**
@@ -15,7 +16,7 @@ import type {
  * `verify`, jamais `todo` pour une prévision), une entité et des mesures.
  * L'écran les met en mots. Ordre déterministe (§103) : couverture qui
  * empêche l'analyse, barrière forte, barrière à surveiller, vague dispersée,
- * pic principal, couverture limitée.
+ * pic principal, exposition à une Condition, couverture limitée.
  */
 export function buildRaceIntelligenceObservations(
   coverage: RaceIntelligenceCoverage,
@@ -23,6 +24,7 @@ export function buildRaceIntelligenceObservations(
   waveSummaries: readonly WaveSummaryResult[],
   waypointFlows: readonly WaypointFlowResult[],
   cutoffSummaries: readonly CutoffSummaryResult[],
+  weatherExposures: readonly WeatherExposureResult[],
   config: RaceIntelligenceConfig,
 ): RaceIntelligenceObservation[] {
   const observations: RaceIntelligenceObservation[] = [];
@@ -89,6 +91,29 @@ export function buildRaceIntelligenceObservations(
         peakEnd: main.summary.peakEnd,
         peakLower: main.summary.peakLower,
         peakUpper: main.summary.peakUpper,
+      },
+    });
+  }
+
+  // L'exposition la plus large ; à égalité, la première dans l'ordre du moteur. Une information, pas
+  // une alerte : la décision reste à l'organisation (§90, RI30).
+  let widest: WeatherExposureResult | null = null;
+  for (const exposure of weatherExposures) {
+    if (widest === null || exposure.expectedExposedCount > widest.expectedExposedCount) {
+      widest = exposure;
+    }
+  }
+  if (widest !== null) {
+    observations.push({
+      code: 'weather_exposure',
+      attention: 'know',
+      entityType: 'weather',
+      entityId: widest.raceWaypointId,
+      metrics: {
+        conditionType: widest.conditionType,
+        startDatetime: widest.startDatetime,
+        endDatetime: widest.endDatetime,
+        expectedExposedPct: widest.expectedExposedPct,
       },
     });
   }

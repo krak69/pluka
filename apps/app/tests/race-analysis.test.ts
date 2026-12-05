@@ -1,7 +1,15 @@
 import type { ReadyRaceIntelligence } from '@pluka/domain';
 import { describe, expect, it } from 'vitest';
 
-import { clockOf, coverageLines, pelotonLine, takeawaysOf } from '@/lib/race-intelligence';
+import {
+  clockOf,
+  coverageLines,
+  exposureRange,
+  pelotonLine,
+  sentenceOf,
+  takeawaysOf,
+  weatherFactsOf,
+} from '@/lib/race-intelligence';
 
 /**
  * Analyse — RACE_INTELLIGENCE §103, §171, §174 ; 00_PRODUCT_SPEC §30 à §32.
@@ -77,6 +85,33 @@ function analysis(
           critical: { expectedCount: 30, expectedPct: 15 },
           beyond: { expectedCount: 20, expectedPct: 10 },
         },
+        waves: [],
+      },
+    ],
+    weather: [
+      {
+        raceWaypointId: 'p1',
+        name: 'Refuge',
+        distanceKm: 32,
+        conditionType: 'night',
+        startDatetime: '2027-06-12T19:20:00Z',
+        endDatetime: '2027-06-13T03:50:00Z',
+        expectedExposedPct: 67.8,
+        lowerExposedCount: 124,
+        upperExposedCount: 148,
+        modeledParticipantCount: 200,
+        coveragePct: 62,
+        summary: {
+          temperatureMinC: 3,
+          temperatureMaxC: 6.5,
+          apparentTemperatureMinC: -1,
+          windMaxKmh: 25,
+          gustMaxKmh: 40,
+          precipitationMm: 0.4,
+          precipitationProbabilityMaxPct: 30,
+          hours: 9,
+        },
+        providerUpdatedAt: '2027-06-05T06:00:00Z',
         waves: [],
       },
     ],
@@ -159,5 +194,51 @@ describe('Analyse — formulations', () => {
       '25 % ont déjà préparé un Plan PLUKA.',
       'Le reste est intégré sous forme d’estimation agrégée, lorsque les Plans sont assez nombreux pour le permettre.',
     ]);
+  });
+});
+
+describe('Analyse — Conditions (RI15)', () => {
+  const night = {
+    code: 'weather_exposure' as const,
+    attention: 'know' as const,
+    entityType: 'weather' as const,
+    entityId: 'p1',
+    metrics: { startDatetime: '2027-06-12T19:20:00Z', expectedExposedPct: 67.8 },
+  };
+
+  it('§33 — la part du peloton et la période, dans le fuseau de la course', () => {
+    expect(sentenceOf(night, analysis([night]), TZ, START)).toBe(
+      'Nuit à Refuge : environ 68 % du peloton y passerait entre 21:20 et 05:50 (J+1).',
+    );
+  });
+
+  it('§86 — le dénominateur se dit avec la plage', () => {
+    expect(exposureRange(analysis([]).weather[0]!)).toBe('entre 124 et 148 des 200 participants');
+  });
+
+  it('§89 — des faits, sans qualificatif ni décision', () => {
+    const facts = weatherFactsOf(analysis([]).weather[0]!.summary);
+    expect(facts).toEqual([
+      'De 3 à 6,5 °C',
+      'Ressenti jusqu’à -1 °C',
+      'Vent jusqu’à 25 km/h, rafales 40 km/h',
+      'Pluie : 0,4 mm (probabilité jusqu’à 30 %)',
+    ]);
+    expect(facts.join(' ')).not.toMatch(/froid|fort|danger|kit|activer|risque/i);
+  });
+
+  it('une valeur absente n’est pas dite', () => {
+    expect(
+      weatherFactsOf({
+        temperatureMinC: null,
+        temperatureMaxC: null,
+        apparentTemperatureMinC: null,
+        windMaxKmh: 12,
+        gustMaxKmh: null,
+        precipitationMm: null,
+        precipitationProbabilityMaxPct: null,
+        hours: 2,
+      }),
+    ).toEqual(['Vent jusqu’à 12 km/h']);
   });
 });

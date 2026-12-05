@@ -88,11 +88,11 @@ describe('couverture', () => {
     expect(enough.readiness.flows).toBe(true);
   });
 
-  it('la météo n’est jamais calculée en beta.1 (RI15 non livré)', () => {
+  it('sans Condition fournie, aucune exposition météo (RI27)', () => {
     const result = calculateRaceIntelligence(
       buildInput({ participants: 200, withPlan: (index) => index % 2 === 0 }),
     );
     expect(result.readiness.weatherExposure).toBe(false);
-    expect(Object.keys(result)).not.toContain('weatherExposures');
+    expect(result.weatherExposures).toEqual([]);
   });
 });

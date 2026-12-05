@@ -221,6 +221,7 @@ function createRecorder(): Recorder {
         recordFailure: async (): Promise<void> => undefined,
       },
       enabled: false,
+      weatherEnabled: false,
       now: () => new Date(),
     },
     weather: {

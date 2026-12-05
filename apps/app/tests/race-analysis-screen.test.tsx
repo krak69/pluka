@@ -1,0 +1,117 @@
+import type { ReadyRaceIntelligence } from '@pluka/domain';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it } from 'vitest';
+
+import { RaceAnalysisBody } from '@/components/race-analysis';
+
+/**
+ * L'écran Analyse, section Conditions — 00_PRODUCT_SPEC §33 ; RACE_INTELLIGENCE
+ * §83 à §90, §156 (RI15). Données SIMULÉES.
+ */
+
+const START = '2027-06-12T16:00:00Z';
+const TZ = 'Europe/Paris';
+
+function analysis(weather: ReadyRaceIntelligence['weather']): ReadyRaceIntelligence {
+  return {
+    state: 'ready',
+    failedAt: null,
+    run: {
+      completedAt: '2027-06-05T08:00:00Z',
+      mode: 'beta',
+      algorithmVersion: 'race-intelligence-v1-beta.2',
+      configVersion: 'ri-config-beta.2',
+      calibrationVersion: null,
+      coveragePct: 62,
+      coverageLabel: 'good',
+      participantCount: 200,
+      usableSignalCount: 124,
+      planCount: 50,
+      genericCount: 76,
+      readiness: { peloton: false, flows: true, cutoffs: false, weatherExposure: true },
+      inputSnapshot: {
+        performanceProviderCounts: { itra: 0, utmb: 0 },
+        primaryProvider: null,
+        bucketMinutes: 30,
+      },
+      peloton: null,
+      observations: [],
+    },
+    waves: [],
+    flows: [],
+    cutoffs: [],
+    weather,
+  };
+}
+
+const NIGHT: ReadyRaceIntelligence['weather'][number] = {
+  raceWaypointId: 'p1',
+  name: 'Refuge',
+  distanceKm: 32,
+  conditionType: 'night',
+  startDatetime: '2027-06-12T19:20:00Z',
+  endDatetime: '2027-06-13T03:50:00Z',
+  expectedExposedPct: 67.8,
+  lowerExposedCount: 124,
+  upperExposedCount: 148,
+  modeledParticipantCount: 200,
+  coveragePct: 62,
+  summary: {
+    temperatureMinC: 3,
+    temperatureMaxC: 6,
+    apparentTemperatureMinC: -1,
+    windMaxKmh: 25,
+    gustMaxKmh: 40,
+    precipitationMm: 0,
+    precipitationProbabilityMaxPct: 10,
+    hours: 9,
+  },
+  providerUpdatedAt: '2027-06-05T06:00:00Z',
+  waves: [{ startWaveId: 'w2', name: 'Vague 2', expectedExposedPct: 70 }],
+};
+
+function render(
+  weather: ReadyRaceIntelligence['weather'],
+  window: Parameters<typeof RaceAnalysisBody>[0]['weatherWindow'],
+): string {
+  return renderToStaticMarkup(
+    <RaceAnalysisBody
+      analysis={analysis(weather)}
+      timezone={TZ}
+      raceStart={START}
+      weatherWindow={window}
+    />,
+  );
+}
+
+describe('Analyse — section Conditions', () => {
+  it('flag coupé : la section n’existe pas', () => {
+    expect(render([NIGHT], null)).not.toContain('Conditions');
+  });
+
+  it('avant J-14 : la date d’ouverture, aucune tendance', () => {
+    const html = render([], { kind: 'not_yet', opensOn: '2027-05-29' });
+    expect(html).toContain('à partir du samedi 29 mai, à J-14');
+  });
+
+  it('RI28 — la nuit au point, la part du peloton, les faits et leur âge', () => {
+    const html = render([NIGHT], { kind: 'open' });
+    expect(html).toContain('Nuit à Refuge');
+    expect(html).toContain('21:20 – 05:50 (J+1)');
+    expect(html).toContain('Environ 68 % du peloton');
+    expect(html).toContain('entre 124 et 148 des 200 participants');
+    expect(html).toContain('Vague 2 : 70 %');
+    expect(html).toContain('rafales 40 km/h');
+    expect(html).toContain('Prévision du 5 juin');
+  });
+
+  it('RI30 — aucune action proposée : la décision reste à l’organisation', () => {
+    const html = render([NIGHT], { kind: 'open' });
+    expect(html).not.toMatch(/<button|<form|activer/i);
+    expect(html).toContain('reste celle de l’organisation');
+  });
+
+  it('dans la fenêtre, sans nuit au passage : dit simplement', () => {
+    expect(render([], { kind: 'open' })).toContain('ne passe de nuit à aucun point estimé');
+  });
+});

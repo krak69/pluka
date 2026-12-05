@@ -21,6 +21,7 @@ describe('liste des flags', () => {
       'advanced_offline',
       'participant_invitations',
       'weather_conditions',
+      'weather_b2b_exposure',
     ]);
   });
 

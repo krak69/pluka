@@ -8,6 +8,7 @@ import type {
   RaceIntelligenceResult,
   RunMember,
   WaypointFlowResult,
+  WeatherExposureResult,
 } from './contracts.js';
 import type { RaceIntelligenceConfig } from './config.js';
 import { buildContributions } from './contributions.js';
@@ -18,6 +19,7 @@ import { computeRaceIntelligenceInputHash } from './hash.js';
 import { byText, pct } from './math.js';
 import { buildModel, mappedTimeline, type Model, type Source, type Waypoint } from './model.js';
 import { buildRaceIntelligenceObservations } from './observations.js';
+import { calculateWeatherExposure } from './weather.js';
 
 /**
  * Race Intelligence V1 bêta — RACE_INTELLIGENCE §181, §184.
@@ -85,6 +87,7 @@ function closed(
     waveSummaries: [],
     waypointFlows: [],
     cutoffSummaries: [],
+    weatherExposures: [],
     observations: [],
     issues,
     inputSnapshot: {
@@ -255,12 +258,14 @@ export function calculateRaceIntelligence(input: RaceIntelligenceInput): RaceInt
 
   // Vagues affichables : celles d'au moins 10 participants éligibles (§66, §82).
   const waveIds = [...new Set(input.race.waves.map((wave) => wave.id))].sort(byText);
+  const waveSizes = new Map(
+    waveIds.map((waveId) => [
+      waveId,
+      model.participants.filter((participant) => participant.waveId === waveId).length,
+    ]),
+  );
   const displayableWaves = new Set(
-    waveIds.filter(
-      (waveId) =>
-        model.participants.filter((participant) => participant.waveId === waveId).length >=
-        config.privacy.minGroupSize,
-    ),
+    waveIds.filter((waveId) => (waveSizes.get(waveId) ?? 0) >= config.privacy.minGroupSize),
   );
 
   const raceDispersion = calculateDispersion(model, model.participants, config);
@@ -297,12 +302,43 @@ export function calculateRaceIntelligence(input: RaceIntelligenceInput): RaceInt
     }
   }
 
+  // RI15 (§85, §156) : une Condition ne s'expose qu'à un point dont le flux
+  // existe ; sans flux, pas d'heure de passage, donc pas d'exposition.
+  const weatherExposures: WeatherExposureResult[] = [];
+  if (config.weather !== null) {
+    const flowPoints = new Map(
+      readyWaypoints
+        .filter((waypoint) => waypointFlows.some((flow) => flow.raceWaypointId === waypoint.id))
+        .map((waypoint) => [waypoint.id, waypoint]),
+    );
+    const conditions = [...(input.weatherConditions ?? [])].sort(
+      (left, right) =>
+        byText(left.raceWaypointId, right.raceWaypointId) ||
+        Date.parse(left.startDatetime) - Date.parse(right.startDatetime) ||
+        byText(left.conditionType, right.conditionType),
+    );
+    for (const condition of conditions) {
+      const waypoint = flowPoints.get(condition.raceWaypointId);
+      if (waypoint === undefined) continue;
+      const exposure = calculateWeatherExposure(
+        condition,
+        buildContributions(model, sources, waypoint, 'arrival', config),
+        waveSizes,
+        displayableWaves,
+        config,
+      );
+      if (exposure !== null && exposure.expectedExposedCount >= config.weather.minExpectedExposed) {
+        weatherExposures.push(exposure);
+      }
+    }
+  }
+
   const readiness: RaceIntelligenceReadiness = {
     peloton:
       raceDispersion.basis !== null || waveSummaries.some((summary) => summary.basis !== null),
     flows: waypointFlows.length > 0,
     cutoffs: cutoffSummaries.length > 0,
-    weatherExposure: false,
+    weatherExposure: weatherExposures.length > 0,
   };
 
   const observations = buildRaceIntelligenceObservations(
@@ -311,6 +347,7 @@ export function calculateRaceIntelligence(input: RaceIntelligenceInput): RaceInt
     waveSummaries,
     waypointFlows,
     cutoffSummaries,
+    weatherExposures,
     config,
   );
 
@@ -322,6 +359,7 @@ export function calculateRaceIntelligence(input: RaceIntelligenceInput): RaceInt
     waveSummaries,
     waypointFlows,
     cutoffSummaries,
+    weatherExposures,
     observations,
     issues,
     inputSnapshot: {

@@ -15,4 +15,5 @@ export type {
 export { computeRaceIntelligenceInputHash, canonicalize } from './hash.js';
 export { providerPercentiles } from './percentile.js';
 export { empiricalQuantile, roundHalfAwayFromZero } from './math.js';
+export { calculateWeatherExposure } from './weather.js';
 export { triangularCdf, triangularMass, halfWidthSeconds } from './kernels.js';

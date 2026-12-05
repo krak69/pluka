@@ -1307,4 +1307,14 @@ export {
   raceIntelligenceInputOf,
   type RaceIntelligenceInputResolution,
   type RaceIntelligenceSnapshot,
+  type RaceWaypointPlace,
 } from './race-intelligence/input.js';
+export {
+  raceIntelligenceWeatherConditionsOf,
+  raceIntelligenceWeatherPlanOf,
+  raceIntelligenceWeatherWindow,
+  type RaceIntelligenceSeries,
+  type RaceIntelligenceWeatherWindow,
+  type RaceIntelligenceWeatherPlan,
+  type RaceIntelligenceWeatherPoint,
+} from './race-intelligence/weather.js';

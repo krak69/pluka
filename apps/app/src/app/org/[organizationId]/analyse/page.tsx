@@ -2,6 +2,7 @@ import {
   getEventSiteEditor,
   getOrganizerRaceIntelligence,
   getRaceIntelligencePilot,
+  raceIntelligenceWeatherWindow,
 } from '@pluka/domain';
 import { TerrainBand } from '@pluka/ui';
 import Link from 'next/link';
@@ -13,6 +14,7 @@ import { briefPath } from '@/lib/organizer-brief';
 import {
   raceIntelligenceContext,
   raceIntelligenceEnabled,
+  raceIntelligenceWeatherEnabled,
   updatedOf,
 } from '@/lib/race-intelligence';
 import { requireSession } from '@/lib/session';
@@ -22,7 +24,8 @@ import { requireSession } from '@/lib/session';
  * §103, §173, §174, §187 à §190 ; décisions du 2026-12-05.
  *
  * Race Intelligence bêta, pour les organisations pilotes activées par PLUKA
- * et derrière le flag `race_intelligence`. Ailleurs, l'écran annonce ce
+ * et derrière le flag `race_intelligence` ; la nuit et sa prévision (RI15)
+ * derrière `weather_b2b_exposure`. Ailleurs, l'écran annonce ce
  * qu'il montrera, sans valeur inventée. Tout est agrégé et déjà masqué par
  * le worker ; la page lit une seule fonction par course.
  */
@@ -93,6 +96,8 @@ export default async function AnalysisPage({
       view: await getOrganizerRaceIntelligence(context, { raceId: race.id }),
     })),
   );
+  const weatherOn = raceIntelligenceWeatherEnabled();
+  const now = new Date().toISOString();
   const latest = analyses
     .flatMap(({ view }) => (view.state === 'ready' ? [view.run.completedAt] : []))
     .sort()
@@ -159,6 +164,11 @@ export default async function AnalysisPage({
                   analysis={view}
                   timezone={race.timezone}
                   raceStart={race.startDatetime}
+                  weatherWindow={
+                    weatherOn
+                      ? raceIntelligenceWeatherWindow(race.startDatetime, race.timezone, now)
+                      : null
+                  }
                 />
               </>
             ) : view.state === 'pending' ? (

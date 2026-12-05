@@ -1,3 +1,4 @@
+import { WeatherProviderError, type HourlySeries } from '@pluka/weather';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -15,13 +16,40 @@ import type { QueueMessage, WorkerPorts } from '../src/ports.js';
 const RACE = '10000000-0000-4000-8000-000000000001';
 const uuid = (prefix: string, n: number) =>
   `${prefix}000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+// Situés près de Paris : la nuit y tombe vers 19:58 UTC à la mi-juin.
+const PLACE = { latitude: 48.85, longitude: 2.35, altitudeM: 60 };
 const WAYPOINTS = [
-  { id: uuid('a0', 0), sortOrder: 0, label: 'Départ', distanceKm: 0, type: 'start' },
-  { id: uuid('a0', 1), sortOrder: 1, label: 'Ravito', distanceKm: 20, type: 'aid_station' },
-  { id: uuid('a0', 2), sortOrder: 2, label: 'Arrivée', distanceKm: 40, type: 'finish' },
+  { id: uuid('a0', 0), sortOrder: 0, label: 'Départ', distanceKm: 0, type: 'start', ...PLACE },
+  {
+    id: uuid('a0', 1),
+    sortOrder: 1,
+    label: 'Ravito',
+    distanceKm: 20,
+    type: 'aid_station',
+    ...PLACE,
+  },
+  { id: uuid('a0', 2), sortOrder: 2, label: 'Arrivée', distanceKm: 40, type: 'finish', ...PLACE },
 ];
 
-function snapshot(pilot = true) {
+/** Une série horaire plate sur trois jours, à partir de la veille du départ. */
+function flatSeries(): HourlySeries {
+  const from = Date.parse('2027-06-12T00:00:00Z') / 1000;
+  const times = Array.from({ length: 72 }, (_, index) => from + index * 3600);
+  return {
+    times,
+    temperatureC: times.map(() => 9),
+    apparentTemperatureC: times.map(() => 7),
+    weatherCode: times.map(() => 0),
+    windSpeedKmh: times.map(() => 15),
+    windDirectionDeg: times.map(() => 270),
+    precipitationProbabilityPct: times.map(() => 5),
+    precipitationAmountMm: times.map(() => 0),
+    windGustKmh: times.map(() => 30),
+    providerElevationM: 60,
+  };
+}
+
+function snapshot(pilot = true, startDatetime = '2027-06-12T05:00:00+00:00') {
   const participants = Array.from({ length: 60 }, (_, index) => ({
     participantRaceId: uuid('b0', index),
     status: 'active',
@@ -53,7 +81,7 @@ function snapshot(pilot = true) {
   return {
     raceId: RACE,
     timezone: 'Europe/Paris',
-    startDatetime: '2027-06-12T05:00:00+00:00',
+    startDatetime,
     status: 'published',
     pilot,
     waves: [],
@@ -65,16 +93,58 @@ function snapshot(pilot = true) {
   };
 }
 
-function setup(options: { enabled?: boolean; input?: unknown; fail?: boolean } = {}) {
+function setup(
+  options: {
+    enabled?: boolean;
+    input?: unknown;
+    fail?: boolean;
+    weather?: boolean;
+    now?: string;
+    providerDown?: boolean;
+  } = {},
+) {
   const recorded: { run: unknown; members: unknown }[] = [];
+  const providerCalls: unknown[] = [];
+  const saved: unknown[] = [];
   const failures: string[] = [];
   const logs: { level: string; message: string; context: unknown }[] = [];
   const log = (level: string) => (message: string, context?: unknown) =>
     logs.push({ level, message, context });
   const ports = {
+    weather: {
+      identity: {
+        provider: 'open-meteo',
+        providerModel: null,
+        providerConfigVersion: 'open-meteo-test',
+        normalizerVersion: 'n1',
+      },
+      store: {
+        series: async () => [],
+        saveSeries: async (rows: unknown[]) => {
+          saved.push(...rows);
+        },
+      },
+      provider: {
+        getSeries: async (request: { locations: { key: string }[] }) => {
+          providerCalls.push(request);
+          if (options.providerDown === true)
+            throw new WeatherProviderError('timeout', 'délai dépassé');
+          return {
+            provider: 'open-meteo',
+            providerConfigVersion: 'open-meteo-test',
+            providerModel: null,
+            fetchedAt: '2027-06-05T06:00:00Z',
+            windowStart: '2027-06-12T00:00:00Z',
+            windowEnd: '2027-06-15T00:00:00Z',
+            series: new Map(request.locations.map((location) => [location.key, flatSeries()])),
+          };
+        },
+      },
+    },
     raceIntelligence: {
       enabled: options.enabled ?? true,
-      now: () => new Date('2027-05-01T08:00:00Z'),
+      weatherEnabled: options.weather ?? false,
+      now: () => new Date(options.now ?? '2027-05-01T08:00:00Z'),
       store: {
         input: async () => {
           if (options.fail === true) throw new Error('base indisponible');
@@ -97,7 +167,7 @@ function setup(options: { enabled?: boolean; input?: unknown; fail?: boolean } =
     },
     logger: { info: log('info'), warn: log('warn'), error: log('error'), debug: log('debug') },
   } as unknown as WorkerPorts;
-  return { ports, recorded, failures, logs };
+  return { ports, recorded, failures, logs, providerCalls, saved };
 }
 
 function message(payload: Record<string, unknown> = {}, readCount = 1): QueueMessage {
@@ -196,5 +266,79 @@ describe('race-intelligence.compute', () => {
       handleRaceIntelligenceMessage(ports, message({}, MAX_RACE_INTELLIGENCE_ATTEMPTS)),
     ).resolves.toEqual({ kind: 'abandoned', code: 'DB_UNAVAILABLE' });
     expect(failures).toEqual(['DB_UNAVAILABLE']);
+  });
+
+  describe('RI15 — la nuit et sa prévision', () => {
+    // Départ à 16:00 UTC : les arrivées tombent entre 20:00 et minuit, de nuit.
+    const evening = snapshot(true, '2027-06-12T16:00:00+00:00');
+
+    it('flag coupé : le fournisseur n’est jamais appelé', async () => {
+      const { ports, providerCalls, recorded } = setup({
+        input: evening,
+        now: '2027-06-05T08:00:00Z',
+      });
+      await handleRaceIntelligenceMessage(ports, message());
+      expect(providerCalls).toHaveLength(0);
+      const [{ run }] = recorded as unknown as [{ run: { weatherExposures: unknown[] } }];
+      expect(run.weatherExposures).toEqual([]);
+    });
+
+    it('RI27 — hors J-14 : ni appel ni exposition', async () => {
+      const { ports, providerCalls } = setup({ input: evening, weather: true });
+      await handleRaceIntelligenceMessage(ports, message());
+      expect(providerCalls).toHaveLength(0);
+    });
+
+    it('RI28 — à J-7 : séries partagées, exposition agrégée à la nuit', async () => {
+      const { ports, providerCalls, saved, recorded, logs } = setup({
+        input: evening,
+        weather: true,
+        now: '2027-06-05T08:00:00Z',
+      });
+      await handleRaceIntelligenceMessage(ports, message());
+      // Le ravitaillement et l'arrivée ; jamais le départ.
+      expect(providerCalls).toHaveLength(1);
+      expect(saved).toHaveLength(2);
+      const [{ run }] = recorded as unknown as [
+        {
+          run: {
+            readiness: { weatherExposure: boolean };
+            weatherExposures: {
+              raceWaypointId: string;
+              conditionType: string;
+              expectedExposedPct: number;
+              summary: { temperatureMinC: number };
+              providerUpdatedAt: string;
+            }[];
+          };
+        },
+      ];
+      expect(run.readiness.weatherExposure).toBe(true);
+      const finish = run.weatherExposures.find(
+        (exposure) => exposure.raceWaypointId === WAYPOINTS[2]!.id,
+      );
+      expect(finish?.conditionType).toBe('night');
+      expect(finish?.expectedExposedPct).toBeGreaterThan(50);
+      expect(finish?.summary.temperatureMinC).toBe(9);
+      expect(finish?.providerUpdatedAt).toBe('2027-06-05T06:00:00Z');
+      expect(
+        logs.find((entry) => entry.message === 'Race Intelligence calculé')?.context,
+      ).toMatchObject({ weatherExposures: run.weatherExposures.length });
+    });
+
+    it('fournisseur en panne : l’analyse se calcule sans météo, sans retry', async () => {
+      const { ports, recorded, logs } = setup({
+        input: evening,
+        weather: true,
+        now: '2027-06-05T08:00:00Z',
+        providerDown: true,
+      });
+      await expect(handleRaceIntelligenceMessage(ports, message())).resolves.toMatchObject({
+        kind: 'recorded',
+      });
+      const [{ run }] = recorded as unknown as [{ run: { weatherExposures: unknown[] } }];
+      expect(run.weatherExposures).toEqual([]);
+      expect(logs.some((entry) => entry.level === 'warn')).toBe(true);
+    });
   });
 });

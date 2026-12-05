@@ -7,7 +7,8 @@ import { byText } from './math.js';
  * Input hash — RACE_INTELLIGENCE §97, §143.
  *
  * Course, points, barrières, vagues, inscrits, Plans et versions, signaux
- * utilisés, versions d'algorithme, de config et de calibration, et le mode.
+ * utilisés, Conditions et âge de leur prévision (RI15), versions
+ * d'algorithme, de config et de calibration, et le mode.
  * Les données privées sont canonicalisées ici ; seul le hash sort.
  */
 
@@ -59,6 +60,19 @@ export function computeRaceIntelligenceInputHash(input: RaceIntelligenceInput): 
     performanceSignals: [...input.performanceSignals].sort((left, right) =>
       byText(left.signalId, right.signalId),
     ),
+    weatherConditions: [...(input.weatherConditions ?? [])]
+      .map((condition) => ({
+        ...condition,
+        startDatetime: Date.parse(condition.startDatetime),
+        endDatetime: Date.parse(condition.endDatetime),
+        providerUpdatedAt: Date.parse(condition.providerUpdatedAt),
+      }))
+      .sort(
+        (left, right) =>
+          byText(left.raceWaypointId, right.raceWaypointId) ||
+          left.startDatetime - right.startDatetime ||
+          byText(left.conditionType, right.conditionType),
+      ),
   };
   return createHash('sha256').update(canonicalize(payload)).digest('hex');
 }

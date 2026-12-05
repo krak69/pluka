@@ -2489,6 +2489,8 @@ weather_condition_proposals
 weather_b2b_exposure
 ```
 
+`weather_b2b_exposure` existe depuis le 2026-12-05 (RI15, `RACE_INTELLIGENCE.md` §195.2) : la nuit au passage du peloton et les faits de la prévision, sans détection de seuil.
+
 Cela permet :
 
 1. raw point forecast ;

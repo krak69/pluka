@@ -3,7 +3,6 @@ import {
   WeatherProviderError,
   buildRaceRun,
   planWeatherRoutePoints,
-  seriesReusable,
   seriesWindow,
   weatherEligibility,
   type BuiltRun,
@@ -15,6 +14,7 @@ import {
 } from '@pluka/weather';
 
 import { normalizeError } from '../errors.js';
+import { loadSharedSeries } from './weather-series.js';
 import type {
   QueueMessage,
   WeatherPorts,
@@ -157,89 +157,49 @@ export async function handleWeatherRefreshMessage(
     );
     if (points.length === 0) return { kind: 'skipped', reason: 'no_points' };
 
-    const cached = new Map(
-      (
-        await weather.store.series(
-          points.map((point) => point.raceWaypointId),
-          weather.identity.providerConfigVersion,
-        )
-      ).map((row) => [row.raceWaypointId, row]),
-    );
-    const series = new Map<string, FetchedSeries>();
-    const stale = points.filter((point) => {
-      const row = cached.get(point.raceWaypointId) ?? null;
-      const wanted = {
-        latitude: point.latitude,
-        longitude: point.longitude,
-        elevationM: point.routeAltitudeM,
-      };
-      if (row !== null && seriesReusable(row, wanted, now, horizon, config)) {
-        series.set(point.raceWaypointId, { series: row.series, fetchedAt: row.fetchedAt });
-        return false;
-      }
-      return true;
-    });
-
-    if (stale.length > 0) {
-      try {
-        const response = await weather.provider.getSeries({
-          locations: stale.map((point) => ({
-            key: point.raceWaypointId,
-            latitude: point.latitude,
-            longitude: point.longitude,
-            elevationM: point.routeAltitudeM,
-          })),
-          ...seriesWindow(plan.startAt, config),
-        });
-        const fresh = stale.flatMap((point) => {
-          const found = response.series.get(point.raceWaypointId);
-          if (found === undefined || response.windowStart === null || response.windowEnd === null) {
-            return [];
-          }
-          series.set(point.raceWaypointId, { series: found, fetchedAt: response.fetchedAt });
-          return [
-            {
-              raceWaypointId: point.raceWaypointId,
-              latitude: point.latitude,
-              longitude: point.longitude,
-              elevationM: point.routeAltitudeM,
-              windowStart: response.windowStart,
-              windowEnd: response.windowEnd,
-              fetchedAt: response.fetchedAt,
-              providerModel: response.providerModel,
-              series: found,
-              provider: response.provider,
-              providerConfigVersion: response.providerConfigVersion,
-            },
-          ];
-        });
-        if (fresh.length > 0) await weather.store.saveSeries(fresh);
-      } catch (error) {
-        if (!(error instanceof WeatherProviderError)) throw error;
-        if (passingProviderFailure(error) && message.readCount < MAX_WEATHER_ATTEMPTS) {
-          ports.logger.warn('fournisseur météo indisponible, nouvel essai', {
-            racePlanId: plan.racePlanId,
-            code: error.code,
-            status: error.status,
-          });
-          return { kind: 'retry', code: `PROVIDER_${error.code.toUpperCase()}` };
-        }
-        // §90 : l'échec est enregistré ; le dernier run réussi reste l'actif.
-        const failed = buildRaceRun(timeline, new Map(), weather.identity, config);
-        const runId = await weather.store.recordRun(
-          recordOf(weather, plan, failed, config, now, `provider_${error.code}`),
-          [],
-          [],
-        );
-        ports.logger.error('prévision météo en échec', {
+    let series: ReadonlyMap<string, FetchedSeries>;
+    let fetched: number;
+    try {
+      const shared = await loadSharedSeries(
+        weather,
+        points.map((point) => ({
+          raceWaypointId: point.raceWaypointId,
+          latitude: point.latitude,
+          longitude: point.longitude,
+          elevationM: point.routeAltitudeM,
+        })),
+        seriesWindow(plan.startAt, config),
+        horizon,
+        now,
+        config,
+      );
+      series = shared.series;
+      fetched = shared.fetched;
+    } catch (error) {
+      if (!(error instanceof WeatherProviderError)) throw error;
+      if (passingProviderFailure(error) && message.readCount < MAX_WEATHER_ATTEMPTS) {
+        ports.logger.warn('fournisseur météo indisponible, nouvel essai', {
           racePlanId: plan.racePlanId,
           code: error.code,
           status: error.status,
         });
-        return runId === null
-          ? { kind: 'skipped', reason: 'plan_inactive' }
-          : { kind: 'recorded', runId, completeness: 'failed', fetched: 0 };
+        return { kind: 'retry', code: `PROVIDER_${error.code.toUpperCase()}` };
       }
+      // §90 : l'échec est enregistré ; le dernier run réussi reste l'actif.
+      const failed = buildRaceRun(timeline, new Map(), weather.identity, config);
+      const runId = await weather.store.recordRun(
+        recordOf(weather, plan, failed, config, now, `provider_${error.code}`),
+        [],
+        [],
+      );
+      ports.logger.error('prévision météo en échec', {
+        racePlanId: plan.racePlanId,
+        code: error.code,
+        status: error.status,
+      });
+      return runId === null
+        ? { kind: 'skipped', reason: 'plan_inactive' }
+        : { kind: 'recorded', runId, completeness: 'failed', fetched: 0 };
     }
 
     const run = buildRaceRun(timeline, series, weather.identity, config);
@@ -255,13 +215,13 @@ export async function handleWeatherRefreshMessage(
       racePlanId: plan.racePlanId,
       completeness: failed ? 'failed' : run.completeness,
       points: run.points.length,
-      fetched: stale.length,
+      fetched,
     });
     return {
       kind: 'recorded',
       runId,
       completeness: failed ? 'failed' : run.completeness,
-      fetched: stale.length,
+      fetched,
     };
   } catch (error) {
     const normalized = normalizeError(error);

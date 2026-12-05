@@ -10,6 +10,7 @@ import type {
   RaceIntelligenceObservation,
   RaceIntelligenceReadiness,
   RaceIntelligenceResult,
+  WeatherExposureResult,
 } from './contracts.js';
 
 /**
@@ -56,6 +57,7 @@ export interface OrganizerSafeResult {
   readonly waveSummaries: readonly SafeWaveSummary[];
   readonly waypointFlows: readonly SafeWaypointFlow[];
   readonly cutoffSummaries: readonly CutoffSummaryResult[];
+  readonly weatherExposures: readonly WeatherExposureResult[];
   readonly observations: readonly RaceIntelligenceObservation[];
   readonly issues: readonly RaceIntelligenceIssue[];
   readonly inputSnapshot: PublicInputSnapshot;
@@ -120,6 +122,27 @@ export function applyRaceIntelligencePrivacyMask(
           ),
         ),
       })),
+    // 03 §71, AGENTS §78 : un résumé météo aux clés connues, des vagues >= 10.
+    weatherExposures: groupOk
+      ? result.weatherExposures.map((exposure) => ({
+          ...exposure,
+          waveBreakdown: Object.fromEntries(
+            Object.entries(exposure.waveBreakdown).filter(
+              ([waveId, wave]) => waveOk(waveId) && displayable(wave.participantCount, config),
+            ),
+          ),
+          summary: {
+            temperatureMinC: exposure.summary.temperatureMinC,
+            temperatureMaxC: exposure.summary.temperatureMaxC,
+            apparentTemperatureMinC: exposure.summary.apparentTemperatureMinC,
+            windMaxKmh: exposure.summary.windMaxKmh,
+            gustMaxKmh: exposure.summary.gustMaxKmh,
+            precipitationMm: exposure.summary.precipitationMm,
+            precipitationProbabilityMaxPct: exposure.summary.precipitationProbabilityMaxPct,
+            hours: exposure.summary.hours,
+          },
+        }))
+      : [],
     observations: result.observations,
     issues: result.issues,
     inputSnapshot: result.inputSnapshot,

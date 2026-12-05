@@ -23,6 +23,12 @@ export function raceIntelligenceEnabled(): boolean {
     .race_intelligence;
 }
 
+/** Flag `weather_b2b_exposure` (RI15) : la nuit et sa prévision dans l'Analyse. */
+export function raceIntelligenceWeatherEnabled(): boolean {
+  return loadFeatureFlags({ FLAG_WEATHER_B2B_EXPOSURE: process.env.FLAG_WEATHER_B2B_EXPOSURE })
+    .weather_b2b_exposure;
+}
+
 export function raceIntelligenceContext(session: Session): RaceIntelligenceContext {
   return {
     repositories: createRaceIntelligenceRepositories({
@@ -177,6 +183,15 @@ export function sentenceOf(
           : `, entre ${String(lower)} et ${String(upper)} passages attendus`;
       return `Principal pic de passage à ${flow.name} : de ${clockOf(start, timezone, raceStart)} à ${clockOf(end, timezone, raceStart)}${range}.`;
     }
+    case 'weather_exposure': {
+      const exposure = analysis.weather.find(
+        (item) =>
+          item.raceWaypointId === observation.entityId &&
+          item.startDatetime === textOf(metrics['startDatetime']),
+      );
+      if (exposure === undefined) return null;
+      return `Nuit à ${exposure.name} : ${exposureShare(exposure)} y passerait entre ${clockOf(exposure.startDatetime, timezone, raceStart)} et ${clockOf(exposure.endDatetime, timezone, raceStart)}.`;
+    }
     case 'coverage_limited': {
       const coverage = numberOf(metrics['coveragePct']);
       if (coverage === null) return null;
@@ -211,4 +226,66 @@ export function coverageLines(analysis: ReadyRaceIntelligence): string[] {
     'Le reste est intégré sous forme d’estimation agrégée, lorsque les Plans sont assez nombreux pour le permettre.',
   );
   return lines;
+}
+
+type Exposure = ReadyRaceIntelligence['weather'][number];
+
+/** « environ 68 % du peloton » — le dénominateur se dit à côté (§86). */
+export function exposureShare(exposure: Exposure): string {
+  return `environ ${percentOf(exposure.expectedExposedPct)} du peloton`;
+}
+
+/**
+ * La plage et son dénominateur (§86) : « entre 74 et 89 des 120 participants ».
+ * Sans bornes, le dénominateur seul.
+ */
+export function exposureRange(exposure: Exposure): string {
+  const total = String(exposure.modeledParticipantCount);
+  if (exposure.lowerExposedCount === null || exposure.upperExposedCount === null) {
+    return `sur ${total} participants`;
+  }
+  return `entre ${String(exposure.lowerExposedCount)} et ${String(exposure.upperExposedCount)} des ${total} participants`;
+}
+
+function measureOf(value: number): string {
+  return value.toLocaleString('fr-FR', { maximumFractionDigits: 1 });
+}
+
+/**
+ * Les faits de la prévision sur la période (§89), sans qualificatif : PLUKA
+ * ne dit ni « froid » ni « vent fort » tant qu'aucun seuil n'est calibré
+ * (WEATHER_CONDITIONS §38). Une valeur absente n'est pas dite.
+ */
+export function weatherFactsOf(summary: Exposure['summary']): string[] {
+  const facts: string[] = [];
+  const { temperatureMinC: low, temperatureMaxC: high } = summary;
+  if (low !== null && high !== null) {
+    facts.push(
+      low === high ? `${measureOf(low)} °C` : `De ${measureOf(low)} à ${measureOf(high)} °C`,
+    );
+  }
+  if (summary.apparentTemperatureMinC !== null) {
+    facts.push(`Ressenti jusqu’à ${measureOf(summary.apparentTemperatureMinC)} °C`);
+  }
+  if (summary.windMaxKmh !== null) {
+    facts.push(
+      `Vent jusqu’à ${measureOf(summary.windMaxKmh)} km/h${summary.gustMaxKmh === null ? '' : `, rafales ${measureOf(summary.gustMaxKmh)} km/h`}`,
+    );
+  }
+  if (summary.precipitationMm !== null) {
+    facts.push(
+      `Pluie : ${measureOf(summary.precipitationMm)} mm${summary.precipitationProbabilityMaxPct === null ? '' : ` (probabilité jusqu’à ${percentOf(summary.precipitationProbabilityMaxPct)})`}`,
+    );
+  }
+  return facts;
+}
+
+/** « samedi 29 mai » : le jour où les Conditions s'ouvrent. */
+export function opensOnOf(date: string): string {
+  return new Intl.DateTimeFormat('fr-FR', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    timeZone: 'UTC',
+  }).format(new Date(`${date}T12:00:00.000Z`));
 }
