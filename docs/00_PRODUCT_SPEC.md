@@ -1488,7 +1488,11 @@ Les retours doivent pouvoir alimenter la mémoire personnelle de saison sans pro
 - *Accès* : tout coureur enregistre son statut (Finisher, Abandon, Hors délai, Non-partant) et son temps. Le reste — ressenti, justesse du Plan, Nutrition (si la course en avait une), Assistance (si elle était activée), matériel, à refaire, à changer, note privée — est le bilan complet, `postrace.edit_advanced` (04 §47). Un accès terminé garde ses réponses, en lecture.
 - *Statut* : le statut du bilan devient celui de la participation — Finisher → `finished`, Abandon et Hors délai → `dnf`, Non-partant → `dns`. Le bilan garde « Hors délai ». Corriger le bilan corrige le statut.
 - *Temps* : saisi par le coureur ; PLUKA ne lit aucun résultat officiel. L'écran montre l'objectif et l'écart, sans verdict : le coureur dit lui-même si son Plan était réaliste.
-- *Hors de cette tranche* : « Qu'est-ce qui t'a le plus aidé ? » et le retour sur PLUKA.
+**Décisions du 2026-12-05 (0130) — « le plus aidé » et « Et PLUKA ? ».**
+
+- *Le plus aidé* : « Qu'est-ce qui t'a le plus aidé ? », plusieurs choix facultatifs (Plan de course, Matériel, Nutrition, Assistance, Infos course, Communauté), posé à tout coureur dans son bilan, Free compris. Le bilan relu l'affiche (« Le plus utile »).
+- *Et PLUKA ?* : une carte à part, sous le bilan relu. « Est-ce que PLUKA t'a aidé à mieux préparer cette course ? » (Oui beaucoup, Oui un peu, Pas vraiment), « Ce qu'on pourrait améliorer en priorité » (Plan de course, Nutrition, Assistance, Préparation, Infos course, Communauté, Usage mobile), un mot libre facultatif. Il faut au moins une réponse. Envoyé à l'équipe PLUKA, jamais publié, jamais lu par l'organisation ; renvoyable pour corriger. Tout coureur, Free compris.
+- *Lecture* : l'équipe PLUKA lit ces réponses dans la console (Paramètres, Retours coureurs), sans identité — des totaux au global et par course, et les mots libres avec leur course et leur date, jamais le compte.
 
 **Décisions du 2026-12-05 (0129) — partager son bilan.**
 

@@ -5,6 +5,7 @@ import {
   EntitlementError,
   publishPostRaceReview,
   savePostRaceReview,
+  sendPlukaFeedback,
   withdrawPostRaceReview,
 } from '@pluka/domain';
 import { revalidatePath } from 'next/cache';
@@ -13,6 +14,7 @@ import { redirect } from 'next/navigation';
 import { communityEnabled } from '@/lib/community';
 import {
   parseChrono,
+  plukaFeedbackContext,
   postRaceContext,
   postRacePublicationContext,
   postRaceSharePath,
@@ -31,6 +33,11 @@ import { requireSession } from '@/lib/session';
 function text(form: FormData, key: string): string | null {
   const value = form.get(key);
   return typeof value === 'string' && value !== '' ? value : null;
+}
+
+/** Les cases cochées d'une question à plusieurs choix. */
+function ticked(form: FormData, key: string): string[] {
+  return form.getAll(key).filter((value): value is string => typeof value === 'string');
 }
 
 export async function savePostRaceAction(form: FormData): Promise<void> {
@@ -53,6 +60,8 @@ export async function savePostRaceAction(form: FormData): Promise<void> {
         participantRaceId,
         resultStatus,
         actualDurationSeconds: chrono === 'invalid' ? null : chrono,
+        // Aucune case cochée est une réponse : la question était posée.
+        ...(form.get('helpedAsked') === '1' ? { helpedMost: ticked(form, 'helpedMost') } : {}),
         ...(form.get('advanced') === '1'
           ? {
               advanced: {
@@ -81,6 +90,34 @@ export async function savePostRaceAction(form: FormData): Promise<void> {
   // saison le relisent.
   revalidatePath('/', 'layout');
   redirect(`${self}?enregistre=1`);
+}
+
+/**
+ * « Et PLUKA ? » — envoyé à part, après le bilan (0130 ; décisions du
+ * 2026-12-05). Renvoyer remplace l'envoi précédent.
+ */
+export async function sendPlukaFeedbackAction(form: FormData): Promise<void> {
+  const participantRaceId = text(form, 'participantRaceId') ?? '';
+  const self = `/courses/${encodeURIComponent(participantRaceId)}/apres-course`;
+  const session = await requireSession(self);
+
+  let failure: PostRaceErrorCode | null = null;
+  try {
+    await sendPlukaFeedback(plukaFeedbackContext(session), {
+      participantRaceId,
+      help: text(form, 'plukaHelp'),
+      areas: ticked(form, 'plukaAreas'),
+      text: text(form, 'plukaText'),
+    });
+  } catch (error) {
+    if (!(error instanceof DomainError)) throw error;
+    if (error.code === 'validation') failure = 'text' in error.details ? 'pluka-long' : 'pluka';
+    else if (error.code === 'invalid_state') failure = 'statut';
+    else throw error;
+  }
+
+  if (failure !== null) redirect(`${self}?pluka=modifier&erreur=${failure}#pluka`);
+  redirect(`${self}?pluka=envoye#pluka`);
 }
 
 /**

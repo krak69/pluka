@@ -11,6 +11,7 @@ import {
   DomainError,
   getPostRaceReview,
   getPostRaceShare,
+  type PlukaFeedbackContext,
   type PostRaceContext,
   type PostRacePublicationContext,
   type PostRaceShareView,
@@ -42,6 +43,18 @@ export function postRaceContext(session: Session): PostRaceContext {
     },
     actor: { userId: session.userId },
     now: () => new Date(),
+  };
+}
+
+/** « Et PLUKA ? » (0130) : la participation et le bilan, sous la session du coureur. */
+export function plukaFeedbackContext(session: Session): PlukaFeedbackContext {
+  const client = createDataClient(session.accessToken);
+  return {
+    repositories: {
+      participantRaces: createParticipationRepositories({ client }).participantRaces,
+      postRaceReviews: postRaceReviewRepository({ client }),
+    },
+    actor: { userId: session.userId },
   };
 }
 
@@ -108,10 +121,14 @@ export async function readPostRace(participantRaceId: string): Promise<PostRaceV
 export {
   ASSISTANCE_CHOICES,
   choiceLabel,
+  choiceLabels,
   FEELING_CHOICES,
   formatChrono,
+  HELPED_CHOICES,
+  IMPROVE_CHOICES,
   NUTRITION_CHOICES,
   PLAN_CHOICES,
+  PLUKA_HELP_CHOICES,
   RESULT_CHOICES,
   type Choice,
 } from '@/lib/post-race-labels';
@@ -158,6 +175,8 @@ export const POST_RACE_ERRORS = {
     'Le bilan complet fait partie du Race Pass et de PLUKA+ : ton accès ne le comprend plus. Rien n’a été enregistré.',
   tot: 'Ton bilan s’ouvrira le jour du départ.',
   long: 'Un de tes textes est trop long.',
+  pluka: 'Choisis au moins une réponse avant d’envoyer ton retour à PLUKA.',
+  'pluka-long': 'Ton message à PLUKA dépasse 2 000 caractères.',
 } as const;
 
 export type PostRaceErrorCode = keyof typeof POST_RACE_ERRORS;

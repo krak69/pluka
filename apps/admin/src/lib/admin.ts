@@ -13,6 +13,7 @@ import {
   createOrganizationTeamRepositories,
   createParticipantInvitationRepositories,
   createRepereCalibrationRepositories,
+  createRunnerFeedbackRepositories,
   createStaffTeamRepositories,
   participantImportRepository,
   referralCodeRepository,
@@ -38,6 +39,7 @@ import {
   type ReferralCodeContext,
   type ParticipantInvitationContext,
   type RepereCalibrationContext,
+  type RunnerFeedbackContext,
   type StaffTeamContext,
 } from '@pluka/domain';
 import { createServerClient } from '@pluka/db/server';
@@ -63,6 +65,15 @@ export function repereCalibrationContext(session: Session): RepereCalibrationCon
     }),
     actor: { userId: session.userId },
     now: () => new Date(),
+  };
+}
+
+/** Retours coureurs (0130) : sans identité, garde en base. */
+export function runnerFeedbackContext(session: Session): RunnerFeedbackContext {
+  return {
+    repositories: createRunnerFeedbackRepositories({
+      client: createDataClient(session.accessToken),
+    }),
   };
 }
 

@@ -1,14 +1,15 @@
 import { z } from 'zod';
 
-import type {
-  EntitlementRepositories,
-  NutritionRepository,
-  ParticipantRaceRepository,
-  ParticipantRaceSettingsRepository,
-  PostRaceAdvancedAnswers,
-  PostRaceReviewRecord,
-  PostRaceReviewRepository,
-  RaceRepository,
+import {
+  HELPED_MOST_VALUES,
+  type EntitlementRepositories,
+  type NutritionRepository,
+  type ParticipantRaceRepository,
+  type ParticipantRaceSettingsRepository,
+  type PostRaceAdvancedAnswers,
+  type PostRaceReviewRecord,
+  type PostRaceReviewRepository,
+  type RaceRepository,
 } from '@pluka/db';
 
 import type { Actor } from '../authorization/organization-role.js';
@@ -27,7 +28,8 @@ import { invalidStateError, notFoundError, parseCommand } from '../errors.js';
  * enregistre son statut de fin et son temps ; le reste — ressenti, Plan,
  * Nutrition, Assistance, matériel, à refaire, à changer, note privée — est le
  * module complet, `postrace.edit_advanced` (Race Pass, PLUKA+). Un accès
- * terminé garde ce qu'il a écrit, en lecture (§54).
+ * terminé garde ce qu'il a écrit, en lecture (§54). « Qu'est-ce qui t'a le
+ * plus aidé ? » est posé à tous (0130, décisions du 2026-12-05).
  *
  * Le statut du bilan devient celui de la participation : la base écrit les
  * deux ensemble. PLUKA ne juge pas la course : il montre l'objectif et
@@ -104,6 +106,8 @@ const saveCommand = z
     actualDurationSeconds: z.number().int().positive().max(MAX_DURATION_SECONDS).nullable(),
     /** Absent : les réponses du module complet ne changent pas. */
     advanced: advancedSchema.optional(),
+    /** Absent : inchangé. Posé à tous, Free compris. */
+    helpedMost: z.array(z.enum(HELPED_MOST_VALUES)).max(HELPED_MOST_VALUES.length).optional(),
   })
   .strict();
 
@@ -194,5 +198,6 @@ export async function savePostRaceReview(
     // Un non-partant n'a pas de temps.
     actualDurationSeconds: command.resultStatus === 'dns' ? null : command.actualDurationSeconds,
     advanced,
+    helpedMost: command.helpedMost === undefined ? null : [...new Set(command.helpedMost)],
   });
 }

@@ -10,8 +10,9 @@ import type { Enum } from '../types.js';
  * Une ligne par participation. Lecture sous la session du coureur : la RLS de
  * 0005 la réserve au propriétaire de la participation, aucune organisation ne
  * la lit. L'écriture passe par `save_post_race_review`, qui écrit aussi le
- * statut de la participation. Le retour sur PLUKA (`pluka_*`) n'est ni lu ni
- * écrit ici.
+ * statut de la participation. « Le plus aidé » et « Et PLUKA ? » (0130)
+ * suivent la même règle ; l'équipe PLUKA les relit sans identité
+ * (`admin_runner_feedback`).
  */
 
 export type ResultStatus = Enum<'result_status'>;
@@ -19,6 +20,45 @@ export type OverallFeeling = Enum<'overall_feeling'>;
 export type PlanAccuracy = Enum<'plan_accuracy'>;
 export type NutritionFeedback = Enum<'nutrition_feedback'>;
 export type FeedbackRating = Enum<'feedback_rating'>;
+export type PlukaHelpLevel = Enum<'pluka_help_level'>;
+
+/** Prototype, `postHelps` (0130). */
+export const HELPED_MOST_VALUES = [
+  'plan',
+  'equipment',
+  'nutrition',
+  'assistance',
+  'course_info',
+  'community',
+] as const;
+export type HelpedMost = (typeof HELPED_MOST_VALUES)[number];
+
+/** Prototype, `postPlukaAreas` (0130). */
+export const PLUKA_IMPROVE_AREAS = [
+  'plan',
+  'nutrition',
+  'assistance',
+  'preparation',
+  'course_info',
+  'community',
+  'mobile',
+] as const;
+export type PlukaImproveArea = (typeof PLUKA_IMPROVE_AREAS)[number];
+
+/** « Et PLUKA ? », tel que le coureur l'a envoyé ; nul s'il ne l'a pas fait. */
+export interface PlukaFeedbackRecord {
+  readonly help: PlukaHelpLevel | null;
+  readonly areas: readonly PlukaImproveArea[];
+  readonly text: string | null;
+  readonly sentAt: string;
+}
+
+export interface PlukaFeedbackInput {
+  readonly participantRaceId: string;
+  readonly help: PlukaHelpLevel | null;
+  readonly areas: readonly PlukaImproveArea[];
+  readonly text: string | null;
+}
 
 /** Les réponses du module complet (`postrace.edit_advanced`). */
 export interface PostRaceAdvancedAnswers {
@@ -37,6 +77,8 @@ export interface PostRaceReviewRecord extends PostRaceAdvancedAnswers {
   readonly participantRaceId: string;
   readonly resultStatus: ResultStatus;
   readonly actualDurationSeconds: number | null;
+  readonly helpedMost: readonly HelpedMost[];
+  readonly plukaFeedback: PlukaFeedbackRecord | null;
   readonly updatedAt: string;
 }
 
@@ -46,6 +88,8 @@ export interface SavePostRaceReviewInput {
   readonly actualDurationSeconds: number | null;
   /** Nul : les réponses du module complet restent telles qu'elles sont. */
   readonly advanced: PostRaceAdvancedAnswers | null;
+  /** Posé à tous ; nul : inchangé. */
+  readonly helpedMost: readonly HelpedMost[] | null;
 }
 
 /** Son retour publié (0129), tel que `my_post_race_publication` le rend. */
@@ -109,10 +153,12 @@ export interface PostRaceReviewRepository {
   publish(input: PublishPostRaceReviewInput): Promise<string>;
   /** Retire son retour ; sans retour publié, ne fait rien. */
   withdraw(participantRaceId: string): Promise<void>;
+  /** « Et PLUKA ? » ; remplace l'envoi précédent. */
+  sendPlukaFeedback(input: PlukaFeedbackInput): Promise<void>;
 }
 
 const COLUMNS =
-  'id, participant_race_id, result_status, actual_duration_seconds, overall_feeling, plan_accuracy, nutrition_feedback, assistance_feedback, equipment_feedback, repeat_same_text, change_text, private_note, updated_at';
+  'id, participant_race_id, result_status, actual_duration_seconds, overall_feeling, plan_accuracy, nutrition_feedback, assistance_feedback, equipment_feedback, repeat_same_text, change_text, private_note, helped_most, pluka_help, pluka_improve_areas, pluka_feedback, pluka_feedback_at, updated_at';
 
 type Row = {
   id: string;
@@ -127,8 +173,18 @@ type Row = {
   repeat_same_text: string | null;
   change_text: string | null;
   private_note: string | null;
+  helped_most: string[];
+  pluka_help: PlukaHelpLevel | null;
+  pluka_improve_areas: string[];
+  pluka_feedback: string | null;
+  pluka_feedback_at: string | null;
   updated_at: string;
 };
+
+/** La base borne les valeurs (0130) ; on ne garde que celles qu'on connaît. */
+function known<T extends string>(values: readonly T[], raw: readonly string[]): T[] {
+  return raw.filter((value): value is T => (values as readonly string[]).includes(value));
+}
 
 function toRecord(row: Row): PostRaceReviewRecord {
   return {
@@ -144,6 +200,16 @@ function toRecord(row: Row): PostRaceReviewRecord {
     repeatSameText: row.repeat_same_text,
     changeText: row.change_text,
     privateNote: row.private_note,
+    helpedMost: known(HELPED_MOST_VALUES, row.helped_most),
+    plukaFeedback:
+      row.pluka_feedback_at === null
+        ? null
+        : {
+            help: row.pluka_help,
+            areas: known(PLUKA_IMPROVE_AREAS, row.pluka_improve_areas),
+            text: row.pluka_feedback,
+            sentAt: row.pluka_feedback_at,
+          },
     updatedAt: row.updated_at,
   };
 }
@@ -189,6 +255,7 @@ export const postRaceReviewRepository = defineRepository<PostRaceReviewRepositor
         p_result_status: input.resultStatus,
         p_include_advanced: advanced !== null,
         ...optional('p_actual_duration_seconds', input.actualDurationSeconds),
+        ...(input.helpedMost === null ? {} : { p_helped_most: [...input.helpedMost] }),
         ...(advanced === null
           ? {}
           : {
@@ -238,6 +305,18 @@ export const postRaceReviewRepository = defineRepository<PostRaceReviewRepositor
     });
     if (result.error !== null) {
       throw mapPostgrestError(result.error, 'post_race_reviews.withdraw');
+    }
+  },
+
+  async sendPlukaFeedback(input) {
+    const result = await context.client.rpc('send_pluka_feedback', {
+      p_participant_race_id: input.participantRaceId,
+      p_areas: [...input.areas],
+      ...optional('p_help', input.help),
+      ...optional('p_text', input.text),
+    });
+    if (result.error !== null) {
+      throw mapPostgrestError(result.error, 'post_race_reviews.sendPlukaFeedback');
     }
   },
 }));

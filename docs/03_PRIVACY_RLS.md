@@ -1312,6 +1312,8 @@ Précisé le 2026-12-02 (migration 0118) : la modération de l'édition — et e
 privé propriétaire
 ```
 
+Décidé le 2026-12-05 (0130) : « le plus aidé » et « Et PLUKA ? » vivent dans le bilan, sous la même règle. L'équipe PLUKA les lit par `admin_runner_feedback`, réservée à un `pluka_admin` : l'événement, la course, l'édition, le jour de la course et le jour d'envoi, les réponses et le mot libre — jamais le compte, le nom ni la participation. Aucune autre réponse du bilan n'y figure.
+
 Organisation :
 
 ```text

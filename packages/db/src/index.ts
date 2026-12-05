@@ -370,10 +370,17 @@ export {
 } from './repositories/outing-feedback.js';
 export {
   postRaceReviewRepository,
+  HELPED_MOST_VALUES,
+  PLUKA_IMPROVE_AREAS,
   type FeedbackRating,
+  type HelpedMost,
   type NutritionFeedback,
   type OverallFeeling,
   type PlanAccuracy,
+  type PlukaFeedbackInput,
+  type PlukaFeedbackRecord,
+  type PlukaHelpLevel,
+  type PlukaImproveArea,
   type PostRaceAdvancedAnswers,
   type PostRacePublicationRecord,
   type PostRaceReviewRecord,
@@ -382,6 +389,13 @@ export {
   type ResultStatus,
   type SavePostRaceReviewInput,
 } from './repositories/post-race.js';
+export {
+  createRunnerFeedbackRepositories,
+  runnerFeedbackRepository,
+  type RunnerFeedbackRecord,
+  type RunnerFeedbackRepositories,
+  type RunnerFeedbackRepository,
+} from './repositories/runner-feedback.js';
 export { seasonRepository, type SeasonRepository } from './repositories/season.js';
 export {
   strategyTemplateRepository,

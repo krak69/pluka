@@ -91,6 +91,8 @@ function setup(
           repeatSameText: null,
           changeText: null,
           privateNote: null,
+          helpedMost: [],
+          plukaFeedback: null,
           updatedAt: '2026-06-20T19:00:00.000Z',
           ...options.review,
         };
@@ -210,8 +212,34 @@ describe('Bilan après-course — ce qui s’enregistre', () => {
       }),
     ).toBe('review-1');
     expect(saves).toEqual([
-      { participantRaceId, resultStatus: 'cutoff', actualDurationSeconds: 19800, advanced: null },
+      {
+        participantRaceId,
+        resultStatus: 'cutoff',
+        actualDurationSeconds: 19800,
+        advanced: null,
+        helpedMost: null,
+      },
     ]);
+  });
+
+  it('« le plus aidé », pour tout coureur, sans doublon (0130)', async () => {
+    const { context, saves, participantRaceId } = setup({ rights: 'none' });
+    await savePostRaceReview(context, {
+      participantRaceId,
+      resultStatus: 'finisher',
+      actualDurationSeconds: 19800,
+      helpedMost: ['plan', 'nutrition', 'plan'],
+    });
+    expect(saves[0]?.helpedMost).toEqual(['plan', 'nutrition']);
+    expect(saves[0]?.advanced).toBeNull();
+    await expect(
+      savePostRaceReview(context, {
+        participantRaceId,
+        resultStatus: 'finisher',
+        actualDurationSeconds: 19800,
+        helpedMost: ['meteo'],
+      }),
+    ).rejects.toMatchObject({ code: 'validation' });
   });
 
   it('le module complet, avec Race Pass : textes nettoyés, vides à nul', async () => {

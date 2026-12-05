@@ -1219,6 +1219,20 @@ export {
   type PublishPostRaceReviewCommand,
 } from './postrace/publication.js';
 export {
+  getRunnerFeedbackReport,
+  PLUKA_FEEDBACK_TEXT_MAX,
+  sendPlukaFeedback,
+  summarizeRunnerFeedback,
+  type FeedbackCount,
+  type PlukaFeedbackContext,
+  type RunnerFeedbackComment,
+  type RunnerFeedbackContext,
+  type RunnerFeedbackRace,
+  type RunnerFeedbackReport,
+  type RunnerFeedbackTotals,
+  type SendPlukaFeedbackCommand,
+} from './postrace/pluka-feedback.js';
+export {
   getSeason,
   setPreparationReady,
   type SeasonContext,

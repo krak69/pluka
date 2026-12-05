@@ -3996,6 +3996,7 @@ export type Database = {
           change_text: string | null
           created_at: string
           equipment_feedback: string | null
+          helped_most: string[]
           id: string
           nutrition_feedback:
             | Database["public"]["Enums"]["nutrition_feedback"]
@@ -4004,7 +4005,9 @@ export type Database = {
           participant_race_id: string
           plan_accuracy: Database["public"]["Enums"]["plan_accuracy"] | null
           pluka_feedback: string | null
-          pluka_helpfulness: number | null
+          pluka_feedback_at: string | null
+          pluka_help: Database["public"]["Enums"]["pluka_help_level"] | null
+          pluka_improve_areas: string[]
           private_note: string | null
           repeat_same_text: string | null
           result_status: Database["public"]["Enums"]["result_status"]
@@ -4018,6 +4021,7 @@ export type Database = {
           change_text?: string | null
           created_at?: string
           equipment_feedback?: string | null
+          helped_most?: string[]
           id?: string
           nutrition_feedback?:
             | Database["public"]["Enums"]["nutrition_feedback"]
@@ -4028,7 +4032,9 @@ export type Database = {
           participant_race_id: string
           plan_accuracy?: Database["public"]["Enums"]["plan_accuracy"] | null
           pluka_feedback?: string | null
-          pluka_helpfulness?: number | null
+          pluka_feedback_at?: string | null
+          pluka_help?: Database["public"]["Enums"]["pluka_help_level"] | null
+          pluka_improve_areas?: string[]
           private_note?: string | null
           repeat_same_text?: string | null
           result_status: Database["public"]["Enums"]["result_status"]
@@ -4042,6 +4048,7 @@ export type Database = {
           change_text?: string | null
           created_at?: string
           equipment_feedback?: string | null
+          helped_most?: string[]
           id?: string
           nutrition_feedback?:
             | Database["public"]["Enums"]["nutrition_feedback"]
@@ -4052,7 +4059,9 @@ export type Database = {
           participant_race_id?: string
           plan_accuracy?: Database["public"]["Enums"]["plan_accuracy"] | null
           pluka_feedback?: string | null
-          pluka_helpfulness?: number | null
+          pluka_feedback_at?: string | null
+          pluka_help?: Database["public"]["Enums"]["pluka_help_level"] | null
+          pluka_improve_areas?: string[]
           private_note?: string | null
           repeat_same_text?: string | null
           result_status?: Database["public"]["Enums"]["result_status"]
@@ -6891,6 +6900,20 @@ export type Database = {
         Args: { p_grant_id: string; p_reason?: string }
         Returns: undefined
       }
+      admin_runner_feedback: {
+        Args: never
+        Returns: {
+          edition_year: number
+          event_name: string
+          feedback_text: string
+          helped_most: string[]
+          improve_areas: string[]
+          pluka_help: Database["public"]["Enums"]["pluka_help_level"]
+          race_day: string
+          race_name: string
+          sent_on: string
+        }[]
+      }
       admin_save_nutrition_product: {
         Args: { p_product: Json; p_product_id: string }
         Returns: string
@@ -7660,6 +7683,7 @@ export type Database = {
           p_assistance_feedback?: Database["public"]["Enums"]["feedback_rating"]
           p_change_text?: string
           p_equipment_feedback?: string
+          p_helped_most?: string[]
           p_include_advanced: boolean
           p_nutrition_feedback?: Database["public"]["Enums"]["nutrition_feedback"]
           p_overall_feeling?: Database["public"]["Enums"]["overall_feeling"]
@@ -7673,6 +7697,15 @@ export type Database = {
       }
       send_assistance_nutrition: {
         Args: { p_assignment_id: string; p_labels: string[] }
+        Returns: undefined
+      }
+      send_pluka_feedback: {
+        Args: {
+          p_areas?: string[]
+          p_help?: Database["public"]["Enums"]["pluka_help_level"]
+          p_participant_race_id: string
+          p_text?: string
+        }
         Returns: undefined
       }
       set_community_thread_category: {
@@ -8602,6 +8635,7 @@ export type Database = {
       plan_status: "active" | "superseded" | "archived"
       plan_stop_origin: "default" | "manual"
       platform_role: "user" | "pluka_admin"
+      pluka_help_level: "a_lot" | "a_little" | "not_really"
       preparation_state: "to_prepare" | "preparing" | "ready"
       profile_comfort: "low" | "medium" | "high"
       proposal_status: "pending" | "applied" | "dismissed" | "expired"
@@ -9006,6 +9040,7 @@ export const Constants = {
       plan_status: ["active", "superseded", "archived"],
       plan_stop_origin: ["default", "manual"],
       platform_role: ["user", "pluka_admin"],
+      pluka_help_level: ["a_lot", "a_little", "not_really"],
       preparation_state: ["to_prepare", "preparing", "ready"],
       profile_comfort: ["low", "medium", "high"],
       proposal_status: ["pending", "applied", "dismissed", "expired"],

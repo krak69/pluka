@@ -11,6 +11,7 @@ import { formatChrono, gapLabel, parseChrono, startDayLabel } from '@/lib/post-r
  */
 vi.mock('@/app/(shell)/courses/[participantRaceId]/apres-course/actions', () => ({
   savePostRaceAction: async () => undefined,
+  sendPlukaFeedbackAction: async () => undefined,
 }));
 
 const REVIEW = {
@@ -26,6 +27,8 @@ const REVIEW = {
   repeatSameText: null,
   changeText: 'Partir moins vite',
   privateNote: 'Genou gauche',
+  helpedMost: ['nutrition', 'plan'],
+  plukaFeedback: null,
   updatedAt: '2026-06-20T19:00:00.000Z',
 } as const;
 
@@ -45,9 +48,20 @@ function view(patch: Partial<PostRaceView> = {}): PostRaceView {
   };
 }
 
-function render(patch: Partial<PostRaceView>, editing = false, saved = false): string {
+function render(
+  patch: Partial<PostRaceView>,
+  editing = false,
+  saved = false,
+  pluka?: { readonly mode?: string; readonly error?: string },
+): string {
   return renderToStaticMarkup(
-    <PostRaceReview view={view(patch)} editing={editing} saved={saved} error={undefined} />,
+    <PostRaceReview
+      view={view(patch)}
+      editing={editing}
+      saved={saved}
+      error={pluka?.error}
+      pluka={pluka?.mode}
+    />,
   );
 }
 
@@ -112,7 +126,9 @@ describe('l’écran du bilan', () => {
     expect(markup).toContain('Partir moins vite');
     expect(markup).toContain('Genou gauche');
     expect(markup).toContain('href="/courses/pr-1/apres-course?modifier=1#bilan"');
-    expect(markup).not.toContain('<form');
+    expect(markup).toContain('Le plus utile');
+    expect(markup).toContain('Plan de course · Nutrition');
+    expect(markup).not.toContain('name="resultStatus"');
   });
 
   it('un abandon n’a pas d’écart à l’objectif', () => {
@@ -133,5 +149,48 @@ describe('l’écran du bilan', () => {
     const markup = render({ review: REVIEW, canEditAdvanced: false });
     expect(markup).toContain('Genou gauche');
     expect(markup).toContain('Débloquer avec le Race Pass');
+  });
+});
+
+describe('« le plus aidé » et « Et PLUKA ? » (0130)', () => {
+  it('« le plus aidé » est posé à tous, Free compris, réponses reprises', () => {
+    const markup = render({ review: REVIEW, canEditAdvanced: false }, true);
+    expect(markup).toContain('Qu’est-ce qui t’a le plus aidé ?');
+    expect(markup).toContain('name="helpedAsked" value="1"');
+    expect(markup.match(/name="helpedMost"/g)).toHaveLength(6);
+    expect(markup).toContain('checked="" value="nutrition"');
+    expect(markup).not.toContain('checked="" value="community"');
+  });
+
+  it('après le bilan, une carte à part, jamais publiée ni lue par l’organisation', () => {
+    const markup = render({ review: REVIEW });
+    expect(markup).toContain('Et PLUKA');
+    expect(markup.match(/name="plukaHelp"/g)).toHaveLength(3);
+    expect(markup.match(/name="plukaAreas"/g)).toHaveLength(7);
+    expect(markup).toContain('name="plukaText"');
+    expect(markup).toContain('ni lu par l’organisation');
+    expect(markup).toContain('Envoyer à l’équipe PLUKA');
+  });
+
+  it('envoyé : merci, la réponse, et de quoi la corriger', () => {
+    const sent = {
+      ...REVIEW,
+      plukaFeedback: {
+        help: 'a_little',
+        areas: ['mobile'],
+        text: 'Plus lisible',
+        sentAt: '2026-06-21T08:00:00Z',
+      },
+    } as const;
+    const markup = render({ review: sent }, false, false, { mode: 'envoye' });
+    expect(markup).toContain('Merci — ton retour est arrivé chez PLUKA.');
+    expect(markup).toContain('Oui un peu');
+    expect(markup).toContain('Usage mobile');
+    expect(markup).not.toContain('name="plukaHelp"');
+    expect(markup).toContain('href="/courses/pr-1/apres-course?pluka=modifier#pluka"');
+
+    const again = render({ review: sent }, false, false, { mode: 'modifier', error: 'pluka' });
+    expect(again).toContain('checked="" value="a_little"');
+    expect(again).toContain('Choisis au moins une réponse');
   });
 });

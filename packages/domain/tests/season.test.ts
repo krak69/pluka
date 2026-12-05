@@ -75,6 +75,8 @@ function review(participantRaceId: string, patch: Partial<PostRaceReviewRecord> 
     repeatSameText: null,
     changeText: null,
     privateNote: 'Jamais dans Ma saison',
+    helpedMost: [],
+    plukaFeedback: null,
     updatedAt: '2026-06-14T20:00:00.000Z',
     ...patch,
   } satisfies PostRaceReviewRecord;

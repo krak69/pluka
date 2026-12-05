@@ -13906,3 +13906,10 @@ a.cm-tag-point:hover {
   font-size: 13.5px;
   color: var(--pk-text-secondary);
 }
+
+/* « Le plus aidé », « Et PLUKA ? » (0130) : la précision sous une question à plusieurs choix. */
+.pr-hint {
+  margin: 0 0 var(--space-2);
+  font-size: 13.5px;
+  color: var(--pk-text-secondary);
+}

@@ -25,6 +25,7 @@ export default async function PostRacePage({
     readonly modifier?: string;
     readonly enregistre?: string;
     readonly erreur?: string;
+    readonly pluka?: string;
   }>;
 }) {
   const [{ participantRaceId }, query] = await Promise.all([params, searchParams]);
@@ -46,6 +47,7 @@ export default async function PostRacePage({
         saved={query.enregistre === '1'}
         error={query.erreur}
         share={share}
+        pluka={query.pluka}
       />
     </div>
   );

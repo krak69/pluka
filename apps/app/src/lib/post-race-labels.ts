@@ -42,6 +42,39 @@ export const ASSISTANCE_CHOICES: readonly Choice[] = [
   { value: 'failed', label: 'Non' },
 ];
 
+/** Prototype, `postHelps` (0130). */
+export const HELPED_CHOICES: readonly Choice[] = [
+  { value: 'plan', label: 'Plan de course' },
+  { value: 'equipment', label: 'Matériel' },
+  { value: 'nutrition', label: 'Nutrition' },
+  { value: 'assistance', label: 'Assistance' },
+  { value: 'course_info', label: 'Infos course' },
+  { value: 'community', label: 'Communauté' },
+];
+
+/** Prototype, `postPluka` (0130). */
+export const PLUKA_HELP_CHOICES: readonly Choice[] = [
+  { value: 'a_lot', label: 'Oui beaucoup' },
+  { value: 'a_little', label: 'Oui un peu' },
+  { value: 'not_really', label: 'Pas vraiment' },
+];
+
+/** Prototype, `postPlukaAreas` (0130). */
+export const IMPROVE_CHOICES: readonly Choice[] = [
+  { value: 'plan', label: 'Plan de course' },
+  { value: 'nutrition', label: 'Nutrition' },
+  { value: 'assistance', label: 'Assistance' },
+  { value: 'preparation', label: 'Préparation' },
+  { value: 'course_info', label: 'Infos course' },
+  { value: 'community', label: 'Communauté' },
+  { value: 'mobile', label: 'Usage mobile' },
+];
+
+/** Les libellés de plusieurs réponses, dans l'ordre du questionnaire. */
+export function choiceLabels(choices: readonly Choice[], values: readonly string[]): string[] {
+  return choices.filter((choice) => values.includes(choice.value)).map((choice) => choice.label);
+}
+
 /** Le libellé d'une réponse, ou nul sans réponse. */
 export function choiceLabel(choices: readonly Choice[], value: string | null): string | null {
   return choices.find((choice) => choice.value === value)?.label ?? null;

@@ -40,6 +40,7 @@
 | Photo de profil, sexe facultatif (0115) | Représenter l'auteur dans la Communauté | Exécution du contrat | photo réencodée sans métadonnées, choix d'illustration, sexe (jamais montré) | Jusqu'au retrait de la photo ou à la fermeture du compte (retrait immédiat) |
 | Contributions à la Communauté (0114) | Échanger entre participants d'une édition | Exécution du contrat | sujets, réponses, « utile », « Prénom N. » | Tant qu'elles sont en ligne ; anonymisées à la fermeture du compte ; effacées 12 mois après la fin de l'édition (décidé le 2026-12-02, 0119), sauf un retour après-course publié, gardé jusqu'à son retrait par l'auteur, la suppression de son bilan ou de son compte (0129) |
 | Signalements et modération (0114, 0116) | Retirer les contenus illicites ou hors règles | Intérêt légitime ; obligations d'hébergeur (LCEN art. 6, DSA art. 16) | motif, précisions, déclarant (vu de PLUKA seulement), journal des gestes | Avec le contenu visé, donc au plus 12 mois après la fin de l'édition (0119) ; journal 1 an |
+| Retour sur PLUKA après course (0130) | Améliorer PLUKA | Intérêt légitime | ce qui a le plus aidé, PLUKA a-t-il aidé, ce qu'il faudrait améliorer, un mot libre ; lu par l'équipe sans identité | Avec le bilan : jusqu'à sa suppression ou celle du compte |
 | Contact d'urgence (0101) | Joindre un proche en cas d'urgence liée à la course | Exécution du contrat ; **consentement** pour le montrer à l'organisation | prénom, nom, téléphone, lien | Avec la participation ; consultation par l'organisation journalisée |
 
 ---

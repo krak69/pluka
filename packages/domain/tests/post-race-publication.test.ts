@@ -43,6 +43,8 @@ const REVIEW: PostRaceReviewRecord = {
   repeatSameText: 'Gardez des forces pour le col.',
   changeText: 'Partir moins vite.',
   privateNote: 'Genou gauche à surveiller',
+  helpedMost: [],
+  plukaFeedback: null,
   updatedAt: '2026-06-20T19:00:00.000Z',
 };
 

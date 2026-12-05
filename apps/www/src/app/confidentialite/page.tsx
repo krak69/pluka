@@ -85,6 +85,12 @@ export default function PrivacyPage() {
             votre plan, votre nutrition, votre matériel, votre assistance, vos sorties et vos notes.
           </li>
           <li>
+            <strong>Votre bilan après course,</strong> et ce que vous nous dites de PLUKA : ce qui
+            vous a le plus aidé, ce qu’il faudrait améliorer, un mot libre. L’équipe PLUKA lit ces
+            réponses sans votre nom, rattachées à la course et à la date ; l’organisation ne les lit
+            jamais.
+          </li>
+          <li>
             <strong>Votre contact d’urgence, si vous en indiquez un :</strong> son prénom, son nom,
             son téléphone et votre lien, avec l’assurance qu’il a accepté de l’être.
           </li>

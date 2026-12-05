@@ -1,19 +1,26 @@
-import type { PostRacePublicationRecord } from '@pluka/db';
+import type { PostRacePublicationRecord, PostRaceReviewRecord } from '@pluka/db';
 import type { PostRaceView } from '@pluka/domain';
 import { Input } from '@pluka/ui';
 import Link from 'next/link';
 
-import { savePostRaceAction } from '@/app/(shell)/courses/[participantRaceId]/apres-course/actions';
+import {
+  savePostRaceAction,
+  sendPlukaFeedbackAction,
+} from '@/app/(shell)/courses/[participantRaceId]/apres-course/actions';
 import { Icon } from '@/components/icon';
 import { formatDuration } from '@/lib/plan-format';
 import {
   ASSISTANCE_CHOICES,
   choiceLabel,
+  choiceLabels,
   FEELING_CHOICES,
   formatChrono,
   gapLabel,
+  HELPED_CHOICES,
+  IMPROVE_CHOICES,
   NUTRITION_CHOICES,
   PLAN_CHOICES,
+  PLUKA_HELP_CHOICES,
   postRaceError,
   RESULT_CHOICES,
   startDayLabel,
@@ -29,8 +36,11 @@ import {
  * questionnaire, puis le bilan relu. Le statut et le temps s'écrivent pour
  * tous ; le reste est le bilan complet (Race Pass, PLUKA+). Le bilan reste
  * privé ; relu, il propose d'en partager un retour choisi (0129).
+ * « Qu'est-ce qui t'a le plus aidé ? » est posé à tous ; « Et PLUKA ? » suit
+ * le bilan relu, dans sa propre carte (0130, décisions du 2026-12-05).
  *
- * `?modifier=1` rouvre le questionnaire ; `?enregistre=1` revient de l'envoi.
+ * `?modifier=1` rouvre le questionnaire ; `?enregistre=1` revient de l'envoi ;
+ * `?pluka=modifier` rouvre « Et PLUKA ? », `?pluka=envoye` revient de l'envoi.
  */
 export function PostRaceReview({
   view,
@@ -38,11 +48,14 @@ export function PostRaceReview({
   saved,
   error,
   share,
+  pluka,
 }: {
   readonly view: PostRaceView;
   readonly editing: boolean;
   readonly saved: boolean;
   readonly error: string | undefined;
+  /** `?pluka=` : `modifier` rouvre la carte, `envoye` revient de l'envoi. */
+  readonly pluka?: string | undefined;
   /** Son retour publié, nul sans retour ; absent quand la Communauté est coupée. */
   readonly share?: PostRacePublicationRecord | null | undefined;
 }) {
@@ -94,36 +107,150 @@ export function PostRaceReview({
     ['Note privée', review.privateNote],
   ];
   for (const [label, value] of answers) if (value !== null) rows.push({ label, value });
+  if (review.helpedMost.length > 0) {
+    rows.push({
+      label: 'Le plus utile',
+      value: choiceLabels(HELPED_CHOICES, review.helpedMost).join(' · '),
+    });
+  }
 
   return (
-    <section className="so-card so-block pr-card" aria-labelledby="pr-recap-title">
-      {saved ? (
+    <>
+      <section className="so-card so-block pr-card" aria-labelledby="pr-recap-title">
+        {saved ? (
+          <p className="fb-saved" role="status">
+            <Icon name="CheckCircle" size={18} />
+            Bilan enregistré
+          </p>
+        ) : null}
+        <h2 id="pr-recap-title" className="so-card-title">
+          Ton bilan
+        </h2>
+        <p className="so-card-sub">Il reste dans ton espace, avec ton Plan et ta préparation.</p>
+        <dl className="pr-recap">
+          {rows.map((row) => (
+            <div key={row.label} className="pr-recap-row">
+              <dt>{row.label}</dt>
+              <dd>{row.value}</dd>
+            </div>
+          ))}
+        </dl>
+        {view.canEditAdvanced ? null : <Locked participantRaceId={view.participantRaceId} />}
+        <Link
+          href={`/courses/${view.participantRaceId}/apres-course?modifier=1#bilan`}
+          className="fb-edit"
+        >
+          Modifier mon bilan
+        </Link>
+        {share === undefined ? null : (
+          <ShareInvite participantRaceId={view.participantRaceId} share={share} />
+        )}
+      </section>
+      <PlukaCard
+        participantRaceId={view.participantRaceId}
+        sent={review.plukaFeedback}
+        mode={pluka}
+        error={pluka === 'modifier' ? error : undefined}
+      />
+    </>
+  );
+}
+
+/**
+ * « Et PLUKA ? » — prototype, `postPluka` ; 0130. Envoyé à part, à l'équipe
+ * PLUKA ; jamais publié, jamais lu par l'organisation. Renvoyable.
+ */
+function PlukaCard({
+  participantRaceId,
+  sent,
+  mode,
+  error,
+}: {
+  readonly participantRaceId: string;
+  readonly sent: PostRaceReviewRecord['plukaFeedback'];
+  readonly mode: string | undefined;
+  readonly error: string | undefined;
+}) {
+  const self = `/courses/${participantRaceId}/apres-course`;
+  const message = postRaceError(error);
+  const editing = sent === null || mode === 'modifier';
+
+  return (
+    <section id="pluka" className="so-card so-block pr-card" aria-labelledby="pr-pluka-title">
+      {mode === 'envoye' && sent !== null ? (
         <p className="fb-saved" role="status">
           <Icon name="CheckCircle" size={18} />
-          Bilan enregistré
+          Merci — ton retour est arrivé chez PLUKA.
         </p>
       ) : null}
-      <h2 id="pr-recap-title" className="so-card-title">
-        Ton bilan
+      <h2 id="pr-pluka-title" className="so-card-title">
+        Et PLUKA&nbsp;?
       </h2>
-      <p className="so-card-sub">Il reste dans ton espace, avec ton Plan et ta préparation.</p>
-      <dl className="pr-recap">
-        {rows.map((row) => (
-          <div key={row.label} className="pr-recap-row">
-            <dt>{row.label}</dt>
-            <dd>{row.value}</dd>
-          </div>
-        ))}
-      </dl>
-      {view.canEditAdvanced ? null : <Locked participantRaceId={view.participantRaceId} />}
-      <Link
-        href={`/courses/${view.participantRaceId}/apres-course?modifier=1#bilan`}
-        className="fb-edit"
-      >
-        Modifier mon bilan
-      </Link>
-      {share === undefined ? null : (
-        <ShareInvite participantRaceId={view.participantRaceId} share={share} />
+      {editing ? (
+        <>
+          <p className="so-card-sub">
+            Ce retour va à l’équipe PLUKA, sans ton nom. Il n’est jamais publié dans la communauté
+            ni lu par l’organisation.
+          </p>
+          {message === null ? null : (
+            <p className="fb-error" role="alert">
+              {message}
+            </p>
+          )}
+          <form action={sendPlukaFeedbackAction} className="fb-form">
+            <input type="hidden" name="participantRaceId" value={participantRaceId} />
+            <Choices
+              name="plukaHelp"
+              legend="Est-ce que PLUKA t’a aidé à mieux préparer cette course ?"
+              choices={PLUKA_HELP_CHOICES}
+              value={sent?.help ?? null}
+            />
+            <Ticks
+              name="plukaAreas"
+              legend="Ce qu’on pourrait améliorer en priorité"
+              hint="Facultatif · plusieurs choix possibles."
+              choices={IMPROVE_CHOICES}
+              values={sent?.areas ?? []}
+            />
+            <Note
+              name="plukaText"
+              label="Un mot pour l’équipe (facultatif)"
+              value={sent?.text ?? null}
+              placeholder="Ce qui t’a manqué, ce qui t’a servi…"
+              max={2000}
+            />
+            <div className="fb-actions">
+              <button type="submit" className="pk-btn pk-button-secondary">
+                Envoyer à l’équipe PLUKA
+              </button>
+              {sent === null ? null : (
+                <Link href={`${self}#pluka`} className="pk-btn pk-button-ghost">
+                  Annuler
+                </Link>
+              )}
+            </div>
+          </form>
+        </>
+      ) : (
+        <>
+          <dl className="pr-recap">
+            {[
+              ['PLUKA t’a aidé', choiceLabel(PLUKA_HELP_CHOICES, sent.help)],
+              ['À améliorer', choiceLabels(IMPROVE_CHOICES, sent.areas).join(' · ') || null],
+              ['Ton mot', sent.text],
+            ]
+              .filter((row): row is [string, string] => row[1] !== null)
+              .map(([label, value]) => (
+                <div key={label} className="pr-recap-row">
+                  <dt>{label}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+          </dl>
+          <Link href={`${self}?pluka=modifier#pluka`} className="fb-edit">
+            Modifier mon retour à PLUKA
+          </Link>
+        </>
       )}
     </section>
   );
@@ -191,6 +318,43 @@ function Choices({
               value={choice.value}
               defaultChecked={value === choice.value}
               required={required}
+            />
+            {choice.label}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+/** Une question à plusieurs choix, en cases à cocher. */
+function Ticks({
+  name,
+  legend,
+  hint,
+  choices,
+  values,
+}: {
+  readonly name: string;
+  readonly legend: string;
+  readonly hint: string;
+  readonly choices: readonly Choice[];
+  readonly values: readonly string[];
+}) {
+  return (
+    <fieldset className="fb-question" aria-describedby={`${name}-hint`}>
+      <legend className="fb-legend">{legend}</legend>
+      <p id={`${name}-hint`} className="pr-hint">
+        {hint}
+      </p>
+      <div className="so-chips">
+        {choices.map((choice) => (
+          <label key={choice.value} className="so-chip">
+            <input
+              type="checkbox"
+              name={name}
+              value={choice.value}
+              defaultChecked={values.includes(choice.value)}
             />
             {choice.label}
           </label>
@@ -301,6 +465,15 @@ function ReviewForm({
             </p>
           )}
         </div>
+
+        <input type="hidden" name="helpedAsked" value="1" />
+        <Ticks
+          name="helpedMost"
+          legend="Qu’est-ce qui t’a le plus aidé ?"
+          hint="Facultatif · plusieurs choix possibles. PLUKA s’en sert, sans ton nom, pour savoir ce qui t’est utile."
+          choices={HELPED_CHOICES}
+          values={review?.helpedMost ?? []}
+        />
 
         {view.canEditAdvanced ? (
           <>
