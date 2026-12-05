@@ -1786,6 +1786,12 @@ input_snapshot safe
 
 `calibration_version` peut être vide en beta mais doit exister avant un passage production validé.
 
+Ajouts de 0132 (bêta) : `peloton` (base, couverture, libellé de dispersion de la course entière), `observations` (codes structurés §101), `issues` (codes `RI_*`), `flow_summaries` (vue synthétique de chaque point : premiers passages, cœur, pic, fin — instants et comptes agrégés), `failure_code` pour un run `failed`. Un seul run `completed` par (course, mode, `input_hash`, versions) : un retry rend le run existant. L'organisation ne lit plus ces tables directement (03_PRIVACY_RLS §74).
+
+## 23.1 bis `private.race_intelligence_pilots`
+
+Organisations pilotes de Race Intelligence bêta (0132) : `organization_id` (clé), `enabled_at`, `enabled_by_user_id` (mis à nul à la suppression du compte). Écrite par `admin_set_race_intelligence_pilot`, pluka_admin seulement, journalisée.
+
 `input_snapshot` est public B2B mais contient **uniquement des agrégats / versions safe** : jamais de participant IDs, Plan IDs, indices individuels ou ETA.
 
 ## 23.2 `private.race_intelligence_run_members`

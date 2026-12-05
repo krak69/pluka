@@ -1,24 +1,43 @@
+import {
+  getEventSiteEditor,
+  getOrganizerRaceIntelligence,
+  getRaceIntelligencePilot,
+} from '@pluka/domain';
 import { TerrainBand } from '@pluka/ui';
 import Link from 'next/link';
 
 import { NotWired } from '@/components/not-wired';
+import { RaceAnalysisBody, RaceAnalysisMethod } from '@/components/race-analysis';
+import { sessionEventSiteContext } from '@/lib/event-site-editing';
 import { briefPath } from '@/lib/organizer-brief';
+import {
+  raceIntelligenceContext,
+  raceIntelligenceEnabled,
+  updatedOf,
+} from '@/lib/race-intelligence';
+import { requireSession } from '@/lib/session';
 
 /**
- * Analyse — 05_ROUTES_FLOWS §6.1, 00_PRODUCT_SPEC §25 ; RACE_INTELLIGENCE.
+ * Analyse — 05_ROUTES_FLOWS §6.1, 00_PRODUCT_SPEC §30 à §32 ; RACE_INTELLIGENCE
+ * §103, §173, §174, §187 à §190 ; décisions du 2026-12-05.
  *
- * L'entrée fait partie de la navigation organisateur canonique (Accueil, Ma
- * course, Analyse, Participants). Le moteur Race Intelligence n'est pas
- * branché : l'écran annonce ce qu'il montrera, sans valeur inventée.
+ * Race Intelligence bêta, pour les organisations pilotes activées par PLUKA
+ * et derrière le flag `race_intelligence`. Ailleurs, l'écran annonce ce
+ * qu'il montrera, sans valeur inventée. Tout est agrégé et déjà masqué par
+ * le worker ; la page lit une seule fonction par course.
  */
 export const metadata = { title: 'Analyse' };
 
-export default async function AnalysisPage({
-  params,
-}: {
-  readonly params: Promise<{ readonly organizationId: string }>;
-}) {
-  const { organizationId } = await params;
+function today(): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(new Date());
+}
+
+function analysisPath(organizationId: string, eventSlug?: string): string {
+  const base = `/org/${organizationId}/analyse`;
+  return eventSlug === undefined ? base : `${base}?evenement=${encodeURIComponent(eventSlug)}`;
+}
+
+function NotYet({ organizationId }: { readonly organizationId: string }) {
   return (
     <>
       <TerrainBand
@@ -27,7 +46,7 @@ export default async function AnalysisPage({
         eyebrow="Analyse"
         title="Votre peloton, avant qu’il passe"
         body="Une lecture agrégée de la préparation de vos participants, jamais nominative."
-        // Le Brief existe déjà, sans le moteur : il se lit d'ici aussi (décisions du 2026-12-05).
+        // Le Brief existe sans le moteur : il se lit d'ici aussi (décisions du 2026-12-05).
         primaryAction={
           <Link href={briefPath(organizationId)} className="pk-btn pk-button-primary">
             Voir le brief organisateur
@@ -40,5 +59,122 @@ export default async function AnalysisPage({
         detail="Le moteur d’analyse n’est pas encore branché. Les tendances ne seront jamais calculées sur moins de 10 participants."
       />
     </>
+  );
+}
+
+export default async function AnalysisPage({
+  params,
+  searchParams,
+}: {
+  readonly params: Promise<{ readonly organizationId: string }>;
+  readonly searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const [{ organizationId }, query] = await Promise.all([params, searchParams]);
+  if (!raceIntelligenceEnabled()) return <NotYet organizationId={organizationId} />;
+
+  const eventSlug = typeof query.evenement === 'string' ? query.evenement : undefined;
+  const session = await requireSession(analysisPath(organizationId, eventSlug));
+  const context = raceIntelligenceContext(session);
+  const pilot = await getRaceIntelligencePilot(context, { organizationId });
+  if (pilot === null) return <NotYet organizationId={organizationId} />;
+
+  const editor = await getEventSiteEditor(sessionEventSiteContext(session), {
+    organizationId,
+    today: today(),
+    ...(eventSlug === undefined ? {} : { eventSlug }),
+  });
+  const { event, edition } = editor;
+  const races = [...editor.races].sort((left, right) =>
+    left.startDatetime.localeCompare(right.startDatetime),
+  );
+  const analyses = await Promise.all(
+    races.map(async (race) => ({
+      race,
+      view: await getOrganizerRaceIntelligence(context, { raceId: race.id }),
+    })),
+  );
+  const latest = analyses
+    .flatMap(({ view }) => (view.state === 'ready' ? [view.run.completedAt] : []))
+    .sort()
+    .at(-1);
+
+  return (
+    <div className="ri-page or-frame">
+      <TerrainBand
+        tone="dark"
+        topo
+        eyebrow={`Analyse · Prévision PLUKA · version bêta${event === null || edition === null ? '' : ` · ${event.name} ${String(edition.year)}`}`}
+        title="Votre peloton, avant qu’il passe"
+        body="Une lecture agrégée de la préparation de vos participants, jamais nominative. Une estimation, recalculée chaque nuit et à chaque changement."
+        {...(latest === undefined
+          ? {}
+          : {
+              footer: (
+                <span className="or-summary">
+                  Dernière analyse : {updatedOf(latest, races[0]?.timezone ?? 'Europe/Paris')}
+                </span>
+              ),
+            })}
+        primaryAction={
+          <Link href={briefPath(organizationId, event?.slug)} className="pk-btn pk-button-primary">
+            Voir le brief organisateur
+          </Link>
+        }
+      />
+
+      {editor.events.length > 1 ? (
+        <nav aria-label="Événements" className="st-events">
+          {editor.events.map((candidate) => (
+            <Link
+              key={candidate.id}
+              href={analysisPath(organizationId, candidate.slug)}
+              aria-current={candidate.id === event?.id ? 'page' : undefined}
+              className="st-event"
+            >
+              {candidate.name}
+            </Link>
+          ))}
+        </nav>
+      ) : null}
+
+      {analyses.length === 0 ? (
+        <p className="ri-empty">
+          L’analyse apparaîtra dès qu’une édition aura ses épreuves et leurs inscrits.
+        </p>
+      ) : (
+        analyses.map(({ race, view }) => (
+          <section key={race.id} className="ri-race" aria-labelledby={`ri-race-${race.id}`}>
+            <h2 id={`ri-race-${race.id}`} className="ri-race-title">
+              {race.name}
+            </h2>
+            {view.state === 'ready' ? (
+              <>
+                {view.failedAt === null ? null : (
+                  <p className="ri-stale" role="note">
+                    La dernière mise à jour n’a pas abouti : l’analyse affichée date du{' '}
+                    {updatedOf(view.run.completedAt, race.timezone)}.
+                  </p>
+                )}
+                <RaceAnalysisBody
+                  analysis={view}
+                  timezone={race.timezone}
+                  raceStart={race.startDatetime}
+                />
+              </>
+            ) : view.state === 'pending' ? (
+              <p className="ri-empty">
+                {view.failedAt === null
+                  ? 'Analyse en cours de préparation : elle apparaît dans les minutes qui suivent un changement, et chaque nuit.'
+                  : 'L’analyse n’a pas pu être calculée. Un nouvel essai a lieu au prochain changement, et chaque nuit.'}
+              </p>
+            ) : (
+              <p className="ri-empty">L’analyse n’est pas ouverte pour cette course.</p>
+            )}
+          </section>
+        ))
+      )}
+
+      <RaceAnalysisMethod />
+    </div>
   );
 }

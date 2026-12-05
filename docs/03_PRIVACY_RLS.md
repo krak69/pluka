@@ -1640,6 +1640,8 @@ Ces services :
 4. appliquent le PrivacyMask ;
 5. retournent un DTO sans identifiant participant.
 
+**Livré le 2026-12-05 (0132).** `authenticated` n'a plus `select` sur les cinq tables Race Intelligence. L'organisation lit par `public.organizer_race_intelligence(race)` seulement : viewer de l'organisation ou équipe PLUKA, sinon `42501`. La fonction rend le dernier run `beta` ou `production` d'une organisation pilote, déjà passé au PrivacyMask par le worker ; elle écarte en plus les vagues et les barrières sous 10 participants. Le worker lit son snapshot et écrit le run par des fonctions `worker_*` réservées à `service_role` ; les membres du run restent dans `private`.
+
 ---
 
 # 75. Organizer brief

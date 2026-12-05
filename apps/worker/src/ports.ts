@@ -1,5 +1,5 @@
 import type { AIProvider, BillingProvider, EmailProvider } from '@pluka/contracts';
-import type { BillingWebhookRepository } from '@pluka/db';
+import type { BillingWebhookRepository, RaceIntelligenceWorkerRepository } from '@pluka/db';
 import type { ProcessedTrack } from '@pluka/gpx';
 import type { DeclaredWaypoint, PlanMicroSegment, PlanRaceSegmentInput } from '@pluka/plan-engine';
 import type { Capture, ExtractedCandidate, ParsedBlock, ParsedChunk } from '@pluka/sources';
@@ -670,6 +670,17 @@ export interface WeatherPorts {
   readonly now: () => Date;
 }
 
+/**
+ * Race Intelligence — RACE_INTELLIGENCE §142, §185 ; 0132. Le snapshot se lit
+ * et le run s'écrit par des fonctions `worker_*` ; le calcul est pur.
+ */
+export interface RaceIntelligencePorts {
+  readonly store: RaceIntelligenceWorkerRepository;
+  /** Flag `race_intelligence` : coupé, la fonctionnalité n'existe pas (AGENTS §47). */
+  readonly enabled: boolean;
+  readonly now: () => Date;
+}
+
 export interface WorkerPorts {
   readonly queue: Queue;
   readonly jobs: JobStore;
@@ -690,6 +701,7 @@ export interface WorkerPorts {
   readonly startChanges: StartChangeStore;
   readonly billing: BillingPorts;
   readonly weather: WeatherPorts;
+  readonly raceIntelligence: RaceIntelligencePorts;
   readonly discoveries: DiscoveryStore;
   /**
    * Fournisseur email, ou son absence.

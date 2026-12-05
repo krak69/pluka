@@ -1783,6 +1783,8 @@ Tant que `RACE_INTELLIGENCE.md` n’est pas spécifié et validé :
 - ne pas transformer les formules de démonstration en moteur production ;
 - utiliser un feature flag, un mode beta ou des données explicites de démonstration pour les écrans concernés.
 
+**Décidé le 2026-12-05.** Le moteur RI1–RI14 tourne en **bêta** pour des organisations **pilotes** activées par PLUKA, derrière le flag `race_intelligence`, avec la config prudente non calibrée de `RACE_INTELLIGENCE.md` §195.1. L'écran Analyse dit « Prévision PLUKA · version bêta ». Les autres organisations gardent l'écran Analyse qui annonce le moteur. Conditions agrégées (§33) et intégration au Brief viendront ensuite.
+
 ## 30.2 À retenir
 
 En haut de page : maximum trois enseignements utiles, par exemple :

@@ -18,6 +18,7 @@
     "@pluka/gpx": "workspace:*",
     "@pluka/notifications": "workspace:*",
     "@pluka/plan-engine": "workspace:*",
+    "@pluka/race-intelligence": "workspace:*",
     "@pluka/sources": "workspace:*",
     "@pluka/weather": "workspace:*",
     "@supabase/supabase-js": "^2.115.0",

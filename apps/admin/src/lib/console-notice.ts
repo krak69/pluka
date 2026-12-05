@@ -77,6 +77,10 @@ export function consoleNotice(params: ConsoleNoticeParams): string | null {
       return 'Organisation de l’événement modifiée. L’ancienne organisation n’y a plus accès ; la nouvelle voit l’événement et ses inscrits.';
     case 'organisation-evenement-inchangee':
       return 'Aucune modification : l’événement était déjà rattaché à cette organisation.';
+    case 'pilote-active':
+      return 'Analyse bêta activée : les courses à venir de l’organisation sont calculées dans les prochaines minutes, puis chaque nuit.';
+    case 'pilote-retire':
+      return 'Analyse bêta retirée : l’organisation retrouve l’écran Analyse sans calcul. Les analyses déjà faites restent en base.';
     case 'organisation-inchangee':
       return 'Aucune modification : la fiche était déjà à jour.';
     default:

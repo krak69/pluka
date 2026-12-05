@@ -214,6 +214,15 @@ function createRecorder(): Recorder {
       complete: async (): Promise<void> => undefined,
       fail: async (): Promise<void> => undefined,
     },
+    raceIntelligence: {
+      store: {
+        input: async () => null,
+        record: async () => ({ runId: 'non employé', created: false }),
+        recordFailure: async (): Promise<void> => undefined,
+      },
+      enabled: false,
+      now: () => new Date(),
+    },
     weather: {
       store: {
         racePlan: async () => null,
@@ -447,6 +456,7 @@ describe('boucle', () => {
     // publié descend vers les Plans, la Préparation et l'Assistance.
     // `pluka_billing` porte le webhook de paiement, vérifié ici (0089).
     // `pluka_weather` porte les prévisions J-14, hors de toute requête (0113).
+    // `pluka_insights` porte le calcul Race Intelligence (0132).
     const order: string[] = [];
 
     recorder.ports.queue.read = async (queue) => {
@@ -462,6 +472,7 @@ describe('boucle', () => {
         'pluka_email',
         'pluka_billing',
         'pluka_weather',
+        'pluka_insights',
       ]);
     });
   });

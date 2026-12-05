@@ -217,7 +217,9 @@ select set_eq(
     -- Un avis de masquage à l'auteur part avec son compte (0119).
     'private.community_moderation_notices.user_id:c',
     -- Le lien de partage du Brief reste à l'organisation, sans son créateur (0131).
-    'organizer_briefs.share_created_by_user_id:n'
+    'organizer_briefs.share_created_by_user_id:n',
+    -- Un pilote Race Intelligence reste à l'organisation, sans qui l'a activé (0132).
+    'private.race_intelligence_pilots.enabled_by_user_id:n'
   ],
   'DEL-21 — chaque clé vers un compte ou une participation a une règle décidée');
 

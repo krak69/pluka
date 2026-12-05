@@ -43,8 +43,8 @@ select is_empty($$ select id from public.participant_imports $$,
 select is_empty($$ select id from public.organizer_briefs $$,
   'PRIVACY-P54 — Org B ne lit pas le Brief d''Org A (§75)');
 
-select is_empty($$ select id from public.race_intelligence_runs $$,
-  'PRIVACY-P41 — Org B ne lit pas les agrégats d''Org A (§68)');
+select throws_ok($$ select id from public.race_intelligence_runs $$, '42501', null,
+  'PRIVACY-P41 — Org B ne lit pas les agrégats d''Org A (§68, 0132)');
 
 -- §156 : « une organisation n'écrit jamais dans la course d'une autre. »
 select throws_ok(
@@ -154,8 +154,8 @@ select is_empty($$ select id from public.participant_imports $$,
   'PRIVACY — un coureur ne lit pas les imports de l''organisation (§58)');
 select is_empty($$ select id from public.organizer_briefs $$,
   'PRIVACY-P53 — un coureur ne lit pas le Brief organisateur (§75)');
-select is_empty($$ select id from public.race_intelligence_runs $$,
-  'PRIVACY-P38 — un coureur n''a pas besoin des agrégats Race Intelligence (§68)');
+select throws_ok($$ select id from public.race_intelligence_runs $$, '42501', null,
+  'PRIVACY-P38 — un coureur n''a pas besoin des agrégats Race Intelligence (§68, 0132)');
 
 reset role;
 

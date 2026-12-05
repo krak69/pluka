@@ -1,0 +1,319 @@
+import type { ReadyRaceIntelligence } from '@pluka/domain';
+
+import {
+  BASIS_LABELS,
+  COVERAGE_LABELS,
+  DISPERSION_LABELS,
+  MARGIN_LABELS,
+  SENSITIVITY_LABELS,
+  clockOf,
+  coverageLines,
+  pelotonLine,
+  percentOf,
+  takeawaysOf,
+} from '@/lib/race-intelligence';
+
+/**
+ * Une course dans l'Analyse — 00_PRODUCT_SPEC §30 à §32 ; RACE_INTELLIGENCE
+ * §103, §173, §174 ; 06_DESIGN_SYSTEM (bandes, hairlines).
+ *
+ * D'abord les conclusions, puis le détail. Chaque graphique a sa table : la
+ * couleur ne porte jamais seule l'information, et tout se lit au clavier.
+ */
+
+type Flow = ReadyRaceIntelligence['flows'][number];
+
+export function RaceAnalysisBody({
+  analysis,
+  timezone,
+  raceStart,
+}: {
+  readonly analysis: ReadyRaceIntelligence;
+  readonly timezone: string;
+  readonly raceStart: string;
+}) {
+  const takeaways = takeawaysOf(analysis, timezone, raceStart);
+  const peloton = pelotonLine(analysis);
+  const run = analysis.run;
+
+  return (
+    <div className="ri-body">
+      {takeaways.length === 0 ? null : (
+        <section className="ri-section" aria-label="À retenir">
+          <h3 className="pk-label">À retenir</h3>
+          <ol className="ri-takeaways">
+            {takeaways.map((line, index) => (
+              <li key={line.key}>
+                <span className="ri-index" aria-hidden="true">
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+                <span>
+                  {line.attention === 'verify' ? (
+                    <strong className="ri-verify">À vérifier · </strong>
+                  ) : null}
+                  {line.text}
+                </span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
+      <section className="ri-section" aria-label="Peloton">
+        <h3 className="pk-label">Peloton</h3>
+        <dl className="ri-facts">
+          <dt>Participants</dt>
+          <dd>{String(run.participantCount ?? 0)}</dd>
+          <dt>Couverture</dt>
+          <dd>
+            {run.coverageLabel === null ? 'Non calculée' : COVERAGE_LABELS[run.coverageLabel]}
+            {run.coveragePct === null ? null : ` · ${percentOf(run.coveragePct)}`}
+          </dd>
+          <dt>Dispersion</dt>
+          <dd>{peloton ?? 'Pas encore assez de données comparables.'}</dd>
+        </dl>
+        {analysis.waves.length === 0 ? null : (
+          <ul className="ri-waves" aria-label="Vagues de départ">
+            {analysis.waves.map((wave) => (
+              <li key={wave.startWaveId}>
+                <span className="ri-wave-name">{wave.name}</span>
+                <span>{String(wave.participantCount)} participants</span>
+                <span>
+                  {wave.dispersionLabel === null
+                    ? 'Dispersion non calculée'
+                    : `${DISPERSION_LABELS[wave.dispersionLabel]}${wave.basis === null ? '' : ` (${BASIS_LABELS[wave.basis]})`}`}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+        <details className="ri-drawer">
+          <summary>Couverture du modèle</summary>
+          {coverageLines(analysis).map((line) => (
+            <p key={line}>{line}</p>
+          ))}
+        </details>
+      </section>
+
+      <section className="ri-section" aria-label="Passages prévus">
+        <h3 className="pk-label">Passages prévus</h3>
+        {analysis.flows.length === 0 ? (
+          <p className="ri-empty">
+            Les passages s’afficheront ici dès que l’estimation sera possible.
+          </p>
+        ) : (
+          <ul className="ri-flows">
+            {analysis.flows.map((flow) => (
+              <FlowItem
+                key={flow.raceWaypointId}
+                flow={flow}
+                timezone={timezone}
+                raceStart={raceStart}
+              />
+            ))}
+          </ul>
+        )}
+      </section>
+
+      {analysis.cutoffs.length === 0 ? null : (
+        <section className="ri-section" aria-label="Barrières horaires">
+          <h3 className="pk-label">Barrières horaires</h3>
+          <ul className="ri-cutoffs">
+            {analysis.cutoffs.map((cutoff) => (
+              <li key={cutoff.raceCutoffId}>
+                <p className="ri-cutoff-head">
+                  <span className="ri-point">{cutoff.waypointName}</span>
+                  <span className="ri-mono">
+                    {cutoff.basis === 'departure' ? 'Départ avant ' : 'Arrivée avant '}
+                    {clockOf(cutoff.cutoffDatetime, timezone, raceStart)}
+                  </span>
+                  <span className={`ri-sensitivity ri-sensitivity-${cutoff.sensitivity}`}>
+                    {SENSITIVITY_LABELS[cutoff.sensitivity]}
+                  </span>
+                </p>
+                <table className="ri-table">
+                  <caption>Marge estimée à la barrière, part du peloton</caption>
+                  <tbody>
+                    {MARGIN_LABELS.map(([key, label]) => (
+                      <tr key={key}>
+                        <th scope="row">{label}</th>
+                        <td>{percentOf(cutoff.marginBuckets[key].expectedPct)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                {cutoff.waves.length === 0 ? null : (
+                  <p className="ri-note">
+                    {cutoff.waves
+                      .map(
+                        (wave) =>
+                          `${wave.name} : ${percentOf(wave.lowMarginPct)} sous 30 min de marge`,
+                      )
+                      .join(' · ')}
+                  </p>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+  );
+}
+
+function FlowItem({
+  flow,
+  timezone,
+  raceStart,
+}: {
+  readonly flow: Flow;
+  readonly timezone: string;
+  readonly raceStart: string;
+}) {
+  const at = (iso: string) => clockOf(iso, timezone, raceStart);
+  const summary = flow.summary;
+  return (
+    <li className="ri-flow">
+      <p className="ri-flow-head">
+        <span className="ri-point">{flow.name}</span>
+        {flow.distanceKm === null ? null : (
+          <span className="ri-mono">km {flow.distanceKm.toLocaleString('fr-FR')}</span>
+        )}
+      </p>
+      {summary === null ? null : (
+        <dl className="ri-facts ri-flow-facts">
+          <dt>Premiers passages</dt>
+          <dd>vers {at(summary.firstFlowAt)}</dd>
+          <dt>Cœur du peloton</dt>
+          <dd>
+            {at(summary.coreStartAt)} – {at(summary.coreEndAt)}
+          </dd>
+          <dt>Pic attendu</dt>
+          <dd>
+            {at(summary.peakStart)} – {at(summary.peakEnd)}, {String(summary.peakLower)} à{' '}
+            {String(summary.peakUpper)} passages
+          </dd>
+          <dt>Fin du flux principal</dt>
+          <dd>vers {at(summary.mainEndAt)}</dd>
+        </dl>
+      )}
+      <details className="ri-drawer">
+        <summary>Détail par tranche de {String(flow.bucketMinutes)} min</summary>
+        <FlowChart flow={flow} at={at} />
+        <table className="ri-table">
+          <caption>
+            Passages attendus à {flow.name}, par tranche de {String(flow.bucketMinutes)} min
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Tranche</th>
+              <th scope="col">Attendus</th>
+              <th scope="col">Intervalle estimé</th>
+            </tr>
+          </thead>
+          <tbody>
+            {flow.buckets.map((bucket) => (
+              <tr key={bucket.start}>
+                <th scope="row">{at(bucket.start)}</th>
+                <td>{String(bucket.expectedCount)}</td>
+                <td>
+                  {String(bucket.lowerEstimate)} – {String(bucket.upperEstimate)}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p className="ri-note">
+          Estimé sur {String(flow.modeledCount)} participants, dont {percentOf(flow.coveragePct)}{' '}
+          avec un signal exploitable.
+        </p>
+      </details>
+    </li>
+  );
+}
+
+/**
+ * Une série : les passages attendus par tranche, avec leur intervalle. Barres
+ * fines ancrées à la ligne de base, 2 px entre elles ; la table qui suit est
+ * l'alternative accessible, le SVG est décoratif pour un lecteur d'écran.
+ */
+function FlowChart({ flow, at }: { readonly flow: Flow; readonly at: (iso: string) => string }) {
+  const buckets = flow.buckets;
+  if (buckets.length === 0) return null;
+  const width = 640;
+  const height = 140;
+  const top = 12;
+  const bottom = 2;
+  const plot = height - top - bottom;
+  const max = Math.max(1, ...buckets.map((bucket) => bucket.upperEstimate));
+  const step = width / buckets.length;
+  const bar = Math.max(2, step - 2);
+  const y = (value: number) => top + plot - (value / max) * plot;
+  const peak = buckets.reduce(
+    (best, bucket, index) =>
+      bucket.expectedCount > (buckets[best]?.expectedCount ?? -1) ? index : best,
+    0,
+  );
+
+  return (
+    <figure className="ri-figure">
+      <svg
+        className="ri-chart"
+        viewBox={`0 0 ${String(width)} ${String(height)}`}
+        role="img"
+        aria-label={`Passages attendus à ${flow.name} : pic vers ${at(buckets[peak]?.start ?? buckets[0]!.start)}. Détail dans la table ci-dessous.`}
+      >
+        <line className="ri-chart-base" x1={0} x2={width} y1={top + plot} y2={top + plot} />
+        {buckets.map((bucket, index) => {
+          const x = index * step + 1;
+          const center = x + bar / 2;
+          return (
+            <g key={bucket.start}>
+              <title>
+                {`${at(bucket.start)} : ${String(bucket.expectedCount)} attendus (${String(bucket.lowerEstimate)} à ${String(bucket.upperEstimate)})`}
+              </title>
+              <rect
+                className="ri-chart-bar"
+                x={x}
+                y={y(bucket.expectedCount)}
+                width={bar}
+                height={top + plot - y(bucket.expectedCount)}
+              />
+              <line
+                className="ri-chart-range"
+                x1={center}
+                x2={center}
+                y1={y(bucket.upperEstimate)}
+                y2={y(bucket.lowerEstimate)}
+              />
+            </g>
+          );
+        })}
+      </svg>
+      {/* L'axe en HTML : il garde sa taille quand le graphique se réduit sur mobile. */}
+      <figcaption className="ri-chart-axis" aria-hidden="true">
+        <span>{at(buckets[0]!.start)}</span>
+        <span>{at(buckets[buckets.length - 1]!.start)}</span>
+      </figcaption>
+    </figure>
+  );
+}
+
+/** §173 : la méthode, une fois par page, sans formule. */
+export function RaceAnalysisMethod() {
+  return (
+    <details className="ri-drawer ri-method">
+      <summary>Comment PLUKA calcule ?</summary>
+      <p>
+        PLUKA combine les horaires préparés par les coureurs, les vagues de départ et, lorsqu’ils
+        sont disponibles, des signaux de niveau utilisés uniquement de manière relative.
+      </p>
+      <p>Les participants sans signal précis sont intégrés dans une estimation agrégée.</p>
+      <p>
+        Aucune préparation individuelle n’est visible par l’organisation, et aucun groupe de moins
+        de 10 participants n’est affiché. C’est une prévision : les plages comptent plus que les
+        chiffres exacts.
+      </p>
+    </details>
+  );
+}

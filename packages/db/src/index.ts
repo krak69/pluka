@@ -405,6 +405,15 @@ export {
   type OrganizerBriefShareRecord,
   type SharedOrganizerBriefRecord,
 } from './repositories/organizer-briefs.js';
+export {
+  createRaceIntelligenceRepositories,
+  raceIntelligenceRepository,
+  raceIntelligenceWorkerRepository,
+  type RaceIntelligencePilotRecord,
+  type RaceIntelligenceRepositories,
+  type RaceIntelligenceRepository,
+  type RaceIntelligenceWorkerRepository,
+} from './repositories/race-intelligence.js';
 export { seasonRepository, type SeasonRepository } from './repositories/season.js';
 export {
   strategyTemplateRepository,

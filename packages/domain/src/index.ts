@@ -1293,3 +1293,18 @@ export {
   type SharedOrganizerBrief,
   type SharedOrganizerBriefContext,
 } from './brief/organizer-brief.js';
+export {
+  getOrganizerRaceIntelligence,
+  getRaceIntelligencePilot,
+  setRaceIntelligencePilot,
+  type RaceIntelligenceContext,
+  type RaceIntelligenceObservationView,
+  type RaceIntelligenceView,
+  type ReadyRaceIntelligence,
+} from './race-intelligence/organizer.js';
+export {
+  participantStatusOf,
+  raceIntelligenceInputOf,
+  type RaceIntelligenceInputResolution,
+  type RaceIntelligenceSnapshot,
+} from './race-intelligence/input.js';

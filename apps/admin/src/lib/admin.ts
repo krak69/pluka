@@ -1,3 +1,4 @@
+import { loadFeatureFlags } from '@pluka/config';
 import {
   DbError,
   aidStationRepository,
@@ -18,6 +19,7 @@ import {
   participantImportRepository,
   referralCodeRepository,
   type DbErrorCode,
+  createRaceIntelligenceRepositories,
 } from '@pluka/db';
 import {
   DomainError,
@@ -41,6 +43,7 @@ import {
   type RepereCalibrationContext,
   type RunnerFeedbackContext,
   type StaffTeamContext,
+  type RaceIntelligenceContext,
 } from '@pluka/domain';
 import { createServerClient } from '@pluka/db/server';
 import { notFound, redirect } from 'next/navigation';
@@ -503,4 +506,23 @@ export function aidStationContext(session: Session): AidStationContext {
     },
     actor: { userId: session.userId },
   };
+}
+
+/**
+ * Race Intelligence bêta — migration 0132. La base n'accepte l'activation
+ * d'un pilote que d'un pluka_admin, et la journalise.
+ */
+export function raceIntelligenceContext(session: Session): RaceIntelligenceContext {
+  return {
+    repositories: createRaceIntelligenceRepositories({
+      client: createDataClient(session.accessToken),
+    }),
+    actor: { userId: session.userId },
+  };
+}
+
+/** Flag `race_intelligence` : coupé, la fonctionnalité n'existe pas dans cette release. */
+export function raceIntelligenceEnabled(): boolean {
+  return loadFeatureFlags({ FLAG_RACE_INTELLIGENCE: process.env.FLAG_RACE_INTELLIGENCE })
+    .race_intelligence;
 }

@@ -14108,3 +14108,252 @@ a.cm-tag-point:hover {
     color: inherit;
   }
 }
+
+/* ============================================================
+   Analyse — Race Intelligence bêta (0132 ; 00_PRODUCT_SPEC §30 à §32)
+   Bandes et hairlines ; une seule série par graphique, sa table à côté.
+   ============================================================ */
+
+.ri-page {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.ri-race {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.ri-race-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.ri-body {
+  display: grid;
+  gap: 2px;
+}
+
+.ri-section {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  background: var(--pk-surface);
+  box-shadow: 0 0 0 1px var(--pk-hairline);
+}
+
+.ri-section h3 {
+  margin: 0;
+}
+
+.ri-takeaways,
+.ri-waves,
+.ri-flows,
+.ri-cutoffs {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ri-takeaways li {
+  display: flex;
+  gap: var(--space-4);
+  max-width: 70ch;
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.ri-index,
+.ri-mono {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--pk-text-muted);
+}
+
+.ri-index {
+  line-height: 1.9;
+}
+
+.ri-verify {
+  color: var(--pk-dawn-ink);
+}
+
+.ri-facts {
+  display: grid;
+  grid-template-columns: minmax(10rem, max-content) 1fr;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+  font-size: 15px;
+}
+
+.ri-facts dt {
+  color: var(--pk-text-secondary);
+}
+
+.ri-facts dd {
+  margin: 0;
+}
+
+.ri-waves li,
+.ri-flow,
+.ri-cutoffs > li {
+  display: grid;
+  gap: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--pk-hairline);
+}
+
+.ri-waves li {
+  grid-template-columns: minmax(8rem, max-content) max-content 1fr;
+  gap: var(--space-4);
+  font-size: 15px;
+}
+
+.ri-wave-name,
+.ri-point {
+  font-weight: 600;
+}
+
+.ri-flow-head,
+.ri-cutoff-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.ri-sensitivity {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ri-sensitivity-watch,
+.ri-sensitivity-high {
+  padding-left: var(--space-2);
+  border-left: 3px solid var(--pk-dawn);
+}
+
+.ri-drawer > summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--pk-forest);
+}
+
+.ri-drawer > p {
+  max-width: 70ch;
+  margin: 0 0 var(--space-2);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.ri-method {
+  padding: var(--space-2) var(--space-5);
+  background: var(--pk-surface);
+  box-shadow: 0 0 0 1px var(--pk-hairline);
+}
+
+.ri-chart {
+  display: block;
+  width: 100%;
+  max-width: 720px;
+  height: auto;
+  margin: var(--space-2) 0 var(--space-3);
+}
+
+.ri-chart-bar {
+  fill: var(--pk-forest);
+}
+
+.ri-chart-range {
+  stroke: var(--pk-granite);
+  stroke-width: 2;
+}
+
+.ri-chart-base {
+  stroke: var(--pk-hairline);
+  stroke-width: 1;
+}
+
+.ri-figure {
+  max-width: 720px;
+  margin: var(--space-2) 0 var(--space-3);
+}
+
+.ri-figure .ri-chart {
+  margin: 0;
+}
+
+.ri-chart-axis {
+  display: flex;
+  justify-content: space-between;
+  padding-top: var(--space-1);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--pk-text-muted);
+}
+
+.ri-table {
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.ri-table caption {
+  padding-bottom: var(--space-2);
+  text-align: left;
+  color: var(--pk-text-secondary);
+}
+
+.ri-table th,
+.ri-table td {
+  padding: var(--space-1) var(--space-4) var(--space-1) 0;
+  border-bottom: 1px solid var(--pk-hairline);
+  text-align: left;
+  font-weight: 400;
+}
+
+.ri-table td,
+.ri-table tbody th {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.ri-note,
+.ri-empty {
+  margin: 0;
+  max-width: 70ch;
+  font-size: 14px;
+  color: var(--pk-text-secondary);
+}
+
+.ri-stale {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-left: 4px solid var(--pk-dawn);
+  background: var(--pk-surface);
+  font-size: 14px;
+}
+
+@media (max-width: 640px) {
+  .ri-facts {
+    grid-template-columns: 1fr;
+    gap: 0 var(--space-4);
+  }
+
+  .ri-facts dd {
+    margin-bottom: var(--space-2);
+  }
+
+  .ri-waves li {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}

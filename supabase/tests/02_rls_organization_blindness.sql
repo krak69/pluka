@@ -164,8 +164,10 @@ reset role;
 
 select pg_temp.act_as('66666666-6666-4666-8666-666666666666');
 
-select isnt_empty($$ select id from public.race_intelligence_runs $$,
-  'PRIVACY — Org Viewer lit les agrégats Race Intelligence (§68)');
+-- 0132 : les agrégats se lisent par `organizer_race_intelligence`, déjà
+-- masqués ; plus par la table. L'accès positif est prouvé en 103.
+select throws_ok($$ select id from public.race_intelligence_runs $$, '42501', null,
+  'PRIVACY — Org Viewer lit Race Intelligence par la RPC, jamais par la table (§74, 0132)');
 select isnt_empty($$ select id from public.organization_adoption_snapshots $$,
   'PRIVACY — Org Viewer lit les compteurs d''adoption (§67)');
 select isnt_empty($$ select id from public.organizer_briefs $$,

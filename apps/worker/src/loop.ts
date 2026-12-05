@@ -42,6 +42,11 @@ import {
   isOutingWeatherRefreshMessage,
 } from './jobs/outing-weather-refresh.js';
 import { handleParseMessage, isParseMessage } from './jobs/source-parse.js';
+import {
+  INSIGHTS_QUEUE,
+  handleRaceIntelligenceMessage,
+  isRaceIntelligenceMessage,
+} from './jobs/race-intelligence-compute.js';
 import type { QueueMessage, WorkerPorts } from './ports.js';
 
 /**
@@ -178,6 +183,14 @@ const CONSUMERS: readonly {
           isOutingWeatherRefreshMessage(message)
           ? handleOutingWeatherRefreshMessage(ports, message)
           : Promise.resolve({ kind: 'abandoned' as const }),
+  },
+  // RACE_INTELLIGENCE §142 : le calcul agrégé, dans la file prévue en 0002 (0132).
+  {
+    queue: INSIGHTS_QUEUE,
+    handle: (ports, message) =>
+      isRaceIntelligenceMessage(message)
+        ? handleRaceIntelligenceMessage(ports, message)
+        : Promise.resolve({ kind: 'abandoned' as const }),
   },
 ];
 

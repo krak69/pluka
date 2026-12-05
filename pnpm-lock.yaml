@@ -169,6 +169,9 @@ importers:
       '@pluka/plan-engine':
         specifier: workspace:*
         version: link:../../packages/plan-engine
+      '@pluka/race-intelligence':
+        specifier: workspace:*
+        version: link:../../packages/race-intelligence
       '@pluka/sources':
         specifier: workspace:*
         version: link:../../packages/sources
@@ -291,6 +294,9 @@ importers:
       '@pluka/plan-engine':
         specifier: workspace:*
         version: link:../plan-engine
+      '@pluka/race-intelligence':
+        specifier: workspace:*
+        version: link:../race-intelligence
       '@pluka/weather':
         specifier: workspace:*
         version: link:../weather
@@ -346,6 +352,18 @@ importers:
         version: 3.2.7(@types/node@22.20.1)(tsx@4.23.13)
 
   packages/plan-engine:
+    devDependencies:
+      '@types/node':
+        specifier: ^22.15.0
+        version: 22.20.1
+      typescript:
+        specifier: ^5.8.0
+        version: 5.9.3
+      vitest:
+        specifier: ^3.1.0
+        version: 3.2.7(@types/node@22.20.1)(tsx@4.23.13)
+
+  packages/race-intelligence:
     devDependencies:
       '@types/node':
         specifier: ^22.15.0

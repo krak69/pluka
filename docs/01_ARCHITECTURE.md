@@ -1018,7 +1018,7 @@ Créer des types de jobs explicites.
 | `participant.enrich` | fichier enrichi | matching |
 | `question.rollup` | cron / volume | insights agrégés |
 | `organizer-brief.generate` | changement utile / cron | Brief — en V1 (0131), une fonction SQL courte lancée chaque nuit par pg_cron, et à l'ouverture : sans appel extérieur, elle ne passe pas par une file |
-| `race-intelligence.compute` | données disponibles | agrégats B2B |
+| `race-intelligence.compute` | données disponibles | agrégats B2B — en bêta (0132) : file `pluka_insights`, une demande par course et par tranche de 10 min, plus une passe chaque nuit ; organisations pilotes seulement |
 | `analytics.rollup` | cron | snapshots adoption |
 | `email.send` | invitation / notification | envoi |
 | `racepack.build` | demande / approche course | bundle offline |

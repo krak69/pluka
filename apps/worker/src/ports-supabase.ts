@@ -1,6 +1,8 @@
+import { loadFeatureFlags } from '@pluka/config';
 import {
   billingWebhookRepository,
   createEntitlementRepositories,
+  raceIntelligenceWorkerRepository,
   type PlukaClient,
 } from '@pluka/db';
 import { can, decideOutingConditions, resolveEntitlements } from '@pluka/domain';
@@ -126,6 +128,12 @@ export function createPorts(
         );
         return decision.allowed;
       },
+      now: () => new Date(),
+    },
+    raceIntelligence: {
+      store: raceIntelligenceWorkerRepository({ client }),
+      enabled: loadFeatureFlags({ FLAG_RACE_INTELLIGENCE: process.env.FLAG_RACE_INTELLIGENCE })
+        .race_intelligence,
       now: () => new Date(),
     },
     discoveries: createDiscoveryStore(client),

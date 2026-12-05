@@ -9,13 +9,14 @@ import {
   hideReportedContent,
   updateOrganization,
   retryAdminJob,
+  setRaceIntelligencePilot,
   validateNutritionProduct,
 } from '@pluka/domain';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 
 import type { ActionState } from '@/app/actions';
-import { actionFailure, adminActionsContext } from '@/lib/admin';
+import { actionFailure, adminActionsContext, raceIntelligenceContext } from '@/lib/admin';
 import { checked, createOrganizationCommand, text, updateOrganizationCommand } from '@/lib/form';
 import { requireSession } from '@/lib/session';
 
@@ -219,6 +220,28 @@ export async function updateOrganizationAction(
       ? '/organisations?fait=organisation-inchangee'
       : '/organisations?fait=organisation-modifiee',
   );
+}
+
+/**
+ * Activer ou retirer une organisation pilote de Race Intelligence bêta — 0132.
+ * L'activation demande le calcul des courses à venir.
+ */
+export async function setRaceIntelligencePilotAction(
+  _previous: ActionState,
+  form: FormData,
+): Promise<ActionState> {
+  const organizationId = text(form, 'organizationId') ?? '';
+  const enabled = text(form, 'enabled') === 'true';
+  const context = raceIntelligenceContext(await requireSession(`/organisations/${organizationId}`));
+
+  try {
+    await setRaceIntelligencePilot(context, { organizationId, enabled });
+  } catch (error) {
+    return actionFailure(error);
+  }
+
+  revalidatePath(`/organisations/${organizationId}`);
+  redirect(`/organisations/${organizationId}?fait=${enabled ? 'pilote-active' : 'pilote-retire'}`);
 }
 
 /**

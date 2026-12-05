@@ -4966,12 +4966,17 @@ export type Database = {
           coverage_label: Database["public"]["Enums"]["coverage_label"] | null
           coverage_pct: number | null
           created_at: string
+          failure_code: string | null
+          flow_summaries: Json
           generic_estimate_count: number | null
           id: string
           input_hash: string | null
           input_snapshot: Json
+          issues: Json
           mode: Database["public"]["Enums"]["race_intelligence_mode"]
+          observations: Json
           participant_count: number | null
+          peloton: Json | null
           pluka_plan_count: number | null
           primary_performance_provider:
             | Database["public"]["Enums"]["enrichment_provider"]
@@ -4990,12 +4995,17 @@ export type Database = {
           coverage_label?: Database["public"]["Enums"]["coverage_label"] | null
           coverage_pct?: number | null
           created_at?: string
+          failure_code?: string | null
+          flow_summaries?: Json
           generic_estimate_count?: number | null
           id?: string
           input_hash?: string | null
           input_snapshot?: Json
+          issues?: Json
           mode?: Database["public"]["Enums"]["race_intelligence_mode"]
+          observations?: Json
           participant_count?: number | null
+          peloton?: Json | null
           pluka_plan_count?: number | null
           primary_performance_provider?:
             | Database["public"]["Enums"]["enrichment_provider"]
@@ -5014,12 +5024,17 @@ export type Database = {
           coverage_label?: Database["public"]["Enums"]["coverage_label"] | null
           coverage_pct?: number | null
           created_at?: string
+          failure_code?: string | null
+          flow_summaries?: Json
           generic_estimate_count?: number | null
           id?: string
           input_hash?: string | null
           input_snapshot?: Json
+          issues?: Json
           mode?: Database["public"]["Enums"]["race_intelligence_mode"]
+          observations?: Json
           participant_count?: number | null
+          peloton?: Json | null
           pluka_plan_count?: number | null
           primary_performance_provider?:
             | Database["public"]["Enums"]["enrichment_provider"]
@@ -6958,6 +6973,10 @@ export type Database = {
         Args: { p_edition_id: string; p_enabled: boolean }
         Returns: undefined
       }
+      admin_set_race_intelligence_pilot: {
+        Args: { p_enabled: boolean; p_organization_id: string }
+        Returns: undefined
+      }
       admin_set_referral_code_active: {
         Args: { p_active: boolean; p_edition_id: string }
         Returns: undefined
@@ -7461,6 +7480,10 @@ export type Database = {
         Args: { p_token_hash: string }
         Returns: Json
       }
+      organizer_race_intelligence: {
+        Args: { p_race_id: string }
+        Returns: Json
+      }
       outing_track: { Args: { p_outing_id: string }; Returns: Json }
       persist_race_plan: {
         Args: {
@@ -7550,6 +7573,10 @@ export type Database = {
           p_waypoint_id?: string
         }
         Returns: string
+      }
+      race_intelligence_pilot: {
+        Args: { p_organization_id: string }
+        Returns: Json
       }
       remove_event_site_gallery_photo: {
         Args: { p_photo_id: string }
@@ -8238,6 +8265,10 @@ export type Database = {
         Returns: string
       }
       worker_race_course_source: { Args: { p_race_id: string }; Returns: Json }
+      worker_race_intelligence_input: {
+        Args: { p_race_id: string }
+        Returns: Json
+      }
       worker_read_blocks: {
         Args: { p_snapshot_id: string }
         Returns: {
@@ -8373,6 +8404,20 @@ export type Database = {
       worker_record_outing_weather_run: {
         Args: { p_periods: Json; p_points: Json; p_run: Json }
         Returns: string
+      }
+      worker_record_race_intelligence_failure: {
+        Args: {
+          p_algorithm_version: string
+          p_config_version: string
+          p_failure_code: string
+          p_mode: Database["public"]["Enums"]["race_intelligence_mode"]
+          p_race_id: string
+        }
+        Returns: string
+      }
+      worker_record_race_intelligence_run: {
+        Args: { p_members: Json; p_race_id: string; p_run: Json }
+        Returns: Json
       }
       worker_record_source_snapshot: {
         Args: {

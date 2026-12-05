@@ -7,6 +7,7 @@ import {
   listAdminOrganizations,
   listOrganizationTeam,
   type OrganizationTeam,
+  getRaceIntelligencePilot,
 } from '@pluka/domain';
 import type { OrganizationDependencyRecord as OrganizationDependency } from '@pluka/db';
 import { TerrainBand } from '@pluka/ui';
@@ -14,7 +15,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
 
-import { deleteOrganizationAction } from '@/app/console-actions';
+import { deleteOrganizationAction, setRaceIntelligencePilotAction } from '@/app/console-actions';
 import { EditOrganizationForm } from '@/app/edit-organization-form';
 import { inviteMemberAction } from '@/app/team-actions';
 import { InviteMemberForm } from '@/app/team-forms';
@@ -29,6 +30,8 @@ import {
   redirectOnReadError,
   requireAdminConsoleContext,
   staffTeamContext,
+  raceIntelligenceContext,
+  raceIntelligenceEnabled,
 } from '@/lib/admin';
 import { consoleNotice, type ConsoleNoticeParams } from '@/lib/console-notice';
 import { day } from '@/lib/format';
@@ -212,6 +215,13 @@ export default async function OrganizationPage({
         redirectOnReadError,
       );
 
+  // Race Intelligence bêta (0132) : la section n'existe que si le flag est ouvert.
+  const pilot = raceIntelligenceEnabled()
+    ? await getRaceIntelligencePilot(raceIntelligenceContext(session), { organizationId }).catch(
+        redirectOnReadError,
+      )
+    : undefined;
+
   const summary = summaries.find((candidate) => candidate.organizationId === organizationId);
   const owners = team.members.filter((member) => member.role === 'owner').length;
   const failed = team.invitations.filter((invitation) => invitation.sendFailed).length;
@@ -369,6 +379,30 @@ export default async function OrganizationPage({
             </details>
           )}
         </section>
+
+        {pilot === undefined ? null : (
+          <section className="ad-org-panel" aria-labelledby="analysis-title">
+            <h2 id="analysis-title" className="ad-org-panel-title">
+              Analyse bêta
+            </h2>
+            <p className="ad-org-panel-lede">
+              {pilot === null
+                ? 'L’organisation voit l’écran Analyse sans calcul. Pilote, elle lit les passages prévus, les vagues et les barrières de ses courses — agrégés, jamais sous 10 participants.'
+                : `Organisation pilote depuis le ${day(pilot.enabledAt)} : ses courses à venir sont calculées chaque nuit et à chaque changement.`}
+            </p>
+            {readOnly ? null : (
+              <ConsoleAction
+                action={setRaceIntelligencePilotAction}
+                fields={{
+                  organizationId: organization.organizationId,
+                  enabled: pilot === null ? 'true' : 'false',
+                }}
+                label={pilot === null ? 'Activer l’analyse bêta' : 'Retirer l’analyse bêta'}
+                variant="secondary"
+              />
+            )}
+          </section>
+        )}
 
         {readOnly ? null : (
           <section className="ad-org-panel ad-org-panel-quiet" aria-labelledby="delete-title">

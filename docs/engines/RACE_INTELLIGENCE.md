@@ -4461,6 +4461,32 @@ config_version
 
 et non à des constantes copiées depuis le prototype.
 
+## 195.1 Config bêta `ri-config-beta.1` — décisions du 2026-12-05
+
+Pour les pilotes, PLUKA a choisi des valeurs **prudentes et non calibrées**. Elles vivent dans `packages/race-intelligence/src/config.ts` (`RACE_INTELLIGENCE_BETA_1`, `approvedForProduction: false`, sans `calibration_version`) et ne valent pas calibration : §127 reste la porte de la production.
+
+| Paramètre | Valeur bêta |
+| --- | --- |
+| Groupe minimum (confidentialité) | 10 |
+| Couverture | partielle ≥ 25 %, bonne ≥ 50 % |
+| Flux | ≥ 30 Plans et ≥ 10 % des participants éligibles ; ≥ 10 Plans par vague et par point |
+| Cohorte provider minimale | 10 valeurs (le seuil de confidentialité) |
+| Quantiles | bornés à 2–98 % ; ITRA d'abord, sinon UTMB, jamais mélangés ; les deux « plus haut = plus fort » |
+| Incertitude Plan | 8 % de l'écoulé, entre 10 min et 1 h 30 |
+| Incertitude signal | 12 %, entre 15 min et 2 h ; pool générique × 1,5 |
+| Flux | tranches de 30 min ; z = 1,64 ; premiers passages 5 % ; cœur 25–75 % ; fin du flux principal 90 % |
+| Points de flux | ravitaillements, eau, assistance, contrôles, barrières, arrivée — pas le départ, les sommets, les cols ni « autres » |
+| Dispersion | IQR / médiane d'une seule base (ITRA, UTMB ou durée visée des Plans) ; base utilisable si ≥ 10 valeurs et ≥ 30 % de la vague ; homogène < 0,15, intermédiaire 0,15–0,30, dispersée ≥ 0,30 |
+| Barrière | à surveiller si (marge < 30 min + au-delà) ≥ 10 % ; à surveiller de près si cette part ≥ 25 %, ou si la part au-delà seule ≥ 10 % |
+
+« Au-delà » se dit **« au-delà dans le scénario actuel »**, jamais DNF.
+
+Accès bêta : flag `race_intelligence`, puis organisations **pilotes** activées par l'équipe PLUKA dans la console admin (`private.race_intelligence_pilots`, 0132). Les autres organisations gardent l'écran Analyse sans calcul. Le run est calculé en mode `beta` seulement : `demo` ne se calcule jamais sur des données réelles, `production` est refusé tant que la config n'est pas approuvée.
+
+Recalcul (§93, §144) : chaque changement utile d'une course pilote (inscriptions, Plans, signaux, vagues, points, barrières, départ) demande un calcul par l'outbox, une fois par course et par tranche de 10 minutes, disponible à la fin de la tranche ; plus une passe chaque nuit (pg_cron, 03:27). Rien pour une course annulée, archivée ou partie depuis plus d'un jour.
+
+Non couvert par cette tranche : l'exposition météo (RI15, §156) et l'intégration au Brief (RI16).
+
 ---
 
 # 196. Consigne finale
