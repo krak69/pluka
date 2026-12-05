@@ -4485,7 +4485,7 @@ Accès bêta : flag `race_intelligence`, puis organisations **pilotes** activée
 
 Recalcul (§93, §144) : chaque changement utile d'une course pilote (inscriptions, Plans, signaux, vagues, points, barrières, départ) demande un calcul par l'outbox, une fois par course et par tranche de 10 minutes, disponible à la fin de la tranche ; plus une passe chaque nuit (pg_cron, 03:27). Rien pour une course annulée, archivée ou partie depuis plus d'un jour.
 
-Non couvert par cette tranche : l'intégration au Brief (RI16).
+Intégration au Brief : voir §195.3 (RI16).
 
 ## 195.2 Exposition météo `ri-config-beta.2` — RI15, décisions du 2026-12-05
 
@@ -4505,6 +4505,19 @@ Non couvert par cette tranche : l'intégration au Brief (RI16).
 | Recalcul | la passe de nuit et chaque changement de la course ; une prévision plus récente change le hash d'entrée |
 
 Flag : `weather_b2b_exposure`, en plus de `race_intelligence`.
+
+## 195.3 Brief — RI16, décisions du 2026-12-05
+
+Le Brief (§117 à §119) lit la **dernière analyse terminée** (`beta` ou `production`) de chaque épreuve d'une organisation pilote, construite en base par `private.organizer_brief_intelligence` (0134) et rangée dans le snapshot `organizer_briefs.content`, sous `races[].intelligence`. Le lien partagé relit ce snapshot sans rien exécuter (§118).
+
+| Point | Choix bêta |
+| --- | --- |
+| Contenu | date et mode de l'analyse, couverture, peloton (si au moins 10 valeurs), vue synthétique de chaque point de flux (jamais les tranches), barrières, nuits (sans décomposition par vague) et observations |
+| Confidentialité | mêmes seuils que l'Analyse : vagues, barrières et points d'au moins 10 ; une observation dont l'entité n'est pas gardée est retirée (RI35) ; aucun identifiant de participant |
+| Mise en mots | les phrases de l'Analyse ; les trois points au plus fort pic attendu, dans l'ordre du parcours ; nuits avec faits et date de prévision, puis « la décision reste celle de l'organisation » (RI30) |
+| « À retenir » | à partir de J-30 (00 §27.2) : observations `verify` après les contradictions, `know` après les informations à compléter ; trois lignes au plus |
+| Fraîcheur | un run terminé régénère le Brief de son édition à l'engagement de sa transaction (contrainte différée, §185 étape 10) ; un échec de régénération ne fait pas perdre le run |
+| Flags | `race_intelligence` coupé : aucune section ni conclusion ; `weather_b2b_exposure` coupé : ni Conditions ni nuit |
 
 ---
 

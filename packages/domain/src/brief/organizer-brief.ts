@@ -31,6 +31,103 @@ export interface SharedOrganizerBriefContext {
 }
 
 const count = z.number().int().nonnegative();
+const percent = z.coerce.number().min(0).max(100);
+const measure = z.coerce.number().nullable();
+
+/**
+ * RI16 (0134) : les conclusions de la dernière analyse d'une épreuve pilote,
+ * masquées comme l'Analyse — aucun groupe sous 10, aucun bucket.
+ */
+const intelligenceSchema = z.object({
+  completedAt: z.string(),
+  mode: z.enum(['beta', 'production']),
+  coveragePct: percent.nullable(),
+  coverageLabel: z.enum(['limited', 'partial', 'good']).nullable(),
+  participantCount: count.nullable(),
+  planCount: count.nullable(),
+  peloton: z
+    .object({
+      basis: z.enum(['itra', 'utmb', 'plan']).nullable(),
+      usableCount: count,
+      dispersionLabel: z.enum(['low', 'medium', 'high']).nullable(),
+    })
+    .nullable(),
+  observations: z.array(
+    z.object({
+      code: z.enum([
+        'flows_unavailable',
+        'cutoff_high',
+        'cutoff_watch',
+        'wave_dispersion_high',
+        'waypoint_peak',
+        'weather_exposure',
+        'coverage_limited',
+      ]),
+      attention: z.enum(['know', 'verify']),
+      entityType: z.enum(['race', 'wave', 'waypoint', 'cutoff', 'weather']),
+      entityId: z.string().nullable(),
+      metrics: z.record(z.string(), z.union([z.number(), z.string(), z.null()])),
+    }),
+  ),
+  waves: z.array(
+    z.object({
+      startWaveId: z.string(),
+      name: z.string(),
+      dispersionLabel: z.enum(['low', 'medium', 'high']).nullable(),
+    }),
+  ),
+  flows: z.array(
+    z.object({
+      raceWaypointId: z.string(),
+      name: z.string(),
+      summary: z.object({
+        firstFlowAt: z.string(),
+        coreStartAt: z.string(),
+        coreEndAt: z.string(),
+        mainEndAt: z.string(),
+        peakStart: z.string(),
+        peakEnd: z.string(),
+        peakExpectedCount: count,
+        peakLower: count,
+        peakUpper: count,
+      }),
+    }),
+  ),
+  cutoffs: z.array(
+    z.object({
+      raceCutoffId: z.string(),
+      waypointName: z.string(),
+      cutoffDatetime: z.string(),
+      sensitivity: z.enum(['normal', 'watch', 'high']),
+    }),
+  ),
+  weather: z.array(
+    z.object({
+      raceWaypointId: z.string(),
+      name: z.string(),
+      conditionType: z.enum(['night']),
+      startDatetime: z.string(),
+      endDatetime: z.string(),
+      expectedExposedPct: percent,
+      lowerExposedCount: count.nullable(),
+      upperExposedCount: count.nullable(),
+      modeledParticipantCount: count,
+      summary: z.object({
+        temperatureMinC: measure,
+        temperatureMaxC: measure,
+        apparentTemperatureMinC: measure,
+        windMaxKmh: measure,
+        gustMaxKmh: measure,
+        precipitationMm: measure,
+        precipitationProbabilityMaxPct: measure,
+        hours: count,
+      }),
+      providerUpdatedAt: z.string().nullable(),
+    }),
+  ),
+});
+
+export type OrganizerBriefIntelligence = z.infer<typeof intelligenceSchema>;
 
 /** Le contenu v1, tel que `private.organizer_brief_content` le construit. */
 const contentV1 = z.object({
@@ -51,6 +148,9 @@ const contentV1 = z.object({
       activated: count,
       waves: count,
       activeNotices: count,
+      // Absent des snapshots d'avant 0134 ; nul hors pilote ou sans analyse.
+      // Une forme inattendue ne rend pas le Brief illisible : elle s'efface.
+      intelligence: intelligenceSchema.nullable().optional().catch(null),
     }),
   ),
   changes: z.array(

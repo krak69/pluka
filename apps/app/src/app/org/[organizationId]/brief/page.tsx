@@ -14,6 +14,7 @@ import {
   updatedLine,
 } from '@/lib/organizer-brief';
 import { courseHref } from '@/lib/organizer-course';
+import { raceIntelligenceEnabled, raceIntelligenceWeatherEnabled } from '@/lib/race-intelligence';
 import { requireSession } from '@/lib/session';
 
 /**
@@ -71,8 +72,16 @@ export default async function OrganizerBriefPage({
   const brief =
     content === null
       ? null
-      : briefPresentation(content, new Date(), { communityEnabled: communityEnabled() });
+      : briefPresentation(content, new Date(), {
+          communityEnabled: communityEnabled(),
+          intelligenceEnabled: raceIntelligenceEnabled(),
+          weatherEnabled: raceIntelligenceEnabled() && raceIntelligenceWeatherEnabled(),
+        });
   const selection = { event: event.slug, year: edition.year };
+  const analysis = {
+    href: `/org/${organizationId}/analyse?evenement=${encodeURIComponent(event.slug)}`,
+    label: 'Voir l’analyse',
+  };
 
   return (
     <div className="ob-page or-frame">
@@ -124,6 +133,8 @@ export default async function OrganizerBriefPage({
               href: courseHref(organizationId, 'participants', selection, 'participants'),
               label: 'Voir les participants',
             },
+            intelligence: analysis,
+            conditions: analysis,
           }}
         />
       )}

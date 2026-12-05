@@ -3,10 +3,23 @@ import { createServerClient } from '@pluka/db/server';
 import type {
   OrganizerBriefContent,
   OrganizerBriefContext,
+  OrganizerBriefIntelligence,
   SharedOrganizerBriefContext,
 } from '@pluka/domain';
 
 import { publicEnv } from '@/lib/env';
+import {
+  BASIS_LABELS,
+  COVERAGE_LABELS,
+  DISPERSION_LABELS,
+  clockOf,
+  exposureRange,
+  exposureShare,
+  percentOf,
+  sentenceOf,
+  updatedOf,
+  weatherFactsOf,
+} from '@/lib/race-intelligence';
 import type { Session } from '@/lib/session';
 import { createDataClient } from '@/lib/supabase/data';
 
@@ -17,8 +30,9 @@ import { createDataClient } from '@/lib/supabase/data';
  * Le contexte du domaine, et la mise en forme du Brief : l'échéance, ce qu'il
  * faut retenir d'abord (AC-BRIEF-02), puis une section par sujet. La même
  * mise en forme sert l'organisation et le lien partagé. Rien n'est calculé
- * ici qui ne soit déjà dans le contenu agrégé : ni peloton, ni flux, ni
- * Conditions tant que le moteur n'existe pas.
+ * ici qui ne soit déjà dans le contenu agrégé. Peloton, flux, barrières et
+ * nuits (RI16, 0134) viennent de la dernière analyse Race Intelligence d'une
+ * épreuve pilote, dits avec les phrases de l'Analyse.
  */
 
 export function organizerBriefContext(session: Session): OrganizerBriefContext {
@@ -56,7 +70,8 @@ export function briefPath(organizationId: string, eventSlug?: string): string {
 // Mise en forme
 // ------------------------------------------------------------
 
-export type BriefSectionKey = 'course' | 'participants' | 'changes' | 'community';
+export type BriefSectionKey =
+  'course' | 'participants' | 'intelligence' | 'conditions' | 'changes' | 'community';
 
 export interface BriefSection {
   readonly key: BriefSectionKey;
@@ -152,6 +167,13 @@ function shortDay(instant: string, timeZone: string): string {
   );
 }
 
+/** « 2 octobre » : sans abréviation, pour finir une phrase. */
+function longDay(instant: string, timeZone: string): string {
+  return new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', timeZone }).format(
+    new Date(instant),
+  );
+}
+
 function missingInfo(race: OrganizerBriefContent['races'][number]): InfoKey[] {
   return INFO_KEYS.filter((key) => !race.info[key]);
 }
@@ -210,7 +232,127 @@ function communityLines(community: NonNullable<OrganizerBriefContent['community'
   ];
 }
 
-function takeawaysOf(content: OrganizerBriefContent): string[] {
+export interface BriefOptions {
+  readonly communityEnabled: boolean;
+  /** Flag `race_intelligence` : peloton, flux et barrières des épreuves pilotes. */
+  readonly intelligenceEnabled: boolean;
+  /** Flag `weather_b2b_exposure` : les nuits, dans la fenêtre J-14. */
+  readonly weatherEnabled: boolean;
+}
+
+type Race = OrganizerBriefContent['races'][number];
+
+/** Les épreuves dont l'analyse se lit, flag allumé. */
+function analysedRaces(
+  content: OrganizerBriefContent,
+  options: BriefOptions,
+): { race: Race; intelligence: OrganizerBriefIntelligence }[] {
+  if (!options.intelligenceEnabled) return [];
+  return content.races.flatMap((race) =>
+    race.intelligence === null || race.intelligence === undefined
+      ? []
+      : [{ race, intelligence: race.intelligence }],
+  );
+}
+
+/** Le nom de l'épreuve en tête, quand l'édition en compte plusieurs. */
+function prefixOf(content: OrganizerBriefContent, race: Race): string {
+  return content.races.length > 1 ? `${race.name} — ` : '';
+}
+
+/** Les phrases de l'Analyse, dans l'ordre du moteur (§103). */
+function observationLines(
+  content: OrganizerBriefContent,
+  options: BriefOptions,
+  attention: 'know' | 'verify',
+): string[] {
+  return analysedRaces(content, options).flatMap(({ race, intelligence }) =>
+    intelligence.observations
+      .filter(
+        (observation) =>
+          observation.attention === attention &&
+          (options.weatherEnabled || observation.code !== 'weather_exposure'),
+      )
+      .flatMap((observation) => {
+        const text = sentenceOf(observation, intelligence, content.timezone, race.startAt);
+        return text === null ? [] : [`${prefixOf(content, race)}${text}`];
+      }),
+  );
+}
+
+/** Les trois plus forts pics, dans l'ordre du parcours : les principaux flux (§27.1). */
+const MAIN_FLOWS = 3;
+
+function intelligenceLines(content: OrganizerBriefContent, options: BriefOptions): string[] {
+  return analysedRaces(content, options).flatMap(({ race, intelligence }) => {
+    const prefix = prefixOf(content, race);
+    const at = (iso: string) => clockOf(iso, content.timezone, race.startAt);
+    const lines: string[] = [];
+
+    const coverage =
+      intelligence.coveragePct === null || intelligence.participantCount === null
+        ? ''
+        : ` : ${percentOf(intelligence.coveragePct)} des ${String(intelligence.participantCount)} participants disposent d’un signal exploitable${intelligence.coverageLabel === null ? '' : ` (couverture ${COVERAGE_LABELS[intelligence.coverageLabel].toLowerCase()})`}`;
+    lines.push(
+      `${prefix}Prévision PLUKA${intelligence.mode === 'beta' ? ' · version bêta' : ''} du ${updatedOf(intelligence.completedAt, content.timezone)}${coverage}.`,
+    );
+
+    const peloton = intelligence.peloton;
+    if (peloton !== null && peloton.dispersionLabel !== null && peloton.basis !== null) {
+      lines.push(
+        `${prefix}Peloton ${DISPERSION_LABELS[peloton.dispersionLabel].toLowerCase()}, d’après ${BASIS_LABELS[peloton.basis]} de ${String(peloton.usableCount)} participants.`,
+      );
+    }
+
+    const main = new Set(
+      [...intelligence.flows]
+        .sort((left, right) => right.summary.peakExpectedCount - left.summary.peakExpectedCount)
+        .slice(0, MAIN_FLOWS)
+        .map((flow) => flow.raceWaypointId),
+    );
+    for (const flow of intelligence.flows.filter((item) => main.has(item.raceWaypointId))) {
+      const { summary } = flow;
+      lines.push(
+        `${prefix}${flow.name} : cœur du peloton ${at(summary.coreStartAt)} – ${at(summary.coreEndAt)}, pic attendu ${at(summary.peakStart)} – ${at(summary.peakEnd)} (${String(summary.peakLower)} à ${String(summary.peakUpper)} passages).`,
+      );
+    }
+
+    for (const observation of intelligence.observations) {
+      if (observation.code === 'waypoint_peak' || observation.code === 'weather_exposure') continue;
+      const text = sentenceOf(observation, intelligence, content.timezone, race.startAt);
+      if (text !== null) lines.push(`${prefix}${text}`);
+    }
+    return lines;
+  });
+}
+
+/** Les nuits (RI15), avec leurs faits et leur âge ; jamais une décision (RI30). */
+function conditionLines(content: OrganizerBriefContent, options: BriefOptions): string[] {
+  if (!options.weatherEnabled) return [];
+  const lines = analysedRaces(content, options).flatMap(({ race, intelligence }) =>
+    intelligence.weather.map((exposure) => {
+      const at = (iso: string) => clockOf(iso, content.timezone, race.startAt);
+      const facts = weatherFactsOf(exposure.summary);
+      const forecast =
+        exposure.providerUpdatedAt === null
+          ? ''
+          : ` Prévision du ${longDay(exposure.providerUpdatedAt, content.timezone)}.`;
+      return `${prefixOf(content, race)}Nuit à ${exposure.name}, ${at(exposure.startDatetime)} – ${at(exposure.endDatetime)} : ${exposureShare(exposure)}, ${exposureRange(exposure)}.${facts.length === 0 ? '' : ` ${facts.join(' · ')}.`}${forecast}`;
+    }),
+  );
+  return lines.length === 0
+    ? []
+    : [...lines, 'Une information : la décision reste celle de l’organisation.'];
+}
+
+/** Le peloton et les flux prennent le pas à partir de J-30 (§27.2). */
+const INTELLIGENCE_FROM_DAYS = 30;
+
+function takeawaysOf(
+  content: OrganizerBriefContent,
+  days: number | null,
+  options: BriefOptions,
+): string[] {
   const conflicts = content.races.reduce((sum, race) => sum + race.conflicts, 0);
   const registered = content.races.reduce((sum, race) => sum + race.registered, 0);
   const activated = content.races.reduce((sum, race) => sum + race.activated, 0);
@@ -218,14 +360,17 @@ function takeawaysOf(content: OrganizerBriefContent): string[] {
     key,
     races: content.races.filter((race) => !race.info[key]).length,
   })).filter((entry) => entry.races > 0);
+  const analysed = days !== null && days <= INTELLIGENCE_FROM_DAYS;
 
   const lines = [
     conflicts === 0
       ? null
       : `${plural(conflicts, 'contradiction reste', 'contradictions restent')} à trancher dans les informations de course.`,
+    ...(analysed ? observationLines(content, options, 'verify') : []),
     missing.length === 0
       ? null
       : `À compléter : ${list(missing.map((entry) => `${INFO_LABELS[entry.key]} (${plural(entry.races, 'épreuve', 'épreuves')})`))}.`,
+    ...(analysed ? observationLines(content, options, 'know') : []),
     registered === 0
       ? null
       : `${String(activated)} ${activated <= 1 ? 'participant a' : 'participants ont'} activé PLUKA, sur ${plural(registered, 'inscrit', 'inscrits')}.`,
@@ -239,13 +384,21 @@ function takeawaysOf(content: OrganizerBriefContent): string[] {
 export function briefPresentation(
   content: OrganizerBriefContent,
   now: Date,
-  options: { readonly communityEnabled: boolean },
+  options: BriefOptions,
 ): BriefPresentation {
   const days = daysToStart(content, now);
   const sections: BriefSection[] = [
     { key: 'course', title: 'Course', lines: courseLines(content) },
     { key: 'participants', title: 'Participants', lines: participantLines(content) },
   ];
+  const intelligence = intelligenceLines(content, options);
+  if (intelligence.length > 0) {
+    sections.push({ key: 'intelligence', title: 'Peloton et passages', lines: intelligence });
+  }
+  const conditions = conditionLines(content, options);
+  if (conditions.length > 0) {
+    sections.push({ key: 'conditions', title: 'Conditions', lines: conditions });
+  }
   if (content.changes.length > 0) {
     sections.push({ key: 'changes', title: 'Changements récents', lines: changeLines(content) });
   }
@@ -265,7 +418,7 @@ export function briefPresentation(
           ? 'Jour de course : les changements récents méritent une lecture attentive.'
           : `À J-${String(days)}, les changements récents méritent une lecture attentive.`
         : null,
-    takeaways: takeawaysOf(content),
+    takeaways: takeawaysOf(content, days, options),
     sections,
   };
 }

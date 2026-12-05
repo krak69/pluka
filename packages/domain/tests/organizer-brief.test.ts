@@ -112,6 +112,21 @@ describe('lire le Brief', () => {
     expect(view.content).toBeNull();
   });
 
+  it('RI16 — un Brief d’avant 0134 se lit sans analyse', async () => {
+    const view = await getOrganizerBrief(setup(VIEWER).context, QUERY);
+    expect(view.content?.races[0]?.intelligence ?? null).toBeNull();
+  });
+
+  it('RI16 — une analyse d’une autre forme s’efface, le Brief reste lisible', async () => {
+    const race = { ...CONTENT.races[0]!, intelligence: { completedAt: 3, flows: 'x' } };
+    const view = await getOrganizerBrief(
+      setup(VIEWER, { ...CONTENT, races: [race] }).context,
+      QUERY,
+    );
+    expect(view.content?.races[0]?.registered).toBe(48);
+    expect(view.content?.races[0]?.intelligence).toBeNull();
+  });
+
   it('hors de l’organisation : refusé', async () => {
     await expect(getOrganizerBrief(setup(STRANGER).context, QUERY)).rejects.toMatchObject({
       code: 'forbidden',

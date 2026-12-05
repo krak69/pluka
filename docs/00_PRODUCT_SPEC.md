@@ -1629,6 +1629,7 @@ Il ne contient que des données autorisées et agrégées.
 - *Emplacement* : une page `/org/[organizationId]/brief`, sans nouvel onglet ; « Voir le brief » depuis l'Accueil et l'Analyse. Elle s'imprime.
 - *Génération* : un snapshot par édition, régénéré chaque nuit pour les éditions dont une course part dans les 120 jours, et à l'ouverture par un membre quand il a plus d'une heure. La page dit « Mis à jour le … ».
 - *Contenu* : seulement ce qui existe — Course (barrières horaires, ravitaillements, matériel obligatoire publiés ; contradictions et informations à vérifier ; avis officiels en cours), Participants (inscrits, activés, vagues de départ, par épreuve), Changements récents (avis et informations officielles republiées sur 14 jours), Communauté (sujets, quand elle est ouverte). En tête, « À retenir » : trois conclusions au plus. Peloton, flux, barrières sous tension et Conditions agrégées viendront avec le moteur Race Intelligence : rien n'est annoncé ni inventé d'ici là. De J-3 au Jour J, un bandeau invite à relire les changements récents.
+- *Race Intelligence (RI16, 0134)* : pour une épreuve d'une organisation pilote qui a une analyse terminée, une section « Peloton et passages » dit la date de la prévision bêta et sa couverture, le peloton en une phrase, les trois points au plus fort pic attendu (dans l'ordre du parcours, avec le cœur du peloton et la plage du pic), les barrières à surveiller et ce qui empêche encore l'estimation. Dans la fenêtre J-14, une section « Conditions » dit chaque nuit au point, la part du peloton attendue avec sa plage, les faits de la prévision et leur date, puis que la décision reste celle de l'organisation. Les phrases sont celles de l'Analyse, avec les mêmes seuils de confidentialité. À partir de J-30, les observations de l'analyse entrent dans « À retenir » : celles à vérifier (barrières) après les contradictions, les autres après les informations à compléter. Un run terminé régénère le Brief. Flags `race_intelligence` et `weather_b2b_exposure` coupés : rien de l'analyse ne s'affiche.
 - *Partage* : voir 05_ROUTES_FLOWS §12.3.
 
 ---
@@ -1783,7 +1784,7 @@ Tant que `RACE_INTELLIGENCE.md` n’est pas spécifié et validé :
 - ne pas transformer les formules de démonstration en moteur production ;
 - utiliser un feature flag, un mode beta ou des données explicites de démonstration pour les écrans concernés.
 
-**Décidé le 2026-12-05.** Le moteur RI1–RI14 tourne en **bêta** pour des organisations **pilotes** activées par PLUKA, derrière le flag `race_intelligence`, avec la config prudente non calibrée de `RACE_INTELLIGENCE.md` §195.1. L'écran Analyse dit « Prévision PLUKA · version bêta ». Les autres organisations gardent l'écran Analyse qui annonce le moteur. Conditions agrégées (§33) et intégration au Brief viendront ensuite.
+**Décidé le 2026-12-05.** Le moteur RI1–RI14 tourne en **bêta** pour des organisations **pilotes** activées par PLUKA, derrière le flag `race_intelligence`, avec la config prudente non calibrée de `RACE_INTELLIGENCE.md` §195.1. L'écran Analyse dit « Prévision PLUKA · version bêta ». Les autres organisations gardent l'écran Analyse qui annonce le moteur. Conditions agrégées : voir §33 (RI15). Intégration au Brief : voir §27.4 (RI16).
 
 ## 30.2 À retenir
 

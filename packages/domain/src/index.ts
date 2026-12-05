@@ -1288,6 +1288,7 @@ export {
   shareOrganizerBrief,
   type OrganizerBriefContent,
   type OrganizerBriefContext,
+  type OrganizerBriefIntelligence,
   type OrganizerBriefShare,
   type OrganizerBriefView,
   type SharedOrganizerBrief,

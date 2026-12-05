@@ -142,9 +142,25 @@ function textOf(value: unknown): string | null {
   return typeof value === 'string' ? value : null;
 }
 
+/**
+ * Ce qu'une observation nomme : l'Analyse et le Brief (RI16) les portent,
+ * masqués de la même façon. Une entité absente fait taire l'observation.
+ */
+export interface ObservationSubjects {
+  readonly cutoffs: readonly { readonly raceCutoffId: string; readonly waypointName: string }[];
+  readonly waves: readonly { readonly startWaveId: string; readonly name: string }[];
+  readonly flows: readonly { readonly raceWaypointId: string; readonly name: string }[];
+  readonly weather: readonly (ExposureShare & {
+    readonly raceWaypointId: string;
+    readonly name: string;
+    readonly startDatetime: string;
+    readonly endDatetime: string;
+  })[];
+}
+
 export function sentenceOf(
   observation: RaceIntelligenceObservationView,
-  analysis: ReadyRaceIntelligence,
+  analysis: ObservationSubjects,
   timezone: string,
   raceStart: string,
 ): string | null {
@@ -229,9 +245,10 @@ export function coverageLines(analysis: ReadyRaceIntelligence): string[] {
 }
 
 type Exposure = ReadyRaceIntelligence['weather'][number];
+type ExposureShare = Pick<Exposure, 'expectedExposedPct'>;
 
 /** « environ 68 % du peloton » — le dénominateur se dit à côté (§86). */
-export function exposureShare(exposure: Exposure): string {
+export function exposureShare(exposure: ExposureShare): string {
   return `environ ${percentOf(exposure.expectedExposedPct)} du peloton`;
 }
 
@@ -239,7 +256,9 @@ export function exposureShare(exposure: Exposure): string {
  * La plage et son dénominateur (§86) : « entre 74 et 89 des 120 participants ».
  * Sans bornes, le dénominateur seul.
  */
-export function exposureRange(exposure: Exposure): string {
+export function exposureRange(
+  exposure: Pick<Exposure, 'lowerExposedCount' | 'upperExposedCount' | 'modeledParticipantCount'>,
+): string {
   const total = String(exposure.modeledParticipantCount);
   if (exposure.lowerExposedCount === null || exposure.upperExposedCount === null) {
     return `sur ${total} participants`;

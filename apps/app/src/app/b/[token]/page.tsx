@@ -6,6 +6,7 @@ import { PrintButton } from '@/app/org/[organizationId]/brief/brief-share';
 import { BriefBody } from '@/components/organizer-brief';
 import { communityEnabled } from '@/lib/community';
 import { briefPresentation, sharedOrganizerBriefContext, updatedLine } from '@/lib/organizer-brief';
+import { raceIntelligenceEnabled, raceIntelligenceWeatherEnabled } from '@/lib/race-intelligence';
 import { underRateLimit } from '@/lib/rate-limit';
 
 /**
@@ -80,7 +81,11 @@ export default async function SharedBriefPage({
   }
 
   const { content } = shared;
-  const brief = briefPresentation(content, new Date(), { communityEnabled: communityEnabled() });
+  const brief = briefPresentation(content, new Date(), {
+    communityEnabled: communityEnabled(),
+    intelligenceEnabled: raceIntelligenceEnabled(),
+    weatherEnabled: raceIntelligenceEnabled() && raceIntelligenceWeatherEnabled(),
+  });
 
   return (
     <main className="ob-shared">
