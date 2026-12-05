@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 
 import { applyStrategyAction } from '@/app/(shell)/bibliotheque/strategies/actions';
 import { Icon } from '@/components/icon';
+import { CONDITION_LABELS } from '@/lib/nutrition-conditions';
 import { requireSession } from '@/lib/session';
 import {
   applyHref,
@@ -146,6 +147,14 @@ export default async function ApplyStrategyPage({
               ))}
             </tbody>
           </table>
+          {selected.conditionsToPlace.length === 0 ? null : (
+            <p className="ls-note">
+              {selected.conditionsToPlace.map((type) => CONDITION_LABELS[type]).join(', ')}
+              {selected.conditionsToPlace.length === 1
+                ? ' : pas encore de plage sur cette course. Ses plages viennent d’une autre course et ne sont pas copiées ; sans plage, elle ne change rien. Après l’application, place-la dans « Mes paramètres », Conditions particulières.'
+                : ' : pas encore de plages sur cette course. Leurs plages viennent d’une autre course et ne sont pas copiées ; sans plage, une condition ne change rien. Après l’application, place-les dans « Mes paramètres », Conditions particulières.'}
+            </p>
+          )}
           {strategy.missingProductCount === 0 ? null : (
             <p className="ls-note">
               {strategy.missingProductCount === 1

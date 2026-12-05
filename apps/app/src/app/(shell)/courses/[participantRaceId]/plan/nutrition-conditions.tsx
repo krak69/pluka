@@ -294,10 +294,14 @@ function initialBlocks(draft: ConditionsDraft): BlockStates {
       condition.type,
       {
         enabled: condition.enabled,
-        rows: condition.ranges.map((range) => {
-          id += 1;
-          return { id, ...range };
-        }),
+        // Cochée sans plage (venue d'une stratégie gardée) : une ligne prête à remplir.
+        rows:
+          condition.enabled && condition.ranges.length === 0
+            ? [{ id: (id += 1), from: '', to: '', clock: null }]
+            : condition.ranges.map((range) => {
+                id += 1;
+                return { id, ...range };
+              }),
         carbs: condition.carbs,
         hydration: condition.hydration,
         sodium: condition.sodium,
@@ -311,14 +315,20 @@ export function ConditionsFields({ draft }: { readonly draft: ConditionsDraft })
   const caffeineId = useId();
   // Les plages enregistrées portent les numéros 1 à n ; les nouvelles suivent.
   const lastRow = useRef(
-    draft.conditions.reduce((count, condition) => count + condition.ranges.length, 0),
+    draft.conditions.reduce(
+      (count, condition) => count + Math.max(condition.ranges.length, condition.enabled ? 1 : 0),
+      0,
+    ),
   );
   const newRow = (): RangeRow => {
     lastRow.current += 1;
     return { id: lastRow.current, from: '', to: '', clock: null };
   };
 
-  const [open, setOpen] = useState(false);
+  // Une condition cochée sans plage ne s'applique nulle part : la section s'ouvre dessus.
+  const [open, setOpen] = useState(() =>
+    draft.conditions.some((condition) => condition.enabled && condition.ranges.length === 0),
+  );
   const [spread, setSpread] = useState<CaffeineSpread>(draft.caffeineSpread);
   const [focusRow, setFocusRow] = useState<number | null>(null);
   const [blocks, setBlocks] = useState<BlockStates>(() => initialBlocks(draft));

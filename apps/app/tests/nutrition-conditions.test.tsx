@@ -190,6 +190,13 @@ describe('la section « Conditions particulières »', () => {
     expect(html).not.toContain('Facultatif');
   });
 
+  it('une condition cochée sans plage (venue d’une stratégie) ouvre la section sur une ligne à remplir', () => {
+    const html = render({ conditions: [{ ...HOT, ranges: [] }] });
+    expect(html).toMatch(/class="nu-cond-open" aria-expanded="true"/);
+    expect(html).not.toMatch(/class="nu-cond-panel" hidden=""/);
+    expect(html.match(/name="cond_hot_from"/g)).toHaveLength(1);
+  });
+
   it('sans condition, l’en-tête dit que c’est facultatif', () => {
     expect(render({ conditions: [] })).toContain(
       'Facultatif · chaleur, froid ou nuit sur une partie de ta course',
@@ -279,5 +286,30 @@ describe('la bande dit ce qui s’applique', () => {
       caffeine: 'Caféine : sur tes plages de nuit',
       warnings: ['Une plage dépasse ton arrivée estimée : elle s’arrête à l’arrivée.'],
     });
+  });
+});
+
+describe('une condition cochée sans plage', () => {
+  it('la bande le dit, même sans autre plage ni caféine', () => {
+    const band = conditionsBand(
+      view({
+        state: 'ready',
+        result: {
+          conditions: {
+            hot: PROFILE(PROPOSALS.hot),
+            cold: PROFILE(PROPOSALS.cold),
+            ranges: [],
+            caffeineSpread: 'auto',
+            warnings: [],
+          },
+        } as unknown as NutritionResult,
+        settings: { caffeineTotalMg: null } as NutritionStrategyView['settings'],
+        conditions: [{ ...HOT, ranges: [] }],
+      }),
+    );
+    expect(band?.periods).toEqual([]);
+    expect(band?.warnings).toEqual([
+      'Temps chaud : aucune plage sur cette course, la condition ne s’applique nulle part. Place-la dans « Mes paramètres », Conditions particulières.',
+    ]);
   });
 });

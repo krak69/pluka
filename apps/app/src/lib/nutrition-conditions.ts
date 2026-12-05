@@ -322,12 +322,26 @@ export function conditionsBand(view: NutritionStrategyView): ConditionsBand | nu
       return `${CONDITION_LABELS[type]} : ${decimal.format(profile.targets.carbsGPerHour)} g/h · ${String(profile.targets.hydrationMlPerHour)} ml/h · ${String(profile.targets.sodiumMgPerHour)} mg/h · ${custom ? 'tes valeurs' : 'proposition PLUKA'}`;
     });
   const hasCaffeine = (view.settings?.caffeineTotalMg ?? null) !== null;
-  return periods.length === 0 && !hasCaffeine
+  const warnings = conditions.warnings.map((warning) => WARNINGS[warning] ?? warning);
+  // Une condition cochée sans plage ne s'applique nulle part — par exemple
+  // venue d'une stratégie gardée, dont les plages ne voyagent pas (décision du
+  // 2026-12-05). La nuit sans plage a déjà son avertissement caféine.
+  const nightWarned = conditions.warnings.includes('caffeine_night_without_range');
+  const unplaced = view.conditions
+    .filter((condition) => condition.enabled && condition.ranges.length === 0)
+    .filter((condition) => !(condition.type === 'night' && nightWarned))
+    .map((condition) => unplacedWarning(condition.type));
+  return periods.length === 0 && !hasCaffeine && unplaced.length === 0
     ? null
     : {
         periods,
         profiles,
         caffeine: hasCaffeine ? CAFFEINE_BAND[conditions.caffeineSpread] : null,
-        warnings: conditions.warnings.map((warning) => WARNINGS[warning] ?? warning),
+        warnings: [...unplaced, ...warnings],
       };
+}
+
+/** « Temps chaud : aucune plage sur cette course… » — à placer par le coureur. */
+export function unplacedWarning(type: ConditionType): string {
+  return `${CONDITION_LABELS[type]} : aucune plage sur cette course, la condition ne s’applique nulle part. Place-la dans « Mes paramètres », Conditions particulières.`;
 }

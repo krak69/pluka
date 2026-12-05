@@ -193,7 +193,7 @@ export function NutritionBand({
         </div>
       </div>
 
-      {band === null ? null : (
+      {band === null || (band.periods.length === 0 && band.caffeine === null) ? null : (
         <div className="nu-conds">
           {band.periods.length === 0 ? null : (
             <ul className="nu-cond-periods" aria-label="Tes plages de conditions">

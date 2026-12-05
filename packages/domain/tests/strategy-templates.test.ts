@@ -382,6 +382,29 @@ describe('appliquer à une course — avant / après, puis confirmation', () => 
       productCount: 1,
       conditions: ['hot'],
     });
+    // La course n'a aucune plage chaude : la condition ne s'appliquera nulle part.
+    expect(application.selected?.conditionsToPlace).toEqual(['hot']);
+  });
+
+  it('une condition déjà placée sur la course n’est pas à placer', async () => {
+    plus();
+    stored.push(settingsRecord(own));
+    conditions = [
+      {
+        type: 'hot',
+        enabled: false,
+        carbsGPerHour: null,
+        hydrationMlPerHour: null,
+        sodiumMgPerHour: null,
+        ranges: [{ startElapsedSeconds: 1800, endElapsedSeconds: 5400 }],
+      },
+    ];
+    const id = seedTemplate();
+    const application = await getStrategyApplication(context(), {
+      templateId: id,
+      participantRaceId: own,
+    });
+    expect(application.selected?.conditionsToPlace).toEqual([]);
   });
 
   it('remplace les réglages portables ; les choix aux ravitaillements et les plages restent', async () => {

@@ -349,6 +349,12 @@ export interface StrategyApplication {
     /** Nul quand la Nutrition de la course n'est pas activée. */
     readonly current: PortableSettings | null;
     readonly next: PortableSettings;
+    /**
+     * Les conditions que la stratégie active et qui n'ont encore aucune plage
+     * sur cette course : elles ne s'appliqueront nulle part tant que le
+     * coureur ne les place pas (décision du 2026-12-05).
+     */
+    readonly conditionsToPlace: readonly ('hot' | 'cold' | 'night')[];
   } | null;
 }
 
@@ -454,11 +460,22 @@ export async function getStrategyApplication(
   let selected: StrategyApplication['selected'] = null;
   if (course !== undefined) {
     const settings = await context.repositories.nutrition.findLatest(course.participantRaceId);
-    const current =
-      settings?.enabled === true
-        ? portableOf(settings, await context.repositories.nutrition.listConditions(settings.id))
-        : null;
-    selected = { course, current, next: portableFromTemplate(content, view.products.length) };
+    const conditions =
+      settings === null ? [] : await context.repositories.nutrition.listConditions(settings.id);
+    const current = settings?.enabled === true ? portableOf(settings, conditions) : null;
+    // Les plages restent celles de la course (§ applyStrategyTemplate) : une
+    // condition activée sans plage ici ne change rien tant qu'il ne la place pas.
+    const placed = new Set(
+      conditions.filter((condition) => condition.ranges.length > 0).map((c) => c.type),
+    );
+    selected = {
+      course,
+      current,
+      next: portableFromTemplate(content, view.products.length),
+      conditionsToPlace: content.conditions
+        .filter((condition) => condition.enabled && !placed.has(condition.type))
+        .map((condition) => condition.type),
+    };
   }
   return {
     canReuse: can(entitlements, 'strategy.reuse').allowed,
