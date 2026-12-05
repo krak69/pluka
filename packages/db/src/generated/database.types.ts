@@ -2596,7 +2596,11 @@ export type Database = {
           period_label: string | null
           race_id: string | null
           revoked_at: string | null
+          share_created_at: string | null
+          share_created_by_user_id: string | null
           share_expires_at: string | null
+          share_last_opened_on: string | null
+          share_open_count: number
           share_token_hash: string | null
         }
         Insert: {
@@ -2609,7 +2613,11 @@ export type Database = {
           period_label?: string | null
           race_id?: string | null
           revoked_at?: string | null
+          share_created_at?: string | null
+          share_created_by_user_id?: string | null
           share_expires_at?: string | null
+          share_last_opened_on?: string | null
+          share_open_count?: number
           share_token_hash?: string | null
         }
         Update: {
@@ -2622,7 +2630,11 @@ export type Database = {
           period_label?: string | null
           race_id?: string | null
           revoked_at?: string | null
+          share_created_at?: string | null
+          share_created_by_user_id?: string | null
           share_expires_at?: string | null
+          share_last_opened_on?: string | null
+          share_open_count?: number
           share_token_hash?: string | null
         }
         Relationships: [
@@ -2645,6 +2657,13 @@ export type Database = {
             columns: ["race_id"]
             isOneToOne: false
             referencedRelation: "races"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "organizer_briefs_share_created_by_user_id_fkey"
+            columns: ["share_created_by_user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
             referencedColumns: ["id"]
           },
         ]
@@ -7044,6 +7063,10 @@ export type Database = {
         }
         Returns: string
       }
+      create_organizer_brief_share: {
+        Args: { p_edition_id: string; p_token_hash: string }
+        Returns: string
+      }
       create_outing: {
         Args: {
           p_geometry_ewkt: string
@@ -7433,6 +7456,11 @@ export type Database = {
           shared_at: string
         }[]
       }
+      organizer_brief: { Args: { p_edition_id: string }; Returns: Json }
+      organizer_brief_by_token: {
+        Args: { p_token_hash: string }
+        Returns: Json
+      }
       outing_track: { Args: { p_outing_id: string }; Returns: Json }
       persist_race_plan: {
         Args: {
@@ -7605,6 +7633,10 @@ export type Database = {
       }
       revoke_assistant_link: {
         Args: { p_assistant_id: string }
+        Returns: undefined
+      }
+      revoke_organizer_brief_share: {
+        Args: { p_edition_id: string }
         Returns: undefined
       }
       save_edition_equipment: {

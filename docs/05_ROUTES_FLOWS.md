@@ -433,7 +433,7 @@ C'est un arbitrage de confidentialité, pas de routage : il appartient à `03_PR
 
 `riBrief` est un panneau dans le prototype, donc un état (§1.2).
 
-Mais la landing organisateurs promet explicitement : « Partagez-le avec votre équipe : tout le monde n'a pas besoin d'un compte PLUKA pour en profiter. » **Une route de partage hors compte n'est pas tranchée — voir §12.3.**
+Mais la landing organisateurs promet explicitement : « Partagez-le avec votre équipe : tout le monde n'a pas besoin d'un compte PLUKA pour en profiter. » La page `/org/[organizationId]/brief` et le partage `/b/[token]` sont tranchés au §12.3 (2026-12-05).
 
 ## 6.5 Modération de la Communauté
 
@@ -735,6 +735,8 @@ Le prototype tranche explicitement dans l'autre sens : `orgGo()` remet `riExpert
 La landing promet un brief partageable sans compte PLUKA. La règle §1.5 ne couvre qu'un seul jeton public, celui de l'assistance.
 
 Un second jeton public suppose une politique propre : durée de vie, révocation, périmètre agrégé, traçabilité. `03_PRIVACY_RLS.md` §45 à §47 ne traite aujourd'hui que le jeton assistance.
+
+**Tranché le 2026-12-05 (0131).** Le Brief se lit à `/org/[organizationId]/brief` par tout membre de l'organisation, et se partage hors compte à **`/b/[token]`**. Owner et admin créent ou révoquent le lien ; editor et viewer lisent sans partager. Un seul lien actif par édition : en créer un coupe le précédent. Il expire à la fin du lendemain de la dernière course de l'édition, dans son fuseau ; après, aucun lien ne se crée. Jeton aléatoire de 192 bits, haché en base (03_PRIVACY_RLS §76), montré une seule fois au créateur. La page partagée est noindex, sans referrer, limitée en débit, sans lien vers l'espace organisateur ; elle montre le snapshot agrégé seulement. Création et révocation sont journalisées ; les ouvertures sont comptées au jour, sans adresse ni identité.
 
 ## 12.4 Portée de Communauté
 

@@ -396,6 +396,15 @@ export {
   type RunnerFeedbackRepositories,
   type RunnerFeedbackRepository,
 } from './repositories/runner-feedback.js';
+export {
+  createOrganizerBriefRepositories,
+  organizerBriefRepository,
+  type OrganizerBriefRecord,
+  type OrganizerBriefRepositories,
+  type OrganizerBriefRepository,
+  type OrganizerBriefShareRecord,
+  type SharedOrganizerBriefRecord,
+} from './repositories/organizer-briefs.js';
 export { seasonRepository, type SeasonRepository } from './repositories/season.js';
 export {
   strategyTemplateRepository,

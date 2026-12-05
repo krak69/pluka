@@ -215,7 +215,9 @@ select set_eq(
     -- La note du coureur sur un ravitaillement part avec la participation (0110).
     'participant_aid_notes.participant_race_id:c',
     -- Un avis de masquage à l'auteur part avec son compte (0119).
-    'private.community_moderation_notices.user_id:c'
+    'private.community_moderation_notices.user_id:c',
+    -- Le lien de partage du Brief reste à l'organisation, sans son créateur (0131).
+    'organizer_briefs.share_created_by_user_id:n'
   ],
   'DEL-21 — chaque clé vers un compte ou une participation a une règle décidée');
 

@@ -1,6 +1,8 @@
 import { TerrainBand } from '@pluka/ui';
+import Link from 'next/link';
 
 import { NotWired } from '@/components/not-wired';
+import { briefPath } from '@/lib/organizer-brief';
 
 /**
  * Analyse — 05_ROUTES_FLOWS §6.1, 00_PRODUCT_SPEC §25 ; RACE_INTELLIGENCE.
@@ -11,7 +13,12 @@ import { NotWired } from '@/components/not-wired';
  */
 export const metadata = { title: 'Analyse' };
 
-export default function AnalysisPage() {
+export default async function AnalysisPage({
+  params,
+}: {
+  readonly params: Promise<{ readonly organizationId: string }>;
+}) {
+  const { organizationId } = await params;
   return (
     <>
       <TerrainBand
@@ -20,6 +27,12 @@ export default function AnalysisPage() {
         eyebrow="Analyse"
         title="Votre peloton, avant qu’il passe"
         body="Une lecture agrégée de la préparation de vos participants, jamais nominative."
+        // Le Brief existe déjà, sans le moteur : il se lit d'ici aussi (décisions du 2026-12-05).
+        primaryAction={
+          <Link href={briefPath(organizationId)} className="pk-btn pk-button-primary">
+            Voir le brief organisateur
+          </Link>
+        }
       />
       <NotWired
         area="Analyse"

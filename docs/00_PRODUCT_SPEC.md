@@ -1624,6 +1624,13 @@ Le brief doit pouvoir être :
 
 Il ne contient que des données autorisées et agrégées.
 
+## 27.4 Décisions du 2026-12-05 (0131)
+
+- *Emplacement* : une page `/org/[organizationId]/brief`, sans nouvel onglet ; « Voir le brief » depuis l'Accueil et l'Analyse. Elle s'imprime.
+- *Génération* : un snapshot par édition, régénéré chaque nuit pour les éditions dont une course part dans les 120 jours, et à l'ouverture par un membre quand il a plus d'une heure. La page dit « Mis à jour le … ».
+- *Contenu* : seulement ce qui existe — Course (barrières horaires, ravitaillements, matériel obligatoire publiés ; contradictions et informations à vérifier ; avis officiels en cours), Participants (inscrits, activés, vagues de départ, par épreuve), Changements récents (avis et informations officielles republiées sur 14 jours), Communauté (sujets, quand elle est ouverte). En tête, « À retenir » : trois conclusions au plus. Peloton, flux, barrières sous tension et Conditions agrégées viendront avec le moteur Race Intelligence : rien n'est annoncé ni inventé d'ici là. De J-3 au Jour J, un bandeau invite à relire les changements récents.
+- *Partage* : voir 05_ROUTES_FLOWS §12.3.
+
 ---
 
 # 28. Ma course — organisation

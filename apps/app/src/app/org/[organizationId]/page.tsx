@@ -21,6 +21,7 @@ import { editionDateRange } from '@/app/site/format';
 import { communityContext, communityEnabled } from '@/lib/community';
 import { publicEnv } from '@/lib/env';
 import { sessionEventSiteContext } from '@/lib/event-site-editing';
+import { briefPath } from '@/lib/organizer-brief';
 import { courseHref, factReviewContext } from '@/lib/organizer-course';
 import { sessionParticipantInvitationContext } from '@/lib/participant-invitations';
 import { requireSession } from '@/lib/session';
@@ -208,6 +209,16 @@ export default async function OrganizerHomePage({
               : `${String(topicCount)} sujets méritent votre attention.`
         }
         footer={<span className="or-summary">{summary}</span>}
+        secondaryAction={
+          edition === null ? undefined : (
+            <Link
+              href={briefPath(organizationId, event.slug)}
+              className="pk-btn pk-button-ghost-dark"
+            >
+              Voir le brief
+            </Link>
+          )
+        }
         primaryAction={
           first === null ? undefined : first.target.screen === 'live' ? (
             <a href={address} className="pk-btn pk-button-primary" target="_blank" rel="noopener">

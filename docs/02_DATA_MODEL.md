@@ -1879,6 +1879,8 @@ Un lien de partage facultatif utilise un token hashé et révocable.
 
 Le Brief ne doit jamais contenir de donnée privée individuelle.
 
+Depuis 0131 : une ligne par édition (`race_id` nul, index unique), réécrite à chaque génération ; le contenu est construit par `private.organizer_brief_content`. Le lien de partage porte aussi `share_created_at`, `share_created_by_user_id`, `share_open_count` et `share_last_opened_on`.
+
 ---
 
 # 25. Tables techniques privées

@@ -1665,6 +1665,10 @@ Même principe que Assistance :
 
 ---
 
+Politique du lien (décisions du 2026-12-05, 0131) : créé ou révoqué par owner et admin ; un seul actif par édition ; expiration à la fin du lendemain de la dernière course ; lecture par `organizer_brief_by_token` seulement, jamais par la table ; création et révocation journalisées ; ouvertures comptées au jour, sans adresse ni identité. Voir 05_ROUTES_FLOWS §12.3.
+
+---
+
 # 77. Brief public payload
 
 Le Brief partagé contient uniquement :

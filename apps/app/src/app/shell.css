@@ -13926,3 +13926,185 @@ a.cm-tag-point:hover {
   font-size: 13.5px;
   color: var(--pk-text-secondary);
 }
+
+/* ------------------------------------------------------------
+ * Brief organisateur — 06_DESIGN_SYSTEM §126 ; décisions du 2026-12-05.
+ * Des bandes, pas des cartes : une conclusion, quelques chiffres, la
+ * prochaine vérification. Le même corps dans /org et sur le lien partagé.
+ * ------------------------------------------------------------ */
+
+.ob-body {
+  display: grid;
+  gap: 2px;
+}
+
+.ob-urgent {
+  margin: 0 0 var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border-left: 4px solid var(--pk-dawn);
+  background: var(--pk-surface);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.ob-takeaways,
+.ob-section {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  background: var(--pk-surface);
+  box-shadow: 0 0 0 1px var(--pk-hairline);
+}
+
+.ob-takeaways h2,
+.ob-section h2 {
+  margin: 0;
+}
+
+.ob-takeaways ol,
+.ob-section ul {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ob-takeaways li {
+  display: flex;
+  gap: var(--space-4);
+  font-size: 16px;
+  line-height: 1.55;
+  max-width: 70ch;
+}
+
+.ob-index {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.9;
+  color: var(--pk-text-muted);
+}
+
+.ob-section li {
+  font-size: 15px;
+  line-height: 1.6;
+  max-width: 70ch;
+}
+
+.ob-next {
+  justify-self: start;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--pk-forest);
+}
+
+.ob-unreadable {
+  margin: 0;
+  color: var(--pk-text-secondary);
+}
+
+.ob-share {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+  padding: var(--space-5);
+  border-top: 1px solid var(--pk-hairline);
+}
+
+.ob-share h2 {
+  margin: 0;
+}
+
+.ob-share-text,
+.ob-share-hint {
+  margin: 0;
+  max-width: 64ch;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--pk-text-secondary);
+}
+
+.ob-share-fresh {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.ob-share-fresh .pk-input {
+  flex: 1 1 22rem;
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+.ob-share-fresh .ob-share-hint {
+  flex-basis: 100%;
+}
+
+.ob-share-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+}
+
+/* Le lien partagé : une page seule, sans la coque PLUKA. */
+.ob-shared {
+  display: grid;
+  gap: var(--space-4);
+  max-width: 52rem;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-4) var(--space-10);
+}
+
+.ob-shared-head {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-5);
+  background: var(--pk-ink);
+  color: var(--pk-limestone);
+}
+
+.ob-shared-head .pk-label {
+  color: var(--pk-lichen);
+}
+
+.ob-shared-title {
+  margin: 0;
+  font-size: 28px;
+}
+
+.ob-shared-meta {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+}
+
+.ob-shared-text {
+  margin: 0;
+  max-width: 64ch;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+@media print {
+  .ob-noprint,
+  .os-side {
+    display: none !important;
+  }
+
+  .ob-takeaways,
+  .ob-section {
+    box-shadow: none;
+    border-top: 1px solid var(--pk-hairline);
+    break-inside: avoid;
+  }
+
+  .ob-shared-head {
+    background: none;
+    color: inherit;
+  }
+
+  .ob-shared-head .pk-label {
+    color: inherit;
+  }
+}
