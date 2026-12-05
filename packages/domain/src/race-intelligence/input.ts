@@ -52,6 +52,17 @@ const snapshotSchema = z.object({
       altitudeM: z.number().int().nullable().optional(),
     }),
   ),
+  // §87 (0135) : les tronçons entre points consécutifs ; absents des snapshots plus anciens.
+  segments: z
+    .array(
+      z.object({
+        id: z.string().uuid(),
+        fromWaypointId: z.string().uuid(),
+        toWaypointId: z.string().uuid(),
+        sortOrder: z.number(),
+      }),
+    )
+    .default([]),
   cutoffs: z.array(
     z.object({
       id: z.string().uuid(),
@@ -194,6 +205,7 @@ export function raceIntelligenceInputOf(
           distanceKm: waypoint.distanceKm,
           type: waypoint.type,
         })),
+        segments: snapshot.segments,
         cutoffs: snapshot.cutoffs,
       },
       participants,

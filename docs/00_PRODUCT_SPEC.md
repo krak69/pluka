@@ -1922,6 +1922,8 @@ La décision officielle appartient à l’organisation.
 
 **Décidé le 2026-12-05 (RI15, bêta, 0133).** La première Condition croisée est la **nuit** : elle se calcule par l'astronomie, sans seuil. Pour chaque point de flux, l'Analyse dit la période de nuit, la part du peloton attendue à ce point pendant cette période (avec sa plage et son dénominateur), la ventilation par vague d'au moins 10, et les faits de la prévision (températures, ressenti, vent, rafales, pluie) avec leur date. Aucun qualificatif « froid », « vent fort » ou « pluie significative » tant que `WEATHER_CONDITIONS.md` §38 n'a pas de seuils calibrés. Avant J-14, l'écran dit la date d'ouverture, sans tendance. Derrière le flag `weather_b2b_exposure`.
 
+**Ajouté le 2026-12-05 (bêta, 0135).** Entre deux points de flux consécutifs, l'Analyse peut dire aussi la nuit sur le tronçon : la part du peloton attendue sur le sentier entre ces points à un moment de la nuit, avec sa plage, ses vagues d'au moins 10 et les faits de la prévision aux deux points. Plus sensible aux hypothèses (RACE_INTELLIGENCE §88), derrière un second flag, `weather_b2b_segment_exposure`. Pas encore dans le Brief.
+
 ---
 
 # 34. Questions et compréhension participants

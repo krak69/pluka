@@ -19,6 +19,7 @@ describe('loadServerEnv', () => {
       participant_invitations: false,
       weather_conditions: false,
       weather_b2b_exposure: false,
+      weather_b2b_segment_exposure: false,
     });
   });
 

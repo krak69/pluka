@@ -1,5 +1,9 @@
 import { DbError } from '@pluka/db';
-import { RACE_INTELLIGENCE_BETA_1, RACE_INTELLIGENCE_BETA_2 } from '@pluka/race-intelligence';
+import {
+  RACE_INTELLIGENCE_BETA_1,
+  RACE_INTELLIGENCE_BETA_2,
+  RACE_INTELLIGENCE_BETA_3,
+} from '@pluka/race-intelligence';
 import { WEATHER_ENGINE_V1, type HourlySeries } from '@pluka/weather';
 import { describe, expect, it } from 'vitest';
 
@@ -7,6 +11,7 @@ import {
   getOrganizerRaceIntelligence,
   participantStatusOf,
   raceIntelligenceInputOf,
+  raceIntelligenceSegmentConditionsOf,
   raceIntelligenceWeatherConditionsOf,
   raceIntelligenceWeatherPlanOf,
   raceIntelligenceWeatherWindow,
@@ -283,6 +288,104 @@ describe('RI15 — Conditions de la course', () => {
     expect(
       raceIntelligenceWeatherConditionsOf(ready, new Map(), 'open-meteo', WEATHER_ENGINE_V1),
     ).toEqual([]);
+  });
+
+  describe('§87, §88 — les tronçons', () => {
+    // Départ → Ravito : deux bouts dont le passage s'estime. Ravito → Sommet et
+    // Sommet → Arrivée : un bout sans flux, ou sans lieu.
+    const withSegments = raceIntelligenceInputOf(
+      {
+        ...situated,
+        segments: [
+          { id: id(950), fromWaypointId: id(900), toWaypointId: id(901), sortOrder: 0 },
+          { id: id(951), fromWaypointId: id(901), toWaypointId: id(902), sortOrder: 1 },
+          { id: id(952), fromWaypointId: id(902), toWaypointId: id(903), sortOrder: 2 },
+        ],
+      },
+      'beta',
+      RACE_INTELLIGENCE_BETA_3,
+      null,
+    );
+    if (withSegments.kind !== 'ready') throw new Error('snapshot attendu prêt');
+    const segmentPlan = (segments: boolean) =>
+      raceIntelligenceWeatherPlanOf(
+        withSegments.input,
+        withSegments.places,
+        '2027-06-05T10:00:00Z',
+        RACE_INTELLIGENCE_BETA_3,
+        WEATHER_ENGINE_V1,
+        { segments },
+      );
+
+    function seriesOf(temperature: number, gust: number): HourlySeries {
+      const start = Date.parse('2027-06-12T04:00:00Z') / 1000;
+      const hours = Array.from({ length: 30 }, (_, index) => start + index * 3600);
+      return {
+        times: hours,
+        temperatureC: hours.map(() => temperature),
+        apparentTemperatureC: hours.map(() => temperature - 3),
+        weatherCode: hours.map(() => 0),
+        windSpeedKmh: hours.map(() => 20),
+        windDirectionDeg: hours.map(() => 270),
+        precipitationProbabilityPct: hours.map(() => 10),
+        precipitationAmountMm: hours.map(() => 0),
+        windGustKmh: hours.map(() => gust),
+        providerElevationM: 1040,
+      };
+    }
+
+    it('le snapshot passe les tronçons au moteur ; un snapshot sans tronçon en a zéro', () => {
+      expect(withSegments.input.race.segments?.map((segment) => segment.id)).toEqual([
+        id(950),
+        id(951),
+        id(952),
+      ]);
+      expect(resolution.input.race.segments).toEqual([]);
+    });
+
+    it('flag coupé : ni tronçon, ni point de plus', () => {
+      const ready = segmentPlan(false);
+      if (ready.kind !== 'ready') throw new Error('plan attendu');
+      expect(ready.segments).toEqual([]);
+      expect(ready.points.map((point) => point.raceWaypointId)).toEqual([id(901)]);
+    });
+
+    it('flag allumé : le tronçon départ → ravito, et la série du départ', () => {
+      const ready = segmentPlan(true);
+      if (ready.kind !== 'ready') throw new Error('plan attendu');
+      expect(ready.segments.map((segment) => segment.raceSegmentId)).toEqual([id(950)]);
+      expect(ready.points.map((point) => point.raceWaypointId)).toEqual([id(900), id(901)]);
+    });
+
+    it('les faits réunis des deux bouts, datés de la prévision la plus ancienne', () => {
+      const ready = segmentPlan(true);
+      if (ready.kind !== 'ready') throw new Error('plan attendu');
+      const conditions = raceIntelligenceSegmentConditionsOf(
+        ready,
+        new Map([
+          [id(900), { series: seriesOf(6, 30), fetchedAt: '2027-06-05T08:00:00Z' }],
+          [id(901), { series: seriesOf(2, 45), fetchedAt: '2027-06-05T09:00:00Z' }],
+        ]),
+        'open-meteo',
+        WEATHER_ENGINE_V1,
+      );
+      expect(conditions).toHaveLength(1);
+      expect(conditions[0]).toMatchObject({
+        raceSegmentId: id(950),
+        conditionType: 'night',
+        providerUpdatedAt: '2027-06-05T08:00:00Z',
+        summary: { temperatureMinC: 2, temperatureMaxC: 6, gustMaxKmh: 45 },
+      });
+      // Un bout sans série : le tronçon ne s'expose pas.
+      expect(
+        raceIntelligenceSegmentConditionsOf(
+          ready,
+          new Map([[id(901), { series: seriesOf(2, 45), fetchedAt: '2027-06-05T09:00:00Z' }]]),
+          'open-meteo',
+          WEATHER_ENGINE_V1,
+        ),
+      ).toEqual([]);
+    });
   });
 });
 

@@ -4494,7 +4494,7 @@ Intégration au Brief : voir §195.3 (RI16).
 | Point | Choix bêta |
 | --- | --- |
 | Conditions | la **nuit** seule (centre du soleil sous −0,833°, algorithme de `WEATHER_CONDITIONS.md` §44 à §49, à un lieu fixe). Chaleur, froid, froid + vent et pluie attendent une `ConditionDetectionConfig` calibrée (§38 de cette spec météo) : PLUKA n'invente aucun seuil |
-| Zone | le point de flux (§85) ; l'exposition par segment (§87, §88) reste à faire |
+| Zone | le point de flux (§85) ; le tronçon depuis `ri-config-beta.3` (§195.4) |
 | Fenêtre | J-14 à J0 dans le fuseau de la course (§83) ; avant, ni appel au fournisseur ni tendance |
 | Source | le cache technique des séries par point de course (`private.weather_series`), partagé avec les Conditions des coureurs et rafraîchi selon l'horizon ; jamais un run personnel (§84). Une nuit sans heure de prévision n'est pas exposée (§156) |
 | Calcul | pour chaque contribution, la masse du kernel dans la période ; espérance = somme, plage μ ± 1,64 σ (même modèle que les flux) ; dénominateur = participants modélisés au point, pool générique compris (§86) |
@@ -4518,6 +4518,27 @@ Le Brief (§117 à §119) lit la **dernière analyse terminée** (`beta` ou `pro
 | « À retenir » | à partir de J-30 (00 §27.2) : observations `verify` après les contradictions, `know` après les informations à compléter ; trois lignes au plus |
 | Fraîcheur | un run terminé régénère le Brief de son édition à l'engagement de sa transaction (contrainte différée, §185 étape 10) ; un échec de régénération ne fait pas perdre le run |
 | Flags | `race_intelligence` coupé : aucune section ni conclusion ; `weather_b2b_exposure` coupé : ni Conditions ni nuit |
+
+Les nuits par tronçon (§195.4) n'entrent pas encore dans le Brief.
+
+## 195.4 Exposition par tronçon `ri-config-beta.3` — §87, §88, décisions du 2026-12-05
+
+`ri-config-beta.3` (algorithme `race-intelligence-v1-beta.3`) reprend `ri-config-beta.2` et ajoute `weather.segments = true`. `beta.1` et `beta.2` restent inchangées : leurs hash d'entrée ne bougent pas. Migration 0135.
+
+| Point | Choix bêta |
+| --- | --- |
+| Tronçons | les `race_segments` officiels, entre deux points consécutifs, dont l'entrée est le départ ou un point de flux et la sortie un point de flux (§195.1) ; aucun tronçon inventé |
+| Exposé | la traversée estimée, du départ du point d'entrée (instant du départ pour le départ de course) à l'arrivée au point de sortie, chevauche la période (§87) |
+| Trajectoire | appariée : le Plan du participant aux deux points, ou son signal mappé au même quantile aux deux points ; jamais deux distributions triées séparément |
+| Pool générique | les couples (départ de l'entrée, arrivée à la sortie) des Plans de sa cohorte (vague), sinon de la course, s'il y en a au moins `minPlanAnchorsPerWaypoint` ; sinon le participant n'est pas modélisé sur ce tronçon |
+| Incertitude | un décalage commun à l'entrée et à la sortie (un coureur en avance l'est aux deux), kernel triangulaire de la demi-largeur à la sortie ; générique × `wideningFactor`. P(exposé) = F(fin − entrée) − F(début − sortie), borné à 0. Un tronçon de longueur nulle redonne l'exposition au point |
+| Nuit | calculée au milieu du tronçon (moyenne des deux lieux) |
+| Prévision | les séries des deux bouts, lues au même cache partagé ; le départ s'ajoute aux points lus quand un tronçon en part. Résumé : minimum des minima, maximum des maxima, pluie = le plus fort cumul des deux bouts (jamais la somme), heures = le moins couvert ; un bout sans série, pas d'exposition ; date = la prévision la plus ancienne des deux |
+| Seuils, plage, vagues | ceux de §195.2 : au moins 10 passages attendus, μ ± 1,64 σ, dénominateur = participants modélisés sur le tronçon, vagues d'au moins 10 |
+| Écran | sous les nuits aux points, « Entre deux points » : « Nuit entre A et B », la part du peloton attendue sur le tronçon à un moment de la nuit, sa plage, les faits « aux deux points » et leur date ; la méthode dit en une phrase qui compte |
+| Brief | pas encore |
+
+Flag : `weather_b2b_segment_exposure`, en plus de `weather_b2b_exposure` (§88). Coupé, le worker ne lit pas la série du départ et n'écrit aucune exposition de tronçon ; l'écran n'en montre aucune.
 
 ---
 

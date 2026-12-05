@@ -2487,9 +2487,12 @@ weather_conditions
 weather_auto_detection
 weather_condition_proposals
 weather_b2b_exposure
+weather_b2b_segment_exposure
 ```
 
 `weather_b2b_exposure` existe depuis le 2026-12-05 (RI15, `RACE_INTELLIGENCE.md` §195.2) : la nuit au passage du peloton et les faits de la prévision, sans détection de seuil.
+
+`weather_b2b_segment_exposure` (2026-12-05, `RACE_INTELLIGENCE.md` §195.4) s'y ajoute : la nuit sur le tronçon entre deux points de flux, avec les faits réunis des deux bouts.
 
 Cela permet :
 

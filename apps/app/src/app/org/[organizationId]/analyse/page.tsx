@@ -15,6 +15,7 @@ import {
   raceIntelligenceContext,
   raceIntelligenceEnabled,
   raceIntelligenceWeatherEnabled,
+  raceIntelligenceWeatherSegmentsEnabled,
   updatedOf,
 } from '@/lib/race-intelligence';
 import { requireSession } from '@/lib/session';
@@ -97,6 +98,7 @@ export default async function AnalysisPage({
     })),
   );
   const weatherOn = raceIntelligenceWeatherEnabled();
+  const segmentsOn = weatherOn && raceIntelligenceWeatherSegmentsEnabled();
   const now = new Date().toISOString();
   const latest = analyses
     .flatMap(({ view }) => (view.state === 'ready' ? [view.run.completedAt] : []))
@@ -169,6 +171,7 @@ export default async function AnalysisPage({
                       ? raceIntelligenceWeatherWindow(race.startDatetime, race.timezone, now)
                       : null
                   }
+                  weatherSegments={segmentsOn}
                 />
               </>
             ) : view.state === 'pending' ? (
@@ -184,7 +187,7 @@ export default async function AnalysisPage({
         ))
       )}
 
-      <RaceAnalysisMethod />
+      <RaceAnalysisMethod segments={segmentsOn} />
     </div>
   );
 }

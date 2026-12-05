@@ -26,6 +26,7 @@ export function canonicalize(value: unknown): string {
 
 export function computeRaceIntelligenceInputHash(input: RaceIntelligenceInput): string {
   const { race } = input;
+  const segmentsRead = input.config.weather?.segments === true;
   const payload = {
     algorithmVersion: input.config.algorithmVersion,
     configVersion: input.config.configVersion,
@@ -39,6 +40,10 @@ export function computeRaceIntelligenceInputHash(input: RaceIntelligenceInput): 
         .map((wave) => ({ ...wave, startDatetime: Date.parse(wave.startDatetime) }))
         .sort((left, right) => byText(left.id, right.id)),
       waypoints: [...race.waypoints].sort((left, right) => byText(left.id, right.id)),
+      // beta.3 seulement : le hash d'une version qui ne lit pas les tronçons ne change pas.
+      ...(segmentsRead
+        ? { segments: [...(race.segments ?? [])].sort((left, right) => byText(left.id, right.id)) }
+        : {}),
       cutoffs: [...race.cutoffs]
         .map((cutoff) => ({ ...cutoff, cutoffDatetime: Date.parse(cutoff.cutoffDatetime) }))
         .sort((left, right) => byText(left.id, right.id)),
@@ -73,6 +78,27 @@ export function computeRaceIntelligenceInputHash(input: RaceIntelligenceInput): 
           left.startDatetime - right.startDatetime ||
           byText(left.conditionType, right.conditionType),
       ),
+    ...(segmentsRead
+      ? {
+          weatherSegmentConditions: segmentConditionsOf(input),
+        }
+      : {}),
   };
   return createHash('sha256').update(canonicalize(payload)).digest('hex');
+}
+
+function segmentConditionsOf(input: RaceIntelligenceInput) {
+  return [...(input.weatherSegmentConditions ?? [])]
+    .map((condition) => ({
+      ...condition,
+      startDatetime: Date.parse(condition.startDatetime),
+      endDatetime: Date.parse(condition.endDatetime),
+      providerUpdatedAt: Date.parse(condition.providerUpdatedAt),
+    }))
+    .sort(
+      (left, right) =>
+        byText(left.raceSegmentId, right.raceSegmentId) ||
+        left.startDatetime - right.startDatetime ||
+        byText(left.conditionType, right.conditionType),
+    );
 }

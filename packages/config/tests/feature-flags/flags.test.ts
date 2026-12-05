@@ -22,6 +22,7 @@ describe('liste des flags', () => {
       'participant_invitations',
       'weather_conditions',
       'weather_b2b_exposure',
+      'weather_b2b_segment_exposure',
     ]);
   });
 

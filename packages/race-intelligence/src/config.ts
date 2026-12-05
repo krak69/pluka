@@ -89,6 +89,11 @@ export interface RaceIntelligenceConfig {
      * approcherait un petit groupe.
      */
     readonly minExpectedExposed: number;
+    /**
+     * §88 : l'exposition par tronçon, plus sensible aux hypothèses, à partir
+     * de beta.3 seulement.
+     */
+    readonly segments: boolean;
   } | null;
 }
 
@@ -98,7 +103,7 @@ export interface UncertaintyConfig {
   readonly maxSeconds: number;
 }
 
-export const RACE_INTELLIGENCE_ALGORITHM_VERSION = 'race-intelligence-v1-beta.2';
+export const RACE_INTELLIGENCE_ALGORITHM_VERSION = 'race-intelligence-v1-beta.3';
 
 /** beta.1 — décisions du 2026-12-05. Non calibrée. Sans exposition météo. */
 export const RACE_INTELLIGENCE_BETA_1: RaceIntelligenceConfig = {
@@ -151,7 +156,19 @@ export const RACE_INTELLIGENCE_BETA_1: RaceIntelligenceConfig = {
  */
 export const RACE_INTELLIGENCE_BETA_2: RaceIntelligenceConfig = {
   ...RACE_INTELLIGENCE_BETA_1,
-  algorithmVersion: RACE_INTELLIGENCE_ALGORITHM_VERSION,
+  algorithmVersion: 'race-intelligence-v1-beta.2',
   configVersion: 'ri-config-beta.2',
-  weather: { minExpectedExposed: 10 },
+  weather: { minExpectedExposed: 10, segments: false },
+};
+
+/**
+ * beta.3 — §87, §88, 2026-12-05 : beta.2 plus l'exposition par tronçon, entre
+ * deux points dont le passage est estimé. Non calibrée ; même seuil
+ * d'affichage. Les conditions par tronçon n'arrivent que flag allumé.
+ */
+export const RACE_INTELLIGENCE_BETA_3: RaceIntelligenceConfig = {
+  ...RACE_INTELLIGENCE_BETA_2,
+  algorithmVersion: RACE_INTELLIGENCE_ALGORITHM_VERSION,
+  configVersion: 'ri-config-beta.3',
+  weather: { minExpectedExposed: 10, segments: true },
 };

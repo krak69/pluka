@@ -43,6 +43,16 @@ export interface RaceSnapshot {
     readonly distanceKm: number;
     readonly type: WaypointType;
   }[];
+  /**
+   * Les tronçons officiels, entre deux points consécutifs (§87). Absents :
+   * aucune exposition par tronçon.
+   */
+  readonly segments?: readonly {
+    readonly id: string;
+    readonly fromWaypointId: string;
+    readonly toWaypointId: string;
+    readonly sortOrder: number;
+  }[];
   readonly cutoffs: readonly {
     readonly id: string;
     readonly raceWaypointId: string;
@@ -119,6 +129,17 @@ export interface WeatherConditionInput {
   readonly summary: WeatherSummary;
 }
 
+/**
+ * Une Condition sur un tronçon (§87, §88) : la période se calcule au milieu
+ * du tronçon, le résumé réunit les faits de ses deux extrémités.
+ */
+export interface WeatherSegmentConditionInput extends Omit<
+  WeatherConditionInput,
+  'raceWaypointId'
+> {
+  readonly raceSegmentId: string;
+}
+
 export interface RaceIntelligenceInput {
   readonly race: RaceSnapshot;
   readonly participants: readonly ParticipantInput[];
@@ -126,6 +147,8 @@ export interface RaceIntelligenceInput {
   readonly performanceSignals: readonly PerformanceSignalInput[];
   /** RI15 : vide hors fenêtre J-14, flag coupé ou prévision absente. */
   readonly weatherConditions?: readonly WeatherConditionInput[];
+  /** §88 : vide tant que le flag de l'exposition par tronçon est coupé. */
+  readonly weatherSegmentConditions?: readonly WeatherSegmentConditionInput[];
   readonly mode: RaceIntelligenceMode;
   readonly config: RaceIntelligenceConfig;
   readonly calibrationVersion: string | null;
@@ -274,6 +297,20 @@ export interface WeatherExposureResult {
   readonly providerUpdatedAt: string;
 }
 
+/**
+ * Exposition agrégée d'un tronçon (§87) : la part du peloton attendue sur le
+ * sentier entre ses deux points pendant la période. Mêmes règles que le
+ * point : dénominateur dit, vagues d'au moins 10.
+ */
+export interface WeatherSegmentExposureResult extends Omit<
+  WeatherExposureResult,
+  'raceWaypointId'
+> {
+  readonly raceSegmentId: string;
+  readonly fromWaypointId: string;
+  readonly toWaypointId: string;
+}
+
 export type ObservationCode =
   | 'flows_unavailable'
   | 'cutoff_high'
@@ -353,6 +390,7 @@ export interface RaceIntelligenceResult {
   readonly waypointFlows: readonly WaypointFlowResult[];
   readonly cutoffSummaries: readonly CutoffSummaryResult[];
   readonly weatherExposures: readonly WeatherExposureResult[];
+  readonly weatherSegmentExposures: readonly WeatherSegmentExposureResult[];
   readonly observations: readonly RaceIntelligenceObservation[];
   readonly issues: readonly RaceIntelligenceIssue[];
   readonly inputSnapshot: PublicInputSnapshot;

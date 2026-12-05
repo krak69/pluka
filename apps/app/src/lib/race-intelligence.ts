@@ -29,6 +29,13 @@ export function raceIntelligenceWeatherEnabled(): boolean {
     .weather_b2b_exposure;
 }
 
+/** Flag `weather_b2b_segment_exposure` (§88) : la nuit par tronçon, en plus. */
+export function raceIntelligenceWeatherSegmentsEnabled(): boolean {
+  return loadFeatureFlags({
+    FLAG_WEATHER_B2B_SEGMENT_EXPOSURE: process.env.FLAG_WEATHER_B2B_SEGMENT_EXPOSURE,
+  }).weather_b2b_segment_exposure;
+}
+
 export function raceIntelligenceContext(session: Session): RaceIntelligenceContext {
   return {
     repositories: createRaceIntelligenceRepositories({

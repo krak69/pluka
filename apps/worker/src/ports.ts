@@ -683,6 +683,11 @@ export interface RaceIntelligencePorts {
    * passent par les ports météo, partagées avec les Conditions des coureurs.
    */
   readonly weatherEnabled: boolean;
+  /**
+   * Flag `weather_b2b_segment_exposure` (§88) : la nuit par tronçon, en plus
+   * du précédent. Ajoute les séries du départ quand un tronçon en part.
+   */
+  readonly weatherSegmentsEnabled: boolean;
   readonly now: () => Date;
 }
 

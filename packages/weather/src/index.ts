@@ -63,6 +63,7 @@ export {
   type RunPoint,
 } from './run.js';
 export {
+  mergePeriodSummaries,
   nightWindowsAt,
   summarizeSeriesPeriod,
   type FixedPlace,

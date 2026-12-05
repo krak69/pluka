@@ -110,3 +110,40 @@ export function summarizeSeriesPeriod(
     hours: indexes.length,
   };
 }
+
+/**
+ * Les faits d'un tronçon (RACE_INTELLIGENCE §87, §89) : ceux de ses deux
+ * extrémités réunis — la température la plus basse et la plus haute, le vent
+ * le plus fort, le cumul de pluie le plus élevé des deux points (jamais leur
+ * somme). Une valeur absente à une extrémité reste nulle : un extrême lu à
+ * un seul point ne dirait pas celui du tronçon (AGENTS §38).
+ */
+export function mergePeriodSummaries(
+  first: WeatherPeriodSummary,
+  second: WeatherPeriodSummary,
+): WeatherPeriodSummary {
+  const both = (
+    left: number | null,
+    right: number | null,
+    pick: (a: number, b: number) => number,
+  ): number | null => (left === null || right === null ? null : pick(left, right));
+  return {
+    temperatureMinC: both(first.temperatureMinC, second.temperatureMinC, Math.min),
+    temperatureMaxC: both(first.temperatureMaxC, second.temperatureMaxC, Math.max),
+    apparentTemperatureMinC: both(
+      first.apparentTemperatureMinC,
+      second.apparentTemperatureMinC,
+      Math.min,
+    ),
+    windMaxKmh: both(first.windMaxKmh, second.windMaxKmh, Math.max),
+    gustMaxKmh: both(first.gustMaxKmh, second.gustMaxKmh, Math.max),
+    precipitationMm: both(first.precipitationMm, second.precipitationMm, Math.max),
+    precipitationProbabilityMaxPct: both(
+      first.precipitationProbabilityMaxPct,
+      second.precipitationProbabilityMaxPct,
+      Math.max,
+    ),
+    // Les heures lues aux deux points : la couverture la plus courte.
+    hours: Math.min(first.hours, second.hours),
+  };
+}

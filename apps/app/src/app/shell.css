@@ -14213,6 +14213,11 @@ a.cm-tag-point:hover {
   margin: 0;
 }
 
+/* §88 : les tronçons, sous les points, séparés par un intertitre. */
+.ri-subhead {
+  margin: var(--space-4) 0 0;
+}
+
 /* Les faits de la prévision : une ligne de valeurs, séparées par des filets. */
 .ri-facts-inline {
   display: flex;

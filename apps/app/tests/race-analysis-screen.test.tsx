@@ -12,7 +12,10 @@ import { RaceAnalysisBody } from '@/components/race-analysis';
 const START = '2027-06-12T16:00:00Z';
 const TZ = 'Europe/Paris';
 
-function analysis(weather: ReadyRaceIntelligence['weather']): ReadyRaceIntelligence {
+function analysis(
+  weather: ReadyRaceIntelligence['weather'],
+  weatherSegments: ReadyRaceIntelligence['weatherSegments'] = [],
+): ReadyRaceIntelligence {
   return {
     state: 'ready',
     failedAt: null,
@@ -41,6 +44,7 @@ function analysis(weather: ReadyRaceIntelligence['weather']): ReadyRaceIntellige
     flows: [],
     cutoffs: [],
     weather,
+    weatherSegments,
   };
 }
 
@@ -70,16 +74,40 @@ const NIGHT: ReadyRaceIntelligence['weather'][number] = {
   waves: [{ startWaveId: 'w2', name: 'Vague 2', expectedExposedPct: 70 }],
 };
 
+const SEGMENT: ReadyRaceIntelligence['weatherSegments'][number] = {
+  raceSegmentId: 's1',
+  fromName: 'Refuge',
+  toName: 'Col',
+  fromDistanceKm: 32,
+  toDistanceKm: 41,
+  conditionType: 'night',
+  startDatetime: '2027-06-12T19:25:00Z',
+  endDatetime: '2027-06-13T03:45:00Z',
+  expectedExposedPct: 81.2,
+  lowerExposedCount: 152,
+  upperExposedCount: 172,
+  modeledParticipantCount: 200,
+  coveragePct: 62,
+  summary: { ...NIGHT.summary, temperatureMinC: 1 },
+  providerUpdatedAt: '2027-06-05T06:00:00Z',
+  waves: [],
+};
+
 function render(
   weather: ReadyRaceIntelligence['weather'],
   window: Parameters<typeof RaceAnalysisBody>[0]['weatherWindow'],
+  segments: {
+    readonly list?: ReadyRaceIntelligence['weatherSegments'];
+    readonly on?: boolean;
+  } = {},
 ): string {
   return renderToStaticMarkup(
     <RaceAnalysisBody
-      analysis={analysis(weather)}
+      analysis={analysis(weather, segments.list ?? [])}
       timezone={TZ}
       raceStart={START}
       weatherWindow={window}
+      weatherSegments={segments.on ?? false}
     />,
   );
 }
@@ -113,5 +141,28 @@ describe('Analyse — section Conditions', () => {
 
   it('dans la fenêtre, sans nuit au passage : dit simplement', () => {
     expect(render([], { kind: 'open' })).toContain('ne passe de nuit à aucun point estimé');
+  });
+
+  it('§88 — flag tronçon coupé : aucun tronçon, même présent dans l’analyse', () => {
+    const html = render([NIGHT], { kind: 'open' }, { list: [SEGMENT], on: false });
+    expect(html).not.toContain('Entre deux points');
+    expect(html).not.toContain('Nuit entre');
+  });
+
+  it('§87 — la nuit entre deux points, sa part du peloton, ses faits', () => {
+    const html = render([NIGHT], { kind: 'open' }, { list: [SEGMENT], on: true });
+    expect(html).toContain('Entre deux points');
+    expect(html).toContain('Nuit entre Refuge et Col');
+    expect(html).toContain('21:25 – 05:45 (J+1)');
+    expect(html).toContain('Environ 81 % du peloton devrait être sur ce');
+    expect(html).toContain('entre 152 et 172 des 200 participants');
+    expect(html).toContain('De 1 à 6 °C');
+    expect(html).toContain('Prévision aux deux points du 5 juin');
+  });
+
+  it('un tronçon seul suffit à remplir la section', () => {
+    const html = render([], { kind: 'open' }, { list: [SEGMENT], on: true });
+    expect(html).toContain('Nuit entre Refuge et Col');
+    expect(html).not.toContain('ne passe de nuit à aucun point estimé');
   });
 });

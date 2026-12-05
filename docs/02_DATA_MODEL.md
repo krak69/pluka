@@ -1849,6 +1849,8 @@ Cette table éclaire une décision organisation mais ne crée jamais une décisi
 
 Écrite depuis 0133 (RI15, bêta) : `condition_type` vaut `night` seulement ; `expected_exposed_pct` a pour dénominateur `modeled_participant_count`, tous les participants éligibles modélisés au point, pool générique compris ; `wave_breakdown` porte `{participantCount, expectedExposedPct}` par vague ; `weather_summary` les faits de la prévision sur la période (`temperatureMinC`, `temperatureMaxC`, `apparentTemperatureMinC`, `windMaxKmh`, `gustMaxKmh`, `precipitationMm`, `precipitationProbabilityMaxPct`, `hours`) ; `provider` et `provider_updated_at` l'âge de la prévision. Les deux JSON doivent être des objets. Le snapshot du worker porte désormais `latitude`, `longitude` et `altitudeM` des points.
 
+Depuis 0135 (§87, §88) : une exposition porte **soit** un point (`race_waypoint_id`), **soit** un tronçon (`race_segment_id`), jamais les deux (`num_nonnulls = 1`). Les deux clés partent en cascade avec leur point ou leur tronçon, comme les flux : le `on delete set null` de 0001 empêchait de supprimer un point ou un tronçon exposé. Le snapshot du worker porte les `segments` de la course ; le run écrit `weatherSegmentExposures`.
+
 ## 23.7 Gate production
 
 La présence des tables n'autorise pas le mode production.

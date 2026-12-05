@@ -31,6 +31,8 @@ const WAYPOINTS = [
   { id: uuid('a0', 2), sortOrder: 2, label: 'Arrivée', distanceKm: 40, type: 'finish', ...PLACE },
 ];
 
+const SEGMENTS = [uuid('d0', 0), uuid('d0', 1)] as const;
+
 /** Une série horaire plate sur trois jours, à partir de la veille du départ. */
 function flatSeries(): HourlySeries {
   const from = Date.parse('2027-06-12T00:00:00Z') / 1000;
@@ -86,6 +88,20 @@ function snapshot(pilot = true, startDatetime = '2027-06-12T05:00:00+00:00') {
     pilot,
     waves: [],
     waypoints: WAYPOINTS,
+    segments: [
+      {
+        id: SEGMENTS[0],
+        fromWaypointId: WAYPOINTS[0]!.id,
+        toWaypointId: WAYPOINTS[1]!.id,
+        sortOrder: 0,
+      },
+      {
+        id: SEGMENTS[1],
+        fromWaypointId: WAYPOINTS[1]!.id,
+        toWaypointId: WAYPOINTS[2]!.id,
+        sortOrder: 1,
+      },
+    ],
     cutoffs: [],
     participants,
     planAnchors,
@@ -99,6 +115,7 @@ function setup(
     input?: unknown;
     fail?: boolean;
     weather?: boolean;
+    segments?: boolean;
     now?: string;
     providerDown?: boolean;
   } = {},
@@ -144,6 +161,7 @@ function setup(
     raceIntelligence: {
       enabled: options.enabled ?? true,
       weatherEnabled: options.weather ?? false,
+      weatherSegmentsEnabled: options.segments ?? false,
       now: () => new Date(options.now ?? '2027-05-01T08:00:00Z'),
       store: {
         input: async () => {
@@ -339,6 +357,56 @@ describe('race-intelligence.compute', () => {
       const [{ run }] = recorded as unknown as [{ run: { weatherExposures: unknown[] } }];
       expect(run.weatherExposures).toEqual([]);
       expect(logs.some((entry) => entry.level === 'warn')).toBe(true);
+    });
+
+    describe('§87, §88 — la nuit par tronçon', () => {
+      type SegmentRun = {
+        run: {
+          weatherSegmentExposures: {
+            raceSegmentId: string;
+            fromWaypointId: string;
+            toWaypointId: string;
+            expectedExposedPct: number;
+            summary: { temperatureMinC: number };
+          }[];
+        };
+      };
+
+      it('flag coupé : aucun tronçon, et pas de série au départ', async () => {
+        const { ports, saved, recorded } = setup({
+          input: evening,
+          weather: true,
+          now: '2027-06-05T08:00:00Z',
+        });
+        await handleRaceIntelligenceMessage(ports, message());
+        expect(saved).toHaveLength(2);
+        const [{ run }] = recorded as unknown as [SegmentRun];
+        expect(run.weatherSegmentExposures).toEqual([]);
+      });
+
+      it('flag allumé : les deux tronçons, la série du départ en plus', async () => {
+        const { ports, saved, recorded, logs } = setup({
+          input: evening,
+          weather: true,
+          segments: true,
+          now: '2027-06-05T08:00:00Z',
+        });
+        await handleRaceIntelligenceMessage(ports, message());
+        expect(saved).toHaveLength(3);
+        const [{ run }] = recorded as unknown as [SegmentRun];
+        const last = run.weatherSegmentExposures.find(
+          (exposure) => exposure.raceSegmentId === SEGMENTS[1],
+        );
+        expect(last).toMatchObject({
+          fromWaypointId: WAYPOINTS[1]!.id,
+          toWaypointId: WAYPOINTS[2]!.id,
+          summary: { temperatureMinC: 9 },
+        });
+        expect(last?.expectedExposedPct).toBeGreaterThan(50);
+        expect(
+          logs.find((entry) => entry.message === 'Race Intelligence calculé')?.context,
+        ).toMatchObject({ weatherSegmentExposures: run.weatherSegmentExposures.length });
+      });
     });
   });
 });

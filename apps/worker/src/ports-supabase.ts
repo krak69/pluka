@@ -137,6 +137,9 @@ export function createPorts(
       weatherEnabled: loadFeatureFlags({
         FLAG_WEATHER_B2B_EXPOSURE: process.env.FLAG_WEATHER_B2B_EXPOSURE,
       }).weather_b2b_exposure,
+      weatherSegmentsEnabled: loadFeatureFlags({
+        FLAG_WEATHER_B2B_SEGMENT_EXPOSURE: process.env.FLAG_WEATHER_B2B_SEGMENT_EXPOSURE,
+      }).weather_b2b_segment_exposure,
       now: () => new Date(),
     },
     discoveries: createDiscoveryStore(client),

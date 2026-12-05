@@ -115,6 +115,7 @@ function analysis(
         waves: [],
       },
     ],
+    weatherSegments: [],
   };
 }
 

@@ -25,6 +25,9 @@ export const FEATURE_FLAGS = [
   // RI15 : la nuit et sa prévision dans l'Analyse (WEATHER_CONDITIONS §105).
   // Même fournisseur que les Conditions : coupé tant qu'il n'est pas souscrit.
   'weather_b2b_exposure',
+  // §88 : l'exposition par tronçon, plus sensible aux hypothèses, en plus de
+  // `weather_b2b_exposure`, jusqu'à validation.
+  'weather_b2b_segment_exposure',
 ] as const;
 
 export type FeatureFlag = (typeof FEATURE_FLAGS)[number];
@@ -46,6 +49,7 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlagSet = {
   participant_invitations: false,
   weather_conditions: false,
   weather_b2b_exposure: false,
+  weather_b2b_segment_exposure: false,
 };
 
 /** Nom de la variable d'environnement portant un flag : `advanced_offline` → `FLAG_ADVANCED_OFFLINE`. */
@@ -84,6 +88,10 @@ export const featureFlagEnvSchema = z
       'FLAG_WEATHER_B2B_EXPOSURE',
       DEFAULT_FEATURE_FLAGS.weather_b2b_exposure,
     ),
+    FLAG_WEATHER_B2B_SEGMENT_EXPOSURE: booleanEnv(
+      'FLAG_WEATHER_B2B_SEGMENT_EXPOSURE',
+      DEFAULT_FEATURE_FLAGS.weather_b2b_segment_exposure,
+    ),
   })
   .transform((raw): FeatureFlagSet => ({
     repere_pluka: raw.FLAG_REPERE_PLUKA,
@@ -93,4 +101,5 @@ export const featureFlagEnvSchema = z
     participant_invitations: raw.FLAG_PARTICIPANT_INVITATIONS,
     weather_conditions: raw.FLAG_WEATHER_CONDITIONS,
     weather_b2b_exposure: raw.FLAG_WEATHER_B2B_EXPOSURE,
+    weather_b2b_segment_exposure: raw.FLAG_WEATHER_B2B_SEGMENT_EXPOSURE,
   }));

@@ -11,6 +11,7 @@ import type {
   RaceIntelligenceReadiness,
   RaceIntelligenceResult,
   WeatherExposureResult,
+  WeatherSegmentExposureResult,
 } from './contracts.js';
 
 /**
@@ -58,6 +59,7 @@ export interface OrganizerSafeResult {
   readonly waypointFlows: readonly SafeWaypointFlow[];
   readonly cutoffSummaries: readonly CutoffSummaryResult[];
   readonly weatherExposures: readonly WeatherExposureResult[];
+  readonly weatherSegmentExposures: readonly WeatherSegmentExposureResult[];
   readonly observations: readonly RaceIntelligenceObservation[];
   readonly issues: readonly RaceIntelligenceIssue[];
   readonly inputSnapshot: PublicInputSnapshot;
@@ -80,6 +82,27 @@ export function applyRaceIntelligencePrivacyMask(
     Object.fromEntries(Object.entries(breakdown).filter(([waveId]) => waveOk(waveId)));
 
   const groupOk = displayable(result.coverage.participantCount, config);
+
+  function safeExposure<T extends Omit<WeatherExposureResult, 'raceWaypointId'>>(exposure: T): T {
+    return {
+      ...exposure,
+      waveBreakdown: Object.fromEntries(
+        Object.entries(exposure.waveBreakdown).filter(
+          ([waveId, wave]) => waveOk(waveId) && displayable(wave.participantCount, config),
+        ),
+      ),
+      summary: {
+        temperatureMinC: exposure.summary.temperatureMinC,
+        temperatureMaxC: exposure.summary.temperatureMaxC,
+        apparentTemperatureMinC: exposure.summary.apparentTemperatureMinC,
+        windMaxKmh: exposure.summary.windMaxKmh,
+        gustMaxKmh: exposure.summary.gustMaxKmh,
+        precipitationMm: exposure.summary.precipitationMm,
+        precipitationProbabilityMaxPct: exposure.summary.precipitationProbabilityMaxPct,
+        hours: exposure.summary.hours,
+      },
+    };
+  }
 
   return {
     status: result.status,
@@ -123,26 +146,8 @@ export function applyRaceIntelligencePrivacyMask(
         ),
       })),
     // 03 §71, AGENTS §78 : un résumé météo aux clés connues, des vagues >= 10.
-    weatherExposures: groupOk
-      ? result.weatherExposures.map((exposure) => ({
-          ...exposure,
-          waveBreakdown: Object.fromEntries(
-            Object.entries(exposure.waveBreakdown).filter(
-              ([waveId, wave]) => waveOk(waveId) && displayable(wave.participantCount, config),
-            ),
-          ),
-          summary: {
-            temperatureMinC: exposure.summary.temperatureMinC,
-            temperatureMaxC: exposure.summary.temperatureMaxC,
-            apparentTemperatureMinC: exposure.summary.apparentTemperatureMinC,
-            windMaxKmh: exposure.summary.windMaxKmh,
-            gustMaxKmh: exposure.summary.gustMaxKmh,
-            precipitationMm: exposure.summary.precipitationMm,
-            precipitationProbabilityMaxPct: exposure.summary.precipitationProbabilityMaxPct,
-            hours: exposure.summary.hours,
-          },
-        }))
-      : [],
+    weatherExposures: groupOk ? result.weatherExposures.map(safeExposure) : [],
+    weatherSegmentExposures: groupOk ? result.weatherSegmentExposures.map(safeExposure) : [],
     observations: result.observations,
     issues: result.issues,
     inputSnapshot: result.inputSnapshot,

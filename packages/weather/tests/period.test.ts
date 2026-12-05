@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   WEATHER_ENGINE_V1,
+  mergePeriodSummaries,
   nightWindowsAt,
   summarizeSeriesPeriod,
   type HourlySeries,
@@ -100,5 +101,37 @@ describe('le résumé d’une période', () => {
       precipitationProbabilityMaxPct: null,
       hours: 0,
     });
+  });
+});
+
+describe('les faits d’un tronçon', () => {
+  const base = {
+    temperatureMinC: 4,
+    temperatureMaxC: 8,
+    apparentTemperatureMinC: 1,
+    windMaxKmh: 20,
+    gustMaxKmh: 35,
+    precipitationMm: 1.2,
+    precipitationProbabilityMaxPct: 40,
+    hours: 9,
+  };
+
+  it('les extrêmes des deux extrémités, jamais la somme des pluies', () => {
+    expect(
+      mergePeriodSummaries(base, {
+        ...base,
+        temperatureMinC: 1,
+        temperatureMaxC: 5,
+        windMaxKmh: 30,
+        precipitationMm: 0.8,
+        hours: 8,
+      }),
+    ).toEqual({ ...base, temperatureMinC: 1, windMaxKmh: 30, hours: 8 });
+  });
+
+  it('une valeur absente à une extrémité reste absente', () => {
+    const merged = mergePeriodSummaries(base, { ...base, gustMaxKmh: null });
+    expect(merged.gustMaxKmh).toBeNull();
+    expect(merged.windMaxKmh).toBe(20);
   });
 });

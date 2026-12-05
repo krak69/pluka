@@ -26,46 +26,37 @@ function add(target: Exposure, probability: number, weight: number): void {
   target.count += weight;
 }
 
-export function calculateWeatherExposure(
-  condition: WeatherConditionInput,
-  contributions: Contributions,
+/** Ce qu'une contribution apporte à une période : sa probabilité, son poids, sa vague. */
+export interface ExposureTerm {
+  readonly probability: number;
+  readonly weight: number;
+  readonly waveId: string | null;
+}
+
+/** La forme commune d'une exposition, au point ou sur un tronçon. */
+export type ExposureCore = Omit<WeatherExposureResult, 'raceWaypointId'>;
+
+/**
+ * Espérance, plage μ ± z·σ et vagues affichables, à partir des termes d'une
+ * période (§57 à §59, §85). Partagé par le point (§85) et le tronçon (§87).
+ */
+export function aggregateExposure(
+  condition: Omit<WeatherConditionInput, 'raceWaypointId'>,
+  terms: Iterable<ExposureTerm>,
+  modeledCount: number,
+  signalCount: number,
   waveSizes: ReadonlyMap<string, number>,
   displayableWaves: ReadonlySet<string>,
   config: RaceIntelligenceConfig,
-): WeatherExposureResult | null {
-  const from = Date.parse(condition.startDatetime);
-  const to = Date.parse(condition.endDatetime);
-  if (!Number.isFinite(from) || !Number.isFinite(to) || to <= from) return null;
-
+): ExposureCore | null {
   const total: Exposure = { mu: 0, variance: 0, count: 0 };
   const byWave = new Map<string, Exposure>();
-  const waveOf = (waveId: string | null): Exposure | null => {
-    if (waveId === null || !displayableWaves.has(waveId)) return null;
-    const existing = byWave.get(waveId) ?? { mu: 0, variance: 0, count: 0 };
-    byWave.set(waveId, existing);
-    return existing;
-  };
-
-  for (const kernel of contributions.kernels) {
-    const probability = triangularMass(from, to, kernel.centerMs, kernel.halfMs);
-    add(total, probability, 1);
-    const wave = waveOf(kernel.waveId);
-    if (wave !== null) add(wave, probability, 1);
-  }
-  for (const pool of contributions.pools) {
-    let mass = 0;
-    for (const elapsed of pool.elapsed) {
-      mass += triangularMass(
-        from,
-        to,
-        pool.startMs + elapsed * 1000,
-        poolHalfMs(elapsed, pool, config),
-      );
-    }
-    const probability = mass / pool.elapsed.length;
-    add(total, probability, pool.count);
-    const wave = waveOf(pool.waveId);
-    if (wave !== null) add(wave, probability, pool.count);
+  for (const term of terms) {
+    add(total, term.probability, term.weight);
+    if (term.waveId === null || !displayableWaves.has(term.waveId)) continue;
+    const wave = byWave.get(term.waveId) ?? { mu: 0, variance: 0, count: 0 };
+    add(wave, term.probability, term.weight);
+    byWave.set(term.waveId, wave);
   }
 
   if (total.count === 0) return null;
@@ -85,19 +76,74 @@ export function calculateWeatherExposure(
   }
 
   return {
-    raceWaypointId: condition.raceWaypointId,
     conditionType: condition.conditionType,
-    startDatetime: new Date(from).toISOString(),
-    endDatetime: new Date(to).toISOString(),
+    startDatetime: new Date(Date.parse(condition.startDatetime)).toISOString(),
+    endDatetime: new Date(Date.parse(condition.endDatetime)).toISOString(),
     expectedExposedCount: round2(total.mu),
     lowerExposedCount: Math.max(0, Math.floor(total.mu - z * sigma)),
     upperExposedCount: Math.min(total.count, Math.ceil(total.mu + z * sigma)),
     expectedExposedPct: pct(total.mu, total.count),
-    modeledParticipantCount: contributions.modeledCount,
-    coveragePct: pct(contributions.signalCount, contributions.modeledCount),
+    modeledParticipantCount: modeledCount,
+    coveragePct: pct(signalCount, modeledCount),
     waveBreakdown,
     summary: condition.summary,
     provider: condition.provider,
     providerUpdatedAt: condition.providerUpdatedAt,
   };
+}
+
+/** La période d'une Condition, ou nulle si elle est illisible ou vide. */
+export function periodOf(condition: {
+  readonly startDatetime: string;
+  readonly endDatetime: string;
+}): { readonly from: number; readonly to: number } | null {
+  const from = Date.parse(condition.startDatetime);
+  const to = Date.parse(condition.endDatetime);
+  if (!Number.isFinite(from) || !Number.isFinite(to) || to <= from) return null;
+  return { from, to };
+}
+
+export function calculateWeatherExposure(
+  condition: WeatherConditionInput,
+  contributions: Contributions,
+  waveSizes: ReadonlyMap<string, number>,
+  displayableWaves: ReadonlySet<string>,
+  config: RaceIntelligenceConfig,
+): WeatherExposureResult | null {
+  const period = periodOf(condition);
+  if (period === null) return null;
+  const { from, to } = period;
+
+  function* terms(): Generator<ExposureTerm> {
+    for (const kernel of contributions.kernels) {
+      yield {
+        probability: triangularMass(from, to, kernel.centerMs, kernel.halfMs),
+        weight: 1,
+        waveId: kernel.waveId,
+      };
+    }
+    for (const pool of contributions.pools) {
+      let mass = 0;
+      for (const elapsed of pool.elapsed) {
+        mass += triangularMass(
+          from,
+          to,
+          pool.startMs + elapsed * 1000,
+          poolHalfMs(elapsed, pool, config),
+        );
+      }
+      yield { probability: mass / pool.elapsed.length, weight: pool.count, waveId: pool.waveId };
+    }
+  }
+
+  const core = aggregateExposure(
+    condition,
+    terms(),
+    contributions.modeledCount,
+    contributions.signalCount,
+    waveSizes,
+    displayableWaves,
+    config,
+  );
+  return core === null ? null : { raceWaypointId: condition.raceWaypointId, ...core };
 }

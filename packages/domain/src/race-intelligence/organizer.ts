@@ -73,6 +73,17 @@ const weatherSchema = z.object({
   ),
 });
 
+/** §87, §88 (0135) : la nuit sur un tronçon, nommé par ses deux points. */
+const weatherSegmentSchema = weatherSchema
+  .omit({ raceWaypointId: true, name: true, distanceKm: true })
+  .extend({
+    raceSegmentId: z.string(),
+    fromName: z.string(),
+    toName: z.string(),
+    fromDistanceKm: z.coerce.number().nullable(),
+    toDistanceKm: z.coerce.number().nullable(),
+  });
+
 const readySchema = z.object({
   state: z.literal('ready'),
   failedAt: z.string().nullable(),
@@ -180,6 +191,7 @@ const readySchema = z.object({
     }),
   ),
   weather: z.array(weatherSchema).default([]),
+  weatherSegments: z.array(weatherSegmentSchema).default([]),
 });
 
 const viewSchema = z.discriminatedUnion('state', [

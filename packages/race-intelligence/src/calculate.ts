@@ -9,6 +9,7 @@ import type {
   RunMember,
   WaypointFlowResult,
   WeatherExposureResult,
+  WeatherSegmentExposureResult,
 } from './contracts.js';
 import type { RaceIntelligenceConfig } from './config.js';
 import { buildContributions } from './contributions.js';
@@ -19,6 +20,7 @@ import { computeRaceIntelligenceInputHash } from './hash.js';
 import { byText, pct } from './math.js';
 import { buildModel, mappedTimeline, type Model, type Source, type Waypoint } from './model.js';
 import { buildRaceIntelligenceObservations } from './observations.js';
+import { buildSegmentContributions, calculateSegmentExposure } from './segments.js';
 import { calculateWeatherExposure } from './weather.js';
 
 /**
@@ -88,6 +90,7 @@ function closed(
     waypointFlows: [],
     cutoffSummaries: [],
     weatherExposures: [],
+    weatherSegmentExposures: [],
     observations: [],
     issues,
     inputSnapshot: {
@@ -305,6 +308,7 @@ export function calculateRaceIntelligence(input: RaceIntelligenceInput): RaceInt
   // RI15 (§85, §156) : une Condition ne s'expose qu'à un point dont le flux
   // existe ; sans flux, pas d'heure de passage, donc pas d'exposition.
   const weatherExposures: WeatherExposureResult[] = [];
+  const weatherSegmentExposures: WeatherSegmentExposureResult[] = [];
   if (config.weather !== null) {
     const flowPoints = new Map(
       readyWaypoints
@@ -331,6 +335,45 @@ export function calculateRaceIntelligence(input: RaceIntelligenceInput): RaceInt
         weatherExposures.push(exposure);
       }
     }
+
+    // §87, §88 (beta.3) : un tronçon s'expose si son passage est estimé à ses
+    // deux bouts — un point de flux, ou le départ pour l'entrée.
+    if (config.weather.segments) {
+      const byId = new Map(model.waypoints.map((waypoint) => [waypoint.id, waypoint]));
+      const segments = new Map(
+        (input.race.segments ?? []).flatMap((segment) => {
+          const from = byId.get(segment.fromWaypointId);
+          const to = flowPoints.get(segment.toWaypointId);
+          if (from === undefined || to === undefined) return [];
+          if (from.type !== 'start' && !flowPoints.has(from.id)) return [];
+          return [[segment.id, { from, to }] as const];
+        }),
+      );
+      const segmentConditions = [...(input.weatherSegmentConditions ?? [])].sort(
+        (left, right) =>
+          byText(left.raceSegmentId, right.raceSegmentId) ||
+          Date.parse(left.startDatetime) - Date.parse(right.startDatetime) ||
+          byText(left.conditionType, right.conditionType),
+      );
+      for (const condition of segmentConditions) {
+        const segment = segments.get(condition.raceSegmentId);
+        if (segment === undefined) continue;
+        const exposure = calculateSegmentExposure(
+          condition,
+          { fromWaypointId: segment.from.id, toWaypointId: segment.to.id },
+          buildSegmentContributions(model, sources, segment.from, segment.to, config),
+          waveSizes,
+          displayableWaves,
+          config,
+        );
+        if (
+          exposure !== null &&
+          exposure.expectedExposedCount >= config.weather.minExpectedExposed
+        ) {
+          weatherSegmentExposures.push(exposure);
+        }
+      }
+    }
   }
 
   const readiness: RaceIntelligenceReadiness = {
@@ -338,7 +381,7 @@ export function calculateRaceIntelligence(input: RaceIntelligenceInput): RaceInt
       raceDispersion.basis !== null || waveSummaries.some((summary) => summary.basis !== null),
     flows: waypointFlows.length > 0,
     cutoffs: cutoffSummaries.length > 0,
-    weatherExposure: weatherExposures.length > 0,
+    weatherExposure: weatherExposures.length > 0 || weatherSegmentExposures.length > 0,
   };
 
   const observations = buildRaceIntelligenceObservations(
@@ -360,6 +403,7 @@ export function calculateRaceIntelligence(input: RaceIntelligenceInput): RaceInt
     waypointFlows,
     cutoffSummaries,
     weatherExposures,
+    weatherSegmentExposures,
     observations,
     issues,
     inputSnapshot: {

@@ -1644,6 +1644,8 @@ Ces services :
 
 **RI15 (0133).** La même fonction rend `weather` : les expositions d'un run dont la population modélisée atteint 10, avec les seules vagues d'au moins 10 participants. Le calcul lit le cache technique des séries par point de course (`private.weather_series`), jamais un run météo personnel (RACE_INTELLIGENCE §84). Aucun identifiant de participant ; le résumé météo a des clés fixes, posées par le PrivacyMask.
 
+**Tronçons (0135).** La même fonction rend `weatherSegments` : les expositions de tronçon, nommées par leurs deux points, sous les mêmes règles (population modélisée d'au moins 10, vagues d'au moins 10, aucun identifiant de participant). La table reste fermée à `authenticated`.
+
 ---
 
 # 75. Organizer brief

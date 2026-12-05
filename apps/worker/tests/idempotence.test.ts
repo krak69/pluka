@@ -222,6 +222,7 @@ function createRecorder(): Recorder {
       },
       enabled: false,
       weatherEnabled: false,
+      weatherSegmentsEnabled: false,
       now: () => new Date(),
     },
     weather: {
