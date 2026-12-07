@@ -1,7 +1,7 @@
 import { DbError, type QuestionInsightsRepository } from '@pluka/db';
 import { describe, expect, it } from 'vitest';
 
-import { getQuestionInsights, questionInsightsOf } from '../src/index.js';
+import { getQuestionInsights, publishRaceAnswer, questionInsightsOf } from '../src/index.js';
 
 /** Questions participants agrégées — migration 0139 ; AC-B2B-Q-01 à 04. Données SIMULÉES. */
 
@@ -25,7 +25,9 @@ describe('questionInsightsOf', () => {
     });
     expect(view.themes).toEqual([{ theme: 'equipment', participantCount: 11 }]);
     expect(view.documented[0]).toMatchObject({ factId: 'f1', value: 'Veste', official: true });
-    expect(view.missing).toEqual([{ theme: 'transport', participantCount: 10 }]);
+    expect(view.missing).toEqual([
+      { theme: 'transport', participantCount: 10, answerPublishedAt: null },
+    ]);
   });
 
   it('un payload vide donne une vue vide', () => {
@@ -36,6 +38,7 @@ describe('questionInsightsOf', () => {
 describe('getQuestionInsights', () => {
   it('une course d’une autre organisation : refus', async () => {
     const repository: QuestionInsightsRepository = {
+      publishAnswer: () => Promise.reject(new Error('inutilisé')),
       forRace: () =>
         Promise.reject(
           new DbError({
@@ -47,6 +50,54 @@ describe('getQuestionInsights', () => {
     };
     await expect(
       getQuestionInsights({ repositories: { questionInsights: repository } }, { raceId: RACE }),
+    ).rejects.toMatchObject({ code: 'forbidden' });
+  });
+});
+
+describe('publishRaceAnswer', () => {
+  function fake(answer: () => Promise<string>) {
+    const calls: unknown[] = [];
+    const repository: QuestionInsightsRepository = {
+      forRace: () => Promise.resolve({}),
+      publishAnswer: (input) => {
+        calls.push(input);
+        return answer();
+      },
+    };
+    return { context: { repositories: { questionInsights: repository } }, calls };
+  }
+
+  it('AC-B2B-Q-05 — publie la réponse rognée, dans la catégorie du thème', async () => {
+    const { context, calls } = fake(() => Promise.resolve('f1'));
+    expect(
+      await publishRaceAnswer(context, {
+        raceId: RACE,
+        theme: 'transport',
+        text: '  Navette à 5 h.  ',
+      }),
+    ).toEqual({ factId: 'f1' });
+    expect(calls).toEqual([{ raceId: RACE, category: 'transport', text: 'Navette à 5 h.' }]);
+  });
+
+  it('le matériel garde son formulaire ; une réponse vide est refusée', async () => {
+    const { context, calls } = fake(() => Promise.resolve('f1'));
+    await expect(
+      publishRaceAnswer(context, { raceId: RACE, theme: 'equipment', text: 'Veste.' }),
+    ).rejects.toMatchObject({ code: 'validation' });
+    await expect(
+      publishRaceAnswer(context, { raceId: RACE, theme: 'transport', text: '  ' }),
+    ).rejects.toMatchObject({ code: 'validation' });
+    expect(calls).toHaveLength(0);
+  });
+
+  it('un rôle en lecture seule : refus', async () => {
+    const { context } = fake(() =>
+      Promise.reject(
+        new DbError({ code: 'permission_denied', operation: 'publish_race_answer', message: 'x' }),
+      ),
+    );
+    await expect(
+      publishRaceAnswer(context, { raceId: RACE, theme: 'transport', text: 'Navette à 5 h.' }),
     ).rejects.toMatchObject({ code: 'forbidden' });
   });
 });

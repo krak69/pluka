@@ -14642,3 +14642,19 @@ a.cm-tag-point:hover {
     order: 3;
   }
 }
+
+.qi-answer-details {
+  align-self: stretch;
+}
+
+.qi-answer {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding-top: var(--space-3);
+}
+
+.qi-answer .pk-field {
+  align-self: stretch;
+}

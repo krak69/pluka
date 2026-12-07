@@ -1351,8 +1351,12 @@ export {
 } from './ask/ask.js';
 
 export {
+  ANSWERABLE_THEMES,
   QUESTION_THEMES,
   getQuestionInsights,
+  publishRaceAnswer,
+  publishRaceAnswerCommandSchema,
+  type MissingQuestion,
   questionInsightsOf,
   type DocumentedQuestion,
   type QuestionInsightsContext,

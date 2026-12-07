@@ -86,7 +86,7 @@ select is(
   'QI-02 — un fait publié beaucoup demandé : information beaucoup demandée (AC-B2B-Q-04)');
 select is(
   (select r -> 'missing' from qi),
-  '[{"theme": "transport", "participantCount": 10}]'::jsonb,
+  '[{"theme": "transport", "participantCount": 10, "answerPublishedAt": null}]'::jsonb,
   'QI-03 — sans fait publié pour répondre : information manquante potentielle (AC-B2B-Q-03)');
 select ok(
   (select r::text not like '%"aid"%' from qi),

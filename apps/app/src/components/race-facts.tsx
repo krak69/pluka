@@ -169,13 +169,21 @@ function FactRow({ fact }: { readonly fact: PublishedRaceFactRecord }) {
   const equipment = fact.category === 'equipment';
   // Une vague (0081) porte une clé technique : son nom est dans la valeur.
   const wave = fact.factKey.startsWith('start/wave/');
+  // Une réponse publiée depuis les questions des participants (0140) : sa clé est technique.
+  const answer = fact.factKey.startsWith('answer/');
 
   return (
     <div className="rp-fact-row">
       <div className="rp-fact-row-head">
         {/* Un matériel se nomme par son nom, pas par sa clé technique. */}
         <span className="rp-fact-row-key">
-          {equipment ? 'Matériel' : wave ? 'Vague de départ' : fact.factKey}
+          {equipment
+            ? 'Matériel'
+            : wave
+              ? 'Vague de départ'
+              : answer
+                ? 'Réponse de l’organisation'
+                : fact.factKey}
         </span>
         <TrustBadge level={fact.trustLevel} />
       </div>

@@ -609,5 +609,6 @@ export {
 export {
   createQuestionInsightsRepositories,
   questionInsightsRepository,
+  type PublishRaceAnswerInput,
   type QuestionInsightsRepository,
 } from './repositories/question-insights.js';

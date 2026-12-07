@@ -7644,6 +7644,15 @@ export type Database = {
         }
         Returns: string
       }
+      publish_race_answer: {
+        Args: {
+          p_category: Database["public"]["Enums"]["fact_category"]
+          p_note?: string
+          p_race_id: string
+          p_text: string
+        }
+        Returns: string
+      }
       race_intelligence_pilot: {
         Args: { p_organization_id: string }
         Returns: Json

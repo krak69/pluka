@@ -1463,6 +1463,8 @@ Le pipeline de normalisation doit nettoyer les données identifiantes.
 
 **Tranche 1 (0139).** Pas de normalisation du texte : `normalized_question` reste vide et aucun texte de question n'atteint l'organisation. Le classement se fait par catégorie de fait. Lecture par `organizer_question_insights` (membres de l'organisation de la course, tout rôle, et équipe PLUKA) ; chaque ligne compte au moins 10 participants distincts (thème, information beaucoup demandée, information manquante) ; ni identifiant de participant, ni de conversation, ni de message (pgTAP 110).
 
+**Tranche 2 (0140).** `publish_race_answer` : security definer, autorité jugée par `private.fact_gesture_authority` (editor ou plus de l'organisation de la course) et réservée à un membre de l'organisation pour le niveau « Officielle » ; viewer, autre organisation, ancien membre, coureur, anonyme et équipe PLUKA refusés (pgTAP 111). La réponse publiée est une information officielle de la course, publique comme les autres faits publiés ; elle ne contient rien des questions.
+
 ---
 
 # 66. Analytics raw

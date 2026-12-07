@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { DbError, type QuestionInsightsRepository } from '@pluka/db';
 
-import { forbiddenError, parseCommand } from '../errors.js';
+import { forbiddenError, parseCommand, validationError } from '../errors.js';
 
 /**
  * Questions participants agrégées — 00_PRODUCT_SPEC §34 ; migration 0139 ;
@@ -45,6 +45,11 @@ export interface QuestionThemeCount {
   readonly participantCount: number;
 }
 
+export interface MissingQuestion extends QuestionThemeCount {
+  /** Une information publiée sur ce thème depuis le début de la fenêtre (0140). */
+  readonly answerPublishedAt: string | null;
+}
+
 export interface DocumentedQuestion extends QuestionThemeCount {
   readonly factId: string;
   /** La valeur publiée du fait ; nulle s'il a été retiré depuis. */
@@ -58,7 +63,7 @@ export interface QuestionInsightsView {
   readonly generatedAt: string;
   readonly themes: readonly QuestionThemeCount[];
   readonly documented: readonly DocumentedQuestion[];
-  readonly missing: readonly QuestionThemeCount[];
+  readonly missing: readonly MissingQuestion[];
 }
 
 type Row = Readonly<Record<string, unknown>>;
@@ -106,7 +111,11 @@ export function questionInsightsOf(payload: unknown): QuestionInsightsView {
             },
           ];
     }),
-    missing: counts(row['missing']),
+    missing: counts(row['missing']).map((item) => {
+      const source = rows(row['missing']).find((candidate) => candidate['theme'] === item.theme);
+      const at = source?.['answerPublishedAt'];
+      return { ...item, answerPublishedAt: typeof at === 'string' ? at : null };
+    }),
   };
 }
 
@@ -123,6 +132,56 @@ export async function getQuestionInsights(
   } catch (error) {
     if (error instanceof DbError && error.code === 'permission_denied') {
       throw forbiddenError(useCase);
+    }
+    throw error;
+  }
+}
+
+/**
+ * Les thèmes où l'organisation peut publier une réponse depuis un insight.
+ * Le matériel porte une exigence structurée : il garde son formulaire (0045).
+ */
+export const ANSWERABLE_THEMES = QUESTION_THEMES.filter(
+  (theme): theme is Exclude<QuestionTheme, 'equipment'> => theme !== 'equipment',
+);
+
+export const publishRaceAnswerCommandSchema = z
+  .object({
+    raceId: z.uuid(),
+    theme: z.enum(ANSWERABLE_THEMES),
+    text: z
+      .string()
+      .trim()
+      .min(3, { error: 'rédige la réponse' })
+      .max(1000, { error: '1 000 caractères au plus' }),
+  })
+  .strict();
+
+/**
+ * Réponse officielle — 00_PRODUCT_SPEC §34.2 ; AC-B2B-Q-05 ; migration 0140.
+ * Un fait « Officielle » de la course, que Course affiche et que Demander à
+ * PLUKA cite ensuite (AC-B2B-Q-06). La base juge l'autorité (éditeur ou plus).
+ */
+export async function publishRaceAnswer(
+  context: QuestionInsightsContext,
+  input: unknown,
+): Promise<{ readonly factId: string }> {
+  const useCase = 'publishRaceAnswer';
+  const command = parseCommand(publishRaceAnswerCommandSchema, input, useCase);
+  try {
+    return {
+      factId: await context.repositories.questionInsights.publishAnswer({
+        raceId: command.raceId,
+        category: command.theme,
+        text: command.text,
+      }),
+    };
+  } catch (error) {
+    if (error instanceof DbError && error.code === 'permission_denied') {
+      throw forbiddenError(useCase);
+    }
+    if (error instanceof DbError && error.code === 'not_found') {
+      throw validationError(useCase, 'épreuve introuvable', { raceId: 'épreuve introuvable' });
     }
     throw error;
   }

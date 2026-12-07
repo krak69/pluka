@@ -1887,6 +1887,12 @@ Peut référencer un RaceFact servant déjà de réponse officielle.
 - `normalized_question` reste vide : aucun texte issu d'une question ne sort ; le libellé d'une ligne `documented` vient du fait, déjà public.
 - Recalcul par `private.refresh_question_insights`, à l'ouverture (`organizer_question_insights`) quand le dernier calcul a plus de 15 minutes. Les lignes d'une course sont remplacées à chaque calcul.
 
+**Tranche 2 (0140) — réponse officielle (§34.2, AC-B2B-Q-05/06).**
+- `publish_race_answer(race, catégorie, texte)` crée un `RaceFact` de la catégorie du thème, clé `answer/<catégorie>/<12 hex>`, version 1 publiée, `trust_level = official`, source « Saisie de l'organisation » (`organizer_input`), validée par l'organisation ; acte de publication, audit (`origin = question_insight`) et `race_change_events` comme toute publication.
+- Rôle editor ou plus de l'organisation de la course ; l'équipe PLUKA ne publie pas une réponse « Officielle ». Le matériel garde son formulaire (exigence structurée, 0045). Texte de 3 à 1 000 caractères.
+- Le fait est ensuite un fait comme les autres : lu dans Course, cité par Demander à PLUKA, corrigé ou retiré depuis Ma course · Informations.
+- Une ligne `missing` porte `answerPublishedAt` : la date de la dernière information publiée sur ce thème depuis le début de la fenêtre. Les questions passées restent comptées.
+
 ## 24.2 `organization_adoption_snapshots`
 
 Snapshots agrégés de l'adoption :

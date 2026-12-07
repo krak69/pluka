@@ -625,6 +625,12 @@ export default async function ParticipantsPage({
                 individuelle ni identité n’est montrée, et un regroupement de moins de 10
                 participants ne s’affiche pas.
               </p>
+              {query.fait === 'reponse-publiee' ? (
+                <p className="pk-body st-notice" role="status">
+                  Réponse publiée : vos coureurs la voient dans Course, et PLUKA s’en sert pour
+                  répondre aux prochaines questions.
+                </p>
+              ) : null}
               {insights.map(({ race: candidate, view }) =>
                 view === null ? null : (
                   <QuestionInsights
@@ -640,6 +646,21 @@ export default async function ParticipantsPage({
                       event: event?.slug,
                       year: edition?.year,
                     })}
+                    answer={
+                      permissions.canEdit
+                        ? {
+                            organizationId,
+                            selection,
+                            raceId: candidate.id,
+                            equipmentHref: courseHref(organizationId, 'epreuves', {
+                              event: event?.slug,
+                              year: edition?.year,
+                              race: candidate.slug,
+                              panel: 'materiel',
+                            }),
+                          }
+                        : null
+                    }
                   />
                 ),
               )}
