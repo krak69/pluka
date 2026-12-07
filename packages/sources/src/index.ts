@@ -176,6 +176,8 @@ export { DISCOVERY_USER_AGENT, parseRobots, type RobotsPolicy } from './discover
 export {
   ASK_NOT_FOUND_TEXT,
   ASK_PROMPT_VERSION,
+  ASK_THEME_KEYS,
+  ASK_THEMES,
   askEvidenceOf,
   askInstructions,
   askOutcomeOf,
@@ -184,4 +186,5 @@ export {
   type AskContext,
   type AskFact,
   type AskOutcome,
+  type AskTheme,
 } from './qa/answer.js';

@@ -65,6 +65,7 @@ function setup(options: {
             status: 'answered',
             text: 'Oui, ils sont autorisés.',
             citedEvidenceIds: ['fact:v1'],
+            theme: 'rules',
           },
           model: { provider: 'fake', model: 'modele-test', promptVersion: 'x' },
           usage: { inputTokens: 300, outputTokens: 20 },
@@ -105,11 +106,15 @@ describe('ask.answer', () => {
       model: 'modele-test',
       inputTokens: 300,
       outputTokens: 20,
+      theme: 'rules',
     });
   });
 
-  it('AC-ASK-02 — sans preuve, « non trouvée » sans appeler le modèle', async () => {
-    const { ports, recorded, requests } = setup({ context: { ...CONTEXT, facts: [], chunks: [] } });
+  it('AC-ASK-02 — sans preuve et sans fournisseur : « non trouvée », sans thème', async () => {
+    const { ports, recorded, requests } = setup({
+      context: { ...CONTEXT, facts: [], chunks: [] },
+      noAI: true,
+    });
     expect(await handleAskMessage(ports, message())).toEqual({
       kind: 'recorded',
       status: 'not_found',
@@ -119,6 +124,31 @@ describe('ask.answer', () => {
       status: 'not_found',
       text: ASK_NOT_FOUND_TEXT,
       citations: [],
+      theme: null,
+    });
+  });
+
+  it('0139 — sans preuve, le modèle classe la question mais ne peut rien affirmer', async () => {
+    const { ports, recorded, requests } = setup({
+      context: { ...CONTEXT, facts: [], chunks: [] },
+      answer: () =>
+        Promise.resolve({
+          answer: {
+            status: 'answered',
+            text: 'Oui, sûrement.',
+            citedEvidenceIds: ['fact:v1'],
+            theme: 'transport',
+          },
+          model: { provider: 'fake', model: 'm', promptVersion: 'x' },
+          usage: null,
+        }),
+    });
+    await handleAskMessage(ports, message());
+    expect(requests[0]?.themes).toContain('transport');
+    expect(recorded[0]).toMatchObject({
+      status: 'not_found',
+      text: ASK_NOT_FOUND_TEXT,
+      theme: 'transport',
     });
   });
 

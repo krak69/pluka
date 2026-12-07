@@ -3,6 +3,7 @@ import {
   getEditionReferralCode,
   getOrganizerCourse,
   getParticipantImport,
+  getQuestionInsights,
   getRaceAdoption,
   isEditionParticipantsIncluded,
   listContactOptouts,
@@ -30,7 +31,9 @@ import {
 import { EmergencyContactReveal } from '@/components/emergency-contact-reveal';
 import { organizerEmergencyContext } from '@/lib/emergency-contacts';
 import { sessionEventSiteContext } from '@/lib/event-site-editing';
+import { QuestionInsights } from '@/components/question-insights';
 import { courseHref, participantImportContext } from '@/lib/organizer-course';
+import { questionInsightsContext } from '@/lib/question-insights';
 import {
   participantInvitationsEnabled,
   sessionParticipantInvitationContext,
@@ -284,6 +287,17 @@ export default async function ParticipantsPage({
   const sentCount = typeof query.invitations === 'string' ? count(query.invitations) : null;
 
   const race = races.find((candidate) => candidate.slug === query.epreuve) ?? null;
+  // 0139 : ce que les participants demandent à PLUKA, agrégé. Un échec ne cache pas la page.
+  const insights = await Promise.all(
+    races
+      .filter((candidate) => race === null || candidate.id === race.id)
+      .map(async (candidate) => ({
+        race: candidate,
+        view: await getQuestionInsights(questionInsightsContext(session), {
+          raceId: candidate.id,
+        }).catch(() => null),
+      })),
+  );
   const rows =
     race === null
       ? list.participants
@@ -598,6 +612,37 @@ export default async function ParticipantsPage({
                 l’Assistance de vos participants. Sous 10 participants activés sur une épreuve, ces
                 chiffres restent masqués.
               </p>
+            </section>
+          )}
+
+          {insights.every(({ view }) => view === null) ? null : (
+            <section aria-labelledby="participants-questions" className="or-card">
+              <h2 id="participants-questions" className="pk-h2">
+                Ce que vos participants cherchent
+              </h2>
+              <p className="pk-field-hint">
+                Les questions posées à PLUKA ces 7 derniers jours, regroupées. Aucune question
+                individuelle ni identité n’est montrée, et un regroupement de moins de 10
+                participants ne s’affiche pas.
+              </p>
+              {insights.map(({ race: candidate, view }) =>
+                view === null ? null : (
+                  <QuestionInsights
+                    key={candidate.id}
+                    raceName={races.length > 1 ? candidate.name : null}
+                    insights={view}
+                    informationHref={courseHref(organizationId, 'informations', {
+                      event: event?.slug,
+                      year: edition?.year,
+                      race: candidate.slug,
+                    })}
+                    sourcesHref={courseHref(organizationId, 'sources', {
+                      event: event?.slug,
+                      year: edition?.year,
+                    })}
+                  />
+                ),
+              )}
             </section>
           )}
 

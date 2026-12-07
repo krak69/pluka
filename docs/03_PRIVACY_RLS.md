@@ -1461,6 +1461,8 @@ Le texte normalisé doit être suffisamment générique pour ne pas contenir acc
 
 Le pipeline de normalisation doit nettoyer les données identifiantes.
 
+**Tranche 1 (0139).** Pas de normalisation du texte : `normalized_question` reste vide et aucun texte de question n'atteint l'organisation. Le classement se fait par catégorie de fait. Lecture par `organizer_question_insights` (membres de l'organisation de la course, tout rôle, et équipe PLUKA) ; chaque ligne compte au moins 10 participants distincts (thème, information beaucoup demandée, information manquante) ; ni identifiant de participant, ni de conversation, ni de message (pgTAP 110).
+
 ---
 
 # 66. Analytics raw

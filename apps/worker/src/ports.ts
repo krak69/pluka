@@ -5,6 +5,7 @@ import type { DeclaredWaypoint, PlanMicroSegment, PlanRaceSegmentInput } from '@
 import type {
   AskCitation,
   AskContext,
+  AskTheme,
   Capture,
   ExtractedCandidate,
   ParsedBlock,
@@ -350,6 +351,8 @@ export interface AskStore {
       readonly promptVersion: string | null;
       readonly inputTokens: number | null;
       readonly outputTokens: number | null;
+      /** Le thème proposé par le modèle ; le fait cité, s'il y en a un, l'emporte en base (0139). */
+      readonly theme: AskTheme | null;
     },
   ): Promise<void>;
 }

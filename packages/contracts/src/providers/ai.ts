@@ -74,6 +74,11 @@ export interface AIGroundedAnswerRequest {
   readonly instructions: string;
   readonly question: string;
   readonly evidence: readonly AIEvidence[];
+  /**
+   * Thèmes admis pour classer la question (00 §34), liste fermée du moteur.
+   * Absente : la réponse ne porte pas de thème.
+   */
+  readonly themes?: readonly string[];
   readonly maxOutputTokens?: number;
 }
 
@@ -89,9 +94,11 @@ export const aiGroundedAnswerSchema = z.discriminatedUnion('status', [
     status: z.literal('answered'),
     text: nonEmptyStringSchema,
     citedEvidenceIds: z.array(nonEmptyStringSchema).min(1),
+    theme: nonEmptyStringSchema.optional(),
   }),
   z.object({
     status: z.literal('not_found'),
+    theme: nonEmptyStringSchema.optional(),
   }),
 ]);
 

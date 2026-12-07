@@ -14552,3 +14552,93 @@ a.cm-tag-point:hover {
   min-height: 44px;
   color: var(--pk-ink);
 }
+
+/* ── Ce que vos participants cherchent (0139) — prototype, `orgInsightsQ` ──*/
+
+.qi-race,
+.qi-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.qi-race + .qi-race {
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--pk-hairline);
+}
+
+.qi-themes,
+.qi-items {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.qi-theme {
+  display: grid;
+  grid-template-columns: minmax(110px, 160px) 1fr auto;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 32px;
+}
+
+.qi-bar {
+  height: 6px;
+  border-radius: 2px;
+  background: var(--pk-sand);
+}
+
+.qi-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--pk-forest);
+}
+
+.qi-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid var(--pk-hairline);
+}
+
+.qi-item p {
+  margin: 0;
+}
+
+.qi-item-title {
+  font-family: var(--font-heading);
+  font-weight: 600;
+}
+
+.qi-item-badge {
+  padding: 2px var(--space-2);
+  border-radius: 2px;
+  background: var(--pk-warning-bg);
+  color: var(--pk-text);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.qi-item-badge--missing {
+  background: var(--pk-error-bg);
+}
+
+.qi-cta {
+  min-height: 44px;
+}
+
+@media (width < 640px) {
+  .qi-theme {
+    grid-template-columns: 1fr auto;
+  }
+
+  .qi-bar {
+    grid-column: 1 / -1;
+    order: 3;
+  }
+}

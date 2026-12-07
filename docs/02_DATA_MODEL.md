@@ -1880,6 +1880,13 @@ Contrainte physique : `participant_count >= 10`.
 
 Peut référencer un RaceFact servant déjà de réponse officielle.
 
+**Tranche 1 (0139).**
+- `pluka_messages.theme` reçoit une catégorie de fait (`fact_category`) : celle du fait cité par la réponse, sinon celle choisie par le modèle dans cette liste fermée, sinon nulle (comptée `other`).
+- `question_insight_snapshots.kind` : `theme` (participants par thème), `documented` (participants dont la réponse s'appuyait sur ce fait, `official_answer_fact_id`), `missing` (participants restés sans fait publié, par thème).
+- Fenêtre de 7 jours glissants ; seules les questions `answered` et `not_found` comptent ; chaque ligne ≥ 10 participants distincts.
+- `normalized_question` reste vide : aucun texte issu d'une question ne sort ; le libellé d'une ligne `documented` vient du fait, déjà public.
+- Recalcul par `private.refresh_question_insights`, à l'ouverture (`organizer_question_insights`) quand le dernier calcul a plus de 15 minutes. Les lignes d'une course sont remplacées à chaque calcul.
+
 ## 24.2 `organization_adoption_snapshots`
 
 Snapshots agrégés de l'adoption :

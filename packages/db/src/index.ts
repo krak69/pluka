@@ -605,3 +605,9 @@ export {
   type AskRepositories,
   type AskRepository,
 } from './repositories/ask.js';
+
+export {
+  createQuestionInsightsRepositories,
+  questionInsightsRepository,
+  type QuestionInsightsRepository,
+} from './repositories/question-insights.js';

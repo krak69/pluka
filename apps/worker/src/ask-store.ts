@@ -106,6 +106,7 @@ export function createAskStore(client: PlukaClient): AskStore {
           p_prompt_version: answer.promptVersion,
           p_input_tokens: answer.inputTokens,
           p_output_tokens: answer.outputTokens,
+          p_theme: answer.theme,
         }),
         operation,
       );

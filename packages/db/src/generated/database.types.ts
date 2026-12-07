@@ -4233,6 +4233,7 @@ export type Database = {
         Row: {
           generated_at: string
           id: string
+          kind: string
           normalized_question: string | null
           official_answer_available: boolean
           official_answer_fact_id: string | null
@@ -4245,6 +4246,7 @@ export type Database = {
         Insert: {
           generated_at?: string
           id?: string
+          kind?: string
           normalized_question?: string | null
           official_answer_available?: boolean
           official_answer_fact_id?: string | null
@@ -4257,6 +4259,7 @@ export type Database = {
         Update: {
           generated_at?: string
           id?: string
+          kind?: string
           normalized_question?: string | null
           official_answer_available?: boolean
           official_answer_fact_id?: string | null
@@ -7543,6 +7546,10 @@ export type Database = {
         Args: { p_token_hash: string }
         Returns: Json
       }
+      organizer_question_insights: {
+        Args: { p_race_id: string }
+        Returns: Json
+      }
       organizer_race_intelligence: {
         Args: { p_race_id: string }
         Returns: Json
@@ -8466,6 +8473,7 @@ export type Database = {
           p_output_tokens: number
           p_prompt_version: string
           p_status: string
+          p_theme: string
         }
         Returns: Json
       }

@@ -100,6 +100,7 @@ describe('réponse du modèle', () => {
       status: 'answered',
       text: 'Oui, les bâtons sont autorisés.',
       citations: [{ factVersionId: 'v1' }],
+      theme: null,
     });
   });
 
@@ -107,7 +108,19 @@ describe('réponse du modèle', () => {
     expect(askOutcomeOf({ status: 'not_found' }, evidence)).toEqual({
       status: 'not_found',
       text: ASK_NOT_FOUND_TEXT,
+      theme: null,
     });
+  });
+
+  it('0139 — le thème du modèle est gardé s’il est dans la liste, même non trouvée', () => {
+    expect(askOutcomeOf({ status: 'not_found', theme: 'transport' }, evidence).theme).toBe(
+      'transport',
+    );
+    expect(askOutcomeOf({ status: 'not_found', theme: 'inventé' }, evidence).theme).toBeNull();
+  });
+
+  it('les consignes donnent la liste fermée des thèmes', () => {
+    expect(askInstructions(CONTEXT.race)).toContain('transport (transport, navettes, parking)');
   });
 
   it('une réponse qui ne cite que des preuves inconnues n’est pas gardée', () => {

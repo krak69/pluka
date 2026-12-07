@@ -49,7 +49,16 @@ const groundedToolSchema = z.object({
   status: z.enum(['answered', 'not_found']),
   text: z.string().optional(),
   citedEvidenceIds: z.array(z.string()).optional(),
+  theme: z.string().optional(),
 });
+
+/** La forme envoyée au modèle : le thème y devient une liste fermée, si l'appelant en donne une. */
+function groundedToolInput(themes: readonly string[] | undefined): z.ZodType {
+  const [first, ...rest] = themes ?? [];
+  return first === undefined
+    ? groundedToolSchema
+    : groundedToolSchema.extend({ theme: z.enum([first, ...rest]).optional() });
+}
 
 export interface AnthropicOptions {
   readonly apiKey: string;
@@ -214,7 +223,7 @@ export function createAnthropicProvider(options: AnthropicOptions): AIProvider {
             description: 'Renvoie la réponse sourcée, ou not_found, et rien d’autre.',
             // L'API attend un objet à la racine : une forme plate, ramenée
             // ensuite à l'union du contrat.
-            input_schema: z.toJSONSchema(groundedToolSchema),
+            input_schema: z.toJSONSchema(groundedToolInput(request.themes)),
           },
         ],
         tool_choice: { type: 'tool', name: GROUNDED_TOOL },
@@ -228,14 +237,20 @@ export function createAnthropicProvider(options: AnthropicOptions): AIProvider {
       }
 
       const flat = groundedToolSchema.safeParse(block.input);
+      // Un thème hors de la liste demandée est ignoré, pas une raison de refuser la réponse.
+      const theme =
+        flat.success && flat.data.theme !== undefined && request.themes?.includes(flat.data.theme)
+          ? { theme: flat.data.theme }
+          : {};
       const parsed = flat.success
         ? aiGroundedAnswerSchema.safeParse(
             flat.data.status === 'not_found'
-              ? { status: 'not_found' }
+              ? { status: 'not_found', ...theme }
               : {
                   status: 'answered',
                   text: flat.data.text,
                   citedEvidenceIds: flat.data.citedEvidenceIds,
+                  ...theme,
                 },
           )
         : null;

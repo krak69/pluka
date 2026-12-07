@@ -1,6 +1,6 @@
 -- PLUKA — Demander à PLUKA, tranche 1 : informations de la course
 -- Référence : migration 0138 ; 00_PRODUCT_SPEC §22 ; 03_PRIVACY_RLS §63, §64 ;
--- SOURCES_EXTRACTION §47 à §49 ; ACCEPTANCE AC-ASK-01 à 03, P36.
+-- SOURCES_EXTRACTION §47 à §49 ; ACCEPTANCE AC-ASK-01 à 03, P36 ; thème 0139.
 --
 -- Le propriétaire d'une participation pose une question, une à la fois ; le
 -- worker lit les faits publiés et les passages des sources de la course,
@@ -11,7 +11,7 @@ begin;
 
 create extension if not exists pgtap;
 
-select plan(22);
+select plan(23);
 
 \ir _personas.psql
 
@@ -126,10 +126,10 @@ select public.worker_record_ask_answer(
   '[{"factVersionId": "aaaaaaaa-0000-4000-8000-000000000094"},
     {"chunkId": "aaaaaaaa-0000-4000-8000-0000000001c1"},
     {"chunkId": "bbbbbbbb-0000-4000-8000-0000000001c1"}]'::jsonb,
-  'modele-test', 'ask-course-1.0.0', 300, 20);
+  'modele-test', 'ask-course-1.0.0', 300, 20, 'transport');
 select is(
   public.worker_record_ask_answer((select (r ->> 'messageId')::uuid from asked), 'answered',
-    'doublon', '[]'::jsonb, 'modele-test', 'ask-course-1.0.0', 1, 1) ->> 'created',
+    'doublon', '[]'::jsonb, 'modele-test', 'ask-course-1.0.0', 1, 1, null) ->> 'created',
   'false',
   'ASK-11 — une réponse rejouée n''est pas doublée');
 reset role;
@@ -144,6 +144,10 @@ select is(
   (select answer_status from public.pluka_messages where id = (select (r ->> 'messageId')::uuid from asked)),
   'answered',
   'ASK-13 — la question est close');
+select is(
+  (select theme from public.pluka_messages where id = (select (r ->> 'messageId')::uuid from asked)),
+  'equipment',
+  'ASK-23 — le fait cité donne le thème, pas le modèle (0139)');
 
 -- ------------------------------------------------------------
 -- Relire

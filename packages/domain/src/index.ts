@@ -1349,3 +1349,14 @@ export {
   type AskTrustLevel,
   type AskPlukaCommand,
 } from './ask/ask.js';
+
+export {
+  QUESTION_THEMES,
+  getQuestionInsights,
+  questionInsightsOf,
+  type DocumentedQuestion,
+  type QuestionInsightsContext,
+  type QuestionInsightsView,
+  type QuestionTheme,
+  type QuestionThemeCount,
+} from './ask/question-insights.js';

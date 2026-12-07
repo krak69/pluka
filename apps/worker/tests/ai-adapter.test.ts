@@ -203,6 +203,36 @@ describe('adapter IA concret', () => {
     expect(sent[0]?.body.tool_choice).toEqual({ type: 'tool', name: 'reponse_sourcee' });
   });
 
+  it('réponse sourcée : le thème suit la liste fermée demandée ; un thème inconnu est ignoré', async () => {
+    const known = stub(toolReply({ status: 'not_found', theme: 'transport' }, 'reponse_sourcee'));
+    const request = {
+      instructions: 'x',
+      question: 'q',
+      evidence: [],
+      themes: ['transport', 'other'],
+    };
+    const provider = createAnthropicProvider({ apiKey: 'k', model: 'm', fetch: known.fetch });
+    expect((await provider.answerFromEvidence(request)).answer).toEqual({
+      status: 'not_found',
+      theme: 'transport',
+    });
+    const tools = known.sent[0]?.body.tools as {
+      input_schema: { properties: { theme: { enum: string[] } } };
+    }[];
+    expect(tools[0]?.input_schema.properties.theme.enum).toEqual(['transport', 'other']);
+
+    const unknown = stub(toolReply({ status: 'not_found', theme: 'inventé' }, 'reponse_sourcee'));
+    expect(
+      (
+        await createAnthropicProvider({
+          apiKey: 'k',
+          model: 'm',
+          fetch: unknown.fetch,
+        }).answerFromEvidence(request)
+      ).answer,
+    ).toEqual({ status: 'not_found' });
+  });
+
   it('réponse sourcée : not_found passe ; une réponse sans citation est refusée', async () => {
     const notFound = stub(toolReply({ status: 'not_found' }, 'reponse_sourcee'));
     const request = {

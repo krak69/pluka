@@ -1,5 +1,6 @@
 import {
   ASK_PROMPT_VERSION,
+  ASK_THEME_KEYS,
   askEvidenceOf,
   askInstructions,
   askOutcomeOf,
@@ -14,7 +15,8 @@ import type { QueueMessage, WorkerPorts } from '../ports.js';
  * §47 à §49 ; migration 0138.
  *
  * 1. la question et ses preuves autorisées se relisent en base ;
- * 2. sans preuve, la réponse est « non trouvée » sans appeler le modèle ;
+ * 2. sans preuve, la réponse est « non trouvée » ; le modèle, s'il est
+ *    configuré, ne sert alors qu'à classer la question (0139) ;
  * 3. sans fournisseur configuré, ou après trois échecs, la question est
  *    close comme « indisponible » : rien n'est inventé (AGENTS §37, §38) ;
  * 4. une réponse qui ne cite aucune preuve fournie devient « non trouvée ».
@@ -66,13 +68,17 @@ export async function handleAskMessage(
         promptVersion: ASK_PROMPT_VERSION,
         inputTokens: null,
         outputTokens: null,
+        theme: null,
       });
       logger.warn('question sans réponse', { messageId, code });
       return { kind: 'recorded', status: 'unavailable' };
     };
 
     const evidence = askEvidenceOf(context);
-    if (evidence.length === 0) {
+    // Sans preuve et sans fournisseur : non trouvée, sans thème. Avec un
+    // fournisseur, le modèle est appelé pour classer la question (0139) ; il
+    // ne peut rien citer, la réponse reste « non trouvée ».
+    if (evidence.length === 0 && ai === null) {
       const outcome = askOutcomeOf({ status: 'not_found' }, evidence);
       await ask.record(messageId, {
         status: 'not_found',
@@ -82,6 +88,7 @@ export async function handleAskMessage(
         promptVersion: ASK_PROMPT_VERSION,
         inputTokens: null,
         outputTokens: null,
+        theme: null,
       });
       logger.info('question sans preuve', { messageId });
       return { kind: 'recorded', status: 'not_found' };
@@ -95,6 +102,7 @@ export async function handleAskMessage(
         instructions: askInstructions(context.race),
         question: context.question,
         evidence,
+        themes: ASK_THEME_KEYS,
       });
     } catch (error) {
       const normalized = normalizeError(error);
@@ -114,6 +122,7 @@ export async function handleAskMessage(
       promptVersion: ASK_PROMPT_VERSION,
       inputTokens: result.usage?.inputTokens ?? null,
       outputTokens: result.usage?.outputTokens ?? null,
+      theme: outcome.theme,
     });
     logger.info('question répondue', {
       messageId,
