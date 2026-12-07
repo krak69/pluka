@@ -58,6 +58,9 @@ export const CAPABILITIES = [
   // Après-course
   'postrace.read',
   'postrace.edit_advanced',
+
+  // Race Pack — 00_PRODUCT_SPEC §6.2, §40 ; 04 §51, §56 (décision du 2026-12-07)
+  'racepack.export',
 ] as const;
 
 export type Capability = (typeof CAPABILITIES)[number];
@@ -88,6 +91,7 @@ const PARTICIPANT_RACE_SCOPED: readonly Capability[] = [
   'outing.create_linked',
   'postrace.read',
   'postrace.edit_advanced',
+  'racepack.export',
 ];
 
 // `conditions.outing.read` n'en est pas, comme `outing.edit` : il se juge sur

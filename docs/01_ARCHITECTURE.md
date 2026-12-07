@@ -1158,6 +1158,11 @@ Le Race Pack peut contenir :
 - Conditions dernièrement synchronisées ;
 - métadonnées de fraîcheur.
 
+Tranche 1 (2026-12-07) : Race Pack imprimable, rendu par le serveur à chaque ouverture et
+imprimé ou enregistré en PDF par le navigateur (00 §40). Aucun job `racepack.build`, aucun
+fichier stocké, aucun cache local : le stockage hors ligne ci-dessous reste à construire, derrière
+`advanced_offline`.
+
 ## 26.2 Stockage local
 
 - IndexedDB pour données structurées ;

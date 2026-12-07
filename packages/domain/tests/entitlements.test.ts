@@ -208,6 +208,7 @@ describe('E01 — Free', () => {
       'outing.create_personal',
       'strategy.reuse',
       'season.memory',
+      'racepack.export',
     ] as const) {
       await expect(decisionFor(capability)).resolves.toMatchObject({ allowed: false });
     }
@@ -243,6 +244,7 @@ describe('E02 / E03 — Race Pass et son scope', () => {
       'assistance.share',
       'conditions.race.read',
       'postrace.edit_advanced',
+      'racepack.export',
     ] as const) {
       await expect(decisionFor(capability)).resolves.toMatchObject({
         allowed: true,
@@ -258,6 +260,11 @@ describe('E02 / E03 — Race Pass et son scope', () => {
       allowed: false,
       reason: 'wrong_scope',
       sourceEntitlementId: null,
+    });
+    // Le Race Pack d'une course ne s'ouvre pas avec le Race Pass d'une autre.
+    await expect(decisionFor('racepack.export', otherParticipation)).resolves.toMatchObject({
+      allowed: false,
+      reason: 'wrong_scope',
     });
   });
 

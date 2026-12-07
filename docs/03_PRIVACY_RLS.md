@@ -1893,6 +1893,10 @@ PDF / Race Pack personnel :
 
 Un Race Pack peut contenir des informations personnelles de préparation.
 
+Tranche 1 (2026-12-07) : le Race Pack imprimable est une page rendue pour son seul propriétaire
+(la participation d’un autre est introuvable, E29), sans fichier ni signed URL ; le PDF naît dans
+le navigateur du coureur. P56 / P57 s’appliqueront quand un Race Pack sera stocké.
+
 ---
 
 # 90. Signed URL

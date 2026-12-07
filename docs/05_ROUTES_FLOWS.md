@@ -307,6 +307,7 @@ Créer une sortie (`sortieNew` du prototype) est un état de la liste, `/sorties
 /courses/[participantRaceId]/course          La course — informations officielles
 /courses/[participantRaceId]/apres-course
 /courses/[participantRaceId]/demander       Demander à PLUKA — tiroir depuis l'en-tête (§12.7, 0138)
+/courses/[participantRaceId]/race-pack      Race Pack imprimable — depuis la bannière du Plan (00 §40, 2026-12-07)
 ```
 
 `/courses/[participantRaceId]` n'a pas d'écran propre : le prototype n'a pas d'accueil de course, il ouvre sur le Plan. La route redirige.

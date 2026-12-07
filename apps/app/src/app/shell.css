@@ -14658,3 +14658,236 @@ a.cm-tag-point:hover {
 .qi-answer .pk-field {
   align-self: stretch;
 }
+
+/* ============================================================
+   Race Pack imprimable (00_PRODUCT_SPEC §40 ; 06 §156, §176 ; 2026-12-07)
+   À l'écran : un document clair dans le shell. À l'impression : lui seul,
+   fond blanc, encre Forêt, lisible sans couleur.
+   ============================================================ */
+
+.rk-page {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.rk-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.rk-print-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+}
+
+.rk-pack,
+.rk-locked {
+  display: grid;
+  gap: var(--space-5);
+  padding: var(--space-5);
+  background: var(--pk-surface);
+  box-shadow: 0 0 0 1px var(--pk-hairline);
+  color: var(--pk-text);
+}
+
+.rk-locked {
+  gap: var(--space-3);
+  max-width: 64ch;
+}
+
+.rk-cta {
+  justify-self: start;
+}
+
+.rk-head {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.rk-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 28px;
+  line-height: 1.15;
+}
+
+.rk-lead,
+.rk-facts {
+  margin: 0;
+  color: var(--pk-text-secondary);
+}
+
+.rk-stamp {
+  margin: var(--space-2) 0 0;
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--pk-hairline);
+  color: var(--pk-text-secondary);
+  font-size: 13px;
+}
+
+.rk-section {
+  display: grid;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--pk-hairline);
+}
+
+.rk-h2,
+.rk-h3 {
+  margin: 0;
+  font-family: var(--font-heading);
+}
+
+.rk-h2 {
+  font-size: 18px;
+}
+
+.rk-h3 {
+  font-size: 15px;
+}
+
+.rk-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.rk-table th,
+.rk-table td {
+  padding: var(--space-1) var(--space-2);
+  border-bottom: 1px solid var(--pk-hairline);
+  text-align: left;
+  vertical-align: top;
+}
+
+.rk-table thead th {
+  color: var(--pk-text-secondary);
+  font-weight: 600;
+}
+
+.rk-sub,
+.rk-line {
+  display: block;
+}
+
+.rk-sub {
+  color: var(--pk-text-secondary);
+  font-size: 12px;
+}
+
+.rk-tight {
+  color: var(--pk-text);
+  font-weight: 700;
+}
+
+.rk-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--space-4);
+}
+
+.rk-block {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+}
+
+.rk-list,
+.rk-checks {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rk-checks li {
+  display: grid;
+  grid-template-columns: 16px 1fr;
+  column-gap: var(--space-2);
+}
+
+.rk-checks .rk-sub {
+  grid-column: 2;
+}
+
+/* Une case à cocher au stylo, lisible sans couleur. */
+.rk-box {
+  display: inline-grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  margin-top: 2px;
+  border: 1px solid var(--pk-text);
+  font-size: 11px;
+  line-height: 1;
+}
+
+.rk-phone {
+  font-weight: 400;
+}
+
+.rk-empty,
+.rk-note {
+  margin: 0;
+  color: var(--pk-text-secondary);
+  font-size: 13px;
+}
+
+/* Petit écran : le tableau défile plutôt que de s'écraser (AGENTS §45). */
+@media (max-width: 720px) {
+  .rk-section:has(.rk-table) {
+    overflow-x: auto;
+  }
+
+  .rk-table {
+    min-width: 640px;
+  }
+}
+
+@media print {
+  /* Seul le Race Pack s'imprime : le chrome du shell s'efface. */
+  body:has(.rk-pack) .ap-sidebar,
+  body:has(.rk-pack) .ap-header,
+  body:has(.rk-pack) .ap-topbar,
+  body:has(.rk-pack) .ap-mobile-nav,
+  body:has(.rk-pack) .ap-skip,
+  .rk-toolbar {
+    display: none !important;
+  }
+
+  body:has(.rk-pack),
+  body:has(.rk-pack) .ap-shell {
+    background: none;
+  }
+
+  body:has(.rk-pack) .ap-content {
+    max-width: none;
+    padding: 0;
+  }
+
+  .rk-pack {
+    padding: 0;
+    box-shadow: none;
+    color: var(--pk-forest);
+    font-size: 9.5pt;
+  }
+
+  .rk-table {
+    font-size: 8.5pt;
+  }
+
+  .rk-table tr,
+  .rk-block {
+    break-inside: avoid;
+  }
+
+  .rk-section {
+    break-inside: auto;
+  }
+}

@@ -1312,7 +1312,16 @@ type Capability =
   // After race
   | 'postrace.read'
   | 'postrace.edit_advanced'
+
+  // Race Pack (décision du 2026-12-07)
+  | 'racepack.export'
 ```
+
+`racepack.export` (ajouté le 2026-12-07) : compiler le Race Pack imprimable d'une participation
+(00 §6.2, §40 ; §51 « exports liés »). Race Pass, Organizer Included et PLUKA+ sur la participation
+couverte ; refusé au Free. Seule la compilation est premium : chacune des informations reprises
+reste lisible dans l'app selon sa propre capability, et l'information officielle n'est jamais
+derrière un paywall (§6).
 
 ---
 
@@ -1338,6 +1347,7 @@ outing.create_*              ✗
 library.edit                 ✗
 strategy.reuse               ✗
 season.memory                ✗
+racepack.export              ✗
 ```
 
 ## Décisions de complétion
@@ -1411,6 +1421,7 @@ preparation.*                ✓
 assistance.*                 ✓
 conditions.race.read         ✓
 postrace.*                   ✓
+racepack.export              ✓
 outing.create_linked         ✓ quota 2
 conditions.outing.read       ✓ uniquement sorties liées couvertes
 ```
@@ -1443,6 +1454,7 @@ library.*                    ✓
 strategy.reuse               ✓
 season.memory                ✓
 postrace.*                   ✓
+racepack.export              ✓
 ```
 
 ---
@@ -1459,6 +1471,7 @@ preparation.*                ✓
 assistance.*                 ✓
 conditions.race.read         ✓
 postrace.*                   ✓
+racepack.export              ✓
 outing.create_linked         ✓ quota 2
 conditions.outing.read       ✓ sorties liées couvertes
 ```

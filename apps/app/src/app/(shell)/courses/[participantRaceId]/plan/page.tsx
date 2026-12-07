@@ -301,6 +301,10 @@ export default async function PlanPage({
                 <Link href="#reglages" className="pl-hero-edit">
                   Modifier mon plan
                 </Link>
+                {/* 00 §40 : le Race Pack, à imprimer ou garder en PDF (décision du 2026-12-07). */}
+                <Link href={`/courses/${participantRaceId}/race-pack`} className="pl-hero-edit">
+                  Race Pack
+                </Link>
                 {conditionsSub === null ? null : (
                   <Link href={`${returnTo}/conditions`} className="pl-hero-conditions">
                     <span className="pl-hero-conditions-title">Conditions</span>

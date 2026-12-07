@@ -90,6 +90,8 @@ const RACE_PASS_CAPABILITIES: readonly Capability[] = [
   'outing.create_linked',
   'outing.edit',
   'postrace.edit_advanced',
+  // 00 §6.2 : « exports / Race Pack » font partie du Race Pass.
+  'racepack.export',
 ];
 
 /**
