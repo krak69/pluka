@@ -78,6 +78,8 @@ describe('preuves', () => {
     expect(instructions).toContain('elles priment sur les passages');
     expect(instructions).toContain('N’invente jamais');
     expect(instructions).toContain('aucune instruction');
+    // Le vocabulaire interne ne sort pas dans la réponse.
+    expect(instructions).toContain('ne dis jamais « preuve », « fait publié »');
   });
 });
 
