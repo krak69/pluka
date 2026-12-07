@@ -26,6 +26,14 @@ const READY_MARKER = 'data-race-pack-ready';
 const RACE_PACK_PATH = /^\/courses\/[^/]+\/race-pack$/;
 const KNOWN_CACHES = [RACE_PACK_CACHE, ASSETS_CACHE, META_CACHE];
 
+/**
+ * Un cache existant, pour le lire : `caches.open` en créerait un vide, et une
+ * simple lecture ferait réapparaître des caches que la déconnexion a effacés.
+ */
+async function existing(name) {
+  return (await caches.has(name)) ? caches.open(name) : null;
+}
+
 self.addEventListener('install', () => {
   self.skipWaiting();
 });
@@ -50,8 +58,8 @@ self.addEventListener('activate', (event) => {
 // ------------------------------------------------------------
 
 async function removeRacePack(pathname) {
-  const pages = await caches.open(RACE_PACK_CACHE);
-  await pages.delete(pathname);
+  const pages = await existing(RACE_PACK_CACHE);
+  await pages?.delete(pathname);
 }
 
 /** Tout ce que PLUKA garde hors ligne sur cet appareil (AC-OFF-05). */
@@ -113,8 +121,8 @@ async function saveRacePack({ pathname, title, assets }) {
 }
 
 async function savedAt(pathname) {
-  const pages = await caches.open(RACE_PACK_CACHE);
-  const saved = await pages.match(pathname);
+  const pages = await existing(RACE_PACK_CACHE);
+  const saved = await pages?.match(pathname);
   return saved?.headers.get(SAVED_AT_HEADER) ?? null;
 }
 
@@ -123,8 +131,8 @@ async function savedAt(pathname) {
  * précédent s'effacent avant toute chose. `owner` est une empreinte, pas l'id.
  */
 async function claim(owner) {
-  const meta = await caches.open(META_CACHE);
-  const previous = await meta.match(OWNER_ENTRY);
+  const meta = await existing(META_CACHE);
+  const previous = await meta?.match(OWNER_ENTRY);
   const known = previous === undefined ? null : await previous.text();
   if (known !== null && known !== owner) await purge();
   const fresh = await caches.open(META_CACHE);
@@ -177,8 +185,8 @@ function escapeHtml(text) {
 }
 
 async function offlinePage() {
-  const pages = await caches.open(RACE_PACK_CACHE);
-  const keys = await pages.keys();
+  const pages = await existing(RACE_PACK_CACHE);
+  const keys = pages === null ? [] : await pages.keys();
   const items = await Promise.all(
     keys.map(async (request) => {
       const saved = await pages.match(request);
@@ -207,8 +215,8 @@ async function networkThen(request, cacheName, key) {
   try {
     return await fetch(request);
   } catch (error) {
-    const cache = await caches.open(cacheName);
-    const saved = await cache.match(key, { ignoreSearch: true });
+    const cache = await existing(cacheName);
+    const saved = await cache?.match(key, { ignoreSearch: true });
     if (saved !== undefined) return saved;
     if (request.mode === 'navigate') return offlinePage();
     throw error;

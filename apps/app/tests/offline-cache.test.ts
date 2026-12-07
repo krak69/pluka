@@ -61,6 +61,9 @@ class MemoryCaches {
     this.stores.set(name, created);
     return created;
   }
+  async has(name: string) {
+    return this.stores.has(name);
+  }
   async delete(name: string) {
     return this.stores.delete(name);
   }
@@ -246,6 +249,21 @@ describe('purge et changement de compte (AC-OFF-05)', () => {
     await worker.send({ type: 'purge' });
 
     expect(await worker.caches.keys()).toEqual(['autre-app']);
+  });
+
+  it('après la purge, une lecture ne recrée aucun cache vide', async () => {
+    const worker = loadWorker();
+    serve(worker, PACK, READY);
+    await worker.send({ type: 'save', pathname: PACK, title: 'Ultra', assets: [] });
+    await worker.send({ type: 'purge' });
+
+    await worker.send({ type: 'info', pathname: PACK });
+    await worker.send({ type: 'remove', pathname: PACK });
+    worker.network.offline = true;
+    await worker.navigate(PACK);
+    await worker.navigate('/courses/x/plan');
+
+    expect(await worker.caches.keys()).toEqual([]);
   });
 
   it('un autre compte sur l’appareil efface les copies du précédent', async () => {
