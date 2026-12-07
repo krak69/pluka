@@ -227,14 +227,14 @@ export default async function RacePackPage({
                         </span>
                       ))}
                     </th>
-                    <td className="pk-data">{row.km}</td>
-                    <td className="pk-data">{row.gain ?? '—'}</td>
-                    <td className="pk-data">
+                    <td className="rk-num">{row.km}</td>
+                    <td className="rk-num">{row.gain ?? '—'}</td>
+                    <td className="rk-num">
                       {row.clock}
                       <span className="rk-sub">{row.elapsed}</span>
                     </td>
-                    <td className="pk-data">{row.stop ?? '—'}</td>
-                    <td className="pk-data">
+                    <td className="rk-num">{row.stop ?? '—'}</td>
+                    <td className="rk-num">
                       {row.cutoff === null ? (
                         '—'
                       ) : (
@@ -330,7 +330,7 @@ export default async function RacePackPage({
                   <h3 className="rk-h3">
                     {person.name}
                     {person.phone === null ? null : (
-                      <span className="pk-data rk-phone"> {person.phone}</span>
+                      <span className="rk-num rk-phone"> {person.phone}</span>
                     )}
                   </h3>
                   {person.meetings.length === 0 ? (
@@ -364,7 +364,7 @@ export default async function RacePackPage({
                     {contact.firstName}
                     {contact.lastName === null ? '' : ` ${contact.lastName}`}
                     {contact.relationshipLabel === null ? '' : ` (${contact.relationshipLabel})`}
-                    <span className="pk-data rk-phone"> {contact.phone}</span>
+                    <span className="rk-num rk-phone"> {contact.phone}</span>
                   </p>
                 </div>
               )}

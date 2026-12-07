@@ -14775,6 +14775,28 @@ a.cm-tag-point:hover {
   display: block;
 }
 
+/* Les chiffres en Martian Mono, à la taille du texte : un tableau, pas un tableau de bord. */
+.rk-num {
+  font-family: var(--font-mono);
+  font-size: inherit;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* La marge d'une barrière se lit sur plusieurs lignes si besoin : elle ne déborde jamais. */
+.rk-num .rk-sub {
+  white-space: normal;
+}
+
+.rk-table th[scope='row'] .rk-sub {
+  font-weight: 400;
+}
+
+.rk-table th:nth-child(7),
+.rk-table td:nth-child(7) {
+  min-width: 14em;
+}
+
 .rk-sub {
   color: var(--pk-text-secondary);
   font-size: 12px;
@@ -14876,8 +14898,9 @@ a.cm-tag-point:hover {
   font-weight: 600;
 }
 
-/* Petit écran : le tableau défile plutôt que de s'écraser (AGENTS §45). */
-@media (max-width: 720px) {
+/* Petit écran : le tableau défile plutôt que de s'écraser (AGENTS §45). À l'écran seulement :
+   une page A4 fait moins de 720 px, et l'impression ne doit jamais montrer une barre de défilement. */
+@media screen and (max-width: 720px) {
   .rk-section:has(.rk-table) {
     overflow-x: auto;
   }
@@ -14917,7 +14940,44 @@ a.cm-tag-point:hover {
   }
 
   .rk-table {
+    table-layout: fixed;
     font-size: 8.5pt;
+  }
+
+  /* Point, Km, D+, Passage, Arrêt, Barrière : étroits ; « À prendre » reçoit le reste. */
+  .rk-table th:nth-child(1) {
+    width: 18%;
+  }
+
+  .rk-table th:nth-child(2) {
+    width: 6%;
+  }
+
+  .rk-table th:nth-child(3),
+  .rk-table th:nth-child(4) {
+    width: 8%;
+  }
+
+  .rk-table th:nth-child(5) {
+    width: 7%;
+  }
+
+  .rk-table th:nth-child(6) {
+    width: 13%;
+  }
+
+  .rk-table th:nth-child(7),
+  .rk-table td:nth-child(7) {
+    min-width: 0;
+  }
+
+  .rk-table th,
+  .rk-table td {
+    overflow-wrap: anywhere;
+  }
+
+  .rk-num {
+    overflow-wrap: normal;
   }
 
   .rk-table tr,
