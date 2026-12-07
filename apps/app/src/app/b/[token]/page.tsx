@@ -1,6 +1,5 @@
 import { getSharedOrganizerBrief } from '@pluka/domain';
 import type { Metadata } from 'next';
-import { headers } from 'next/headers';
 
 import { PrintButton } from '@/app/org/[organizationId]/brief/brief-share';
 import { BriefBody } from '@/components/organizer-brief';
@@ -11,7 +10,7 @@ import {
   raceIntelligenceWeatherEnabled,
   raceIntelligenceWeatherSegmentsEnabled,
 } from '@/lib/race-intelligence';
-import { underRateLimit } from '@/lib/rate-limit';
+import { openTokenRoute, recordUnknownToken } from '@/lib/token-guard';
 
 /**
  * Brief partagé — `/b/[token]` ; 03_PRIVACY_RLS §76, §77 ; ACCEPTANCE
@@ -29,10 +28,6 @@ export const metadata: Metadata = {
 };
 
 export const dynamic = 'force-dynamic';
-
-/** 60 ouvertures par tranche de 5 minutes et par adresse : large pour une équipe. */
-const LIMIT = 60;
-const WINDOW_MS = 5 * 60 * 1000;
 
 function Closed({ title, text }: { readonly title: string; readonly text: string }) {
   return (
@@ -54,19 +49,20 @@ export default async function SharedBriefPage({
   readonly params: Promise<{ readonly token: string }>;
 }) {
   const { token } = await params;
-  const forwarded = (await headers()).get('x-forwarded-for') ?? '';
-  const address = forwarded.split(',')[0]?.trim() || 'inconnue';
+  // Limites par adresse : ouvertures du lien, et jetons inconnus (token-guard.ts).
+  const { open, address } = await openTokenRoute('brief');
 
-  if (!underRateLimit(`brief:${address}`, LIMIT, WINDOW_MS)) {
+  if (!open) {
     return (
       <Closed
         title="Trop de demandes"
-        text="Ce lien a été ouvert trop souvent d’un coup. Réessayez dans quelques minutes."
+        text="Trop de demandes depuis cette connexion. Réessayez dans quelques minutes."
       />
     );
   }
 
   const shared = await getSharedOrganizerBrief(sharedOrganizerBriefContext(), token);
+  if (shared.state === 'unknown') recordUnknownToken('brief', address);
   if (shared.state === 'expired') {
     return (
       <Closed

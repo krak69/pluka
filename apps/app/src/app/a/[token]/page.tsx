@@ -1,10 +1,9 @@
 import { getAssistantPage, type AssistantPageRendezvous } from '@pluka/domain';
 import type { Metadata } from 'next';
-import { headers } from 'next/headers';
 
 import { assistantPageContext } from '@/lib/assistance';
 import { formatClock, formatDistance } from '@/lib/plan-format';
-import { underRateLimit } from '@/lib/rate-limit';
+import { openTokenRoute, recordUnknownToken } from '@/lib/token-guard';
 
 /**
  * Page de l'accompagnant — `/a/[token]` ; 05_ROUTES_FLOWS §1.5, §4.1 ;
@@ -26,10 +25,6 @@ export const metadata: Metadata = {
 };
 
 export const dynamic = 'force-dynamic';
-
-/** 60 ouvertures par tranche de 5 minutes et par adresse : large pour un accompagnant. */
-const LIMIT = 60;
-const WINDOW_MS = 5 * 60 * 1000;
 
 function dayAndTime(instant: string, timeZone: string): string {
   const day = new Intl.DateTimeFormat('fr-FR', {
@@ -65,19 +60,20 @@ export default async function AssistantPage({
   readonly params: Promise<{ readonly token: string }>;
 }) {
   const { token } = await params;
-  const forwarded = (await headers()).get('x-forwarded-for') ?? '';
-  const address = forwarded.split(',')[0]?.trim() || 'inconnue';
+  // Limites par adresse : ouvertures du lien, et jetons inconnus (token-guard.ts).
+  const { open, address } = await openTokenRoute('assistant');
 
-  if (!underRateLimit(`assistant:${address}`, LIMIT, WINDOW_MS)) {
+  if (!open) {
     return (
       <Closed
         title="Trop de demandes"
-        text="Ce lien a été ouvert trop souvent d’un coup. Réessaie dans quelques minutes."
+        text="Trop de demandes depuis cette connexion. Réessaie dans quelques minutes."
       />
     );
   }
 
   const page = await getAssistantPage(assistantPageContext(), token);
+  if (page.state === 'unknown') recordUnknownToken('assistant', address);
 
   if (page.state === 'expired') {
     return (

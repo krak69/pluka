@@ -1761,6 +1761,15 @@ vs :
 
 si cette distinction augmente inutilement l’information à l’attaquant.
 
+Mise en œuvre (2026-12-07, `apps/app/src/lib/token-guard.ts`) : les quatre liens privés (Assistance `/a`, Brief partagé `/b`, invitation participant, invitation d'équipe) et leurs actions (accepter, refuser) passent par un même garde, par adresse :
+
+- 60 ouvertures d'un même lien par tranche de 5 minutes ;
+- 10 jetons inconnus en 15 minutes, toutes routes confondues : l'adresse est bloquée sur tous les liens privés jusqu'à ce que la fenêtre se vide ; le blocage est journalisé une fois (`token_route_blocked`), avec la route et une empreinte courte de l'adresse, jamais le jeton ni l'adresse ;
+- seul un jeton inconnu compte comme tentative : un lien expiré, révoqué ou déjà utilisé suppose d'avoir eu le vrai jeton ;
+- la page bloquée dit « Trop de demandes depuis cette connexion », sans distinguer le blocage de la limite d'ouvertures.
+
+La mémoire du garde est celle de l'instance du serveur : une limite partagée entre instances reste à poser avant la production.
+
 ---
 
 # 81. Noindex

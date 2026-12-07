@@ -13,6 +13,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 
 import { requireSession } from '@/lib/session';
+import { openTokenRoute } from '@/lib/token-guard';
 import { sessionTeamContext } from '@/lib/team';
 
 /**
@@ -170,6 +171,8 @@ export async function acceptTeamInvitationAction(form: FormData): Promise<void> 
   if (token === null) redirect('/');
 
   const page = `/invitation-equipe/${token}`;
+  // Bloquée ou trop insistante : la page dit « Trop de demandes » (token-guard.ts).
+  if (!(await openTokenRoute('team-invitation')).open) redirect(page);
   const context = sessionTeamContext(await requireSession(page));
 
   let state: string;

@@ -28,6 +28,7 @@ import {
   sessionParticipantInvitationContext,
 } from '@/lib/participant-invitations';
 import { requireSession } from '@/lib/session';
+import { openTokenRoute, recordUnknownToken } from '@/lib/token-guard';
 
 /**
  * Participants · Import — 00_PRODUCT_SPEC §29.1. Une intention, et la base qui
@@ -333,10 +334,14 @@ export async function declineParticipantInvitationAction(form: FormData): Promis
   const token = typeof raw === 'string' && TOKEN.test(raw) ? raw : null;
 
   if (token === null || !participantInvitationsEnabled()) redirect('/');
+  // Bloquée ou trop insistante : la page dit « Trop de demandes » (token-guard.ts).
+  const { open, address } = await openTokenRoute('invitation');
+  if (!open) redirect(`/invitation/${token}`);
 
   const outcome = await declineParticipantInvitation(anonymousParticipantInvitationContext(), {
     token,
   }).catch(() => 'unknown' as const);
+  if (outcome === 'unknown') recordUnknownToken('invitation', address);
   redirect(`/invitation/${token}?etat=${outcome === 'declined' ? 'refusee' : 'impossible'}`);
 }
 
@@ -348,6 +353,7 @@ export async function acceptParticipantInvitationAction(form: FormData): Promise
   if (token === null || !participantInvitationsEnabled()) redirect('/');
 
   const page = `/invitation/${token}`;
+  if (!(await openTokenRoute('invitation')).open) redirect(page);
   const context = sessionParticipantInvitationContext(await requireSession(page));
   let target: string;
 

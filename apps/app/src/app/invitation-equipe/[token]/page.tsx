@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { acceptTeamInvitationAction } from '@/app/team-actions';
 import { getSession } from '@/lib/session';
 import { anonymousTeamContext } from '@/lib/team';
+import { openTokenRoute, recordUnknownToken } from '@/lib/token-guard';
 
 /**
  * Invitation à rejoindre l'équipe d'une organisation — migration 0033.
@@ -60,6 +61,19 @@ function Frame({ children }: { readonly children: React.ReactNode }) {
   );
 }
 
+function TooMany() {
+  return (
+    <Frame>
+      <h1 className="pk-h1" style={{ margin: 'var(--space-2) 0 var(--space-6)' }}>
+        Trop de demandes
+      </h1>
+      <p className="pk-body">
+        Trop de demandes depuis cette connexion. Réessayez dans quelques minutes.
+      </p>
+    </Frame>
+  );
+}
+
 export default async function TeamInvitationPage({
   params,
   searchParams,
@@ -67,9 +81,14 @@ export default async function TeamInvitationPage({
   readonly params: Promise<{ readonly token: string }>;
   readonly searchParams: Promise<SearchParams>;
 }) {
+  // Limites par adresse : ouvertures du lien, et jetons inconnus (token-guard.ts).
+  const { open, address } = await openTokenRoute('team-invitation');
+  if (!open) return <TooMany />;
+
   const { token } = await params;
   const state = first((await searchParams).etat);
   const preview = await previewOrganizationInvitation(anonymousTeamContext(), { token });
+  if (preview.state === 'unknown') recordUnknownToken('team-invitation', address);
 
   if (state === 'rejoint') {
     return (

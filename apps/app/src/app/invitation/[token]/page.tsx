@@ -13,6 +13,7 @@ import {
   participantInvitationsEnabled,
 } from '@/lib/participant-invitations';
 import { getSession } from '@/lib/session';
+import { openTokenRoute, recordUnknownToken } from '@/lib/token-guard';
 
 /**
  * Invitation d'un participant — 05_ROUTES_FLOWS §4.2, migration 0069.
@@ -75,6 +76,19 @@ function Frame({ children }: { readonly children: React.ReactNode }) {
   );
 }
 
+function TooMany() {
+  return (
+    <Frame>
+      <h1 className="pk-h1" style={{ margin: 'var(--space-2) 0 var(--space-6)' }}>
+        Trop de demandes
+      </h1>
+      <p className="pk-body">
+        Trop de demandes depuis cette connexion. Réessaie dans quelques minutes.
+      </p>
+    </Frame>
+  );
+}
+
 export default async function ParticipantInvitationPage({
   params,
   searchParams,
@@ -83,6 +97,9 @@ export default async function ParticipantInvitationPage({
   readonly searchParams: Promise<SearchParams>;
 }) {
   if (!participantInvitationsEnabled()) notFound();
+  // Limites par adresse : ouvertures du lien, et jetons inconnus (token-guard.ts).
+  const { open, address } = await openTokenRoute('invitation');
+  if (!open) return <TooMany />;
 
   const { token } = await params;
   const query = await searchParams;
@@ -130,6 +147,7 @@ export default async function ParticipantInvitationPage({
   const preview = await previewParticipantInvitation(anonymousParticipantInvitationContext(), {
     token,
   });
+  if (preview.state === 'unknown') recordUnknownToken('invitation', address);
 
   if (first(query.refus) === '1' && preview.state === 'valid') {
     return (
@@ -138,9 +156,9 @@ export default async function ParticipantInvitationPage({
           Ne plus être contacté
         </h1>
         <p className="pk-body">
-          {preview.organizationName ?? preview.eventName ?? 'L’organisation'} a transmis ton
-          adresse à PLUKA pour t’inviter à préparer {preview.raceName}. Si tu refuses,
-          l’invitation est annulée et cette organisation ne pourra plus te la renvoyer.
+          {preview.organizationName ?? preview.eventName ?? 'L’organisation'} a transmis ton adresse
+          à PLUKA pour t’inviter à préparer {preview.raceName}. Si tu refuses, l’invitation est
+          annulée et cette organisation ne pourra plus te la renvoyer.
         </p>
         <form action={declineParticipantInvitationAction}>
           <input type="hidden" name="token" value={token} />

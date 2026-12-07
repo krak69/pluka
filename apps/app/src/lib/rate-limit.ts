@@ -26,3 +26,8 @@ export function underRateLimit(key: string, limit: number, windowMs: number, now
   }
   return true;
 }
+
+/** Le nombre d'appels de la clé dans les `windowMs` dernières millisecondes, sans en ajouter. */
+export function recentHits(key: string, windowMs: number, now = Date.now()): number {
+  return (hits.get(key) ?? []).filter((at) => now - at < windowMs).length;
+}
