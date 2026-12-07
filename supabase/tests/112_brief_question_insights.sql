@@ -57,17 +57,18 @@ select ok(
    from b1, jsonb_array_elements(c -> 'races') r),
   'BQ-05 — chaque épreuve porte sa clé, nulle sans agrégat');
 
--- Une réponse publiée : le manque disparaît du Brief au prochain calcul.
+-- Une réponse publiée : le Brief se réécrit à l'engagement (0142), le manque en disparaît.
 select pg_temp.act_as('55555555-5555-4555-8555-555555555555');
 create temp table answered on commit drop as select public.publish_race_answer('aaaaaaaa-0000-4000-8000-000000000013', 'transport', 'Navettes depuis la gare à 5 h.') as id;
 reset role;
-do $$ begin perform private.write_organizer_brief('aaaaaaaa-0000-4000-8000-000000000012'); end $$;
+-- Le déclencheur est différé à l'engagement : le test, qui s'annule, le déclenche ici.
+set constraints private.trg_publication_refresh_organizer_brief immediate;
 select is(
   (select r -> 'questions' -> 'missing' from public.organizer_briefs b, jsonb_array_elements(b.content -> 'races') r
    where b.edition_id = 'aaaaaaaa-0000-4000-8000-000000000012' and b.race_id is null
      and r ->> 'name' = (select name from public.races where id = 'aaaaaaaa-0000-4000-8000-000000000013')),
   '[]'::jsonb,
-  'BQ-06 — une réponse publiée depuis retire le thème des manques');
+  'BQ-06 — une réponse publiée réécrit le Brief et retire le thème des manques (0142)');
 
 select pg_temp.act_as('11111111-1111-4111-8111-111111111111');
 select throws_ok(
