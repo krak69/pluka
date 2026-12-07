@@ -306,6 +306,7 @@ Créer une sortie (`sortieNew` du prototype) est un état de la liste, `/sorties
 /courses/[participantRaceId]/assistance
 /courses/[participantRaceId]/course          La course — informations officielles
 /courses/[participantRaceId]/apres-course
+/courses/[participantRaceId]/demander       Demander à PLUKA — tiroir depuis l'en-tête (§12.7, 0138)
 ```
 
 `/courses/[participantRaceId]` n'a pas d'écran propre : le prototype n'a pas d'accueil de course, il ouvre sur le Plan. La route redirige.
@@ -770,6 +771,8 @@ C'est la partie la plus aboutie du code actuel — statut, visibilité, import G
 `01_ARCHITECTURE.md` §4.2 liste « Demander à PLUKA » parmi les zones de l'application, au même rang que le Plan ou la Nutrition. Le prototype le rend en panneau superposé (`askOpen`), ce que §1.2 classe comme un état.
 
 Les deux lectures ne donnent pas la même arborescence. Et si une conversation doit pouvoir être reprise ou citée, `pluka_conversations` existant déjà, il lui faut une adresse.
+
+**Tranché le 2026-12-07 (0138) : une adresse par course, ouverte en tiroir.** `/courses/{participantRaceId}/demander` est une page ; depuis l'application, le bouton « Demander à PLUKA » de l'en-tête l'ouvre en tiroir par-dessus l'écran en cours (route interceptée, comme `/offre`) ; ouverte directement ou rechargée, c'est la page entière. `?conversation={id}` reprend une conversation, `?nouvelle=1` en commence une. Pas d'onglet de navigation (§40 d'AGENTS). Sans course, pas de bouton : la tranche 1 ne répond que sur les informations d'une course.
 
 ## 12.8 Route de paiement
 

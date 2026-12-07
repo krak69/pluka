@@ -598,3 +598,10 @@ export {
   type AidStationItemRecord,
   type AidStationRepository,
 } from './repositories/aid-stations.js';
+
+export {
+  askRepository,
+  createAskRepositories,
+  type AskRepositories,
+  type AskRepository,
+} from './repositories/ask.js';

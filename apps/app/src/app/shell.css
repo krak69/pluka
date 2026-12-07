@@ -119,6 +119,11 @@
   font-size: 14.5px;
 }
 
+.ap-ask,
+.ap-topbar-ask {
+  text-decoration: none;
+}
+
 .ap-ask:hover {
   background: var(--pk-lichen-deep);
 }
@@ -14401,4 +14406,149 @@ a.cm-tag-point:hover {
     grid-template-columns: 1fr;
     gap: 0;
   }
+}
+
+/* ── Demander à PLUKA (0138) — prototype, `askOpen` ───────────────────────*/
+
+.ak-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  max-width: 720px;
+}
+
+.ak-in-drawer .ak-intro {
+  padding-right: 56px;
+}
+
+.ak-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: clamp(24px, 2.6vw, 30px);
+  font-variation-settings: 'wdth' 113;
+}
+
+.ak-lede,
+.ak-hint {
+  margin: var(--space-2) 0 0;
+  color: var(--pk-text-secondary);
+}
+
+.ak-thread {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--pk-hairline);
+}
+
+.ak-message {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid var(--pk-hairline);
+}
+
+.ak-message p {
+  margin: 0;
+  white-space: pre-line;
+}
+
+.ak-answer {
+  padding-left: var(--space-4);
+  border-left: 3px solid var(--pk-glacier);
+}
+
+.ak-pending {
+  color: var(--pk-text-secondary);
+  font-style: italic;
+}
+
+.ak-sources {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.ak-citations {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ak-citation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  font-size: 14px;
+}
+
+.ak-citation-title {
+  font-weight: 600;
+}
+
+.ak-citation-where {
+  color: var(--pk-text-secondary);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.ak-citation-excerpt {
+  flex-basis: 100%;
+  color: var(--pk-text-secondary);
+}
+
+.ak-composer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.ak-field {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 88px;
+  padding: var(--space-3);
+  border: 1px solid var(--pk-hairline);
+  border-radius: var(--radius-sm);
+  background: var(--pk-surface);
+  color: var(--pk-ink);
+  font: inherit;
+  resize: vertical;
+}
+
+.ak-send {
+  align-self: flex-start;
+  min-height: 44px;
+}
+
+.ak-history {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--pk-hairline);
+}
+
+.ak-history-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ak-history a,
+.ak-new {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--pk-ink);
 }

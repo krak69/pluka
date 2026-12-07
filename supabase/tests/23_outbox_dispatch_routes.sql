@@ -1,5 +1,5 @@
 -- PLUKA — Routes du dispatcher d'outbox
--- Référence : docs/01_ARCHITECTURE.md §22 · migrations 0008, 0014, 0015, 0025, 0034, 0089, 0113, 0132
+-- Référence : docs/01_ARCHITECTURE.md §22 · migrations 0008, 0014, 0015, 0025, 0034, 0089, 0113, 0132, 0138
 --
 -- 0025 a réécrit le dispatcher et perdu deux routes sans qu'aucun test ne le
 -- voie : chaque famille d'événement est donc vérifiée ici, de l'outbox à sa
@@ -9,7 +9,7 @@ begin;
 
 create extension if not exists pgtap;
 
-select plan(10);
+select plan(11);
 
 -- Isoler la suite : seuls nos événements sont en attente pendant le test.
 update private.outbox_events set available_at = now() + interval '1 day' where status = 'pending';
@@ -23,9 +23,10 @@ insert into private.outbox_events (event_type, payload, idempotency_key) values
   ('billing.webhook.received',      '{"probe": "billing"}', 'probe:billing'),
   ('weather.refresh',               '{"probe": "weather"}', 'probe:weather'),
   ('race-intelligence.compute',     '{"probe": "insights"}', 'probe:insights'),
+  ('ask.answer',                    '{"probe": "ask"}',    'probe:ask'),
   ('inconnu.evenement',             '{"probe": "none"}',   'probe:none');
 
-select is(private.dispatch_outbox_events(50), 8, 'OUTBOX-01 — huit evenements routes, l''inconnu non');
+select is(private.dispatch_outbox_events(50), 9, 'OUTBOX-01 — neuf evenements routes, l''inconnu non');
 
 select is(
   (select count(*) from pgmq.q_pluka_billing where message->>'probe' = 'billing'),
@@ -43,6 +44,12 @@ select is(
   (select count(*) from pgmq.q_pluka_insights where message->>'probe' = 'insights'),
   1::bigint,
   'OUTBOX-10 — race-intelligence.% va a pluka_insights (0132)'
+);
+
+select is(
+  (select count(*) from pgmq.q_pluka_ask where message->>'probe' = 'ask'),
+  1::bigint,
+  'OUTBOX-11 — ask.% va a pluka_ask (0138)'
 );
 
 select is(
@@ -78,7 +85,7 @@ select is(
 select is(
   (select count(*) from private.outbox_events
     where idempotency_key like 'probe:%' and status = 'published'),
-  8::bigint,
+  9::bigint,
   'OUTBOX-07 — les evenements routes sont marques publies'
 );
 

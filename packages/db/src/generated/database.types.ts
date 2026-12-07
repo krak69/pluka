@@ -3745,6 +3745,7 @@ export type Database = {
           id: string
           message_id: string
           relevance_score: number | null
+          source_chunk_id: string | null
           source_id: string | null
           source_snapshot_id: string | null
           weather_forecast_point_id: string | null
@@ -3756,6 +3757,7 @@ export type Database = {
           id?: string
           message_id: string
           relevance_score?: number | null
+          source_chunk_id?: string | null
           source_id?: string | null
           source_snapshot_id?: string | null
           weather_forecast_point_id?: string | null
@@ -3767,6 +3769,7 @@ export type Database = {
           id?: string
           message_id?: string
           relevance_score?: number | null
+          source_chunk_id?: string | null
           source_id?: string | null
           source_snapshot_id?: string | null
           weather_forecast_point_id?: string | null
@@ -3863,29 +3866,47 @@ export type Database = {
       }
       pluka_messages: {
         Row: {
+          ai_model: string | null
+          answer_status: string | null
           content: string
           conversation_id: string
           created_at: string
           id: string
+          input_tokens: number | null
           normalized_question: string | null
+          output_tokens: number | null
+          prompt_version: string | null
+          reply_to_message_id: string | null
           role: Database["public"]["Enums"]["message_role"]
           theme: string | null
         }
         Insert: {
+          ai_model?: string | null
+          answer_status?: string | null
           content: string
           conversation_id: string
           created_at?: string
           id?: string
+          input_tokens?: number | null
           normalized_question?: string | null
+          output_tokens?: number | null
+          prompt_version?: string | null
+          reply_to_message_id?: string | null
           role: Database["public"]["Enums"]["message_role"]
           theme?: string | null
         }
         Update: {
+          ai_model?: string | null
+          answer_status?: string | null
           content?: string
           conversation_id?: string
           created_at?: string
           id?: string
+          input_tokens?: number | null
           normalized_question?: string | null
+          output_tokens?: number | null
+          prompt_version?: string | null
+          reply_to_message_id?: string | null
           role?: Database["public"]["Enums"]["message_role"]
           theme?: string | null
         }
@@ -3895,6 +3916,13 @@ export type Database = {
             columns: ["conversation_id"]
             isOneToOne: false
             referencedRelation: "pluka_conversations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pluka_messages_reply_to_message_id_fkey"
+            columns: ["reply_to_message_id"]
+            isOneToOne: false
+            referencedRelation: "pluka_messages"
             referencedColumns: ["id"]
           },
         ]
@@ -7031,6 +7059,18 @@ export type Database = {
         }
         Returns: string
       }
+      ask_pluka: {
+        Args: {
+          p_conversation_id: string
+          p_participant_race_id: string
+          p_question: string
+        }
+        Returns: Json
+      }
+      ask_pluka_conversation: {
+        Args: { p_conversation_id: string; p_participant_race_id: string }
+        Returns: Json
+      }
       assistant_link_view: { Args: { p_token_hash: string }; Returns: Json }
       attach_participant_race: {
         Args: { p_race_id: string; p_referral_code?: string }
@@ -7983,6 +8023,7 @@ export type Database = {
         Args: { p_msg_id: number; p_queue: string }
         Returns: boolean
       }
+      worker_ask_context: { Args: { p_message_id: string }; Returns: Json }
       worker_backfill_geometry_elevation: {
         Args: {
           p_course_geometry_id: string
@@ -8414,6 +8455,19 @@ export type Database = {
           started_at: string
           status: string
         }[]
+      }
+      worker_record_ask_answer: {
+        Args: {
+          p_ai_model: string
+          p_citations: Json
+          p_content: string
+          p_input_tokens: number
+          p_message_id: string
+          p_output_tokens: number
+          p_prompt_version: string
+          p_status: string
+        }
+        Returns: Json
       }
       worker_record_fact_candidates: {
         Args: {

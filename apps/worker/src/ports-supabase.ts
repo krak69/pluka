@@ -23,6 +23,7 @@ import {
   createParticipantInvitationStore,
   createStaffInvitationStore,
 } from './invitations-store.js';
+import { createAskStore } from './ask-store.js';
 import { createSiteContactStore } from './site-contacts-store.js';
 import type { ConfiguredAI, WorkerPorts } from './ports.js';
 import { fetchSource } from './fetcher.js';
@@ -87,6 +88,7 @@ export function createPorts(
     staffInvitations: createStaffInvitationStore(client),
     participantInvitations: createParticipantInvitationStore(client),
     siteContacts: createSiteContactStore(client),
+    ask: createAskStore(client),
     accountNotices: createAccountNoticeStore(client),
     communityNotices: createCommunityNoticeStore(client),
     startChanges: createStartChangeStore(client),

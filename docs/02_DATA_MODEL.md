@@ -1745,6 +1745,15 @@ Traçabilité des réponses vers :
 
 Une réponse factuelle doit rester vérifiable.
 
+## 22.4 Demander à PLUKA, tranche 1 (0138)
+
+- `pluka_messages.answer_status` (`pending`, `answered`, `not_found`, `unavailable`) : porté par la question seule ; nul sur une réponse et sur un message d'avant 0138.
+- `pluka_messages.reply_to_message_id` : la réponse pointe sa question (au plus une réponse par question).
+- `pluka_messages.ai_model`, `prompt_version`, `input_tokens`, `output_tokens` : sur la réponse, le modèle et sa consommation, pour l'audit et le coût. Jamais exposés à l'écran.
+- `pluka_answer_sources.source_chunk_id` (→ `private.source_chunks`, set null) : le passage cité quand la preuve venait d'un extrait de document.
+- Écritures par fonctions : `ask_pluka` (le coureur), `worker_record_ask_answer` (le worker, `service_role`). Lecture par `ask_pluka_conversation`.
+- Garde-fou de coût : 30 questions par 24 h glissantes et par utilisateur (à confirmer).
+
 ---
 
 # 23. Race Intelligence — stockage des sorties agrégées

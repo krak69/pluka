@@ -1443,6 +1443,8 @@ L’organisation ne peut pas utiliser `pluka_answer_sources` pour reconstruire l
 
 Les Insights utilisent un pipeline séparé.
 
+**Tranche 1 (0138).** Le coureur pose et relit par `ask_pluka` et `ask_pluka_conversation`, qui vérifient qu'il possède la participation ; il n'écrit plus ni conversation ni message directement (insert et update retirés à `authenticated` sur `pluka_conversations` ; il garde la lecture et la suppression). Le worker lit les preuves par `worker_ask_context` — faits publiés de la course, puis passages des sources prêtes de son édition publiée, jamais d'une autre course — et écrit la réponse par `worker_record_ask_answer`, qui revérifie chaque citation contre la course (`service_role`). Les journaux du worker ne portent ni la question ni la réponse. L'organisation ne lit rien (pgTAP 109).
+
 ---
 
 # 65. Question Insights
@@ -3359,7 +3361,7 @@ L’orga peut consulter candidats / conflits via endpoints contrôlés sans gran
 | `weather_forecast_points` | — | R | — | CRUD |
 | `condition_periods` | — | R | — | CRUD |
 | `condition_proposals` | — | CRUD actionnée | — | CRUD |
-| `pluka_conversations` | — | CRUD | — | CRUD |
+| `pluka_conversations` | — | R, D ; création via `ask_pluka` (0138) | — | CRUD |
 | `pluka_messages` | — | R / create via server | — | CRUD |
 | `pluka_answer_sources` | — | R | — | CRUD |
 | `post_race_reviews` | — | CRUD | — | CRUD |

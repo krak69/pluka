@@ -1,13 +1,14 @@
 'use client';
 
 import type { OwnParticipationSummary } from '@pluka/domain';
-import { EmptyState, Logo, NavItem, NavList } from '@pluka/ui';
+import { Logo, NavItem, NavList } from '@pluka/ui';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
 
 import { signOut } from '@/app/actions';
 import { Icon } from '@/components/icon';
+import { askHref } from '@/lib/ask-href';
 import {
   GLOBAL_NAV,
   RACE_NAV,
@@ -115,7 +116,6 @@ const PLAN_LABELS: Readonly<
 export function AppShell({ races, organizerHref, plans, children }: AppShellProps) {
   const pathname = usePathname();
   const [pickerOpen, setPickerOpen] = useState(false);
-  const [askOpen, setAskOpen] = useState(false);
 
   const fromPath = participantRaceIdFromPath(pathname);
   const current = races.find((race) => race.participantRaceId === fromPath) ?? races[0] ?? null;
@@ -266,10 +266,13 @@ export function AppShell({ races, organizerHref, plans, children }: AppShellProp
               <span className="ap-header-countdown">{countdown}</span>
             </span>
           )}
-          <button type="button" className="ap-ask" onClick={() => setAskOpen(true)}>
-            <Icon name="Sparkle" size={18} />
-            Demander à PLUKA
-          </button>
+          {/* 05 §12.7 : une adresse par course, ouverte en tiroir (0138). */}
+          {current === null ? null : (
+            <Link href={askHref(current.participantRaceId)} className="ap-ask" scroll={false}>
+              <Icon name="Sparkle" size={18} />
+              Demander à PLUKA
+            </Link>
+          )}
         </header>
 
         <header className="ap-topbar">
@@ -295,14 +298,16 @@ export function AppShell({ races, organizerHref, plans, children }: AppShellProp
               />
             </div>
 
-            <button
-              type="button"
-              className="ap-topbar-ask"
-              aria-label="Demander à PLUKA"
-              onClick={() => setAskOpen(true)}
-            >
-              <Icon name="Sparkle" size={19} />
-            </button>
+            {current === null ? null : (
+              <Link
+                href={askHref(current.participantRaceId)}
+                className="ap-topbar-ask"
+                aria-label="Demander à PLUKA"
+                scroll={false}
+              >
+                <Icon name="Sparkle" size={19} />
+              </Link>
+            )}
           </div>
           <div className="ap-topbar-sub">
             <span className="pk-label">{title}</span>
@@ -328,8 +333,6 @@ export function AppShell({ races, organizerHref, plans, children }: AppShellProp
           ))}
         </nav>
       </div>
-
-      {askOpen ? <AskPanel onClose={() => setAskOpen(false)} /> : null}
     </div>
   );
 }
@@ -410,41 +413,6 @@ function RacePicker({
           ))}
         </div>
       ) : null}
-    </div>
-  );
-}
-
-/**
- * Panneau « Demander à PLUKA ».
- *
- * L'action est transversale — §66 l'autorise comme action dédiée plutôt que
- * comme destination. Le moteur n'existe pas : le panneau porte l'état vide,
- * comme n'importe quel onglet non branché, plutôt qu'un champ de saisie qui
- * n'enverrait rien.
- */
-function AskPanel({ onClose }: { readonly onClose: () => void }) {
-  return (
-    <div className="ap-drawer" role="dialog" aria-modal="true" aria-label="Demander à PLUKA">
-      <div className="ap-drawer-head">
-        <span className="pk-label">Demander à PLUKA</span>
-        <button type="button" className="ap-drawer-close" aria-label="Fermer" onClick={onClose}>
-          <Icon name="X" size={18} />
-        </button>
-      </div>
-
-      <EmptyState
-        label="Demander à PLUKA"
-        title="Cette partie n’est pas encore branchée."
-        detail="Aucun moteur de réponse n’est branché, et aucun fournisseur d’IA n’est appelé."
-      >
-        <p>
-          Ce panneau interrogera les informations officielles de ta course, en citant leur source.
-        </p>
-        <p>
-          Rien n’est affiché ici tant que le service ne le fournit pas : PLUKA préfère un écran vide
-          à des réponses inventées.
-        </p>
-      </EmptyState>
     </div>
   );
 }

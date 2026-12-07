@@ -1019,6 +1019,7 @@ Créer des types de jobs explicites.
 | `question.rollup` | cron / volume | insights agrégés |
 | `organizer-brief.generate` | changement utile / cron | Brief — en V1 (0131), une fonction SQL courte lancée chaque nuit par pg_cron, et à l'ouverture : sans appel extérieur, elle ne passe pas par une file |
 | `race-intelligence.compute` | données disponibles | agrégats B2B — en bêta (0132) : file `pluka_insights`, une demande par course et par tranche de 10 min, plus une passe chaque nuit ; organisations pilotes seulement. Avec `weather_b2b_exposure`, à J-14 : séries partagées des points de flux (cache `private.weather_series`, comme `weather.refresh`), nuits par l'astronomie ; une panne du fournisseur laisse calculer l'analyse sans météo (0133). Avec `weather_b2b_segment_exposure`, les nuits des tronçons aussi, et la série du départ (0135) |
+| `ask.answer` | question posée | Demander à PLUKA (0138) : file `pluka_ask`, preuves autorisées, réponse sourcée ou « non trouvée », écrite par le worker ; sans fournisseur IA, la question est close « indisponible » |
 | `analytics.rollup` | cron | snapshots adoption |
 | `email.send` | invitation / notification | envoi |
 | `racepack.build` | demande / approche course | bundle offline |

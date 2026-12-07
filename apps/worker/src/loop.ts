@@ -1,3 +1,4 @@
+import { ASK_QUEUE, handleAskMessage, isAskMessage } from './jobs/ask-answer.js';
 import { handleAccountNoticeMessage, isAccountNoticeMessage } from './jobs/account-notice-send.js';
 import {
   handleCommunityNoticeMessage,
@@ -190,6 +191,14 @@ const CONSUMERS: readonly {
     handle: (ports, message) =>
       isRaceIntelligenceMessage(message)
         ? handleRaceIntelligenceMessage(ports, message)
+        : Promise.resolve({ kind: 'abandoned' as const }),
+  },
+  // 00 §22 : Demander à PLUKA, dans sa propre file (0138).
+  {
+    queue: ASK_QUEUE,
+    handle: (ports, message) =>
+      isAskMessage(message)
+        ? handleAskMessage(ports, message)
         : Promise.resolve({ kind: 'abandoned' as const }),
   },
 ];

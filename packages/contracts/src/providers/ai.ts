@@ -67,6 +67,11 @@ export const aiEvidenceSchema = z.object({
 export type AIEvidence = z.infer<typeof aiEvidenceSchema>;
 
 export interface AIGroundedAnswerRequest {
+  /**
+   * Consignes du moteur Q&A, versionnées par lui (SOURCES_EXTRACTION §26) :
+   * l'adapter les transmet, il ne les écrit pas.
+   */
+  readonly instructions: string;
   readonly question: string;
   readonly evidence: readonly AIEvidence[];
   readonly maxOutputTokens?: number;

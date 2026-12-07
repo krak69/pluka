@@ -209,6 +209,10 @@ function createRecorder(): Recorder {
       complete: async (): Promise<void> => undefined,
       fail: async (): Promise<void> => undefined,
     },
+    ask: {
+      context: async () => null,
+      record: async (): Promise<void> => undefined,
+    },
     discoveries: {
       begin: async () => null,
       complete: async (): Promise<void> => undefined,
@@ -475,6 +479,7 @@ describe('boucle', () => {
         'pluka_billing',
         'pluka_weather',
         'pluka_insights',
+        'pluka_ask',
       ]);
     });
   });

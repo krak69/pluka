@@ -173,16 +173,59 @@ describe('adapter IA concret', () => {
     expect((permanent as { kind: string }).kind).toBe('permanent');
   });
 
-  it('refuse la réponse sourcée plutôt que de l’implémenter à moitié', async () => {
-    // §48 et §49 appartiennent au lot Q&A.
-    const { fetch } = stub(toolReply({ candidates: [] }));
+  it('réponse sourcée : consignes en system, preuves et question dans le message, forme contrainte', async () => {
+    const { fetch, sent } = stub(
+      toolReply(
+        { status: 'answered', text: 'À Lenk.', citedEvidenceIds: ['chunk:0'] },
+        'reponse_sourcee',
+      ),
+    );
 
+    const result = await createAnthropicProvider({
+      apiKey: 'k',
+      model: 'm',
+      fetch,
+    }).answerFromEvidence({
+      instructions: 'Réponds depuis les preuves.',
+      question: 'où est autorisée l’assistance ?',
+      evidence: [{ evidenceId: 'chunk:0', content: 'à Lenk' }],
+    });
+
+    expect(result.answer).toEqual({
+      status: 'answered',
+      text: 'À Lenk.',
+      citedEvidenceIds: ['chunk:0'],
+    });
+    expect(sent[0]?.body.system).toBe('Réponds depuis les preuves.');
+    const content = (sent[0]?.body.messages as { content: string }[])[0]?.content ?? '';
+    expect(content).toContain('<preuve id="chunk:0">');
+    expect(content).toContain('<question>');
+    expect(sent[0]?.body.tool_choice).toEqual({ type: 'tool', name: 'reponse_sourcee' });
+  });
+
+  it('réponse sourcée : not_found passe ; une réponse sans citation est refusée', async () => {
+    const notFound = stub(toolReply({ status: 'not_found' }, 'reponse_sourcee'));
+    const request = {
+      instructions: 'x',
+      question: 'q',
+      evidence: [{ evidenceId: 'chunk:0', content: 'c' }],
+    };
+    expect(
+      (
+        await createAnthropicProvider({
+          apiKey: 'k',
+          model: 'm',
+          fetch: notFound.fetch,
+        }).answerFromEvidence(request)
+      ).answer,
+    ).toEqual({ status: 'not_found' });
+
+    const uncited = stub(toolReply({ status: 'answered', text: 'Oui.' }, 'reponse_sourcee'));
     await expect(
-      createAnthropicProvider({ apiKey: 'k', model: 'm', fetch }).answerFromEvidence({
-        question: 'où est autorisée l’assistance ?',
-        evidence: [{ evidenceId: 'chunk-0', content: 'à Lenk' }],
-      }),
-    ).rejects.toThrow(/AI_NOT_IMPLEMENTED/);
+      createAnthropicProvider({ apiKey: 'k', model: 'm', fetch: uncited.fetch }).answerFromEvidence(
+        request,
+      ),
+    ).rejects.toThrow(/AI_RESPONSE_INVALID/);
   });
 });
 

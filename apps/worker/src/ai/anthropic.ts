@@ -8,6 +8,7 @@ import type {
   AIStructuredExtractionResult,
   AIUsage,
 } from '@pluka/contracts';
+import { aiGroundedAnswerSchema } from '@pluka/contracts';
 import { z } from 'zod';
 
 import { permanent, transient } from '../errors.js';
@@ -41,6 +42,14 @@ import { permanent, transient } from '../errors.js';
 const ANTHROPIC_URL = 'https://api.anthropic.com/v1/messages';
 const ANTHROPIC_VERSION = '2023-06-01';
 const DEFAULT_MAX_OUTPUT_TOKENS = 4096;
+const GROUNDED_MAX_OUTPUT_TOKENS = 800;
+const GROUNDED_TOOL = 'reponse_sourcee';
+
+const groundedToolSchema = z.object({
+  status: z.enum(['answered', 'not_found']),
+  text: z.string().optional(),
+  citedEvidenceIds: z.array(z.string()).optional(),
+});
 
 export interface AnthropicOptions {
   readonly apiKey: string;
@@ -183,10 +192,66 @@ export function createAnthropicProvider(options: AnthropicOptions): AIProvider {
     },
 
     async answerFromEvidence(request: AIGroundedAnswerRequest): Promise<AIGroundedAnswerResult> {
-      // §48 et §49 : hors périmètre de l'étape 3. Déclarer la méthode fait
-      // partie du contrat ; l'implémenter à moitié serait pire que la refuser.
-      void request;
-      throw permanent('AI_NOT_IMPLEMENTED', 'réponse sourcée : lot Q&A');
+      // §48 et §49 : la question et ses preuves sont du contenu, dans le canal
+      // utilisateur ; les consignes du moteur restent dans `system` (§65).
+      const evidence = request.evidence
+        .map((item) => `<preuve id="${item.evidenceId}">\n${item.content}\n</preuve>`)
+        .join('\n\n');
+
+      const response = await post({
+        model: options.model,
+        max_tokens: request.maxOutputTokens ?? GROUNDED_MAX_OUTPUT_TOKENS,
+        system: request.instructions,
+        messages: [
+          {
+            role: 'user',
+            content: `${evidence}\n\n<question>\n${request.question}\n</question>`,
+          },
+        ],
+        tools: [
+          {
+            name: GROUNDED_TOOL,
+            description: 'Renvoie la réponse sourcée, ou not_found, et rien d’autre.',
+            // L'API attend un objet à la racine : une forme plate, ramenée
+            // ensuite à l'union du contrat.
+            input_schema: z.toJSONSchema(groundedToolSchema),
+          },
+        ],
+        tool_choice: { type: 'tool', name: GROUNDED_TOOL },
+      });
+
+      const block = response.content?.find(
+        (entry) => entry.type === 'tool_use' && entry.name === GROUNDED_TOOL,
+      );
+      if (block === undefined) {
+        throw permanent('AI_RESPONSE_INVALID', 'aucune sortie structurée dans la réponse');
+      }
+
+      const flat = groundedToolSchema.safeParse(block.input);
+      const parsed = flat.success
+        ? aiGroundedAnswerSchema.safeParse(
+            flat.data.status === 'not_found'
+              ? { status: 'not_found' }
+              : {
+                  status: 'answered',
+                  text: flat.data.text,
+                  citedEvidenceIds: flat.data.citedEvidenceIds,
+                },
+          )
+        : null;
+      if (parsed === null || !parsed.success) {
+        throw permanent('AI_RESPONSE_INVALID', 'réponse sourcée hors schéma');
+      }
+
+      return {
+        answer: parsed.data,
+        model: {
+          provider: 'anthropic',
+          model: options.model,
+          promptVersion: fingerprint(request.instructions),
+        },
+        usage: usageOf(response),
+      };
     },
   };
 }

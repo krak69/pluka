@@ -2,7 +2,14 @@ import type { AIProvider, BillingProvider, EmailProvider } from '@pluka/contract
 import type { BillingWebhookRepository, RaceIntelligenceWorkerRepository } from '@pluka/db';
 import type { ProcessedTrack } from '@pluka/gpx';
 import type { DeclaredWaypoint, PlanMicroSegment, PlanRaceSegmentInput } from '@pluka/plan-engine';
-import type { Capture, ExtractedCandidate, ParsedBlock, ParsedChunk } from '@pluka/sources';
+import type {
+  AskCitation,
+  AskContext,
+  Capture,
+  ExtractedCandidate,
+  ParsedBlock,
+  ParsedChunk,
+} from '@pluka/sources';
 import type {
   HourlySeries,
   NightPeriod,
@@ -324,6 +331,29 @@ export interface Logger {
  * Nul quand aucune IA n'est configurée. Ce n'est pas une panne : l'extraction
  * déterministe de §29 fonctionne seule.
  */
+/**
+ * Demander à PLUKA — migration 0138.
+ *
+ * Le contexte est relu en base à chaque tentative : la question, la course et
+ * ses preuves autorisées. `null` : la question n'existe plus (conversation
+ * supprimée). L'écriture de la réponse est idempotente côté base.
+ */
+export interface AskStore {
+  context(messageId: string): Promise<(AskContext & { readonly answerStatus: string }) | null>;
+  record(
+    messageId: string,
+    answer: {
+      readonly status: 'answered' | 'not_found' | 'unavailable';
+      readonly text: string;
+      readonly citations: readonly AskCitation[];
+      readonly model: string | null;
+      readonly promptVersion: string | null;
+      readonly inputTokens: number | null;
+      readonly outputTokens: number | null;
+    },
+  ): Promise<void>;
+}
+
 export interface ConfiguredAI {
   readonly provider: AIProvider;
   readonly model: string;
@@ -713,6 +743,7 @@ export interface WorkerPorts {
   readonly weather: WeatherPorts;
   readonly raceIntelligence: RaceIntelligencePorts;
   readonly discoveries: DiscoveryStore;
+  readonly ask: AskStore;
   /**
    * Fournisseur email, ou son absence.
    *

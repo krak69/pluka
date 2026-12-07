@@ -172,3 +172,16 @@ export {
 } from './discovery/links.js';
 export { DISCOVERY_LIMITS, selectPagesToRead } from './discovery/pages.js';
 export { DISCOVERY_USER_AGENT, parseRobots, type RobotsPolicy } from './discovery/robots.js';
+
+export {
+  ASK_NOT_FOUND_TEXT,
+  ASK_PROMPT_VERSION,
+  askEvidenceOf,
+  askInstructions,
+  askOutcomeOf,
+  type AskChunk,
+  type AskCitation,
+  type AskContext,
+  type AskFact,
+  type AskOutcome,
+} from './qa/answer.js';
