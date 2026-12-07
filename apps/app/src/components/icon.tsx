@@ -72,6 +72,7 @@ import {
   UserIcon,
   UserListIcon,
   UsersThreeIcon,
+  WifiSlashIcon,
   XIcon,
 } from '@phosphor-icons/react/ssr';
 
@@ -159,6 +160,7 @@ const ICONS = {
   UserCircle: UserCircleIcon,
   UserList: UserListIcon,
   UsersThree: UsersThreeIcon,
+  WifiSlash: WifiSlashIcon,
   X: XIcon,
 } as const satisfies Readonly<Record<string, PhosphorIcon>>;
 

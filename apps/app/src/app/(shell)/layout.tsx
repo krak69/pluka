@@ -3,8 +3,10 @@ import type { ReactNode } from 'react';
 import { getPlusOffer, getRacePassOffer } from '@pluka/domain';
 
 import { AppShell, type ShellPlan } from '@/components/app-shell';
+import { OfflineRegistrar } from '@/components/offline-registrar';
 import { activeBetaAccess } from '@/lib/beta';
 import { billingContext } from '@/lib/billing';
+import { offlineEnabled, offlineOwner } from '@/lib/offline';
 import { organizerPathOf } from '@/lib/organizer-link';
 import { listMyRaces } from '@/lib/participations';
 import { requireSession } from '@/lib/session';
@@ -43,6 +45,7 @@ export default async function ShellLayout({
     <AppShell races={races} organizerHref={organizerHref} plans={plans}>
       {children}
       {drawer}
+      <OfflineRegistrar enabled={offlineEnabled()} owner={offlineOwner(session.userId)} />
     </AppShell>
   );
 }

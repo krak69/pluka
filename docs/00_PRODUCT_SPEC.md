@@ -2115,9 +2115,14 @@ sur un document à imprimer ou à enregistrer en PDF depuis le navigateur :
 Le document dit l’heure à laquelle il a été produit et la version du Plan, et rappelle qu’il ne se
 met pas à jour. Les Conditions n’y figurent pas : imprimées, elles vieilliraient sans le dire. Rien
 n’est stocké chez PLUKA (pas de fichier, pas de lien signé). Droit : `racepack.export` (Race Pass,
-Organizer Included, PLUKA+ ; 04 §56). Le Race Pack hors ligne (PWA, cache local) reste derrière le
-flag `advanced_offline`, coupé : sa stratégie de stockage local, de chiffrement et de purge est
-encore à décider (02 §37, point 8 ; AC-OFF-05).
+Organizer Included, PLUKA+ ; 04 §56).
+
+**Hors ligne (2026-12-07), derrière le flag `advanced_offline`.** Depuis son Race Pack, le coureur
+peut « Garder hors ligne sur cet appareil » : une copie refaite à l’instant y est gardée, avec sa
+date. Sans réseau, l’adresse du Race Pack ouvre cette copie, avec un bandeau « Hors ligne : voici la
+copie gardée le … » ; toute autre page dit qu’on est hors ligne et liste les copies gardées. La copie
+se met à jour ou se retire à la demande, et s’efface à la déconnexion et au changement de compte
+(02 §37, point 8). Rien d’autre de l’app n’est disponible hors ligne, et rien ne s’y modifie.
 
 ---
 

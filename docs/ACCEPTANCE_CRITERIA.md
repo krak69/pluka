@@ -1767,6 +1767,12 @@ La sortie du compte purge les données locales sensibles selon la stratégie dé
 
 Si Race Pack offline n’est pas livré au premier incrément, il doit rester feature-flaggé sans simulation.
 
+Mise en œuvre (2026-12-07, flag `advanced_offline`) : AC-OFF-01 et 02 — la copie porte « Race Pack
+produit le … » et l’app affiche « copie du … » et, hors ligne, un bandeau ; AC-OFF-03 — les
+Conditions ne sont pas dans le Race Pack ; AC-OFF-04 et 05 — `apps/app/tests/offline-cache.test.ts`
+(rien d’autre que le Race Pack n’est gardé, purge à la connexion et au changement de compte,
+copie effacée quand le droit est perdu).
+
 ---
 
 # 32. Acceptance — B2B Participants

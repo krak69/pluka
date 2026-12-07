@@ -1160,8 +1160,19 @@ Le Race Pack peut contenir :
 
 Tranche 1 (2026-12-07) : Race Pack imprimable, rendu par le serveur à chaque ouverture et
 imprimé ou enregistré en PDF par le navigateur (00 §40). Aucun job `racepack.build`, aucun
-fichier stocké, aucun cache local : le stockage hors ligne ci-dessous reste à construire, derrière
-`advanced_offline`.
+fichier stocké côté serveur.
+
+Tranche 2 (2026-12-07), flag `advanced_offline` : la page Race Pack elle-même devient la copie
+hors ligne. Le service worker `public/sw.js` est le seul à toucher aux copies ; la page lui parle
+par message (`src/lib/offline-cache.ts` : garder, retirer, dater, purger, annoncer le compte).
+À la demande du coureur, il redemande la page au serveur (session et droit revérifiés), la range
+dans le cache `pluka-race-pack-v1` avec sa date (`x-pluka-saved-at`), et ses fichiers statiques
+`/_next/static` dans `pluka-offline-assets-v1`. Il ne met rien en cache de lui-même : réseau
+d'abord, copie si le réseau manque, page « hors ligne » pour toute autre navigation ; il
+n'intercepte ni les requêtes non GET, ni les autres origines, ni les API. Le shell coureur
+l'enregistre quand le flag est allumé et lui annonce le compte connecté (empreinte) ; flag coupé,
+les copies s'effacent et il se désinscrit ; l'écran de connexion lui demande de tout effacer. Pas
+d'IndexedDB ni de synchronisation : rien ne se modifie hors ligne dans cette tranche.
 
 ## 26.2 Stockage local
 

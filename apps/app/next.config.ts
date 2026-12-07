@@ -88,6 +88,17 @@ const nextConfig: NextConfig = {
     return [
       {
         /*
+         * Le service worker du Race Pack hors ligne (01_ARCHITECTURE §26) : jamais
+         * gardé par un cache HTTP, pour qu'une nouvelle version se prenne aussitôt.
+         */
+        source: '/sw.js',
+        headers: [
+          { key: 'Cache-Control', value: 'no-cache, no-store, must-revalidate' },
+          { key: 'Content-Type', value: 'application/javascript; charset=utf-8' },
+        ],
+      },
+      {
+        /*
          * Tout sauf `/epreuves` : la négation est dans le `source` plutôt que
          * dans un second bloc qui écraserait le premier, parce que Next
          * concatène les en-têtes de tous les blocs correspondants au lieu de

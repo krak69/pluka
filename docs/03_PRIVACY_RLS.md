@@ -1895,7 +1895,12 @@ Un Race Pack peut contenir des informations personnelles de préparation.
 
 Tranche 1 (2026-12-07) : le Race Pack imprimable est une page rendue pour son seul propriétaire
 (la participation d’un autre est introuvable, E29), sans fichier ni signed URL ; le PDF naît dans
-le navigateur du coureur. P56 / P57 s’appliqueront quand un Race Pack sera stocké.
+le navigateur du coureur. P56 / P57 s’appliqueront quand un Race Pack sera stocké côté serveur.
+
+Hors ligne (2026-12-07) : la copie gardée sur l’appareil est demandée par le coureur, jamais faite
+d’office ; elle vit dans le stockage de l’origine de l’app (jamais un cache HTTP partagé : la page
+est servie `private, no-store`) ; elle s’efface à la déconnexion, au changement de compte et à
+l’extinction du flag (02 §37, point 8 ; AC-OFF-04, AC-OFF-05).
 
 ---
 

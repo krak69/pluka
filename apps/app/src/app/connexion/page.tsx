@@ -2,6 +2,7 @@ import { Input, MicroLabel } from '@pluka/ui';
 import { redirect } from 'next/navigation';
 
 import { requestSignInLink } from '@/app/actions';
+import { OfflinePurge } from '@/components/offline-registrar';
 import { safeReturnTo } from '@/lib/return-to';
 import { getSession } from '@/lib/session';
 
@@ -59,6 +60,8 @@ export default async function SignInPage({
         padding: 'var(--space-12) var(--space-6)',
       }}
     >
+      {/* Personne n'est connecté : les Race Packs gardés sur l'appareil s'effacent (AC-OFF-05). */}
+      <OfflinePurge />
       <MicroLabel>{returnTo.startsWith('/org') ? 'Espace organisateur' : 'Connexion'}</MicroLabel>
 
       <h1 className="pk-h1" style={{ margin: 'var(--space-2) 0 var(--space-6)' }}>

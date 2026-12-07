@@ -14,9 +14,11 @@ import { MicroLabel } from '@pluka/ui';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
+import { RacePackOffline } from '@/app/(shell)/courses/[participantRaceId]/race-pack/offline-control';
 import { RacePackPrintButton } from '@/app/(shell)/courses/[participantRaceId]/race-pack/print-button';
 import { assistanceContext } from '@/lib/assistance';
 import { nutritionContext } from '@/lib/nutrition';
+import { offlineEnabled } from '@/lib/offline';
 import { timelineNutrition } from '@/lib/nutrition-format';
 import { planContext } from '@/lib/plan';
 import {
@@ -144,8 +146,13 @@ export default async function RacePackPage({
         </Link>
         <RacePackPrintButton />
       </div>
+      {/* 01 §26 : la copie hors ligne, à la demande, derrière `advanced_offline`. */}
+      {offlineEnabled() ? (
+        <RacePackOffline pathname={returnTo} title={race.name} timezone={race.timezone} />
+      ) : null}
 
-      <article className="rk-pack" aria-labelledby="rk-title">
+      {/* Le marqueur dit à la copie hors ligne que ce Race Pack est complet (src/lib/offline-cache.ts). */}
+      <article className="rk-pack" aria-labelledby="rk-title" data-race-pack-ready="">
         <header className="rk-head">
           <MicroLabel>
             Race Pack · {information.event.name} {String(information.edition.year)}

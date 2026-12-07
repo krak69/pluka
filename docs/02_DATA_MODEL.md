@@ -2293,7 +2293,7 @@ Les principaux points encore volontairement ouverts sont désormais :
 5. **RLS** — migration détaillée et tests pgTAP indispensables après `0002`.
 6. **Rétention / droit à l'effacement** — politique juridique et processus complet à formaliser.
 7. **ITRA / UTMB** — import fichier uniquement tant qu'aucune intégration contractuelle/API n'est disponible.
-8. **Race Pack offline** — stratégie locale / chiffrement / purge à confirmer si livré dès V1.
+8. **Race Pack offline** — tranché le 2026-12-07 : seule la copie d'un Race Pack que le coureur demande à garder est stockée sur l'appareil (Cache API, avec les fichiers statiques qui l'affichent), jamais une autre page ; pas de chiffrement applicatif (la clé vivrait sur le même appareil) ; purge de toutes les copies à l'écran de connexion (déconnexion, compte fermé, session expirée), au changement de compte sur l'appareil (empreinte du compte, pas son identifiant) et à l'extinction du flag `advanced_offline` ; une copie dont le droit est perdu s'efface à la mise à jour suivante. Aucune table : rien n'est persisté côté serveur.
 9. **Billing provider** — provider concret et politiques refund/chargeback à brancher lorsque le paiement réel est activé.
 
 # 38. Critères d'acceptation du modèle de données
