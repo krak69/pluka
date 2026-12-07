@@ -141,6 +141,10 @@ export default async function OrganizerBriefPage({
               href: courseHref(organizationId, 'participants', selection, 'participants'),
               label: 'Voir les participants',
             },
+            questions: {
+              href: `${courseHref(organizationId, 'participants', selection, 'participants')}#participants-questions`,
+              label: 'Voir les questions',
+            },
             intelligence: analysis,
             conditions: analysis,
           }}

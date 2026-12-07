@@ -265,3 +265,25 @@ describe('l’accueil organisateur', () => {
     ]);
   });
 });
+
+describe('organizerAttention — questions sans réponse (0141)', () => {
+  it('un thème sans réponse publiée devient un sujet à vérifier, avec son geste', () => {
+    const item = organizerAttention(editor(), null, '2026-06-01', null, null, {
+      label: 'Transport',
+      participantCount: 14,
+      others: 1,
+    }).find((candidate) => candidate.key === 'questions');
+    expect(item).toMatchObject({
+      kind: 'check',
+      title: 'Des participants cherchent une information : transport',
+      text: '14 participants n’ont pas trouvé de réponse publiée ces 7 derniers jours, et un autre sujet est dans le même cas.',
+      action: { label: 'Voir les questions', target: { screen: 'questions' } },
+    });
+  });
+
+  it('sans agrégat, pas de sujet', () => {
+    expect(
+      organizerAttention(editor(), null, '2026-06-01').some((item) => item.key === 'questions'),
+    ).toBe(false);
+  });
+});

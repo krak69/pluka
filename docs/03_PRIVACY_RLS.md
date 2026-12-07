@@ -1465,6 +1465,8 @@ Le pipeline de normalisation doit nettoyer les données identifiantes.
 
 **Tranche 2 (0140).** `publish_race_answer` : security definer, autorité jugée par `private.fact_gesture_authority` (editor ou plus de l'organisation de la course) et réservée à un membre de l'organisation pour le niveau « Officielle » ; viewer, autre organisation, ancien membre, coureur, anonyme et équipe PLUKA refusés (pgTAP 111). La réponse publiée est une information officielle de la course, publique comme les autres faits publiés ; elle ne contient rien des questions.
 
+**Brief et Accueil (0141).** Le Brief (et son lien partagé) reprend les mêmes agrégats par épreuve — thèmes et thèmes sans information publiée, ≥ 10 participants, sans texte ni identifiant (pgTAP 112). L'Accueil lit `organizer_question_insights`, sous la session du membre.
+
 ---
 
 # 66. Analytics raw

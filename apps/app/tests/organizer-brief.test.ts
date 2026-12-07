@@ -423,3 +423,58 @@ describe('RI16 — l’analyse dans le Brief', () => {
     expect(section(brief, 'conditions')).toEqual([]);
   });
 });
+
+describe('les sujets participants (0141)', () => {
+  const WITH_QUESTIONS: OrganizerBriefContent = {
+    ...CONTENT,
+    races: CONTENT.races.map((race, index) =>
+      index === 0
+        ? {
+            ...race,
+            questions: {
+              themes: [
+                { theme: 'transport', participantCount: 14 },
+                { theme: 'equipment', participantCount: 11 },
+              ],
+              missing: [{ theme: 'transport', participantCount: 14 }],
+            },
+          }
+        : race,
+    ),
+  };
+
+  it('une section dit les thèmes demandés et ceux sans réponse publiée', () => {
+    const brief = briefPresentation(WITH_QUESTIONS, at('2027-09-01T08:00:00Z'), {
+      communityEnabled: false,
+      ...RI_OFF,
+    });
+    const section = brief.sections.find((item) => item.key === 'questions');
+    expect(section?.title).toBe('Sujets participants');
+    expect(section?.lines).toEqual([
+      'Les 9 clochers — Sujets les plus demandés à PLUKA ces 7 derniers jours : Transport (14 participants) et Matériel obligatoire (11 participants).',
+      'Les 9 clochers — Transport : 14 participants n’ont pas trouvé de réponse publiée.',
+    ]);
+  });
+
+  it('les manques entrent dans « À retenir » à J-3, pas avant', () => {
+    const early = briefPresentation(WITH_QUESTIONS, at('2027-09-01T08:00:00Z'), {
+      communityEnabled: false,
+      ...RI_OFF,
+    });
+    const late = briefPresentation(WITH_QUESTIONS, at('2027-10-07T08:00:00Z'), {
+      communityEnabled: false,
+      ...RI_OFF,
+    });
+    const line = 'Des participants ne trouvent pas de réponse publiée sur : transport.';
+    expect(early.takeaways).not.toContain(line);
+    expect(late.takeaways[1]).toBe(line);
+  });
+
+  it('sans agrégat, pas de section', () => {
+    const brief = briefPresentation(CONTENT, at('2027-09-01T08:00:00Z'), {
+      communityEnabled: false,
+      ...RI_OFF,
+    });
+    expect(brief.sections.map((item) => item.key)).not.toContain('questions');
+  });
+});

@@ -143,6 +143,16 @@ const intelligenceSchema = z.object({
 
 export type OrganizerBriefIntelligence = z.infer<typeof intelligenceSchema>;
 
+const questionCount = z.object({ theme: z.string(), participantCount: z.number().int().min(10) });
+
+/** Sujets participants d'une épreuve (0141) : agrégats d'au moins 10, aucun texte. */
+const questionsSchema = z.object({
+  themes: z.array(questionCount),
+  missing: z.array(questionCount),
+});
+
+export type OrganizerBriefQuestions = z.infer<typeof questionsSchema>;
+
 /** Le contenu v1, tel que `private.organizer_brief_content` le construit. */
 const contentV1 = z.object({
   version: z.literal(1),
@@ -165,6 +175,8 @@ const contentV1 = z.object({
       // Absent des snapshots d'avant 0134 ; nul hors pilote ou sans analyse.
       // Une forme inattendue ne rend pas le Brief illisible : elle s'efface.
       intelligence: intelligenceSchema.nullable().optional().catch(null),
+      // Absent avant 0141 ; nul sans agrégat d'au moins 10 participants.
+      questions: questionsSchema.nullable().optional().catch(null),
     }),
   ),
   changes: z.array(

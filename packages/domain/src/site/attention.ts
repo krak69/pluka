@@ -45,7 +45,8 @@ export type AttentionTarget =
   | { readonly screen: 'team' }
   | { readonly screen: 'live' }
   | { readonly screen: 'informations'; readonly raceSlug: string }
-  | { readonly screen: 'community' };
+  | { readonly screen: 'community' }
+  | { readonly screen: 'questions' };
 
 export interface AttentionItem {
   readonly key: string;
@@ -73,6 +74,18 @@ export interface InformationReviewSummary {
 export interface CommunityModerationSummary {
   /** Les contenus signalés dont les signalements sont encore ouverts. */
   readonly reported: number;
+}
+
+/**
+ * Les thèmes que des participants ont demandés à PLUKA sans trouver de réponse
+ * publiée, sur 7 jours, en agrégats d'au moins 10 (0139, 0140).
+ */
+export interface UnansweredQuestionsSummary {
+  /** Le thème le plus demandé, déjà libellé par l'appelant. */
+  readonly label: string;
+  readonly participantCount: number;
+  /** Les autres thèmes dans le même cas. */
+  readonly others: number;
 }
 
 export const MAX_ATTENTION_ITEMS = 4;
@@ -147,6 +160,24 @@ function communityItem(community: CommunityModerationSummary): AttentionItem | n
   };
 }
 
+/** §34.3 : un constat sur l'information, jamais un reproche. */
+function questionsItem(questions: UnansweredQuestionsSummary): AttentionItem | null {
+  if (questions.participantCount < 10) return null;
+  return {
+    key: 'questions',
+    kind: 'check',
+    title: `Des participants cherchent une information : ${questions.label.toLowerCase()}`,
+    text:
+      `${String(questions.participantCount)} participants n’ont pas trouvé de réponse publiée ces 7 derniers jours` +
+      (questions.others === 0
+        ? '.'
+        : questions.others === 1
+          ? ', et un autre sujet est dans le même cas.'
+          : `, et ${String(questions.others)} autres sujets sont dans le même cas.`),
+    action: { label: 'Voir les questions', target: { screen: 'questions' } },
+  };
+}
+
 function daysBetween(from: string, to: string): number {
   return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
 }
@@ -186,6 +217,7 @@ export function organizerAttention(
   today: string,
   review: InformationReviewSummary | null = null,
   community: CommunityModerationSummary | null = null,
+  questions: UnansweredQuestionsSummary | null = null,
 ): readonly AttentionItem[] {
   const { event, site, permissions, edition, blockers } = editor;
   if (event === null) return [];
@@ -218,6 +250,10 @@ export function organizerAttention(
   // blessant ou une donnée personnelle, il passe aussi avant l'habillage du site.
   const reports = community === null ? null : communityItem(community);
   if (reports !== null) items.push(reports);
+
+  // Ce que les coureurs cherchent sans le trouver : une information à publier.
+  const unanswered = questions === null ? null : questionsItem(questions);
+  if (unanswered !== null) items.push(unanswered);
 
   const missing = eventSiteChecklist(editor).filter((item) => !item.done);
   if (permissions.canEdit && missing[0] !== undefined) {

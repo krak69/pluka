@@ -2,6 +2,7 @@ import {
   DomainError,
   getCommunityModeration,
   getEventSiteEditor,
+  getQuestionInsights,
   getRaceAdoption,
   hasOrganizationRole,
   listCandidatesForReview,
@@ -13,6 +14,7 @@ import {
   type CommunityModerationSummary,
   type InformationReviewSummary,
   type TeamInvitationsSummary,
+  type UnansweredQuestionsSummary,
 } from '@pluka/domain';
 import { TerrainBand } from '@pluka/ui';
 import Link from 'next/link';
@@ -22,7 +24,8 @@ import { communityContext, communityEnabled } from '@/lib/community';
 import { publicEnv } from '@/lib/env';
 import { sessionEventSiteContext } from '@/lib/event-site-editing';
 import { briefPath } from '@/lib/organizer-brief';
-import { courseHref, factReviewContext } from '@/lib/organizer-course';
+import { courseHref, factCategoryLabel, factReviewContext } from '@/lib/organizer-course';
+import { questionInsightsContext } from '@/lib/question-insights';
 import { sessionParticipantInvitationContext } from '@/lib/participant-invitations';
 import { requireSession } from '@/lib/session';
 import { sessionTeamContext } from '@/lib/team';
@@ -132,7 +135,30 @@ export default async function OrganizerHomePage({
         )
       : null;
 
-  const items = organizerAttention(editor, invitations, today(), review, community);
+  // 0141 : un thème que des participants ont demandé sans trouver de réponse
+  // publiée (agrégats ≥ 10). Une lecture en échec ne bloque pas l'Accueil.
+  const unanswered = (
+    await Promise.all(
+      editor.races.map((race) =>
+        getQuestionInsights(questionInsightsContext(session), { raceId: race.id }).then(
+          (view) => view.missing.filter((item) => item.answerPublishedAt === null),
+          () => [],
+        ),
+      ),
+    )
+  )
+    .flat()
+    .sort((left, right) => right.participantCount - left.participantCount);
+  const questions: UnansweredQuestionsSummary | null =
+    unanswered[0] === undefined
+      ? null
+      : {
+          label: factCategoryLabel(unanswered[0].theme),
+          participantCount: unanswered[0].participantCount,
+          others: unanswered.length - 1,
+        };
+
+  const items = organizerAttention(editor, invitations, today(), review, community, questions);
 
   if (event === null) {
     return (
@@ -158,6 +184,9 @@ export default async function OrganizerHomePage({
         { event: event.slug, year: edition?.year },
         'communaute',
       );
+    }
+    if (target.screen === 'questions') {
+      return `${courseHref(organizationId, 'participants', { event: event.slug, year: edition?.year }, 'participants')}#participants-questions`;
     }
     if (target.screen === 'informations') {
       return courseHref(organizationId, 'informations', {

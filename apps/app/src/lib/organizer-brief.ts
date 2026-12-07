@@ -71,7 +71,7 @@ export function briefPath(organizationId: string, eventSlug?: string): string {
 // ------------------------------------------------------------
 
 export type BriefSectionKey =
-  'course' | 'participants' | 'intelligence' | 'conditions' | 'changes' | 'community';
+  'course' | 'participants' | 'questions' | 'intelligence' | 'conditions' | 'changes' | 'community';
 
 export interface BriefSection {
   readonly key: BriefSectionKey;
@@ -364,6 +364,33 @@ function conditionLines(content: OrganizerBriefContent, options: BriefOptions): 
     : [...lines, 'Une information : la décision reste celle de l’organisation.'];
 }
 
+/**
+ * Sujets participants (0141) — §27.1, §34. Les thèmes les plus demandés, puis
+ * ceux restés sans information publiée. Le ton de §34.3 : un constat.
+ */
+function questionLines(content: OrganizerBriefContent): string[] {
+  const label = (theme: string) => FACT_LABELS[theme] ?? 'Autres informations';
+  return content.races.flatMap((race) => {
+    const questions = race.questions;
+    if (questions === null || questions === undefined) return [];
+    const prefix = prefixOf(content, race);
+    return [
+      ...(questions.themes.length === 0
+        ? []
+        : [
+            `${prefix}Sujets les plus demandés à PLUKA ces 7 derniers jours : ${list(questions.themes.map((item) => `${label(item.theme)} (${plural(item.participantCount, 'participant', 'participants')})`))}.`,
+          ]),
+      ...questions.missing.map(
+        (item) =>
+          `${prefix}${label(item.theme)} : ${plural(item.participantCount, 'participant n’a', 'participants n’ont')} pas trouvé de réponse publiée.`,
+      ),
+    ];
+  });
+}
+
+/** Les sujets participants critiques entrent dans « À retenir » à J-3 (§27.2). */
+const CRITICAL_QUESTIONS_FROM_DAYS = 3;
+
 /** Le peloton et les flux prennent le pas à partir de J-30 (§27.2). */
 const INTELLIGENCE_FROM_DAYS = 30;
 
@@ -380,11 +407,21 @@ function takeawaysOf(
     races: content.races.filter((race) => !race.info[key]).length,
   })).filter((entry) => entry.races > 0);
   const analysed = days !== null && days <= INTELLIGENCE_FROM_DAYS;
+  const unanswered = [
+    ...new Set(
+      content.races.flatMap((race) => race.questions?.missing ?? []).map((item) => item.theme),
+    ),
+  ];
+  const critical =
+    days !== null && days >= 0 && days <= CRITICAL_QUESTIONS_FROM_DAYS && unanswered.length > 0;
 
   const lines = [
     conflicts === 0
       ? null
       : `${plural(conflicts, 'contradiction reste', 'contradictions restent')} à trancher dans les informations de course.`,
+    critical
+      ? `Des participants ne trouvent pas de réponse publiée sur : ${list(unanswered.map((theme) => (FACT_LABELS[theme] ?? 'Autres informations').toLowerCase()))}.`
+      : null,
     ...(analysed ? observationLines(content, options, 'verify') : []),
     missing.length === 0
       ? null
@@ -410,6 +447,10 @@ export function briefPresentation(
     { key: 'course', title: 'Course', lines: courseLines(content) },
     { key: 'participants', title: 'Participants', lines: participantLines(content) },
   ];
+  const questions = questionLines(content);
+  if (questions.length > 0) {
+    sections.push({ key: 'questions', title: 'Sujets participants', lines: questions });
+  }
   const intelligence = intelligenceLines(content, options);
   if (intelligence.length > 0) {
     sections.push({ key: 'intelligence', title: 'Peloton et passages', lines: intelligence });

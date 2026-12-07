@@ -683,6 +683,7 @@ export {
   type InformationReviewSummary,
   type EventSiteChecklistItem,
   type SiteEditorTab,
+  type UnansweredQuestionsSummary,
   type TeamInvitationsSummary,
 } from './site/attention.js';
 export {
@@ -1288,6 +1289,7 @@ export {
   shareOrganizerBrief,
   type OrganizerBriefContent,
   type OrganizerBriefContext,
+  type OrganizerBriefQuestions,
   type OrganizerBriefIntelligence,
   type OrganizerBriefShare,
   type OrganizerBriefView,
