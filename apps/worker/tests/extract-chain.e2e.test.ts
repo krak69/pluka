@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import type {
   AIGroundedAnswerResult,
   AIProvider,
@@ -34,12 +35,13 @@ const TEST_APP_URL = 'http://localhost:3001';
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? 'http://127.0.0.1:54321';
 const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY ?? '';
 
-const ORG_ID = 'ccccdddd-0000-4000-8000-000000000001';
-const EVENT_ID = 'ccccdddd-0000-4000-8000-000000000002';
-const EDITION_ID = 'ccccdddd-0000-4000-8000-000000000003';
-const RACE_ID = 'ccccdddd-0000-4000-8000-000000000004';
-const FACT_ID = 'ccccdddd-0000-4000-8000-000000000005';
-const VERSION_ID = 'ccccdddd-0000-4000-8000-000000000006';
+const SUFFIX = Date.now().toString(36);
+const ORG_ID = randomUUID();
+const EVENT_ID = randomUUID();
+const EDITION_ID = randomUUID();
+const RACE_ID = randomUUID();
+const FACT_ID = randomUUID();
+const VERSION_ID = randomUUID();
 
 const REGLEMENT = `<html><body>
   <nav><a href="/">Accueil</a></nav>
@@ -178,19 +180,19 @@ beforeAll(async () => {
   await client.from('organizations').delete().eq('id', ORG_ID);
   await client
     .from('organizations')
-    .insert({ id: ORG_ID, name: 'Org Extract', slug: 'org-extract' });
+    .insert({ id: ORG_ID, name: '[e2e] Org Extract', slug: `e2e-test-org-extract-${SUFFIX}` });
   await client.from('events').insert({
     id: EVENT_ID,
     organization_id: ORG_ID,
-    name: 'Trail Extract',
-    slug: 'trail-extract',
+    name: '[e2e] Trail Extract',
+    slug: `e2e-test-trail-extract-${SUFFIX}`,
     status: 'published',
   });
   await client.from('editions').insert({
     id: EDITION_ID,
     event_id: EVENT_ID,
     year: 2026,
-    slug: 'trail-extract-2026',
+    slug: `e2e-test-trail-extract-2026-${SUFFIX}`,
     start_date: '2026-06-20',
     status: 'published',
   });

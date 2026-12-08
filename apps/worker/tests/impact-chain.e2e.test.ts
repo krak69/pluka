@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { createServerClient, createServiceRoleClient } from '@pluka/db/server';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
@@ -32,20 +33,20 @@ const SUFFIX = Date.now().toString(36);
 const PASSWORD = 'pluka-test-2026!';
 const EXCERPT = 'Veste impermeable obligatoire pour toutes les epreuves.';
 
-const ORG_ID = 'bbbbcccc-0000-4000-8000-000000000001';
-const EVENT_ID = 'bbbbcccc-0000-4000-8000-000000000002';
-const EDITION_ID = 'bbbbcccc-0000-4000-8000-000000000003';
-const RACE_ID = 'bbbbcccc-0000-4000-8000-000000000004';
-const FACT_ID = 'bbbbcccc-0000-4000-8000-000000000005';
-const VERSION_ONE = 'bbbbcccc-0000-4000-8000-000000000006';
-const VERSION_TWO = 'bbbbcccc-0000-4000-8000-000000000007';
-const CHANGE_ID = 'bbbbcccc-0000-4000-8000-000000000008';
+const ORG_ID = randomUUID();
+const EVENT_ID = randomUUID();
+const EDITION_ID = randomUUID();
+const RACE_ID = randomUUID();
+const FACT_ID = randomUUID();
+const VERSION_ONE = randomUUID();
+const VERSION_TWO = randomUUID();
+const CHANGE_ID = randomUUID();
 
-const WITH_PLAN = 'bbbbcccc-0000-4000-8000-000000000010';
-const WITHOUT_PLAN = 'bbbbcccc-0000-4000-8000-000000000011';
-const PLAN_ID = 'bbbbcccc-0000-4000-8000-000000000012';
-const SOURCE_ID = 'bbbbcccc-0000-4000-8000-000000000030';
-const SNAPSHOT_ID = 'bbbbcccc-0000-4000-8000-000000000031';
+const WITH_PLAN = randomUUID();
+const WITHOUT_PLAN = randomUUID();
+const PLAN_ID = randomUUID();
+const SOURCE_ID = randomUUID();
+const SNAPSHOT_ID = randomUUID();
 
 type ServiceClient = ReturnType<typeof createServiceRoleClient>;
 type Rpc = {
@@ -142,7 +143,7 @@ beforeAll(async () => {
 
   await client
     .from('organizations')
-    .insert({ id: ORG_ID, name: 'Org Impact', slug: `org-impact-${SUFFIX}` });
+    .insert({ id: ORG_ID, name: '[e2e] Org Impact', slug: `e2e-test-org-impact-${SUFFIX}` });
   await client
     .from('organization_members')
     .insert({ organization_id: ORG_ID, user_id: publisherId, role: 'editor' });
@@ -150,15 +151,15 @@ beforeAll(async () => {
   await client.from('events').insert({
     id: EVENT_ID,
     organization_id: ORG_ID,
-    name: 'Trail Impact',
-    slug: `trail-impact-${SUFFIX}`,
+    name: '[e2e] Trail Impact',
+    slug: `e2e-test-trail-impact-${SUFFIX}`,
     status: 'published',
   });
   await client.from('editions').insert({
     id: EDITION_ID,
     event_id: EVENT_ID,
     year: 2026,
-    slug: `trail-impact-2026-${SUFFIX}`,
+    slug: `e2e-test-trail-impact-2026-${SUFFIX}`,
     start_date: '2026-06-20',
     status: 'published',
   });

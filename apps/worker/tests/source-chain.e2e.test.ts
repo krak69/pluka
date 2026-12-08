@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { createServiceRoleClient } from '@pluka/db/server';
 import { contentHash, snapshotStoragePath, type Capture } from '@pluka/sources';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -29,9 +30,10 @@ const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? 'http://127.0.0.1:5
 const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY ?? '';
 const BUCKET = 'race-sources';
 
-const ORG_ID = 'ffffffff-0000-4000-8000-000000000001';
-const EVENT_ID = 'ffffffff-0000-4000-8000-000000000002';
-const EDITION_ID = 'ffffffff-0000-4000-8000-000000000003';
+const SUFFIX = Date.now().toString(36);
+const ORG_ID = randomUUID();
+const EVENT_ID = randomUUID();
+const EDITION_ID = randomUUID();
 
 const ORIGINAL = '<html><body>Règlement 2026 — départ 04:00</body></html>';
 const REVISED = '<html><body>Règlement 2026 — départ 05:00</body></html>';
@@ -103,19 +105,19 @@ beforeAll(async () => {
 
   await client
     .from('organizations')
-    .insert({ id: ORG_ID, name: 'Org Sources', slug: 'org-sources' });
+    .insert({ id: ORG_ID, name: '[e2e] Org Sources', slug: `e2e-test-org-sources-${SUFFIX}` });
   await client.from('events').insert({
     id: EVENT_ID,
     organization_id: ORG_ID,
-    name: 'Trail Sources',
-    slug: 'trail-sources',
+    name: '[e2e] Trail Sources',
+    slug: `e2e-test-trail-sources-${SUFFIX}`,
     status: 'published',
   });
   await client.from('editions').insert({
     id: EDITION_ID,
     event_id: EVENT_ID,
     year: 2026,
-    slug: 'trail-sources-2026',
+    slug: `e2e-test-trail-sources-2026-${SUFFIX}`,
     start_date: '2026-06-20',
     status: 'published',
   });

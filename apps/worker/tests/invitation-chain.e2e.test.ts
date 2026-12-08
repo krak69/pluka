@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 
 import type { EmailMessage, EmailProvider, EmailSendResult } from '@pluka/contracts';
 import { organizationTeamRepository, type PlukaClient } from '@pluka/db';
@@ -26,7 +26,7 @@ const ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? '';
 const PASSWORD = 'pluka-test-2026!';
 
 const SUFFIX = Date.now().toString(36);
-const ORG_ID = 'ddddeeee-0000-4000-8000-0000000000e1';
+const ORG_ID = randomUUID();
 const OWNER_EMAIL = `owner-${SUFFIX}@invitation.test`;
 const INVITEE_EMAIL = `invitee-${SUFFIX}@invitation.test`;
 const STRANGER_EMAIL = `stranger-${SUFFIX}@invitation.test`;
@@ -138,7 +138,11 @@ beforeAll(async () => {
   await service.from('organizations').delete().eq('id', ORG_ID);
   await service
     .from('organizations')
-    .insert({ id: ORG_ID, name: 'Org Invitation', slug: `org-invitation-${SUFFIX}` });
+    .insert({
+      id: ORG_ID,
+      name: '[e2e] Org Invitation',
+      slug: `e2e-test-org-invitation-${SUFFIX}`,
+    });
 
   const ownerId = await createUser(OWNER_EMAIL);
   await createUser(INVITEE_EMAIL);
@@ -206,7 +210,7 @@ describe.skipIf(!process.env.SUPABASE_SERVICE_ROLE_KEY)(
 
       await expect(anonymous.previewInvitation(hash(tokenFromEmail()))).resolves.toEqual({
         state: 'valid',
-        organizationName: 'Org Invitation',
+        organizationName: '[e2e] Org Invitation',
         role: 'editor',
       });
     });

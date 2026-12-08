@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -41,10 +41,11 @@ const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? 'http://127.0.0.1:5
 const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY ?? '';
 const BUCKET = 'race-sources';
 
-const ORG_ID = 'eeeeeeee-0000-4000-8000-000000000001';
-const EVENT_ID = 'eeeeeeee-0000-4000-8000-000000000002';
-const EDITION_ID = 'eeeeeeee-0000-4000-8000-000000000003';
-const RACE_ID = 'eeeeeeee-0000-4000-8000-000000000004';
+const SUFFIX = Date.now().toString(36);
+const ORG_ID = randomUUID();
+const EVENT_ID = randomUUID();
+const EDITION_ID = randomUUID();
+const RACE_ID = randomUUID();
 
 const contentHash = createHash('sha256').update(REFERENCE_GPX).digest('hex');
 const storagePath = `${RACE_ID}/reference.gpx`;
@@ -75,19 +76,21 @@ async function reachable(): Promise<boolean> {
 
 /** Insère la hiérarchie minimale : organisation → événement → édition → course. */
 async function seed(): Promise<void> {
-  await client.from('organizations').insert({ id: ORG_ID, name: 'Org GPX', slug: 'org-gpx' });
+  await client
+    .from('organizations')
+    .insert({ id: ORG_ID, name: '[e2e] Org GPX', slug: `e2e-test-org-gpx-${SUFFIX}` });
   await client.from('events').insert({
     id: EVENT_ID,
     organization_id: ORG_ID,
-    name: 'Trail GPX',
-    slug: 'trail-gpx',
+    name: '[e2e] Trail GPX',
+    slug: `e2e-test-trail-gpx-${SUFFIX}`,
     status: 'published',
   });
   await client.from('editions').insert({
     id: EDITION_ID,
     event_id: EVENT_ID,
     year: 2026,
-    slug: 'trail-gpx-2026',
+    slug: `e2e-test-trail-gpx-2026-${SUFFIX}`,
     start_date: '2026-06-20',
     status: 'published',
   });

@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { createServiceRoleClient } from '@pluka/db/server';
 import { CHUNKER_VERSION, PARSER_VERSION, type Capture } from '@pluka/sources';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -26,9 +27,10 @@ const TEST_APP_URL = 'http://localhost:3001';
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? 'http://127.0.0.1:54321';
 const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY ?? '';
 
-const ORG_ID = 'aaaabbbb-0000-4000-8000-000000000001';
-const EVENT_ID = 'aaaabbbb-0000-4000-8000-000000000002';
-const EDITION_ID = 'aaaabbbb-0000-4000-8000-000000000003';
+const SUFFIX = Date.now().toString(36);
+const ORG_ID = randomUUID();
+const EVENT_ID = randomUUID();
+const EDITION_ID = randomUUID();
 
 const REGLEMENT = `<html><body>
   <nav><a href="/">Accueil</a></nav>
@@ -103,19 +105,21 @@ beforeAll(async () => {
   ports = { ...base, sources: { ...base.sources, fetch: capture } };
 
   await client.from('organizations').delete().eq('id', ORG_ID);
-  await client.from('organizations').insert({ id: ORG_ID, name: 'Org Parse', slug: 'org-parse' });
+  await client
+    .from('organizations')
+    .insert({ id: ORG_ID, name: '[e2e] Org Parse', slug: `e2e-test-org-parse-${SUFFIX}` });
   await client.from('events').insert({
     id: EVENT_ID,
     organization_id: ORG_ID,
-    name: 'Trail Parse',
-    slug: 'trail-parse',
+    name: '[e2e] Trail Parse',
+    slug: `e2e-test-trail-parse-${SUFFIX}`,
     status: 'published',
   });
   await client.from('editions').insert({
     id: EDITION_ID,
     event_id: EVENT_ID,
     year: 2026,
-    slug: 'trail-parse-2026',
+    slug: `e2e-test-trail-parse-2026-${SUFFIX}`,
     start_date: '2026-06-20',
     status: 'published',
   });

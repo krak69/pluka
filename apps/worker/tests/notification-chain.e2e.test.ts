@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import type { EmailMessage, EmailProvider, EmailSendResult } from '@pluka/contracts';
 import { createServiceRoleClient } from '@pluka/db/server';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -29,16 +30,16 @@ const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY ?? '';
 
 const SUFFIX = Date.now().toString(36);
 
-const ORG_ID = 'ddddeeee-0000-4000-8000-000000000001';
-const EVENT_ID = 'ddddeeee-0000-4000-8000-000000000002';
-const EDITION_ID = 'ddddeeee-0000-4000-8000-000000000003';
-const RACE_ID = 'ddddeeee-0000-4000-8000-000000000004';
-const FACT_ID = 'ddddeeee-0000-4000-8000-000000000005';
-const VERSION_ID = 'ddddeeee-0000-4000-8000-000000000006';
-const CHANGE_ID = 'ddddeeee-0000-4000-8000-000000000007';
-const RUNNER_RACE = 'ddddeeee-0000-4000-8000-000000000010';
-const INVITED_RACE = 'ddddeeee-0000-4000-8000-000000000011';
-const SILENT_RACE = 'ddddeeee-0000-4000-8000-000000000012';
+const ORG_ID = randomUUID();
+const EVENT_ID = randomUUID();
+const EDITION_ID = randomUUID();
+const RACE_ID = randomUUID();
+const FACT_ID = randomUUID();
+const VERSION_ID = randomUUID();
+const CHANGE_ID = randomUUID();
+const RUNNER_RACE = randomUUID();
+const INVITED_RACE = randomUUID();
+const SILENT_RACE = randomUUID();
 
 type ServiceClient = ReturnType<typeof createServiceRoleClient>;
 type Rpc = {
@@ -161,7 +162,7 @@ beforeAll(async () => {
 
   await client
     .from('organizations')
-    .insert({ id: ORG_ID, name: 'Org Notification', slug: `org-notif-${SUFFIX}` });
+    .insert({ id: ORG_ID, name: '[e2e] Org Notification', slug: `e2e-test-org-notif-${SUFFIX}` });
   await client
     .from('organization_members')
     .insert({ organization_id: ORG_ID, user_id: publisherId, role: 'editor' });
@@ -169,15 +170,15 @@ beforeAll(async () => {
   await client.from('events').insert({
     id: EVENT_ID,
     organization_id: ORG_ID,
-    name: 'Trail des Tests',
-    slug: `trail-notif-${SUFFIX}`,
+    name: '[e2e] Trail des Tests',
+    slug: `e2e-test-trail-notif-${SUFFIX}`,
     status: 'published',
   });
   await client.from('editions').insert({
     id: EDITION_ID,
     event_id: EVENT_ID,
     year: 2026,
-    slug: `trail-notif-2026-${SUFFIX}`,
+    slug: `e2e-test-trail-notif-2026-${SUFFIX}`,
     start_date: '2026-06-20',
     status: 'published',
   });
@@ -382,9 +383,9 @@ describe.runIf(process.env.SUPABASE_SERVICE_ROLE_KEY !== undefined)('idempotence
 // ============================================================
 
 describe.runIf(process.env.SUPABASE_SERVICE_ROLE_KEY !== undefined)('dégradation', () => {
-  const FACT = 'ddddeeee-0000-4000-8000-000000000020';
-  const VERSION = 'ddddeeee-0000-4000-8000-000000000021';
-  const CHANGE = 'ddddeeee-0000-4000-8000-000000000022';
+  const FACT = randomUUID();
+  const VERSION = randomUUID();
+  const CHANGE = randomUUID();
 
   let deliveryId = '';
 

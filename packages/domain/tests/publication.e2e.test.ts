@@ -1,6 +1,8 @@
+import { randomUUID } from 'node:crypto';
+
 import { createFactRepositories } from '@pluka/db';
 import { createServerClient, createServiceRoleClient } from '@pluka/db/server';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 
 import {
   DomainError,
@@ -33,14 +35,20 @@ const ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? '';
 
 const SUFFIX = Date.now().toString(36);
 
-const ORG_ID = 'eeeeeeee-0000-4000-8000-000000000001';
-const EVENT_ID = 'eeeeeeee-0000-4000-8000-000000000003';
-const EDITION_ID = 'eeeeeeee-0000-4000-8000-000000000004';
-const RACE_ID = 'eeeeeeee-0000-4000-8000-000000000005';
-const SOURCE_ID = 'eeeeeeee-0000-4000-8000-000000000006';
-const SNAPSHOT_ID = 'eeeeeeee-0000-4000-8000-000000000007';
-const EXISTING_FACT = 'eeeeeeee-0000-4000-8000-00000000000d';
-const EXISTING_VERSION = 'eeeeeeee-0000-4000-8000-00000000000e';
+/*
+ * Des identifiants neufs à chaque exécution. Le monde construit ici ne se
+ * démonte pas (instantané et versions publiées sont immuables, voir
+ * fixtures/e2e-marker.ts) : il reste, marqué « [e2e] », et une exécution
+ * suivante sur la même base ne doit pas buter sur lui.
+ */
+const ORG_ID = randomUUID();
+const EVENT_ID = randomUUID();
+const EDITION_ID = randomUUID();
+const RACE_ID = randomUUID();
+const SOURCE_ID = randomUUID();
+const SNAPSHOT_ID = randomUUID();
+const EXISTING_FACT = randomUUID();
+const EXISTING_VERSION = randomUUID();
 
 const PASSWORD = 'pluka-test-2026!';
 
@@ -196,8 +204,6 @@ beforeAll(async () => {
   if (!available) return;
 
   service = createServiceRoleClient({ url: SUPABASE_URL, secretKey: SERVICE_KEY });
-
-  await service.from('organizations').delete().eq('id', ORG_ID);
 
   editor = await signIn(`editor-${SUFFIX}@publication.test`);
   viewer = await signIn(`viewer-${SUFFIX}@publication.test`);
@@ -370,12 +376,6 @@ beforeAll(async () => {
   );
 }, 180000);
 
-afterAll(async () => {
-  if (!available) return;
-
-  await service.from('organizations').delete().eq('id', ORG_ID);
-}, 60000);
-
 describe.runIf(process.env.SUPABASE_SERVICE_ROLE_KEY !== undefined)('publication de facts', () => {
   // ============================================================
   // §30 — la revue, et qui y a accès
@@ -419,7 +419,7 @@ describe.runIf(process.env.SUPABASE_SERVICE_ROLE_KEY !== undefined)('publication
       expect(assistance?.blockContent).toBe(EXCERPT);
       expect(assistance?.locator).toEqual({ cssSelector: 'p' });
       expect(assistance?.sourceType).toBe('url');
-      expect(assistance?.organizationName).toBe('Org Publication');
+      expect(assistance?.organizationName).toBe(e2eName('Org Publication'));
     });
   });
 
@@ -565,9 +565,18 @@ describe.runIf(process.env.SUPABASE_SERVICE_ROLE_KEY !== undefined)('publication
       published_by_organization_id: ORG_ID,
     });
 
+    // Les impacts de cette course seulement : la base locale porte ceux des autres.
+    const { data: events } = await service
+      .from('race_change_events')
+      .select('id')
+      .eq('race_id', RACE_ID);
     const { count } = await service
       .from('participant_change_impacts')
-      .select('id', { count: 'exact', head: true });
+      .select('id', { count: 'exact', head: true })
+      .in(
+        'change_event_id',
+        (events ?? []).map((event) => event.id),
+      );
 
     expect(count).toBe(0);
   });
