@@ -3,6 +3,7 @@
 import { DomainError, askPluka } from '@pluka/domain';
 
 import { askContext } from '@/lib/ask';
+import { dailyLimitMessage } from '@/lib/ask-limit';
 import { requireSession } from '@/lib/session';
 
 /**
@@ -43,7 +44,7 @@ export async function askPlukaAction(_state: AskFormState, form: FormData): Prom
         return {
           error:
             error.details.reason === 'daily_limit'
-              ? 'Tu as posé beaucoup de questions aujourd’hui. Reviens un peu plus tard.'
+              ? dailyLimitMessage(error.details.retryAt, new Date())
               : 'PLUKA cherche encore la réponse à ta question précédente.',
         };
       }

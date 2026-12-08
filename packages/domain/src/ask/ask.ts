@@ -52,8 +52,13 @@ export async function askPluka(
     );
   } catch (error) {
     if (error instanceof DbError && error.code === 'invalid_state') {
+      // 0146 : la base dit quand une place se libère ; absent, l'écran reste vague.
+      const retryAt = /ASK_DAILY_LIMIT retry_at=(\S+Z)/.exec(error.message)?.[1];
       throw error.message.includes('ASK_DAILY_LIMIT')
-        ? invalidStateError(useCase, 'limite du jour atteinte', { reason: 'daily_limit' })
+        ? invalidStateError(useCase, 'limite du jour atteinte', {
+            reason: 'daily_limit',
+            ...(retryAt === undefined ? {} : { retryAt }),
+          })
         : invalidStateError(useCase, 'une question attend encore sa réponse', {
             reason: 'pending',
           });

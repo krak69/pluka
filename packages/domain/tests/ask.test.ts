@@ -51,6 +51,29 @@ describe('askPluka', () => {
     expect(ask.asked).toHaveLength(0);
   });
 
+  it('0146 — la limite du jour atteinte dit quand reposer une question', async () => {
+    const limited = repository({
+      ask: () =>
+        Promise.reject(
+          new DbError({
+            code: 'invalid_state',
+            operation: 'ask_pluka',
+            message: 'ASK_DAILY_LIMIT retry_at=2026-12-09T08:20:00Z',
+          }),
+        ),
+    });
+    await expect(
+      askPluka(context(limited), {
+        participantRaceId: PARTICIPATION,
+        conversationId: null,
+        question: 'Encore une ?',
+      }),
+    ).rejects.toMatchObject({
+      code: 'invalid_state',
+      details: { reason: 'daily_limit', retryAt: '2026-12-09T08:20:00Z' },
+    });
+  });
+
   it('une question en attente : état invalide ; la participation d’un autre : introuvable', async () => {
     const pending = repository({
       ask: () =>
