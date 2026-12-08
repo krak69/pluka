@@ -2383,6 +2383,15 @@ Lorsqu’un membre est retiré de l’organisation :
 - ses anciennes actions restent dans l’audit ;
 - les objets organisation qu’il a créés ne deviennent pas ses objets personnels.
 
+Organisation suspendue par PLUKA (statut `suspended`, décision du 2026-12-08, migration 0143) :
+
+- chaque membre n’y a plus que les droits d’un lecteur, quel que soit son rôle enregistré : il voit ce qu’un lecteur voit, et ne peut plus rien modifier, publier, importer, inviter ni gérer dans l’équipe ; les écrans réservés aux admins et à l’owner se ferment le temps de la suspension ;
+- la règle tient dans les helpers de rôle (`user_has_org_role`, `user_id_has_org_role`) et dans `can_manage_org_team` : toute autorisation au-delà de `viewer` est refusée ;
+- rien n’est effacé ni retiré : repasser l’organisation en « Active » rend à chacun son rôle ;
+- les coureurs ne perdent rien : informations officielles publiées visibles (AGENTS §22), accès offerts déjà accordés conservés ; seuls les nouveaux envois cessent (invitations, nouveaux liens du Brief partagé) ;
+- l’équipe PLUKA garde son autorité propre (`platform_admin`) ;
+- l’espace organisateur affiche un bandeau « Organisation suspendue ».
+
 ---
 
 # 115. Invite participant token

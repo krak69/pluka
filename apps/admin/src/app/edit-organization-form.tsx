@@ -95,8 +95,9 @@ export function EditOrganizationForm({
           ))}
         </select>
         <p id="organization-status-hint" className="pk-field-hint">
-          Seule une organisation « Actif » est visible publiquement. Le statut ne retire aucun accès
-          à ses membres.
+          Seule une organisation « Actif » est visible publiquement. « Suspendu » met en plus son
+          espace en lecture seule pour tous ses membres ; les coureurs ne perdent rien, et repasser
+          en « Actif » rend à chacun son rôle.
         </p>
         {statusError === undefined ? null : (
           <p id="organization-status-error" className="pk-field-error">

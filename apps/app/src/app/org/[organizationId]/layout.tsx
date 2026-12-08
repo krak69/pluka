@@ -103,6 +103,14 @@ export default async function OrganizationLayout({
           <span className="os-header-title">Espace organisateur</span>
           <span className="os-header-org">{organization.organizationName}</span>
         </header>
+        {organization.suspended ? (
+          // 0143 : la base ne laisse plus que la lecture ; l'écran le dit, une fois, en haut.
+          <p className="os-suspended" role="status">
+            <strong>Organisation suspendue.</strong> Vous pouvez consulter votre espace, mais rien
+            n’y est modifiable pour l’instant. Les coureurs gardent leur accès et les informations
+            publiées. Contactez l’équipe PLUKA pour réactiver l’organisation.
+          </p>
+        ) : null}
         <main className="or-main os-main">{children}</main>
       </div>
     </div>

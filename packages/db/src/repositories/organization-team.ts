@@ -53,7 +53,13 @@ export interface InvitationPreviewRecord {
 export interface OwnMembershipRecord {
   readonly organizationId: string;
   readonly organizationName: string;
+  /**
+   * Le rôle effectif : celui d'un lecteur tant que l'organisation est
+   * suspendue (0143), quel que soit le rôle enregistré.
+   */
   readonly role: OrganizationRole;
+  /** Suspendue par PLUKA : lecture seule pour tous les membres (0143). */
+  readonly suspended: boolean;
 }
 
 export interface InviteMemberInput {
@@ -147,7 +153,7 @@ export const organizationTeamRepository = defineRepository<OrganizationTeamRepos
       const organizations = unwrap(
         await context.client
           .from('organizations')
-          .select(selectColumns('organizations', ['id', 'name']))
+          .select(selectColumns('organizations', ['id', 'name', 'status']))
           .in(
             'id',
             memberships.map((membership) => membership.organization_id),
@@ -155,22 +161,22 @@ export const organizationTeamRepository = defineRepository<OrganizationTeamRepos
         'organizations.listOwn',
       );
 
-      const names = new Map(
-        organizations.map((organization) => [organization.id, organization.name]),
-      );
+      const byId = new Map(organizations.map((organization) => [organization.id, organization]));
 
       return memberships
         .flatMap((membership) => {
-          const name = names.get(membership.organization_id);
-          return name === undefined
-            ? []
-            : [
-                {
-                  organizationId: membership.organization_id,
-                  organizationName: name,
-                  role: membership.role,
-                },
-              ];
+          const organization = byId.get(membership.organization_id);
+          if (organization === undefined) return [];
+          // La base ne lui accorde plus que la lecture (0143) : l'écran suit.
+          const suspended = organization.status === 'suspended';
+          return [
+            {
+              organizationId: membership.organization_id,
+              organizationName: organization.name,
+              role: suspended ? ('viewer' as const) : membership.role,
+              suspended,
+            },
+          ];
         })
         .sort((left, right) => left.organizationName.localeCompare(right.organizationName, 'fr'));
     },

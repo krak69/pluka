@@ -219,6 +219,7 @@ describe('mes organisations', () => {
     organizationId: ORGANIZATION,
     organizationName: 'Trail du Lac',
     role: 'viewer',
+    suspended: false,
   } as const;
 
   it('lit les appartenances de l’acteur, et de lui seul', async () => {

@@ -4941,6 +4941,16 @@ a.st-tab {
   color: var(--pk-text-muted);
 }
 
+/* Organisation suspendue (0143) : lecture seule, dit une fois au-dessus du contenu. */
+.os-suspended {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-left: 3px solid var(--pk-ink);
+  background: var(--pk-sand);
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+
 /* Pleine largeur, comme le prototype : seule une marge fixe borde le contenu. */
 .or-main.os-main {
   box-sizing: border-box;

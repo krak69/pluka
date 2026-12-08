@@ -143,7 +143,11 @@ function repository(): EventSiteEditingRepository {
     setImage: (_eventId, kind, path) => {
       if (world.failSetImage) {
         return Promise.reject(
-          new DbError({ code: 'permission_denied', operation: 'set_event_site_image', message: 'non' }),
+          new DbError({
+            code: 'permission_denied',
+            operation: 'set_event_site_image',
+            message: 'non',
+          }),
         );
       }
       world.images.push({ kind, path });
@@ -176,7 +180,14 @@ function context(): EventSiteImageContext {
           Promise.resolve(
             world.role === null
               ? []
-              : [{ organizationId: ORG, organizationName: 'Org A', role: world.role }],
+              : [
+                  {
+                    organizationId: ORG,
+                    organizationName: 'Org A',
+                    role: world.role,
+                    suspended: false,
+                  },
+                ],
           ),
       },
     },
@@ -277,7 +288,10 @@ beforeEach(() => {
 describe('lire l’éditeur', () => {
   it('dit au lecteur ce qu’il peut faire, sans rien lui ouvrir de plus', async () => {
     world.role = 'viewer';
-    const editor = await getEventSiteEditor(context(), { organizationId: ORG, today: '2026-10-16' });
+    const editor = await getEventSiteEditor(context(), {
+      organizationId: ORG,
+      today: '2026-10-16',
+    });
 
     expect(editor.permissions).toMatchObject({ canEdit: false, canPublish: false });
     expect(editor.event?.slug).toBe('trail-de-test');
@@ -294,7 +308,10 @@ describe('lire l’éditeur', () => {
   it('nomme ce qui garderait le site hors ligne', async () => {
     world.eventStatus = 'draft';
     world.eventSlug = 'app';
-    const editor = await getEventSiteEditor(context(), { organizationId: ORG, today: '2026-10-16' });
+    const editor = await getEventSiteEditor(context(), {
+      organizationId: ORG,
+      today: '2026-10-16',
+    });
 
     expect(editor.blockers).toEqual(['event_not_published', 'slug_not_subdomain']);
   });
@@ -314,7 +331,9 @@ describe('enregistrer le contenu', () => {
   it('une rubrique proposée prend son titre et son moment dans la liste', async () => {
     await saveEventSite(context(), {
       ...SAVE,
-      sections: [{ title: 'Envoyé par le client', body: 'À 18 h.', moment: 'before', topicKey: 'showers' }],
+      sections: [
+        { title: 'Envoyé par le client', body: 'À 18 h.', moment: 'before', topicKey: 'showers' },
+      ],
     });
 
     expect(world.saved[0]?.sections).toEqual([
@@ -325,7 +344,9 @@ describe('enregistrer le contenu', () => {
   it('une rubrique ajoutée garde le moment choisi, et exige un titre', async () => {
     await saveEventSite(context(), {
       ...SAVE,
-      sections: [{ title: 'Garderie', body: 'Pour les enfants.', moment: 'during', topicKey: null }],
+      sections: [
+        { title: 'Garderie', body: 'Pour les enfants.', moment: 'during', topicKey: null },
+      ],
     });
     expect(world.saved[0]?.sections[0]?.moment).toBe('during');
 
@@ -334,7 +355,10 @@ describe('enregistrer le contenu', () => {
         ...SAVE,
         sections: [{ title: ' ', body: 'Sans titre.', moment: 'during', topicKey: null }],
       }),
-    ).rejects.toMatchObject({ code: 'validation', details: { 'sections.0.title': 'titre requis' } });
+    ).rejects.toMatchObject({
+      code: 'validation',
+      details: { 'sections.0.title': 'titre requis' },
+    });
   });
 
   it('refuse une rubrique inconnue, ou écrite deux fois', async () => {
@@ -406,7 +430,11 @@ describe('la galerie', () => {
 
     expect(world.processed).toBe(1);
     expect(world.gallery).toEqual([
-      { id: PHOTO, path: expect.stringMatching(new RegExp(`^${EVENT}/gallery-`)), alt: 'Le départ' },
+      {
+        id: PHOTO,
+        path: expect.stringMatching(new RegExp(`^${EVENT}/gallery-`)),
+        alt: 'Le départ',
+      },
     ]);
   });
 
@@ -443,7 +471,11 @@ describe('la galerie', () => {
       }),
     ).rejects.toMatchObject({ code: 'not_found' });
 
-    await removeEventSiteGalleryPhoto(context(), { organizationId: ORG, eventId: EVENT, photoId: PHOTO });
+    await removeEventSiteGalleryPhoto(context(), {
+      organizationId: ORG,
+      eventId: EVENT,
+      photoId: PHOTO,
+    });
 
     expect(world.gallery).toEqual([]);
     expect(world.removed).toEqual([`${EVENT}/gallery-1.webp`]);
@@ -519,7 +551,10 @@ describe('la vidéo', () => {
 describe('le périmètre de Ma course', () => {
   it('prend l’édition courante, et dit les droits du rôle', async () => {
     world.role = 'viewer';
-    const course = await getOrganizerCourse(context(), { organizationId: ORG, today: '2026-06-01' });
+    const course = await getOrganizerCourse(context(), {
+      organizationId: ORG,
+      today: '2026-06-01',
+    });
 
     expect(course.edition?.id).toBe(EDITION);
     expect(course.races.map((candidate) => candidate.id)).toEqual([RACE]);
@@ -632,7 +667,10 @@ describe('le programme', () => {
   });
 
   it('redit chaque ligne en jour et heure civils, même passé minuit', async () => {
-    const editor = await getEventSiteEditor(context(), { organizationId: ORG, today: '2026-06-01' });
+    const editor = await getEventSiteEditor(context(), {
+      organizationId: ORG,
+      today: '2026-06-01',
+    });
 
     expect(editor.program).toEqual([
       { day: '2026-06-20', time: '00:30', title: 'Briefing', location: null },
@@ -671,7 +709,9 @@ describe('enregistrer', () => {
         accentColor: '#b8322a',
         headingFont: 'oswald',
         contactEmail: 'courses@trail.test',
-        sections: [{ title: 'Hébergement', body: 'Gîte du col.', moment: 'before', topicKey: null }],
+        sections: [
+          { title: 'Hébergement', body: 'Gîte du col.', moment: 'before', topicKey: null },
+        ],
         content: null,
         program: null,
         registration: {
@@ -731,7 +771,11 @@ describe('mettre en ligne', () => {
     ).rejects.toMatchObject({ code: 'forbidden' });
 
     world.role = 'admin';
-    await setEventSiteStatus(context(), { organizationId: ORG, eventId: EVENT, status: 'published' });
+    await setEventSiteStatus(context(), {
+      organizationId: ORG,
+      eventId: EVENT,
+      status: 'published',
+    });
     expect(world.statuses).toEqual(['published']);
   });
 
@@ -760,7 +804,9 @@ describe('mettre en ligne', () => {
 describe('les images', () => {
   it('lecteur : refusé avant tout traitement et tout dépôt', async () => {
     world.role = 'viewer';
-    await expect(uploadEventSiteImage(context(), IMAGE)).rejects.toMatchObject({ code: 'forbidden' });
+    await expect(uploadEventSiteImage(context(), IMAGE)).rejects.toMatchObject({
+      code: 'forbidden',
+    });
     expect(world.processed).toBe(0);
     expect(world.uploads).toEqual([]);
   });
@@ -777,13 +823,17 @@ describe('les images', () => {
 
   it('refusée par la base : le fichier déposé est retiré', async () => {
     world.failSetImage = true;
-    await expect(uploadEventSiteImage(context(), IMAGE)).rejects.toMatchObject({ code: 'forbidden' });
+    await expect(uploadEventSiteImage(context(), IMAGE)).rejects.toMatchObject({
+      code: 'forbidden',
+    });
     expect(world.removed).toEqual(world.uploads);
   });
 
   it('un fichier qui n’est pas une image : refusé, rien n’est déposé', async () => {
     world.rejectImage = true;
-    await expect(uploadEventSiteImage(context(), IMAGE)).rejects.toMatchObject({ code: 'validation' });
+    await expect(uploadEventSiteImage(context(), IMAGE)).rejects.toMatchObject({
+      code: 'validation',
+    });
     expect(world.uploads).toEqual([]);
 
     await expect(
@@ -801,7 +851,11 @@ describe('les images', () => {
 });
 
 describe('l’édition du site', () => {
-  const at = (id: string, startDate: string, status: EventSiteEditionRecord['status'] = 'published') => ({
+  const at = (
+    id: string,
+    startDate: string,
+    status: EventSiteEditionRecord['status'] = 'published',
+  ) => ({
     ...edition,
     id,
     startDate,
@@ -809,12 +863,15 @@ describe('l’édition du site', () => {
   });
 
   it('prend la prochaine à venir, sinon la dernière ; jamais une annulée', () => {
-    expect(currentSiteEdition([at('a', '2025-06-20'), at('b', '2026-06-20')], '2026-10-16')?.id).toBe('b');
+    expect(
+      currentSiteEdition([at('a', '2025-06-20'), at('b', '2026-06-20')], '2026-10-16')?.id,
+    ).toBe('b');
     expect(
       currentSiteEdition([at('b', '2026-06-20'), at('c', '2027-06-19', 'draft')], '2026-10-16')?.id,
     ).toBe('c');
     expect(
-      currentSiteEdition([at('b', '2026-06-20'), at('c', '2027-06-19', 'cancelled')], '2026-10-16')?.id,
+      currentSiteEdition([at('b', '2026-06-20'), at('c', '2027-06-19', 'cancelled')], '2026-10-16')
+        ?.id,
     ).toBe('b');
     expect(currentSiteEdition([], '2026-10-16')).toBeNull();
   });
@@ -842,7 +899,10 @@ describe('diffuser un document', () => {
   });
 
   it('l’éditeur liste les documents de l’édition', async () => {
-    const editor = await getEventSiteEditor(context(), { organizationId: ORG, today: '2026-10-16' });
+    const editor = await getEventSiteEditor(context(), {
+      organizationId: ORG,
+      today: '2026-10-16',
+    });
     expect(editor.documents.map((document) => document.title)).toEqual(['Règlement 2026']);
   });
 });
