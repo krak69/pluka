@@ -6,6 +6,7 @@ import {
   createOrganization,
   deleteOrganization,
   dismissReport,
+  getAdminOrganization,
   hideReportedContent,
   updateOrganization,
   retryAdminJob,
@@ -18,7 +19,12 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 
 import type { ActionState } from '@/app/actions';
-import { actionFailure, adminActionsContext, raceIntelligenceContext } from '@/lib/admin';
+import {
+  actionFailure,
+  adminActionsContext,
+  adminConsoleContext,
+  raceIntelligenceContext,
+} from '@/lib/admin';
 import {
   checked,
   createOrganizationCommand,
@@ -227,6 +233,42 @@ export async function updateOrganizationAction(
     changedFields === 0
       ? '/organisations?fait=organisation-inchangee'
       : '/organisations?fait=organisation-modifiee',
+  );
+}
+
+/**
+ * Suspendre ou réactiver une organisation depuis sa fiche — 0143 ; décision
+ * du 2026-12-08 (le statut ne se trouvait que replié sous « Modifier »).
+ *
+ * La fiche est relue au moment du geste, et seul le statut change : un nom ou
+ * un contact modifié entre-temps par un autre administrateur n'est pas écrasé.
+ * Le domaine et la base revérifient le rôle (0031).
+ */
+export async function setOrganizationSuspendedAction(
+  _previous: ActionState,
+  form: FormData,
+): Promise<ActionState> {
+  const organizationId = text(form, 'organizationId') ?? '';
+  const suspended = text(form, 'suspended') === 'true';
+  const session = await requireSession(`/organisations/${organizationId}`);
+
+  try {
+    const current = await getAdminOrganization(adminConsoleContext(session), { organizationId });
+    await updateOrganization(adminActionsContext(session), {
+      organizationId,
+      name: current.name,
+      contactEmail: current.contactEmail,
+      websiteUrl: current.websiteUrl,
+      status: suspended ? 'suspended' : 'active',
+    });
+  } catch (error) {
+    return actionFailure(error);
+  }
+
+  revalidatePath('/organisations');
+  revalidatePath(`/organisations/${organizationId}`);
+  redirect(
+    `/organisations/${organizationId}?fait=${suspended ? 'organisation-suspendue' : 'organisation-reactivee'}`,
   );
 }
 

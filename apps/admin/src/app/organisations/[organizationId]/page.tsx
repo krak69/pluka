@@ -15,7 +15,11 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
 
-import { deleteOrganizationAction, setRaceIntelligencePilotAction } from '@/app/console-actions';
+import {
+  deleteOrganizationAction,
+  setOrganizationSuspendedAction,
+  setRaceIntelligencePilotAction,
+} from '@/app/console-actions';
 import { EditOrganizationForm } from '@/app/edit-organization-form';
 import { inviteMemberAction } from '@/app/team-actions';
 import { InviteMemberForm } from '@/app/team-forms';
@@ -379,6 +383,36 @@ export default async function OrganizationPage({
             </details>
           )}
         </section>
+
+        {/* 0143 : le geste à portée de main ; « Terminé » reste dans « Modifier les informations ». */}
+        {organization.status === 'archived' ? null : (
+          <section className="ad-org-panel" aria-labelledby="access-title">
+            <h2 id="access-title" className="ad-org-panel-title">
+              Accès de l’organisation
+            </h2>
+            <p className="ad-org-panel-lede">
+              {organization.status === 'suspended'
+                ? 'Suspendue : ses membres consultent leur espace sans rien pouvoir modifier. Les coureurs gardent leurs accès et les informations publiées.'
+                : 'Suspendre l’organisation passe tous ses membres en lecture seule, sans rien effacer. Les coureurs gardent leurs accès et les informations publiées.'}
+            </p>
+            {readOnly ? null : organization.status === 'suspended' ? (
+              <ConsoleAction
+                action={setOrganizationSuspendedAction}
+                fields={{ organizationId: organization.organizationId, suspended: 'false' }}
+                label="Réactiver l’organisation"
+                variant="secondary"
+              />
+            ) : (
+              <ConsoleAction
+                action={setOrganizationSuspendedAction}
+                fields={{ organizationId: organization.organizationId, suspended: 'true' }}
+                label="Suspendre l’organisation"
+                variant="destructive"
+                confirm="Tous les membres passeront en lecture seule jusqu’à la réactivation. Rien n’est effacé."
+              />
+            )}
+          </section>
+        )}
 
         {pilot === undefined ? null : (
           <section className="ad-org-panel" aria-labelledby="analysis-title">

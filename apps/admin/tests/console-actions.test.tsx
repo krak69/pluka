@@ -104,6 +104,8 @@ describe('compte rendu d’un geste', () => {
       'organisation-modifiee',
       'organisation-inchangee',
       'organisation-supprimee',
+      'organisation-suspendue',
+      'organisation-reactivee',
       'invitation-envoyee',
       'invitation-revoquee',
       'role-modifie',

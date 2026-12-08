@@ -77,6 +77,10 @@ export function consoleNotice(params: ConsoleNoticeParams): string | null {
       return 'Organisation de l’événement modifiée. L’ancienne organisation n’y a plus accès ; la nouvelle voit l’événement et ses inscrits.';
     case 'organisation-evenement-inchangee':
       return 'Aucune modification : l’événement était déjà rattaché à cette organisation.';
+    case 'organisation-suspendue':
+      return 'Organisation suspendue : ses membres ne peuvent plus que consulter leur espace. Les coureurs gardent leurs accès et les informations publiées.';
+    case 'organisation-reactivee':
+      return 'Organisation réactivée : chaque membre retrouve son rôle.';
     case 'pilote-active':
       return 'Analyse bêta activée : les courses à venir de l’organisation sont calculées dans les prochaines minutes, puis chaque nuit.';
     case 'pilote-retire':
