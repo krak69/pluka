@@ -14,6 +14,7 @@ import {
   type SiteActionState,
 } from '@/app/site-actions';
 import { WorkspaceTabs } from '@/components/workspace-tabs';
+import { programPreview, type ProgramPreviewStart } from '@/lib/site-program-preview';
 
 /**
  * L'éditeur du site d'un événement — EVENT_SITE §4, §5.
@@ -41,6 +42,7 @@ const TABS = [
   { key: 'identite', label: 'Identité' },
   { key: 'presentation', label: 'Présentation' },
   { key: 'infos', label: 'Infos pratiques' },
+  { key: 'programme', label: 'Programme' },
   { key: 'galerie', label: 'Galerie et vidéo' },
   { key: 'documents', label: 'Documents' },
   { key: 'liens', label: 'Inscription et liens' },
@@ -56,6 +58,7 @@ function tabOfField(field: string): SiteTab {
   if (field.startsWith('sections')) return 'infos';
   if (field.startsWith('registration') || field.startsWith('content.links')) return 'liens';
   if (field === 'content.video') return 'galerie';
+  if (field.startsWith('program')) return 'programme';
   return 'presentation';
 }
 
@@ -126,6 +129,7 @@ export function SiteEditorForm({
   figures,
   links,
   program,
+  programStarts,
   showProgram,
   video,
   edition,
@@ -164,6 +168,8 @@ export function SiteEditorForm({
     readonly title: string;
     readonly location: string | null;
   }[];
+  /** Les départs des épreuves publiques, en jour et heure civils : ils s'ajoutent d'eux-mêmes. */
+  readonly programStarts: readonly ProgramPreviewStart[];
   readonly showProgram: boolean;
   readonly video: string | null;
   readonly edition: {
@@ -172,7 +178,11 @@ export function SiteEditorForm({
     readonly startDate: string;
     readonly registrationUrl: string | null;
   } | null;
-  readonly races: readonly { readonly id: string; readonly name: string; readonly registrationUrl: string | null }[];
+  readonly races: readonly {
+    readonly id: string;
+    readonly name: string;
+    readonly registrationUrl: string | null;
+  }[];
   readonly checklist: readonly {
     readonly tab: SiteTab;
     readonly label: string;
@@ -219,23 +229,31 @@ export function SiteEditorForm({
     program.map((item, index) => ({ key: index, ...item, location: item.location ?? '' })),
   );
   const [nextKey, setNextKey] = useState(initialSections.length + program.length);
+  // La ligne ouverte à la saisie ; une ligne refusée par le serveur s'ouvre d'elle-même.
+  const [openProgramRow, setOpenProgramRow] = useState<number | null>(null);
   const errors = state.fieldErrors ?? {};
   // L'erreur d'une rubrique porte sa place parmi celles envoyées : les rubriques
   // proposées et remplies, puis les rubriques ajoutées.
   const filledTopics = topics.filter((topic) => (topicBodies[topic.key] ?? '').trim() !== '');
 
-  // Même calcul pour le programme : une ligne vide n'est pas envoyée.
-  const sentProgramRows = programRows.filter(
-    (row) => `${row.time}${row.title}${row.location}`.trim() !== '',
-  );
+  // Même calcul pour le programme : une ligne vide n'est pas envoyée. Les lignes
+  // partent dans l'ordre de l'aperçu (jour, puis heure) : l'erreur suit cet ordre.
+  const programDays = programPreview(programRows, programStarts);
+  const sentProgramRows = programDays
+    .flatMap((day) => day.entries.flatMap((entry) => (entry.kind === 'line' ? [entry.line] : [])))
+    .filter((row) => `${row.time}${row.title}${row.location}`.trim() !== '');
   const updateProgramRow = (key: number, patch: Partial<Omit<ProgramRow, 'key'>>) =>
-    setProgramRows((current) => current.map((row) => (row.key === key ? { ...row, ...patch } : row)));
+    setProgramRows((current) =>
+      current.map((row) => (row.key === key ? { ...row, ...patch } : row)),
+    );
 
   const previewFont = fonts.find((option) => option.value === font) ?? fonts[0];
   const shownAccent = /^#[0-9a-fA-F]{6}$/u.test(accent) ? accent : defaultAccent;
 
   const update = (key: number, patch: Partial<Omit<Section, 'key'>>) =>
-    setSections((current) => current.map((section) => (section.key === key ? { ...section, ...patch } : section)));
+    setSections((current) =>
+      current.map((section) => (section.key === key ? { ...section, ...patch } : section)),
+    );
   const move = (index: number, offset: number) =>
     setSections((current) => {
       const target = index + offset;
@@ -256,7 +274,9 @@ export function SiteEditorForm({
           label="Rubriques du site"
           current={tab}
           onSelect={setTab}
-          tabs={TABS.map((item) => ({ ...item, alert: tabsInError.has(item.key) }))}
+          tabs={TABS.filter(
+            (item) => item.key !== 'programme' || (showProgram && edition !== null),
+          ).map((item) => ({ ...item, alert: tabsInError.has(item.key) }))}
         />
 
         {doneCount === checklist.length ? null : (
@@ -269,7 +289,9 @@ export function SiteEditorForm({
                 <li key={item.label} data-done={item.done}>
                   <button type="button" onClick={() => setTab(item.tab)}>
                     <span aria-hidden="true">{item.done ? '✓' : '○'}</span> {item.label}
-                    <span className="or-visually-hidden">{item.done ? ' : fait' : ' : à faire'}</span>
+                    <span className="or-visually-hidden">
+                      {item.done ? ' : fait' : ' : à faire'}
+                    </span>
                   </button>
                 </li>
               ))}
@@ -283,502 +305,647 @@ export function SiteEditorForm({
         <div hidden={tab !== 'galerie'}>{galleryPanel}</div>
         <div hidden={tab !== 'documents'}>{documentsPanel}</div>
 
-    {/* `noValidate` : un champ refusé par le navigateur dans un onglet caché bloquerait
+        {/* `noValidate` : un champ refusé par le navigateur dans un onglet caché bloquerait
         l'envoi sans rien dire. Le serveur valide, et l'erreur rouvre son onglet. */}
-    <form action={action} className="st-form" hidden={tab === 'documents'} noValidate>
-      <input type="hidden" name="organizationId" value={organizationId} />
-      <input type="hidden" name="eventId" value={eventId} />
-      <input type="hidden" name="eventSlug" value={eventSlug} />
-      <input type="hidden" name="onglet" value={tab} />
+        <form action={action} className="st-form" hidden={tab === 'documents'} noValidate>
+          <input type="hidden" name="organizationId" value={organizationId} />
+          <input type="hidden" name="eventId" value={eventId} />
+          <input type="hidden" name="eventSlug" value={eventSlug} />
+          <input type="hidden" name="onglet" value={tab} />
 
-      <fieldset className="st-fieldset" disabled={!canEdit || pending} hidden={tab !== 'identite'}>
-        <legend className="pk-h2">Couleur et police</legend>
+          <fieldset
+            className="st-fieldset"
+            disabled={!canEdit || pending}
+            hidden={tab !== 'identite'}
+          >
+            <legend className="pk-h2">Couleur et police</legend>
 
-        <div className="st-identity">
-          <div className="pk-field">
-            <label className="pk-field-label" htmlFor={`${id}-accent`}>
-              Couleur d’accent
-            </label>
-            <div className="st-color">
-              <input
-                type="color"
-                aria-label="Choisir la couleur"
-                value={shownAccent.toLowerCase()}
-                onChange={(event) => setAccent(event.target.value)}
-                className="st-color-picker"
-              />
-              <input
-                id={`${id}-accent`}
-                name="accentColor"
-                className="pk-input st-color-text"
-                value={accent}
-                placeholder={`${defaultAccent} (PLUKA)`}
-                onChange={(event) => setAccent(event.target.value)}
-                aria-describedby={`${id}-accent-hint`}
-                aria-invalid={errors['accentColor'] === undefined ? undefined : true}
-                spellCheck={false}
-              />
-              {accent === '' ? null : (
-                <button type="button" className="pk-btn pk-button-ghost" onClick={() => setAccent('')}>
-                  Couleur PLUKA
-                </button>
-              )}
-            </div>
-            <p id={`${id}-accent-hint`} className="pk-field-hint">
-              Elle colore le filet de l’en-tête et les boutons « S’inscrire ». Une couleur trop pâle
-              ou trop proche du fond est refusée, pour que tout reste lisible.
-            </p>
-            {errors['accentColor'] === undefined ? null : (
-              <p className="pk-field-error">{errors['accentColor']}</p>
-            )}
-          </div>
-
-          <div className="pk-field">
-            <label className="pk-field-label" htmlFor={`${id}-font`}>
-              Police des titres
-            </label>
-            <select
-              id={`${id}-font`}
-              name="headingFont"
-              className="pk-input"
-              value={font}
-              onChange={(event) => setFont(event.target.value)}
-            >
-              {fonts.map((option, index) => (
-                <option key={option.value} value={index === 0 ? '' : option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="st-preview" aria-hidden="true" style={{ borderTopColor: shownAccent }}>
-            <span
-              className="st-preview-title"
-              style={{
-                fontFamily: previewFont?.family,
-                textTransform: previewFont?.uppercase === true ? 'uppercase' : 'none',
-              }}
-            >
-              {eventName}
-            </span>
-            <span className="st-preview-button" style={{ background: shownAccent }}>
-              S’inscrire ↗
-            </span>
-          </div>
-        </div>
-      </fieldset>
-
-      <fieldset className="st-fieldset" disabled={!canEdit || pending} hidden={tab !== 'presentation'}>
-        <legend className="pk-h2">Présentation</legend>
-        <div className="pk-field">
-          <label className="pk-field-label" htmlFor={`${id}-presentation`}>
-            L’événement en quelques lignes
-          </label>
-          <textarea
-            id={`${id}-presentation`}
-            name="presentation"
-            className="pk-input st-textarea"
-            rows={6}
-            maxLength={4000}
-            defaultValue={presentation ?? ''}
-            aria-describedby={`${id}-presentation-hint`}
-          />
-          <p id={`${id}-presentation-hint`} className="pk-field-hint">
-            L’histoire de la course, son esprit, ce qui la rend unique.
-          </p>
-        </div>
-        <Input
-          id={`${id}-venue`}
-          name="venue"
-          label="Lieu du rendez-vous"
-          maxLength={120}
-          placeholder="Salle des fêtes, Lucenay"
-          defaultValue={venue ?? ''}
-          error={errors['content.venue']}
-        />
-        <div className="st-figures">
-          <p className="pk-field-label">Chiffres clés, quatre au plus</p>
-          {FIGURE_SLOTS.map((index) => (
-            <div key={index} className="st-figure">
-              <Input
-                id={`${id}-figure-${String(index)}-value`}
-                name="figureValue"
-                label={`Chiffre ${String(index + 1)}`}
-                maxLength={20}
-                placeholder="600"
-                defaultValue={figures[index]?.value ?? ''}
-                error={errors[`content.figures.${String(index)}.value`]}
-              />
-              <Input
-                id={`${id}-figure-${String(index)}-label`}
-                name="figureLabel"
-                label="Libellé"
-                maxLength={60}
-                placeholder="coureurs en 2026"
-                defaultValue={figures[index]?.label ?? ''}
-                error={errors[`content.figures.${String(index)}.label`]}
-              />
-            </div>
-          ))}
-        </div>
-      </fieldset>
-
-      <fieldset className="st-fieldset" disabled={!canEdit || pending} hidden={tab !== 'galerie'}>
-        <legend className="pk-h2">Vidéo</legend>
-        <Input
-          id={`${id}-video`}
-          name="video"
-          type="url"
-          label="Vidéo YouTube ou Vimeo"
-          placeholder="https://www.youtube.com/watch?v=…"
-          hint="Elle s’affiche dans la galerie du site, et se charge quand le visiteur clique."
-          defaultValue={video ?? ''}
-          error={errors['content.video']}
-        />
-      </fieldset>
-
-      <fieldset className="st-fieldset" disabled={!canEdit || pending} hidden={tab !== 'liens'}>
-        <legend className="pk-h2">Inscription</legend>
-        {edition === null ? (
-          <p className="pk-body">
-            Aucune édition à venir ni passée : le lien d’inscription se règle une fois l’édition créée.
-          </p>
-        ) : (
-          <>
-            <input type="hidden" name="editionId" value={edition.id} />
-            <p className="pk-body">
-              PLUKA ne gère pas les inscriptions : le bouton « S’inscrire » mène à votre plateforme.
-              Sans lien, il n’apparaît pas.
-            </p>
-            <Input
-              id={`${id}-edition-url`}
-              name="editionRegistrationUrl"
-              type="url"
-              label={`Lien d’inscription — édition ${String(edition.year)}`}
-              placeholder="https://"
-              defaultValue={edition.registrationUrl ?? ''}
-              error={errors['registration.editionUrl']}
-            />
-            {races.length === 0 ? null : (
-              <details className="st-details" open={races.some((race) => race.registrationUrl !== null)}>
-                <summary>Un lien propre à une épreuve</summary>
-                <p className="pk-field-hint">Laissé vide, l’épreuve prend le lien de l’édition.</p>
-                {races.map((race, index) => (
-                  <div key={race.id}>
-                    <input type="hidden" name="raceId" value={race.id} />
-                    <Input
-                      id={`${id}-race-${race.id}`}
-                      name="raceRegistrationUrl"
-                      type="url"
-                      label={race.name}
-                      placeholder="Comme l’édition"
-                      defaultValue={race.registrationUrl ?? ''}
-                      error={errors[`registration.races.${String(index)}.url`]}
-                    />
-                  </div>
-                ))}
-              </details>
-            )}
-          </>
-        )}
-      </fieldset>
-
-      <fieldset className="st-fieldset" disabled={!canEdit || pending} hidden={tab !== 'infos'}>
-        <legend className="pk-h2">Infos pratiques</legend>
-        <p className="pk-body">
-          Remplissez ce qui vous concerne : une rubrique vide n’apparaît pas sur le site.
-        </p>
-        {moments.map((moment) => (
-          <div key={moment.value} className="st-moment">
-            <h3 className="pk-label">{moment.label}</h3>
-            {topics
-              .filter((topic) => topic.moment === moment.value)
-              .map((topic) => {
-                const body = topicBodies[topic.key] ?? '';
-                const fieldId = `${id}-topic-${topic.key}`;
-                const error =
-                  errors[`sections.${String(filledTopics.indexOf(topic))}.body`];
-                return (
-                  <details key={topic.key} className="st-details" open={body.trim() !== ''}>
-                    <summary>
-                      {topic.title}
-                      {body.trim() === '' ? null : <span className="st-filled"> · rempli</span>}
-                    </summary>
-                    <input type="hidden" name="topicKey" value={topic.key} />
-                    <div className="pk-field">
-                      <label className="pk-field-label" htmlFor={fieldId}>
-                        {topic.title}
-                      </label>
-                      <textarea
-                        id={fieldId}
-                        name="topicBody"
-                        className="pk-input st-textarea"
-                        rows={3}
-                        maxLength={4000}
-                        value={body}
-                        onChange={(event) =>
-                          setTopicBodies((current) => ({ ...current, [topic.key]: event.target.value }))
-                        }
-                        aria-describedby={`${fieldId}-hint`}
-                      />
-                      <p id={`${fieldId}-hint`} className="pk-field-hint">
-                        {topic.hint}
-                        {topic.factCategory === null
-                          ? null
-                          : ' Ce qui est publié pour vos épreuves s’y affiche déjà : écrivez seulement le complément.'}
-                      </p>
-                      {error === undefined ? null : <p className="pk-field-error">{error}</p>}
-                    </div>
-                  </details>
-                );
-              })}
-          </div>
-        ))}
-        <h3 className="pk-label">Vos rubriques</h3>
-        <ol className="st-sections">
-          {sections.map((section, index) => (
-            <li key={section.key} className="st-section">
-              <div className="st-section-head">
-                <span className="st-section-index">{index + 1}</span>
-                <div className="st-section-actions">
-                  <button
-                    type="button"
-                    className="pk-btn pk-button-ghost"
-                    onClick={() => move(index, -1)}
-                    disabled={index === 0}
-                    aria-label={`Monter la rubrique ${String(index + 1)}`}
-                  >
-                    ↑
-                  </button>
-                  <button
-                    type="button"
-                    className="pk-btn pk-button-ghost"
-                    onClick={() => move(index, 1)}
-                    disabled={index === sections.length - 1}
-                    aria-label={`Descendre la rubrique ${String(index + 1)}`}
-                  >
-                    ↓
-                  </button>
-                  <button
-                    type="button"
-                    className="pk-btn pk-button-ghost"
-                    onClick={() => setSections((current) => current.filter((item) => item.key !== section.key))}
-                  >
-                    Retirer
-                  </button>
-                </div>
-              </div>
-              <Input
-                id={`${id}-section-${String(section.key)}-title`}
-                name="sectionTitle"
-                label="Titre"
-                maxLength={80}
-                value={section.title}
-                onChange={(event) => update(section.key, { title: event.target.value })}
-                error={errors[`sections.${String(filledTopics.length + index)}.title`]}
-              />
+            <div className="st-identity">
               <div className="pk-field">
-                <label className="pk-field-label" htmlFor={`${id}-section-${String(section.key)}-moment`}>
-                  Moment
+                <label className="pk-field-label" htmlFor={`${id}-accent`}>
+                  Couleur d’accent
+                </label>
+                <div className="st-color">
+                  <input
+                    type="color"
+                    aria-label="Choisir la couleur"
+                    value={shownAccent.toLowerCase()}
+                    onChange={(event) => setAccent(event.target.value)}
+                    className="st-color-picker"
+                  />
+                  <input
+                    id={`${id}-accent`}
+                    name="accentColor"
+                    className="pk-input st-color-text"
+                    value={accent}
+                    placeholder={`${defaultAccent} (PLUKA)`}
+                    onChange={(event) => setAccent(event.target.value)}
+                    aria-describedby={`${id}-accent-hint`}
+                    aria-invalid={errors['accentColor'] === undefined ? undefined : true}
+                    spellCheck={false}
+                  />
+                  {accent === '' ? null : (
+                    <button
+                      type="button"
+                      className="pk-btn pk-button-ghost"
+                      onClick={() => setAccent('')}
+                    >
+                      Couleur PLUKA
+                    </button>
+                  )}
+                </div>
+                <p id={`${id}-accent-hint`} className="pk-field-hint">
+                  Elle colore le filet de l’en-tête et les boutons « S’inscrire ». Une couleur trop
+                  pâle ou trop proche du fond est refusée, pour que tout reste lisible.
+                </p>
+                {errors['accentColor'] === undefined ? null : (
+                  <p className="pk-field-error">{errors['accentColor']}</p>
+                )}
+              </div>
+
+              <div className="pk-field">
+                <label className="pk-field-label" htmlFor={`${id}-font`}>
+                  Police des titres
                 </label>
                 <select
-                  id={`${id}-section-${String(section.key)}-moment`}
-                  name="sectionMoment"
+                  id={`${id}-font`}
+                  name="headingFont"
                   className="pk-input"
-                  value={section.moment}
-                  onChange={(event) => update(section.key, { moment: event.target.value })}
+                  value={font}
+                  onChange={(event) => setFont(event.target.value)}
                 >
-                  {moments.map((moment) => (
-                    <option key={moment.value} value={moment.value}>
-                      {moment.label}
+                  {fonts.map((option, index) => (
+                    <option key={option.value} value={index === 0 ? '' : option.value}>
+                      {option.label}
                     </option>
                   ))}
                 </select>
               </div>
-              <div className="pk-field">
-                <label className="pk-field-label" htmlFor={`${id}-section-${String(section.key)}-body`}>
-                  Texte
-                </label>
-                <textarea
-                  id={`${id}-section-${String(section.key)}-body`}
-                  name="sectionBody"
-                  className="pk-input st-textarea"
-                  rows={4}
-                  maxLength={4000}
-                  value={section.body}
-                  onChange={(event) => update(section.key, { body: event.target.value })}
-                />
-                {errors[`sections.${String(filledTopics.length + index)}.body`] === undefined ? null : (
-                  <p className="pk-field-error">
-                    {errors[`sections.${String(filledTopics.length + index)}.body`]}
-                  </p>
-                )}
-              </div>
-            </li>
-          ))}
-        </ol>
-        {sections.length >= MAX_ADDED_SECTIONS ? (
-          <p className="pk-field-hint">9 rubriques ajoutées au plus.</p>
-        ) : (
-          <div>
-            <button
-              type="button"
-              className="pk-btn pk-button-secondary"
-              onClick={() => {
-                setSections((current) => [
-                  ...current,
-                  { key: nextKey, title: '', body: '', moment: 'before' },
-                ]);
-                setNextKey((key) => key + 1);
-              }}
-            >
-              Ajouter une rubrique
-            </button>
-          </div>
-        )}
-      </fieldset>
 
-      {edition === null || !showProgram ? null : (
-        <fieldset className="st-fieldset" disabled={!canEdit || pending} hidden={tab !== 'presentation'}>
-          <legend className="pk-h2">{`Programme ${String(edition.year)}`}</legend>
-          <p className="pk-body">
-            Retrait des dossards, briefing, remise des prix… Les départs de vos épreuves s’y ajoutent
-            d’eux-mêmes : inutile de les écrire.
-          </p>
-          <ol className="st-sections">
-            {programRows.map((row) => {
-              const sent = sentProgramRows.indexOf(row);
-              const fieldId = `${id}-program-${String(row.key)}`;
-              const errorOf = (field: string) => errors[`program.${String(sent)}.${field}`];
-              return (
-                <li key={row.key} className="st-section">
-                  <div className="st-program-row">
-                    <Input
-                      id={`${fieldId}-day`}
-                      name="programDay"
-                      type="date"
-                      label="Jour"
-                      value={row.day}
-                      onChange={(event) => updateProgramRow(row.key, { day: event.target.value })}
-                      error={errorOf('day')}
-                    />
-                    <Input
-                      id={`${fieldId}-time`}
-                      name="programTime"
-                      type="time"
-                      label="Heure"
-                      value={row.time}
-                      onChange={(event) => updateProgramRow(row.key, { time: event.target.value })}
-                      error={errorOf('time')}
-                    />
-                    <Input
-                      id={`${fieldId}-title`}
-                      name="programTitle"
-                      label="Intitulé"
-                      maxLength={120}
-                      value={row.title}
-                      onChange={(event) => updateProgramRow(row.key, { title: event.target.value })}
-                      error={errorOf('title')}
-                    />
-                    <Input
-                      id={`${fieldId}-location`}
-                      name="programLocation"
-                      label="Lieu (facultatif)"
-                      maxLength={120}
-                      value={row.location}
-                      onChange={(event) => updateProgramRow(row.key, { location: event.target.value })}
-                      error={errorOf('location')}
-                    />
+              <div
+                className="st-preview"
+                aria-hidden="true"
+                style={{ borderTopColor: shownAccent }}
+              >
+                <span
+                  className="st-preview-title"
+                  style={{
+                    fontFamily: previewFont?.family,
+                    textTransform: previewFont?.uppercase === true ? 'uppercase' : 'none',
+                  }}
+                >
+                  {eventName}
+                </span>
+                <span className="st-preview-button" style={{ background: shownAccent }}>
+                  S’inscrire ↗
+                </span>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset
+            className="st-fieldset"
+            disabled={!canEdit || pending}
+            hidden={tab !== 'presentation'}
+          >
+            <legend className="pk-h2">Présentation</legend>
+            <div className="pk-field">
+              <label className="pk-field-label" htmlFor={`${id}-presentation`}>
+                L’événement en quelques lignes
+              </label>
+              <textarea
+                id={`${id}-presentation`}
+                name="presentation"
+                className="pk-input st-textarea"
+                rows={6}
+                maxLength={4000}
+                defaultValue={presentation ?? ''}
+                aria-describedby={`${id}-presentation-hint`}
+              />
+              <p id={`${id}-presentation-hint`} className="pk-field-hint">
+                L’histoire de la course, son esprit, ce qui la rend unique.
+              </p>
+            </div>
+            <Input
+              id={`${id}-venue`}
+              name="venue"
+              label="Lieu du rendez-vous"
+              maxLength={120}
+              placeholder="Salle des fêtes, Lucenay"
+              defaultValue={venue ?? ''}
+              error={errors['content.venue']}
+            />
+            <div className="st-figures">
+              <p className="pk-field-label">Chiffres clés, quatre au plus</p>
+              {FIGURE_SLOTS.map((index) => (
+                <div key={index} className="st-figure">
+                  <Input
+                    id={`${id}-figure-${String(index)}-value`}
+                    name="figureValue"
+                    label={`Chiffre ${String(index + 1)}`}
+                    maxLength={20}
+                    placeholder="600"
+                    defaultValue={figures[index]?.value ?? ''}
+                    error={errors[`content.figures.${String(index)}.value`]}
+                  />
+                  <Input
+                    id={`${id}-figure-${String(index)}-label`}
+                    name="figureLabel"
+                    label="Libellé"
+                    maxLength={60}
+                    placeholder="coureurs en 2026"
+                    defaultValue={figures[index]?.label ?? ''}
+                    error={errors[`content.figures.${String(index)}.label`]}
+                  />
+                </div>
+              ))}
+            </div>
+          </fieldset>
+
+          <fieldset
+            className="st-fieldset"
+            disabled={!canEdit || pending}
+            hidden={tab !== 'galerie'}
+          >
+            <legend className="pk-h2">Vidéo</legend>
+            <Input
+              id={`${id}-video`}
+              name="video"
+              type="url"
+              label="Vidéo YouTube ou Vimeo"
+              placeholder="https://www.youtube.com/watch?v=…"
+              hint="Elle s’affiche dans la galerie du site, et se charge quand le visiteur clique."
+              defaultValue={video ?? ''}
+              error={errors['content.video']}
+            />
+          </fieldset>
+
+          <fieldset className="st-fieldset" disabled={!canEdit || pending} hidden={tab !== 'liens'}>
+            <legend className="pk-h2">Inscription</legend>
+            {edition === null ? (
+              <p className="pk-body">
+                Aucune édition à venir ni passée : le lien d’inscription se règle une fois l’édition
+                créée.
+              </p>
+            ) : (
+              <>
+                <input type="hidden" name="editionId" value={edition.id} />
+                <p className="pk-body">
+                  PLUKA ne gère pas les inscriptions : le bouton « S’inscrire » mène à votre
+                  plateforme. Sans lien, il n’apparaît pas.
+                </p>
+                <Input
+                  id={`${id}-edition-url`}
+                  name="editionRegistrationUrl"
+                  type="url"
+                  label={`Lien d’inscription — édition ${String(edition.year)}`}
+                  placeholder="https://"
+                  defaultValue={edition.registrationUrl ?? ''}
+                  error={errors['registration.editionUrl']}
+                />
+                {races.length === 0 ? null : (
+                  <details
+                    className="st-details"
+                    open={races.some((race) => race.registrationUrl !== null)}
+                  >
+                    <summary>Un lien propre à une épreuve</summary>
+                    <p className="pk-field-hint">
+                      Laissé vide, l’épreuve prend le lien de l’édition.
+                    </p>
+                    {races.map((race, index) => (
+                      <div key={race.id}>
+                        <input type="hidden" name="raceId" value={race.id} />
+                        <Input
+                          id={`${id}-race-${race.id}`}
+                          name="raceRegistrationUrl"
+                          type="url"
+                          label={race.name}
+                          placeholder="Comme l’édition"
+                          defaultValue={race.registrationUrl ?? ''}
+                          error={errors[`registration.races.${String(index)}.url`]}
+                        />
+                      </div>
+                    ))}
+                  </details>
+                )}
+              </>
+            )}
+          </fieldset>
+
+          <fieldset className="st-fieldset" disabled={!canEdit || pending} hidden={tab !== 'infos'}>
+            <legend className="pk-h2">Infos pratiques</legend>
+            <p className="pk-body">
+              Remplissez ce qui vous concerne : une rubrique vide n’apparaît pas sur le site.
+            </p>
+            {moments.map((moment) => (
+              <div key={moment.value} className="st-moment">
+                <h3 className="pk-label">{moment.label}</h3>
+                {topics
+                  .filter((topic) => topic.moment === moment.value)
+                  .map((topic) => {
+                    const body = topicBodies[topic.key] ?? '';
+                    const fieldId = `${id}-topic-${topic.key}`;
+                    const error = errors[`sections.${String(filledTopics.indexOf(topic))}.body`];
+                    return (
+                      <details key={topic.key} className="st-details" open={body.trim() !== ''}>
+                        <summary>
+                          {topic.title}
+                          {body.trim() === '' ? null : <span className="st-filled"> · rempli</span>}
+                        </summary>
+                        <input type="hidden" name="topicKey" value={topic.key} />
+                        <div className="pk-field">
+                          <label className="pk-field-label" htmlFor={fieldId}>
+                            {topic.title}
+                          </label>
+                          <textarea
+                            id={fieldId}
+                            name="topicBody"
+                            className="pk-input st-textarea"
+                            rows={3}
+                            maxLength={4000}
+                            value={body}
+                            onChange={(event) =>
+                              setTopicBodies((current) => ({
+                                ...current,
+                                [topic.key]: event.target.value,
+                              }))
+                            }
+                            aria-describedby={`${fieldId}-hint`}
+                          />
+                          <p id={`${fieldId}-hint`} className="pk-field-hint">
+                            {topic.hint}
+                            {topic.factCategory === null
+                              ? null
+                              : ' Ce qui est publié pour vos épreuves s’y affiche déjà : écrivez seulement le complément.'}
+                          </p>
+                          {error === undefined ? null : <p className="pk-field-error">{error}</p>}
+                        </div>
+                      </details>
+                    );
+                  })}
+              </div>
+            ))}
+            <h3 className="pk-label">Vos rubriques</h3>
+            <ol className="st-sections">
+              {sections.map((section, index) => (
+                <li key={section.key} className="st-section">
+                  <div className="st-section-head">
+                    <span className="st-section-index">{index + 1}</span>
+                    <div className="st-section-actions">
+                      <button
+                        type="button"
+                        className="pk-btn pk-button-ghost"
+                        onClick={() => move(index, -1)}
+                        disabled={index === 0}
+                        aria-label={`Monter la rubrique ${String(index + 1)}`}
+                      >
+                        ↑
+                      </button>
+                      <button
+                        type="button"
+                        className="pk-btn pk-button-ghost"
+                        onClick={() => move(index, 1)}
+                        disabled={index === sections.length - 1}
+                        aria-label={`Descendre la rubrique ${String(index + 1)}`}
+                      >
+                        ↓
+                      </button>
+                      <button
+                        type="button"
+                        className="pk-btn pk-button-ghost"
+                        onClick={() =>
+                          setSections((current) =>
+                            current.filter((item) => item.key !== section.key),
+                          )
+                        }
+                      >
+                        Retirer
+                      </button>
+                    </div>
                   </div>
-                  <div>
-                    <button
-                      type="button"
-                      className="pk-btn pk-button-ghost"
-                      onClick={() =>
-                        setProgramRows((current) => current.filter((item) => item.key !== row.key))
-                      }
-                      aria-label={`Retirer la ligne ${row.title === '' ? 'sans intitulé' : row.title}`}
+                  <Input
+                    id={`${id}-section-${String(section.key)}-title`}
+                    name="sectionTitle"
+                    label="Titre"
+                    maxLength={80}
+                    value={section.title}
+                    onChange={(event) => update(section.key, { title: event.target.value })}
+                    error={errors[`sections.${String(filledTopics.length + index)}.title`]}
+                  />
+                  <div className="pk-field">
+                    <label
+                      className="pk-field-label"
+                      htmlFor={`${id}-section-${String(section.key)}-moment`}
                     >
-                      Retirer
-                    </button>
+                      Moment
+                    </label>
+                    <select
+                      id={`${id}-section-${String(section.key)}-moment`}
+                      name="sectionMoment"
+                      className="pk-input"
+                      value={section.moment}
+                      onChange={(event) => update(section.key, { moment: event.target.value })}
+                    >
+                      {moments.map((moment) => (
+                        <option key={moment.value} value={moment.value}>
+                          {moment.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="pk-field">
+                    <label
+                      className="pk-field-label"
+                      htmlFor={`${id}-section-${String(section.key)}-body`}
+                    >
+                      Texte
+                    </label>
+                    <textarea
+                      id={`${id}-section-${String(section.key)}-body`}
+                      name="sectionBody"
+                      className="pk-input st-textarea"
+                      rows={4}
+                      maxLength={4000}
+                      value={section.body}
+                      onChange={(event) => update(section.key, { body: event.target.value })}
+                    />
+                    {errors[`sections.${String(filledTopics.length + index)}.body`] ===
+                    undefined ? null : (
+                      <p className="pk-field-error">
+                        {errors[`sections.${String(filledTopics.length + index)}.body`]}
+                      </p>
+                    )}
                   </div>
                 </li>
-              );
-            })}
-          </ol>
-          {programRows.length >= MAX_PROGRAM_ROWS ? (
-            <p className="pk-field-hint">40 lignes au plus.</p>
-          ) : (
-            <div>
-              <button
-                type="button"
-                className="pk-btn pk-button-secondary"
-                onClick={() => {
-                  setProgramRows((current) => [
-                    ...current,
-                    {
-                      key: nextKey,
-                      day: current.at(-1)?.day ?? edition.startDate,
-                      time: '',
-                      title: '',
-                      location: '',
-                    },
-                  ]);
-                  setNextKey((key) => key + 1);
-                }}
-              >
-                Ajouter une ligne
-              </button>
-            </div>
+              ))}
+            </ol>
+            {sections.length >= MAX_ADDED_SECTIONS ? (
+              <p className="pk-field-hint">9 rubriques ajoutées au plus.</p>
+            ) : (
+              <div>
+                <button
+                  type="button"
+                  className="pk-btn pk-button-secondary"
+                  onClick={() => {
+                    setSections((current) => [
+                      ...current,
+                      { key: nextKey, title: '', body: '', moment: 'before' },
+                    ]);
+                    setNextKey((key) => key + 1);
+                  }}
+                >
+                  Ajouter une rubrique
+                </button>
+              </div>
+            )}
+          </fieldset>
+
+          {edition === null || !showProgram ? null : (
+            <fieldset
+              className="st-fieldset"
+              disabled={!canEdit || pending}
+              hidden={tab !== 'programme'}
+            >
+              <legend className="pk-h2">{`Programme ${String(edition.year)}`}</legend>
+              <p className="pk-body">
+                Les horaires du week-end : retrait des dossards, briefing, remise des prix… Les
+                départs de vos épreuves s’y placent d’eux-mêmes. Ci-dessous, le programme tel que
+                vos visiteurs le verront ; la page « Programme » apparaît sur le site dès votre
+                première ligne.
+              </p>
+
+              {programRows.length === 0 ? (
+                <p className="pk-body st-readonly">
+                  Aucune ligne pour l’instant : le site n’affiche pas de programme.
+                </p>
+              ) : (
+                <div className="st-program">
+                  {programDays.map((day) => (
+                    <section key={day.day} className="st-program-day" aria-label={day.label}>
+                      <h3 className="pk-label">{day.label}</h3>
+                      <ol className="st-program-list">
+                        {day.entries.map((entry) => {
+                          if (entry.kind === 'start') {
+                            return (
+                              <li
+                                key={entry.start.key}
+                                className="st-program-entry"
+                                data-auto="true"
+                              >
+                                <span className="st-program-time">{entry.start.time}</span>
+                                <span className="st-program-title">
+                                  Départ · {entry.start.name}
+                                  {entry.start.location === null ? null : (
+                                    <span className="st-program-place">
+                                      {' '}
+                                      · {entry.start.location}
+                                    </span>
+                                  )}
+                                </span>
+                                <span className="st-program-auto">depuis vos épreuves</span>
+                              </li>
+                            );
+                          }
+                          const row = entry.line;
+                          const sent = sentProgramRows.indexOf(row);
+                          const fieldId = `${id}-program-${String(row.key)}`;
+                          const errorOf = (field: string) =>
+                            errors[`program.${String(sent)}.${field}`];
+                          const inError = ['day', 'time', 'title', 'location'].some(
+                            (field) => errorOf(field) !== undefined,
+                          );
+                          const open = openProgramRow === row.key || inError || row.title === '';
+                          return (
+                            <li key={row.key} className="st-program-entry">
+                              {open ? (
+                                <div className="st-program-row">
+                                  <Input
+                                    id={`${fieldId}-day`}
+                                    name="programDay"
+                                    type="date"
+                                    label="Jour"
+                                    value={row.day}
+                                    onChange={(event) =>
+                                      updateProgramRow(row.key, { day: event.target.value })
+                                    }
+                                    error={errorOf('day')}
+                                  />
+                                  <Input
+                                    id={`${fieldId}-time`}
+                                    name="programTime"
+                                    type="time"
+                                    label="Heure"
+                                    value={row.time}
+                                    onChange={(event) =>
+                                      updateProgramRow(row.key, { time: event.target.value })
+                                    }
+                                    error={errorOf('time')}
+                                  />
+                                  <Input
+                                    id={`${fieldId}-title`}
+                                    name="programTitle"
+                                    label="Intitulé"
+                                    maxLength={120}
+                                    value={row.title}
+                                    onChange={(event) =>
+                                      updateProgramRow(row.key, { title: event.target.value })
+                                    }
+                                    error={errorOf('title')}
+                                  />
+                                  <Input
+                                    id={`${fieldId}-location`}
+                                    name="programLocation"
+                                    label="Lieu (facultatif)"
+                                    maxLength={120}
+                                    value={row.location}
+                                    onChange={(event) =>
+                                      updateProgramRow(row.key, { location: event.target.value })
+                                    }
+                                    error={errorOf('location')}
+                                  />
+                                </div>
+                              ) : (
+                                <>
+                                  {/* Fermée, la ligne part quand même avec le site. */}
+                                  <input type="hidden" name="programDay" value={row.day} />
+                                  <input type="hidden" name="programTime" value={row.time} />
+                                  <input type="hidden" name="programTitle" value={row.title} />
+                                  <input
+                                    type="hidden"
+                                    name="programLocation"
+                                    value={row.location}
+                                  />
+                                  <span className="st-program-time">
+                                    {row.time === '' ? '--:--' : row.time}
+                                  </span>
+                                  <span className="st-program-title">
+                                    {row.title}
+                                    {row.location === '' ? null : (
+                                      <span className="st-program-place"> · {row.location}</span>
+                                    )}
+                                  </span>
+                                </>
+                              )}
+                              <span className="st-program-actions">
+                                {open ? (
+                                  <button
+                                    type="button"
+                                    className="pk-btn pk-button-ghost"
+                                    onClick={() => setOpenProgramRow(null)}
+                                    disabled={row.title.trim() === ''}
+                                  >
+                                    OK
+                                  </button>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    className="pk-btn pk-button-ghost"
+                                    onClick={() => setOpenProgramRow(row.key)}
+                                    aria-label={`Modifier ${row.title}`}
+                                  >
+                                    Modifier
+                                  </button>
+                                )}
+                                <button
+                                  type="button"
+                                  className="pk-btn pk-button-ghost"
+                                  onClick={() =>
+                                    setProgramRows((current) =>
+                                      current.filter((item) => item.key !== row.key),
+                                    )
+                                  }
+                                  aria-label={`Retirer ${row.title === '' ? 'la ligne sans intitulé' : row.title}`}
+                                >
+                                  Retirer
+                                </button>
+                              </span>
+                            </li>
+                          );
+                        })}
+                      </ol>
+                    </section>
+                  ))}
+                </div>
+              )}
+
+              {programRows.length >= MAX_PROGRAM_ROWS ? (
+                <p className="pk-field-hint">40 lignes au plus.</p>
+              ) : (
+                <div>
+                  <button
+                    type="button"
+                    className="pk-btn pk-button-secondary"
+                    onClick={() => {
+                      setProgramRows((current) => [
+                        ...current,
+                        {
+                          key: nextKey,
+                          day: current.at(-1)?.day ?? edition.startDate,
+                          time: '',
+                          title: '',
+                          location: '',
+                        },
+                      ]);
+                      setOpenProgramRow(nextKey);
+                      setNextKey((key) => key + 1);
+                    }}
+                  >
+                    Ajouter une ligne
+                  </button>
+                </div>
+              )}
+              <p className="pk-field-hint">Vos lignes sont enregistrées avec le site.</p>
+            </fieldset>
           )}
-        </fieldset>
-      )}
 
-      <fieldset className="st-fieldset" disabled={!canEdit || pending} hidden={tab !== 'liens'}>
-        <legend className="pk-h2">Liens utiles</legend>
-        <p className="pk-body">
-          PLUKA ne remplace ni le chronométrage, ni le suivi en direct, ni votre newsletter : ces
-          liens y mènent. Sans lien, rien n’apparaît.
-        </p>
-        <div className="st-links">
-          {LINK_FIELDS.map((field) => (
+          <fieldset className="st-fieldset" disabled={!canEdit || pending} hidden={tab !== 'liens'}>
+            <legend className="pk-h2">Liens utiles</legend>
+            <p className="pk-body">
+              PLUKA ne remplace ni le chronométrage, ni le suivi en direct, ni votre newsletter :
+              ces liens y mènent. Sans lien, rien n’apparaît.
+            </p>
+            <div className="st-links">
+              {LINK_FIELDS.map((field) => (
+                <Input
+                  key={field.name}
+                  id={`${id}-${field.name}`}
+                  name={field.name}
+                  type="url"
+                  label={field.label}
+                  placeholder="https://"
+                  defaultValue={links?.[field.key] ?? ''}
+                  error={errors[`content.links.${field.key}`]}
+                />
+              ))}
+            </div>
+          </fieldset>
+
+          <fieldset
+            className="st-fieldset"
+            disabled={!canEdit || pending}
+            hidden={tab !== 'contact'}
+          >
+            <legend className="pk-h2">Contact</legend>
             <Input
-              key={field.name}
-              id={`${id}-${field.name}`}
-              name={field.name}
-              type="url"
-              label={field.label}
-              placeholder="https://"
-              defaultValue={links?.[field.key] ?? ''}
-              error={errors[`content.links.${field.key}`]}
+              id={`${id}-contact`}
+              name="contactEmail"
+              type="email"
+              label="Adresse qui reçoit les messages du site"
+              defaultValue={contactEmail ?? ''}
+              hint="Elle n’est jamais affichée sur le site. Sans adresse, le site n’a pas de formulaire de contact."
+              error={errors['contactEmail']}
             />
-          ))}
-        </div>
-      </fieldset>
+          </fieldset>
 
-      <fieldset className="st-fieldset" disabled={!canEdit || pending} hidden={tab !== 'contact'}>
-        <legend className="pk-h2">Contact</legend>
-        <Input
-          id={`${id}-contact`}
-          name="contactEmail"
-          type="email"
-          label="Adresse qui reçoit les messages du site"
-          defaultValue={contactEmail ?? ''}
-          hint="Elle n’est jamais affichée sur le site. Sans adresse, le site n’a pas de formulaire de contact."
-          error={errors['contactEmail']}
-        />
-      </fieldset>
-
-      {canEdit ? (
-        <div className="st-save">
-          <button type="submit" className="pk-btn pk-button-primary" disabled={pending}>
-            {pending ? 'Enregistrement…' : 'Enregistrer le site'}
-          </button>
-          <FormError state={state} />
-        </div>
-      ) : null}
-    </form>
+          {canEdit ? (
+            <div className="st-save">
+              <button type="submit" className="pk-btn pk-button-primary" disabled={pending}>
+                {pending ? 'Enregistrement…' : 'Enregistrer le site'}
+              </button>
+              <FormError state={state} />
+            </div>
+          ) : null}
+        </form>
       </div>
     </div>
   );

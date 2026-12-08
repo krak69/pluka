@@ -4,6 +4,7 @@ import {
   SITE_MOMENTS,
   SITE_MOMENT_LABELS,
   SITE_PRACTICAL_TOPICS,
+  civilMoment,
   eventSiteChecklist,
   getEventSiteEditor,
   siteUrl,
@@ -260,6 +261,15 @@ export default async function SitePage({
             figures={editor.figures}
             links={site?.links ?? null}
             program={editor.program}
+            // Les départs que le site public place dans le programme : épreuves publiques et publiées.
+            programStarts={editor.races
+              .filter((race) => race.publicVisibility === 'public' && race.status === 'published')
+              .map((race) => ({
+                key: race.id,
+                name: race.name,
+                ...civilMoment(race.startDatetime, race.timezone),
+                location: race.startLocationName,
+              }))}
             showProgram={SITE_PROGRAM_VISIBLE}
             video={site?.video == null ? null : siteVideoUrl(site.video)}
             edition={

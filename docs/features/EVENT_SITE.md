@@ -142,8 +142,12 @@ La liste du rendez-vous, **par édition** : jour, heure, lieu, intitulé. Les d�
 pas. Les temps sont des instants réels dans le fuseau des épreuves de l'édition (AGENTS §34).
 Quarante lignes au plus.
 
-**Masqué depuis le 2026-11-05, à la demande du produit** : ni l'éditeur ni le site ne le
-montrent, et ce qui est enregistré est conservé. `SITE_PROGRAM_VISIBLE` le fait revenir.
+Masqué du 2026-11-05 au 2026-12-08, le temps de rendre l'éditeur lisible. Depuis le
+2026-12-08, il a son onglet « Programme » dans l'éditeur, qui montre le programme tel que les
+visiteurs le verront : jour par jour, à l'heure, les lignes de l'organisation (modifiables,
+retirables) et les départs des épreuves publiques et publiées, grisés « depuis vos épreuves ».
+Les lignes s'enregistrent avec le site. `SITE_PROGRAM_VISIBLE` à `false` le masque de nouveau
+sans rien perdre.
 
 La page `/programme` existe dès que l'organisation a écrit une ligne : seuls, les départs
 n'ajoutent rien aux cartes d'épreuves. L'accueil n'en montre qu'un lien.

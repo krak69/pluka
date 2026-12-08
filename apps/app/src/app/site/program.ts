@@ -11,10 +11,11 @@ import { civilDayKey, fullDayLabel, raceTimeLabel } from '@/app/site/format';
  */
 
 /**
- * Masqué depuis le 2026-11-05 : ni l'éditeur ni le site ne le montrent, et les
- * lignes déjà enregistrées sont conservées. Le passer à `true` le fait revenir.
+ * Masqué du 2026-11-05 au 2026-12-08, le temps de rendre l'éditeur lisible :
+ * il a désormais son onglet, avec l'aperçu du programme tel que les visiteurs le
+ * voient. Repasser à `false` le masque de nouveau sans perdre aucune ligne.
  */
-export const SITE_PROGRAM_VISIBLE: boolean = false;
+export const SITE_PROGRAM_VISIBLE: boolean = true;
 
 export interface ProgramEntry {
   readonly key: string;
