@@ -394,7 +394,7 @@ export function EventWizard({
           </p>
         }
         secondaryAction={
-          <Link href="/" className="ad-wizard-exit">
+          <Link href="/evenements" className="ad-wizard-exit">
             <AdminIcon name="XCircle" size={16} />
             Quitter
           </Link>

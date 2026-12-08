@@ -200,7 +200,8 @@ describe('contenu', () => {
     const support = sidebar(render(null, APP_URL, true, 'support'));
 
     for (const href of [
-      '/vue-d-ensemble',
+      '/',
+      '/evenements',
       '/organisations',
       '/utilisateurs',
       '/traitements',

@@ -175,7 +175,7 @@ export default async function RacePage({
   return (
     <main className="ad-page ad-org ad-event ad-race">
       <nav className="ad-race-crumbs" aria-label="Fil d’Ariane">
-        <Link href="/" className="pk-link">
+        <Link href="/evenements" className="pk-link">
           Événements
         </Link>
         <span aria-hidden="true">/</span>

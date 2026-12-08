@@ -62,7 +62,7 @@ export default async function EventEquipmentPage({
   if (edition === undefined) {
     return (
       <main className="ad-page ad-org ad-event">
-        <Link href="/" className="pk-link">
+        <Link href="/evenements" className="pk-link">
           Événements
         </Link>
         <header className="ad-event-head">
@@ -129,7 +129,7 @@ export default async function EventEquipmentPage({
 
   return (
     <main className="ad-page ad-org ad-event">
-      <Link href="/" className="pk-link">
+      <Link href="/evenements" className="pk-link">
         Événements
       </Link>
 

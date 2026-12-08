@@ -32,7 +32,7 @@ function tabOf(form: FormData): string {
 
 function revalidateBank(): void {
   for (const tab of TABS) revalidatePath(`/produits/${tab}`);
-  revalidatePath('/vue-d-ensemble');
+  revalidatePath('/');
 }
 
 async function context(returnTo: string) {

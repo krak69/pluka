@@ -228,7 +228,7 @@ export async function changeEventStatusAction(
   }
 
   // La liste des événements affiche aussi leur statut.
-  revalidatePath('/');
+  revalidatePath('/evenements');
   return {};
 }
 

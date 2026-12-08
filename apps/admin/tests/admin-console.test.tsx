@@ -201,10 +201,10 @@ describe('navigation', () => {
     expect(isCurrent('/utilisateurs/abc', '/')).toBe(false);
   });
 
-  it('allume Événements sur une fiche d’événement', () => {
-    // La liste vit à `/` et les fiches sous `/evenements/…` : sans ce cas,
-    // ouvrir un événement éteindrait l'onglet dont on vient.
-    expect(isCurrent('/evenements/7f1a', '/')).toBe(true);
+  it('allume Événements sur une fiche d’événement, pas la Vue d’ensemble', () => {
+    // 05_ROUTES §12.5 : la Vue d'ensemble est à `/`, la liste à `/evenements`.
+    expect(isCurrent('/evenements/7f1a', '/evenements')).toBe(true);
+    expect(isCurrent('/evenements/7f1a', '/')).toBe(false);
   });
 
   it('allume un onglet sur ses sous-chemins, pas sur un voisin homographe', () => {
@@ -219,7 +219,8 @@ describe('navigation', () => {
   it('n’allume qu’une destination à la fois', () => {
     for (const pathname of [
       '/',
-      '/vue-d-ensemble',
+      '/evenements',
+      '/evenements/7f1a/materiel',
       '/validation',
       '/organisations',
       '/sources',

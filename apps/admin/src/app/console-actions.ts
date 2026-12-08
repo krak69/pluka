@@ -73,7 +73,7 @@ export async function hideReportedContentAction(
   }
 
   revalidatePath('/signalements');
-  revalidatePath('/vue-d-ensemble');
+  revalidatePath('/');
   redirect(`/signalements?fait=masque&n=${closed}`);
 }
 
@@ -92,7 +92,7 @@ export async function dismissReportAction(
   }
 
   revalidatePath('/signalements');
-  revalidatePath('/vue-d-ensemble');
+  revalidatePath('/');
   redirect('/signalements?fait=classe');
 }
 
@@ -108,7 +108,7 @@ export async function retryJobAction(_previous: ActionState, form: FormData): Pr
   }
 
   revalidatePath('/traitements');
-  revalidatePath('/vue-d-ensemble');
+  revalidatePath('/');
   redirect(`/traitements?fait=relance&n=${retry}`);
 }
 
@@ -170,7 +170,7 @@ export async function archiveNutritionProductAction(
 
 function revalidateProducts(): void {
   for (const tab of Object.values(PRODUCT_TABS)) revalidatePath(tab);
-  revalidatePath('/vue-d-ensemble');
+  revalidatePath('/');
 }
 
 /**
@@ -193,7 +193,7 @@ export async function createOrganizationAction(
 
   revalidatePath('/organisations');
   revalidatePath('/evenements/nouveau');
-  revalidatePath('/vue-d-ensemble');
+  revalidatePath('/');
   redirect('/organisations?fait=organisation');
 }
 
@@ -221,8 +221,8 @@ export async function updateOrganizationAction(
   revalidatePath('/organisations');
   revalidatePath(`/organisations/${organizationId}`);
   revalidatePath('/evenements/nouveau');
+  revalidatePath('/evenements');
   revalidatePath('/');
-  revalidatePath('/vue-d-ensemble');
   redirect(
     changedFields === 0
       ? '/organisations?fait=organisation-inchangee'
@@ -322,7 +322,7 @@ export async function deleteOrganizationAction(
 
   revalidatePath('/organisations');
   revalidatePath('/evenements/nouveau');
-  revalidatePath('/vue-d-ensemble');
+  revalidatePath('/');
   redirect('/organisations?fait=organisation-supprimee');
 }
 
@@ -350,7 +350,7 @@ export async function changeEventOrganizationAction(
   }
 
   revalidatePath(`/evenements/${eventId}`);
-  revalidatePath('/');
+  revalidatePath('/evenements');
   revalidatePath('/organisations');
   redirect(
     `/evenements/${eventId}?fait=${changed ? 'organisation-evenement' : 'organisation-evenement-inchangee'}`,

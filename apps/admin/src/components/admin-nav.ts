@@ -31,9 +31,9 @@ export type StaffRole = 'super_admin' | 'admin' | 'support';
  * propre garde, et une adresse tapée à la main reçoit le refus de la base.
  */
 const SUPPORT_HREFS: ReadonlySet<string> = new Set([
-  '/vue-d-ensemble',
-  '/organisations',
   '/',
+  '/organisations',
+  '/evenements',
   '/utilisateurs',
   '/traitements',
 ]);
@@ -61,10 +61,10 @@ export function showsSettings(role: StaffRole | null): boolean {
 }
 
 export const ADMIN_NAV: readonly AdminDestination[] = [
-  { href: '/vue-d-ensemble', label: 'Vue d’ensemble', icon: 'SquaresFour' },
+  { href: '/', label: 'Vue d’ensemble', icon: 'SquaresFour' },
   { href: '/validation', label: 'Validation', icon: 'CheckSquareOffset' },
   { href: '/organisations', label: 'Organisations', icon: 'Buildings' },
-  { href: '/', label: 'Événements', icon: 'CalendarDots' },
+  { href: '/evenements', label: 'Événements', icon: 'CalendarDots' },
   { href: '/sources', label: 'Sources', icon: 'Files' },
   { href: '/produits', label: 'Produits nutrition', icon: 'Package' },
   { href: '/signalements', label: 'Signalements', icon: 'Flag' },
@@ -75,12 +75,12 @@ export const ADMIN_NAV: readonly AdminDestination[] = [
 /**
  * Destination active.
  *
- * `/` ne matche qu'exactement : sans cette exception, « Événements » serait
- * actif partout. Les autres acceptent leurs sous-chemins, pour qu'une fiche
- * allume l'onglet dont elle vient.
+ * `/` (la Vue d'ensemble, 05_ROUTES §12.5) ne matche qu'exactement : sans
+ * cette exception, elle serait active partout. Les autres acceptent leurs
+ * sous-chemins, pour qu'une fiche allume l'onglet dont elle vient.
  */
 export function isCurrent(pathname: string, href: string): boolean {
-  if (href === '/') return pathname === '/' || pathname.startsWith('/evenements');
+  if (href === '/') return pathname === '/';
 
   return pathname === href || pathname.startsWith(`${href}/`);
 }

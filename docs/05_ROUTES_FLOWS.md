@@ -127,7 +127,7 @@ Conséquences directes, à traiter comme telles :
 1. `apps/app` cesse d'être entièrement non indexable. L'en-tête `X-Robots-Tag: noindex` de son `next.config.ts` doit exempter cette route, et elle seule.
 2. La visibilité gouverne le rendu. Telle que l'implémentation la traite aujourd'hui : seule une course `public` est lisible sans session et indexable ; `unlisted` et `private` renvoient une 404 à un visiteur anonyme, et ne s'ouvrent qu'au participant, à l'organisation gestionnaire ou à l'admin plateforme. La 404 est volontaire — une page d'erreur d'autorisation révélerait l'existence de la course (§120).
 
-   `03_PRIVACY_RLS.md` §17 décrit pourtant `unlisted` comme accessible « par lien direct ». Ce n'est pas ce que fait le code : `private.race_is_publicly_readable` et `isRacePubliclyReadable` exigent tous deux `public_visibility = 'public'`. L'écart est enregistré en §12.10.
+   C'est la règle depuis le 2026-12-08 : `unlisted` demande une session, et `03_PRIVACY_RLS.md` §17 a été reformulé dans ce sens (§12.10).
 3. La page lit la base sans session. C'est une lecture publique, soumise à la RLS de §16 sur la lecture publique des événements, éditions et courses.
 
 `01_ARCHITECTURE.md` §4.1 enregistre la même décision et ne confie plus les pages publiques de courses à `apps/www`. Les deux documents disent la même chose.
@@ -476,13 +476,13 @@ Garder en ligne classe ensemble les signalements d'un contenu : l'écran les pr�
 /auth/callback
 /refuse
 
-/                                Liste des événements
-/vue-d-ensemble                  Vue d'ensemble
+/                                Vue d'ensemble (§12.5)
+/vue-d-ensemble                  → redirige vers /
 /validation                      File de validation globale
 /organisations
 /organisations/nouvelle          Créer une organisation — hors prototype, 00_PRODUCT_SPEC §3.5
 /organisations/[organizationId]  Fiche et édition d'une organisation — migration 0031
-/evenements                      → redirige vers /
+/evenements                      Liste des événements
 /evenements/nouveau              Créer un événement — `adminNewEvent`, un écran par étape (`?etape=1…4`)
 /evenements/[eventId]            Vue d'ensemble : à faire, résumé du matériel, éditions et épreuves, statut, organisation (changement : super-admin, 0044). Onglets : Vue d'ensemble · Matériel · Documents
 /evenements/[eventId]/materiel   Matériel de l'édition (`?edition=`, la plus récente sinon) : tableau pièce × épreuve, une exigence par case, propositions des sources à relire (0046, 0048)
@@ -519,7 +519,7 @@ Garder en ligne classe ensemble les signalements d'un contenu : l'écran les pr�
 
 Les dix entrées de l'`adminNav` du prototype y sont toutes présentes. Les trois sous-onglets de Produits nutrition (`bankTab`) sont des onglets, donc des routes (§1.2).
 
-La vue d'ensemble a pris `/vue-d-ensemble` et la liste des événements est restée à `/` : c'est l'état livré, pas une décision. `/evenements` redirige vers `/` pour qu'un lien écrit d'après ce document ne casse pas. **L'index de l'application n'est pas tranché — voir §12.5.**
+L'administration s'ouvre sur la Vue d'ensemble, à `/`, comme dans le prototype ; la liste des événements est à `/evenements`, et l'ancienne adresse `/vue-d-ensemble` redirige vers `/` (tranché le 2026-12-08, §12.5).
 
 `/courses/[raceId]` se rejoint par Événements → événement → épreuve, et `adminNav` ne change pas (§12.6 tranché).
 
@@ -757,11 +757,13 @@ ensemble (9, 5 et 2 clochers partagent la même), chaque sujet pouvant être rat
 et à un point. L'écran ouvre la communauté de la prochaine course du coureur ; un sélecteur
 apparaît quand il en prépare plusieurs. Le titre suit le prototype : « Communauté · <édition> ».
 
-## 12.5 Index de `apps/admin`
+## 12.5 Index de `apps/admin` — tranché
 
 Le prototype ouvre l'administration sur une vue d'ensemble (`adminTab: 'overview'`). Le code existant place la liste des événements à `/`.
 
-§7.1 écrit les deux. L'état livré par le lot 4a : la vue d'ensemble est à `/vue-d-ensemble`, la liste des événements est restée à `/`, et `/evenements` redirige vers `/`. Laquelle des deux est l'index reste à décider — la trancher dans l'autre sens consiste à échanger les deux pages et à retourner la redirection.
+§7.1 écrit les deux. L'état livré par le lot 4a : la vue d'ensemble était à `/vue-d-ensemble`, la liste des événements à `/`.
+
+**Tranché le 2026-12-08 : la Vue d'ensemble est l'index.** Les deux pages ont été échangées : la Vue d'ensemble à `/`, la liste des événements à `/evenements`, et `/vue-d-ensemble` redirige vers `/`.
 
 ## 12.6 Rattachement de `/courses/[raceId]` dans `apps/admin` — tranché
 
@@ -792,16 +794,20 @@ La forme de la route de paiement dépend du contrat du prestataire retenu : page
 
 En développement, `BILLING_PROVIDER=test` remplace la page hébergée par `/paiement-test/{session}` : aucun débit, et un webhook signé envoyé au même point d'entrée que le vrai. Ce prestataire est refusé en production.
 
-## 12.9 Pages marketing secondaires
+## 12.9 Pages marketing secondaires — tranché
 
 Les pieds de page des deux landings annoncent Blog, FAQ, Courses, Préparation trail, À propos, Contact, Confidentialité et CGU. Le prototype les pointe vers des ancres de la même page, faute de destination.
 
 Lesquelles deviennent des pages de `apps/www` relève du produit, pas de ces règles.
 
-## 12.10 Accès par lien direct à une course `unlisted`
+**Tranché le 2026-12-08 : Contact et pages légales maintenant, le reste attend son contenu.** `/contact` oriente chaque demande vers sa porte (coureurs, organisateurs, données personnelles, signalement) avec l'adresse de `content/legal.ts` ; les deux pieds de page y mènent. `/confidentialite`, `/cgu` et `/mentions-legales` existaient déjà. Blog, FAQ, Courses, Préparation trail et À propos restent des ancres de la landing tant qu'ils n'ont pas de contenu.
+
+## 12.10 Accès par lien direct à une course `unlisted` — tranché
 
 `03_PRIVACY_RLS.md` §17 range `unlisted` comme accessible par « lien direct ; invitation ; participant concerné ; organisation », et précise que ce qu'il faut empêcher est le **listing** anonyme.
 
 L'implémentation est plus stricte : `private.race_is_publicly_readable` (migration 0005) et `isRacePubliclyReadable` exigent `public_visibility = 'public'`. Un visiteur anonyme muni du lien exact d'une course `unlisted` reçoit donc une 404, alors que §17 le laisserait entrer.
 
-Les deux lectures sont défendables — « pas de listing » et « pas de lecture anonyme » ne sont pas la même règle — et l'écart touche la sécurité, pas le routage. Le trancher appartient à `03_PRIVACY_RLS.md` : soit §17 est reformulé pour dire que `unlisted` demande une session, soit la policy et l'invariant sont élargis ensemble. Les élargir séparément produirait un domaine qui autorise et une base qui refuse.
+Les deux lectures sont défendables — « pas de listing » et « pas de lecture anonyme » ne sont pas la même règle — et l'écart touche la sécurité, pas le routage.
+
+**Tranché le 2026-12-08 : `unlisted` demande une session.** L'implémentation, plus stricte, est la règle ; `03_PRIVACY_RLS.md` §17 a été reformulé dans ce sens. Aucune policy ni aucun invariant ne change.

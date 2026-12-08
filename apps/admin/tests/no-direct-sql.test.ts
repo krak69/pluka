@@ -140,7 +140,8 @@ describe('autorisations', () => {
     // Contrepartie des tests d'absence : vérifie que les écrans consomment
     // bien le domaine, plutôt que d'être vides.
     const screens = [
-      'app/page.tsx',
+      // 05_ROUTES §12.5 : la liste des événements à `/evenements`, la Vue d'ensemble à `/`.
+      'app/evenements/page.tsx',
       'app/evenements/[eventId]/page.tsx',
       'app/courses/[raceId]/page.tsx',
       'app/courses/[raceId]/revue/page.tsx',
@@ -149,7 +150,7 @@ describe('autorisations', () => {
       // Les onglets de la console — migration 0028. Leurs onze lectures sont
       // des fonctions `security definer` : l'écran doit passer par le use
       // case, sinon il nomme une fonction SQL, ce que le test suivant refuse.
-      'app/vue-d-ensemble/page.tsx',
+      'app/page.tsx',
       'app/validation/page.tsx',
       'app/organisations/page.tsx',
       'app/sources/page.tsx',

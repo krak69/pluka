@@ -1,93 +1,136 @@
-import { listAdminOrganizations, listEventsForAdministration } from '@pluka/domain';
+import { getAdminPlatformCounters, listAdminAudit } from '@pluka/domain';
 import Link from 'next/link';
 
-import { AdminIcon } from '@/components/admin-icon';
-import { AdminEmpty, AdminPageHeader, Chip } from '@/components/admin-page';
-import { AdminStatus, managementStatusLabel } from '@/components/admin-status';
-import {
-  adminConsoleContext,
-  courseContext,
-  isSupportSession,
-  redirectOnDomainError,
-  redirectOnReadError,
-} from '@/lib/admin';
-import { requireSession } from '@/lib/session';
+import { AdminIcon, type AdminIconName } from '@/components/admin-icon';
+import { AdminPageHeader, AdminSectionLabel } from '@/components/admin-page';
+import { auditActionLabel, auditActor } from '@/lib/audit-label';
+import { dateTime } from '@/lib/format';
+import { redirectOnReadError, requireAdminConsoleContext } from '@/lib/admin';
 
 /**
- * Événements — `adminTab: 'events'` du prototype, 00_PRODUCT_SPEC §3.5.
+ * Vue d'ensemble — `adminOverview` du prototype : « À traiter », « Plateforme »,
+ * « Activité récente ».
  *
- * Titre et « Créer un événement » sur une ligne, puis une carte par
- * événement : nom, organisation gestionnaire, type, statut. La création vit
- * sur sa propre page, `/evenements/nouveau`.
+ * Chaque chiffre est un `count(*)` de `admin_platform_counters`, jamais une
+ * estimation. Une ligne à zéro reste affichée, sur fond neutre : « rien à
+ * examiner » est une information.
  *
- * Le **type** se lit sur `management_status` (voir `managementStatusLabel`),
- * la ligne d'organisation sur `organization_id` : les deux restent
- * indépendants à l'écran comme en base.
+ * Le prototype liste six lignes à traiter ; cinq ont un compteur en base. « 3
+ * conflits de sources » n'en a pas — les conflits sont comptés avec les
+ * extractions à examiner, qui les incluent.
  *
- * La **date** du prototype n'est pas rendue : elle appartient à l'édition,
- * pas à l'événement, et la liste ne lit que les événements.
+ * « Activité récente » relit le journal (§104), sans s'y inscrire : la
+ * consultation des compteurs et du journal n'est pas journalisée (lot 4a).
  */
-export const metadata = { title: 'Événements' };
+export const metadata = { title: 'Vue d’ensemble' };
 
-export default async function EventsPage() {
-  const session = await requireSession('/');
+const RECENT = 4;
 
-  const [events, organizations] = await Promise.all([
-    listEventsForAdministration(courseContext(session), {}).catch(redirectOnDomainError),
-    listAdminOrganizations(adminConsoleContext(session), { limit: 500 }).catch(redirectOnReadError),
+interface TodoEntry {
+  readonly count: number;
+  readonly href: string;
+  readonly icon: AdminIconName;
+  readonly one: string;
+  readonly many: string;
+}
+
+export default async function OverviewPage() {
+  const context = await requireAdminConsoleContext('/');
+  const [counters, audit] = await Promise.all([
+    getAdminPlatformCounters(context).catch(redirectOnReadError),
+    listAdminAudit(context, { limit: RECENT }).catch(redirectOnReadError),
   ]);
 
-  const organizationName = new Map(
-    organizations.map((organization) => [organization.organizationId, organization.name]),
-  );
-  // Support lit la liste sans le geste de création (0035).
-  const readOnly = await isSupportSession(session);
+  const todo: readonly TodoEntry[] = [
+    {
+      count: counters.candidatesPending,
+      href: '/validation',
+      icon: 'CheckSquareOffset',
+      one: 'extraction à examiner',
+      many: 'extractions à examiner',
+    },
+    {
+      count: counters.jobsFailed,
+      href: '/traitements',
+      icon: 'XCircle',
+      one: 'traitement en erreur',
+      many: 'traitements en erreur',
+    },
+    {
+      count: counters.reportsOpen,
+      href: '/signalements',
+      icon: 'Flag',
+      one: 'signalement communauté',
+      many: 'signalements communauté',
+    },
+    {
+      count: counters.sourcesFailed,
+      href: '/sources',
+      icon: 'Files',
+      one: 'source en erreur',
+      many: 'sources en erreur',
+    },
+    {
+      count: counters.productsDraft,
+      href: '/produits/a-verifier',
+      icon: 'Package',
+      one: 'produit nutrition à vérifier',
+      many: 'produits nutrition à vérifier',
+    },
+  ];
+
+  const platform = [
+    { label: 'Événements', value: counters.eventsTotal },
+    { label: 'Épreuves', value: counters.racesTotal },
+    { label: 'Participations actives', value: counters.participationsActive },
+    { label: 'Organisations actives', value: counters.organizationsActive },
+  ];
 
   return (
     <main className="ad-page">
-      <AdminPageHeader
-        title="Événements"
-        {...(readOnly
-          ? {}
-          : {
-              aside: (
-                <Link href="/evenements/nouveau" className="pk-btn pk-button-primary">
-                  <AdminIcon name="Plus" size={16} />
-                  Créer un événement
-                </Link>
-              ),
-            })}
-      />
+      <AdminPageHeader title="À traiter" lede="Ce qui attend une action de l’équipe PLUKA." />
 
-      {events.length === 0 ? (
-        <AdminEmpty icon="CalendarDots" title="Aucun événement.">
-          <p>Le premier événement se crée avec « Créer un événement ».</p>
-          <p>Un événement porte ses éditions, et chaque édition ses épreuves.</p>
-        </AdminEmpty>
+      <ul className="ad-todo">
+        {todo.map((entry) => (
+          <li key={entry.href}>
+            <Link
+              href={entry.href}
+              className={entry.count > 0 ? 'ad-todo-row ad-todo-row-warn' : 'ad-todo-row'}
+            >
+              <AdminIcon name={entry.icon} size={19} />
+              <span className="ad-todo-label">
+                {entry.count} {entry.count === 1 ? entry.one : entry.many}
+              </span>
+              <span className="ad-todo-arrow" aria-hidden="true">
+                <AdminIcon name="ArrowRight" size={16} />
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+
+      <AdminSectionLabel>Plateforme</AdminSectionLabel>
+
+      <ul className="ad-counters">
+        {platform.map((counter) => (
+          <li key={counter.label} className="ad-counter">
+            <span className="ad-counter-value">{counter.value.toLocaleString('fr-FR')}</span>
+            <span className="ad-counter-label">{counter.label}</span>
+          </li>
+        ))}
+      </ul>
+
+      <AdminSectionLabel>Activité récente</AdminSectionLabel>
+
+      {audit.length === 0 ? (
+        <p className="ad-card-meta">Aucune action enregistrée pour l’instant.</p>
       ) : (
-        <ul
-          className="ad-cards"
-          aria-label={`${events.length} événement${events.length > 1 ? 's' : ''}`}
-        >
-          {events.map((event) => (
-            <li key={event.id}>
-              <Link href={`/evenements/${event.id}`} className="ad-card">
-                <span className="ad-card-main">
-                  <span className="ad-card-title">{event.name}</span>
-                  <span className="ad-card-meta">
-                    {/* §4.1 : sans organisation gestionnaire, seul pluka_admin administre l'événement.
-                        Le libellé ne dit rien du type, que porte la pastille. */}
-                    {event.organizationId === null
-                      ? 'Sans organisation gestionnaire'
-                      : (organizationName.get(event.organizationId) ?? 'Organisation introuvable')}
-                  </span>
-                </span>
-
-                <Chip tone="neutral" plain>
-                  {managementStatusLabel(event.managementStatus)}
-                </Chip>
-                <AdminStatus domain="event" status={event.status} />
-              </Link>
+        <ul className="ad-activity">
+          {audit.map((entry) => (
+            <li key={entry.entryId} className="ad-activity-row">
+              <span className="ad-activity-when">{dateTime(entry.createdAt)}</span>
+              <span className="ad-activity-who">{auditActor(entry.actorEmail)}</span>
+              <span className="ad-activity-what">{auditActionLabel(entry.action)}</span>
             </li>
           ))}
         </ul>

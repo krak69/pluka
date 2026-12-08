@@ -45,7 +45,7 @@ export async function createEventWithEditionAction(
     return actionFailure(error);
   }
 
-  revalidatePath('/');
+  revalidatePath('/evenements');
   redirect(`/evenements/${eventId}/documents?creation=1`);
 }
 

@@ -507,16 +507,18 @@ Lecture publique.
 
 ### `unlisted`
 
-Pas de listing public global.
+Pas de listing public global, et pas de lecture sans session : le lien direct seul ne suffit pas
+(tranché le 2026-12-08, 05_ROUTES_FLOWS §12.10).
 
 Accès possible :
 
-- lien direct ;
-- invitation ;
-- participant concerné ;
-- organisation.
+- participant concerné, y compris celui qui arrive par une invitation de l’organisation ;
+- organisation ;
+- PLUKA admin.
 
-La RLS / API doit empêcher qu’une query générique anonyme liste toutes les courses unlisted.
+Un visiteur anonyme muni du lien exact reçoit une 404, qui ne confirme pas l’existence de la
+course (§120). `private.race_is_publicly_readable` et `isRacePubliclyReadable` n’ouvrent la lecture
+publique qu’à `public_visibility = 'public'` : la règle tient à la base et au domaine ensemble.
 
 ### `private`
 

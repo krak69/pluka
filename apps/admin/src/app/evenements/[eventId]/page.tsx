@@ -356,7 +356,7 @@ export default async function EventPage({
 
   return (
     <main className="ad-page ad-org ad-event">
-      <Link href="/" className="pk-link">
+      <Link href="/evenements" className="pk-link">
         Événements
       </Link>
 

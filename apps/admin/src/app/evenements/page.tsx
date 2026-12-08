@@ -1,17 +1,97 @@
-import { redirect } from 'next/navigation';
+import { listAdminOrganizations, listEventsForAdministration } from '@pluka/domain';
+import Link from 'next/link';
+
+import { AdminIcon } from '@/components/admin-icon';
+import { AdminEmpty, AdminPageHeader, Chip } from '@/components/admin-page';
+import { AdminStatus, managementStatusLabel } from '@/components/admin-status';
+import {
+  adminConsoleContext,
+  courseContext,
+  isSupportSession,
+  redirectOnDomainError,
+  redirectOnReadError,
+} from '@/lib/admin';
+import { requireSession } from '@/lib/session';
 
 /**
- * `/evenements` — redirection vers l'index.
+ * Événements — `adminTab: 'events'` du prototype, 00_PRODUCT_SPEC §3.5.
  *
- * La liste des événements vit à `/` depuis les premiers lots, et le prototype
- * ouvre l'administration sur la Vue d'ensemble : les deux adresses se disputent
- * la racine. C'est le cas ouvert §12.5 de `05_ROUTES_FLOWS.md`, et il n'est pas
- * tranché ici.
+ * Titre et « Créer un événement » sur une ligne, puis une carte par
+ * événement : nom, organisation gestionnaire, type, statut. La création vit
+ * sur sa propre page, `/evenements/nouveau`.
  *
- * En attendant, l'adresse de l'arborescence répond au lieu de rendre un 404 :
- * un lien écrit d'après le document ne doit pas casser parce que
- * l'implémentation a gardé l'ancienne racine.
+ * Le **type** se lit sur `management_status` (voir `managementStatusLabel`),
+ * la ligne d'organisation sur `organization_id` : les deux restent
+ * indépendants à l'écran comme en base.
+ *
+ * La **date** du prototype n'est pas rendue : elle appartient à l'édition,
+ * pas à l'événement, et la liste ne lit que les événements.
  */
-export default function EventsIndexRedirect() {
-  redirect('/');
+export const metadata = { title: 'Événements' };
+
+export default async function EventsPage() {
+  const session = await requireSession('/evenements');
+
+  const [events, organizations] = await Promise.all([
+    listEventsForAdministration(courseContext(session), {}).catch(redirectOnDomainError),
+    listAdminOrganizations(adminConsoleContext(session), { limit: 500 }).catch(redirectOnReadError),
+  ]);
+
+  const organizationName = new Map(
+    organizations.map((organization) => [organization.organizationId, organization.name]),
+  );
+  // Support lit la liste sans le geste de création (0035).
+  const readOnly = await isSupportSession(session);
+
+  return (
+    <main className="ad-page">
+      <AdminPageHeader
+        title="Événements"
+        {...(readOnly
+          ? {}
+          : {
+              aside: (
+                <Link href="/evenements/nouveau" className="pk-btn pk-button-primary">
+                  <AdminIcon name="Plus" size={16} />
+                  Créer un événement
+                </Link>
+              ),
+            })}
+      />
+
+      {events.length === 0 ? (
+        <AdminEmpty icon="CalendarDots" title="Aucun événement.">
+          <p>Le premier événement se crée avec « Créer un événement ».</p>
+          <p>Un événement porte ses éditions, et chaque édition ses épreuves.</p>
+        </AdminEmpty>
+      ) : (
+        <ul
+          className="ad-cards"
+          aria-label={`${events.length} événement${events.length > 1 ? 's' : ''}`}
+        >
+          {events.map((event) => (
+            <li key={event.id}>
+              <Link href={`/evenements/${event.id}`} className="ad-card">
+                <span className="ad-card-main">
+                  <span className="ad-card-title">{event.name}</span>
+                  <span className="ad-card-meta">
+                    {/* §4.1 : sans organisation gestionnaire, seul pluka_admin administre l'événement.
+                        Le libellé ne dit rien du type, que porte la pastille. */}
+                    {event.organizationId === null
+                      ? 'Sans organisation gestionnaire'
+                      : (organizationName.get(event.organizationId) ?? 'Organisation introuvable')}
+                  </span>
+                </span>
+
+                <Chip tone="neutral" plain>
+                  {managementStatusLabel(event.managementStatus)}
+                </Chip>
+                <AdminStatus domain="event" status={event.status} />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </main>
+  );
 }

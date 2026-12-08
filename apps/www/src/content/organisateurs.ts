@@ -464,7 +464,7 @@ export const footerColumns: readonly FooterColumn[] = [
     title: 'PLUKA',
     links: [
       { label: 'PLUKA côté coureur', href: '/' },
-      { label: 'Contact', href: '#contact' },
+      { label: 'Contact', href: '/contact' },
       { label: 'Confidentialité', href: '/confidentialite' },
       { label: 'CGU', href: '/cgu' },
       { label: 'Mentions légales', href: '/mentions-legales' },
