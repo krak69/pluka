@@ -159,6 +159,36 @@ function Citation({
   );
 }
 
+/**
+ * Deux faits tirés du même document (les deux vagues d'un départ, par exemple)
+ * donneraient deux lignes identiques : une seule suffit. Les citations restent
+ * toutes en base ; seul l'affichage les regroupe.
+ */
+export function distinctCitations(
+  citations: readonly AskCitationView[],
+): readonly AskCitationView[] {
+  const seen = new Set<string>();
+  return citations.filter((citation) => {
+    const key = JSON.stringify([
+      citation.personalSource,
+      citation.personalSource === null ? null : citation.planVersion,
+      citation.personalSource === null ? null : citation.forecastFetchedAt,
+      citation.sourceType,
+      citation.title,
+      citation.url,
+      citation.date,
+      citation.pageStart,
+      citation.pageEnd,
+      citation.sectionLabel,
+      citation.excerpt,
+      citation.trustLevel,
+    ]);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
 function Message({
   message,
   participantRaceId,
@@ -187,7 +217,7 @@ function Message({
         <div className="ak-sources">
           <span className="pk-label">Sources</span>
           <ul className="ak-citations">
-            {message.citations.map((citation, index) => (
+            {distinctCitations(message.citations).map((citation, index) => (
               <Citation key={index} citation={citation} participantRaceId={participantRaceId} />
             ))}
           </ul>

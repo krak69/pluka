@@ -2,7 +2,7 @@ import type { AskMessageView } from '@pluka/domain';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
-import { AskThread } from '@/components/ask-view';
+import { AskThread, distinctCitations } from '@/components/ask-view';
 
 /** Demander à PLUKA — 00 §22.3, AC-ASK-03 : la réponse dit d'où elle vient. Données SIMULÉES. */
 
@@ -81,6 +81,24 @@ describe('AskThread', () => {
       />,
     );
     expect(html).not.toContain('Sources');
+  });
+
+  it('deux faits du même document ne s’affichent qu’une fois', () => {
+    const [citation] = ANSWER.citations;
+    if (citation === undefined) throw new Error('fixture');
+    const html = renderToStaticMarkup(
+      <AskThread
+        messages={[
+          QUESTION,
+          {
+            ...ANSWER,
+            citations: [citation, citation, { ...citation, pageStart: 6, pageEnd: 6 }],
+          },
+        ]}
+      />,
+    );
+    expect(html.match(/class="ak-citation"/g)).toHaveLength(2);
+    expect(distinctCitations([citation, citation])).toHaveLength(1);
   });
 
   it('0144 — une citation personnelle dit la version du Plan et mène au Plan, sans badge', () => {
