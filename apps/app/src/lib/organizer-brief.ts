@@ -8,6 +8,7 @@ import type {
 } from '@pluka/domain';
 
 import { publicEnv } from '@/lib/env';
+import { courseHref } from '@/lib/organizer-course';
 import {
   BASIS_LABELS,
   COVERAGE_LABELS,
@@ -61,9 +62,9 @@ export function sharedOrganizerBriefContext(): SharedOrganizerBriefContext {
   };
 }
 
-export function briefPath(organizationId: string, eventSlug?: string): string {
-  const base = `/org/${organizationId}/brief`;
-  return eventSlug === undefined ? base : `${base}?evenement=${encodeURIComponent(eventSlug)}`;
+/** L'édition choisie suit le lien, comme dans Ma course (05_ROUTES §12.1). */
+export function briefPath(organizationId: string, eventSlug?: string, year?: number): string {
+  return courseHref(organizationId, 'brief', { event: eventSlug, year }, 'brief');
 }
 
 // ------------------------------------------------------------

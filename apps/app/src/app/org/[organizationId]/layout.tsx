@@ -63,18 +63,31 @@ export default async function OrganizationLayout({
         <OrgSideNav
           label="Organisation"
           items={[
-            { href: base, label: 'Accueil', icon: 'House', exact: true },
+            { href: base, label: 'Accueil', icon: 'House', exact: true, carry: 'event' },
             {
               href: `${base}/course/informations`,
               label: 'Ma course',
               icon: 'BookOpenText',
               match: `${base}/course`,
+              carry: 'edition',
             },
-            { href: `${base}/analyse`, label: 'Analyse', icon: 'ChartLineUp' },
-            { href: `${base}/participants`, label: 'Participants', icon: 'UsersThree' },
+            { href: `${base}/analyse`, label: 'Analyse', icon: 'ChartLineUp', carry: 'edition' },
+            {
+              href: `${base}/participants`,
+              label: 'Participants',
+              icon: 'UsersThree',
+              carry: 'edition',
+            },
             // §53 : les échanges des participants ne s'ouvrent qu'à l'owner et à l'admin.
             ...(communityEnabled() && hasOrganizationRole(organization.role, 'admin')
-              ? [{ href: `${base}/communaute`, label: 'Communauté', icon: 'ChatsCircle' as const }]
+              ? [
+                  {
+                    href: `${base}/communaute`,
+                    label: 'Communauté',
+                    icon: 'ChatsCircle' as const,
+                    carry: 'edition' as const,
+                  },
+                ]
               : []),
           ]}
         />
@@ -84,7 +97,12 @@ export default async function OrganizationLayout({
           <OrgSideNav
             label="Paramètres"
             items={[
-              { href: `${base}/parametres/site`, label: 'Site', icon: 'GlobeSimple' },
+              {
+                href: `${base}/parametres/site`,
+                label: 'Site',
+                icon: 'GlobeSimple',
+                carry: 'event',
+              },
               { href: `${base}/parametres/equipe`, label: 'Équipe', icon: 'UserList' },
             ]}
           />

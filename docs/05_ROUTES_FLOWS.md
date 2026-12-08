@@ -725,6 +725,8 @@ Trois cas de la première version ont été tranchés depuis, et sont devenus le
 
 **Tranché le 2026-11-05 : l'édition courante, avec un sélecteur.** Ma course prend la prochaine édition à venir, sinon la dernière, comme le site de l'événement. Un sélecteur d'année n'apparaît que s'il y a plusieurs éditions, et le choix tient dans l'adresse (`?edition=2027`, avec `?evenement=` et `?epreuve=`) pour se partager par lien. Une nouvelle édition se crée en dupliquant la plus récente (`duplicate_edition`, 0059) : mêmes épreuves et distances, horaires décalés en heure locale, tout en brouillon. Les informations publiées, les traces, les points de passage et les liens d'inscription ne suivent pas : ils sont à revalider ou à redonner.
 
+**Précisé le 2026-12-08 : le choix suit l'organisateur.** Le même sélecteur d'année se trouve dans Ma course, Participants, Communauté, Analyse et Brief, et le menu de l'organisation garde l'événement et l'année choisis d'un écran à l'autre. L'Accueil et le Site gardent l'événement mais restent sur l'édition courante : l'Accueil dit ce qui compte maintenant, le Site porte l'inscription de l'édition à venir. Le « Voir le brief » de l'Accueil ouvre donc le Brief de l'édition courante ; celui de l'Analyse ouvre le Brief de l'année affichée.
+
 ## 12.2 Drill-downs de l'Analyse
 
 Peloton, flux, barrières et conditions sont quatre vues expertes atteintes par un clic depuis la page de conclusions.

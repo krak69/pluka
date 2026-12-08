@@ -4,6 +4,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 
 import { editionDateRange } from '@/app/site/format';
+import { EditionPicker } from '@/components/edition-picker';
 import { courseHref } from '@/lib/organizer-course';
 
 /**
@@ -103,25 +104,13 @@ export function CourseFrame({
           />
         )}
 
-        {editions.length > 1 ? (
-          <nav aria-label="Éditions" className="st-events">
-            {editions.map((candidate) => (
-              <Link
-                key={candidate.id}
-                href={courseHref(
-                  organizationId,
-                  screen,
-                  { event: event?.slug, year: candidate.year },
-                  section,
-                )}
-                aria-current={candidate.id === edition?.id ? 'page' : undefined}
-                className="st-event"
-              >
-                {candidate.year}
-              </Link>
-            ))}
-          </nav>
-        ) : null}
+        <EditionPicker
+          editions={editions}
+          currentId={edition?.id}
+          hrefOf={(year) =>
+            courseHref(organizationId, screen, { event: event?.slug, year }, section)
+          }
+        />
       </div>
 
       {children}

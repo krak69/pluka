@@ -84,7 +84,7 @@ export function courseHref(
   organizationId: string,
   screen: string,
   selection: CourseSelection,
-  section: 'course' | 'participants' | 'communaute' = 'course',
+  section: 'course' | 'participants' | 'communaute' | 'analyse' | 'brief' = 'course',
 ): string {
   const query = new URLSearchParams();
   if (selection.event !== undefined) query.set('evenement', selection.event);

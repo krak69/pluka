@@ -1,9 +1,10 @@
-import { getEventSiteEditor, getOrganizerBrief } from '@pluka/domain';
+import { getOrganizerBrief, getOrganizerCourse } from '@pluka/domain';
 import { TerrainBand } from '@pluka/ui';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
 import { BriefShare, PrintButton } from '@/app/org/[organizationId]/brief/brief-share';
+import { EditionPicker } from '@/components/edition-picker';
 import { BriefBody } from '@/components/organizer-brief';
 import { communityEnabled } from '@/lib/community';
 import { sessionEventSiteContext } from '@/lib/event-site-editing';
@@ -45,12 +46,15 @@ export default async function OrganizerBriefPage({
 }) {
   const [{ organizationId }, query] = await Promise.all([params, searchParams]);
   const eventSlug = typeof query.evenement === 'string' ? query.evenement : undefined;
-  const session = await requireSession(briefPath(organizationId, eventSlug));
+  const yearParam = typeof query.edition === 'string' ? Number(query.edition) : undefined;
+  const year = Number.isInteger(yearParam) ? yearParam : undefined;
+  const session = await requireSession(briefPath(organizationId, eventSlug, year));
 
-  const editor = await getEventSiteEditor(sessionEventSiteContext(session), {
+  const editor = await getOrganizerCourse(sessionEventSiteContext(session), {
     organizationId,
     today: today(),
     ...(eventSlug === undefined ? {} : { eventSlug }),
+    ...(year === undefined ? {} : { year }),
   });
   const { event, edition } = editor;
   const back =
@@ -87,7 +91,7 @@ export default async function OrganizerBriefPage({
         });
   const selection = { event: event.slug, year: edition.year };
   const analysis = {
-    href: `/org/${organizationId}/analyse?evenement=${encodeURIComponent(event.slug)}`,
+    href: courseHref(organizationId, 'analyse', selection, 'analyse'),
     label: 'Voir l’analyse',
   };
 
@@ -124,6 +128,13 @@ export default async function OrganizerBriefPage({
           ))}
         </nav>
       ) : null}
+
+      <EditionPicker
+        editions={editor.editions}
+        currentId={edition.id}
+        hrefOf={(candidate) => briefPath(organizationId, event.slug, candidate)}
+        className="st-events ob-noprint"
+      />
 
       {brief === null ? (
         <p className="ob-unreadable">

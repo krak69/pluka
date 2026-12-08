@@ -1,5 +1,5 @@
 import {
-  getEventSiteEditor,
+  getOrganizerCourse,
   getOrganizerRaceIntelligence,
   getRaceIntelligencePilot,
   raceIntelligenceWeatherWindow,
@@ -7,10 +7,12 @@ import {
 import { TerrainBand } from '@pluka/ui';
 import Link from 'next/link';
 
+import { EditionPicker } from '@/components/edition-picker';
 import { NotWired } from '@/components/not-wired';
 import { RaceAnalysisBody, RaceAnalysisMethod } from '@/components/race-analysis';
 import { sessionEventSiteContext } from '@/lib/event-site-editing';
 import { briefPath } from '@/lib/organizer-brief';
+import { courseHref } from '@/lib/organizer-course';
 import {
   raceIntelligenceContext,
   raceIntelligenceEnabled,
@@ -36,9 +38,9 @@ function today(): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(new Date());
 }
 
-function analysisPath(organizationId: string, eventSlug?: string): string {
-  const base = `/org/${organizationId}/analyse`;
-  return eventSlug === undefined ? base : `${base}?evenement=${encodeURIComponent(eventSlug)}`;
+/** L'édition choisie suit le lien, comme dans Ma course (05_ROUTES §12.1). */
+function analysisPath(organizationId: string, eventSlug?: string, year?: number): string {
+  return courseHref(organizationId, 'analyse', { event: eventSlug, year }, 'analyse');
 }
 
 function NotYet({ organizationId }: { readonly organizationId: string }) {
@@ -77,15 +79,18 @@ export default async function AnalysisPage({
   if (!raceIntelligenceEnabled()) return <NotYet organizationId={organizationId} />;
 
   const eventSlug = typeof query.evenement === 'string' ? query.evenement : undefined;
-  const session = await requireSession(analysisPath(organizationId, eventSlug));
+  const yearParam = typeof query.edition === 'string' ? Number(query.edition) : undefined;
+  const year = Number.isInteger(yearParam) ? yearParam : undefined;
+  const session = await requireSession(analysisPath(organizationId, eventSlug, year));
   const context = raceIntelligenceContext(session);
   const pilot = await getRaceIntelligencePilot(context, { organizationId });
   if (pilot === null) return <NotYet organizationId={organizationId} />;
 
-  const editor = await getEventSiteEditor(sessionEventSiteContext(session), {
+  const editor = await getOrganizerCourse(sessionEventSiteContext(session), {
     organizationId,
     today: today(),
     ...(eventSlug === undefined ? {} : { eventSlug }),
+    ...(year === undefined ? {} : { year }),
   });
   const { event, edition } = editor;
   const races = [...editor.races].sort((left, right) =>
@@ -123,7 +128,10 @@ export default async function AnalysisPage({
               ),
             })}
         primaryAction={
-          <Link href={briefPath(organizationId, event?.slug)} className="pk-btn pk-button-primary">
+          <Link
+            href={briefPath(organizationId, event?.slug, edition?.year)}
+            className="pk-btn pk-button-primary"
+          >
             Voir le brief organisateur
           </Link>
         }
@@ -143,6 +151,12 @@ export default async function AnalysisPage({
           ))}
         </nav>
       ) : null}
+
+      <EditionPicker
+        editions={editor.editions}
+        currentId={edition?.id}
+        hrefOf={(candidate) => analysisPath(organizationId, event?.slug, candidate)}
+      />
 
       {analyses.length === 0 ? (
         <p className="ri-empty">
