@@ -211,7 +211,11 @@ function createRecorder(): Recorder {
     },
     ask: {
       context: async () => null,
+      personalContext: async () => null,
       record: async (): Promise<void> => undefined,
+      access: async () => ({ personal: false, conditions: false }),
+      conditionsEnabled: false,
+      now: () => new Date('2027-01-01T00:00:00Z'),
     },
     discoveries: {
       begin: async () => null,

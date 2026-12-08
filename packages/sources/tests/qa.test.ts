@@ -144,3 +144,144 @@ describe('réponse du modèle', () => {
     expect(outcome).toMatchObject({ citations: [{ chunkId: 'c1' }] });
   });
 });
+
+// --- Contexte personnel premium — 0144, AC-ASK-04, AC-ASK-05 -------------------
+
+const PERSONAL: NonNullable<AskContext['personal']> = {
+  racePlanId: 'plan-1',
+  planVersion: 3,
+  timezone: 'Europe/Paris',
+  targetDurationSeconds: 9000,
+  plannedFinishAt: '2027-06-12T07:30:00Z',
+  waypoints: [
+    {
+      name: 'Col du Test',
+      type: 'aid_station',
+      distanceKm: 21,
+      elevationGainM: 1200,
+      plannedArrivalAt: '2027-06-12T06:30:00Z',
+      elapsedSeconds: 5400,
+      stopSeconds: 300,
+      cutoffAt: '2027-06-12T08:00:00Z',
+      cutoffBasis: 'arrival',
+      marginSeconds: 5400,
+      marginStatus: 'comfortable',
+    },
+  ],
+  nutrition: [
+    {
+      label: 'Col du Test',
+      plannedAt: '2027-06-12T06:30:00Z',
+      distanceKm: 21,
+      items: [{ label: 'Gel', quantity: 2, unit: null, action: 'consume' }],
+    },
+  ],
+  bags: [],
+  assistance: [
+    {
+      waypoint: 'Col du Test',
+      plannedAt: '2027-06-12T06:30:00Z',
+      windowBeforeMinutes: 20,
+      windowAfterMinutes: 10,
+      items: [{ label: 'Veste', quantity: 1, unit: null }],
+    },
+  ],
+};
+
+describe('contexte personnel', () => {
+  it('ajoute le Plan, la nutrition et l’assistance après les preuves de la course', () => {
+    const ids = askEvidenceOf({ ...CONTEXT, personal: PERSONAL }).map((item) => item.evidenceId);
+
+    expect(ids.slice(-3)).toEqual(['plan:plan-1', 'nutrition:plan-1', 'assistance:plan-1']);
+    expect(ids[0]).toBe('fact:v1');
+  });
+
+  it('dit les heures du Plan dans le fuseau de la course, sans rien recalculer', () => {
+    const plan = askEvidenceOf({ ...CONTEXT, personal: PERSONAL }).find(
+      (item) => item.evidenceId === 'plan:plan-1',
+    );
+
+    expect(plan?.content).toContain('Col du Test');
+    expect(plan?.content).toContain('08:30');
+    expect(plan?.content).toContain('marge 1 h 30 (confortable)');
+  });
+
+  it('un coureur Free n’a aucune preuve personnelle', () => {
+    const ids = askEvidenceOf(CONTEXT).map((item) => item.evidenceId);
+
+    expect(ids.every((id) => id.startsWith('fact:') || id.startsWith('chunk:'))).toBe(true);
+  });
+
+  it('avant J-14, les Conditions disent seulement quand elles ouvrent (AC-ASK-04)', () => {
+    const [conditions] = askEvidenceOf({
+      ...CONTEXT,
+      personal: { ...PERSONAL, conditions: { status: 'not_yet', opensOn: '2027-05-29' } },
+    }).filter((item) => item.evidenceId.startsWith('conditions:'));
+
+    expect(conditions?.evidenceId).toBe('conditions:plan-1:none');
+    expect(conditions?.content).toContain('2027-05-29');
+    expect(conditions?.content).not.toMatch(/°C|pluie|vent/);
+  });
+
+  it('une valeur météo absente reste absente', () => {
+    const [conditions] = askEvidenceOf({
+      ...CONTEXT,
+      personal: {
+        ...PERSONAL,
+        conditions: {
+          status: 'available',
+          weatherRunId: 'run-1',
+          fetchedAt: '2027-06-10T06:00:00Z',
+          points: [
+            {
+              name: 'Col du Test',
+              distanceKm: 21,
+              altitudeM: 2100,
+              plannedAt: '2027-06-12T06:30:00Z',
+              temperatureC: 4,
+              apparentTemperatureC: null,
+              precipitationProbabilityPct: null,
+              precipitationMm: null,
+              windKmh: 30,
+              gustKmh: null,
+            },
+          ],
+        },
+      },
+    }).filter((item) => item.evidenceId.startsWith('conditions:'));
+
+    expect(conditions?.evidenceId).toBe('conditions:plan-1:run-1');
+    expect(conditions?.content).toContain('4 °C, vent 30 km/h');
+    expect(conditions?.content).not.toContain('ressenti');
+  });
+
+  it('redit une preuve personnelle citée en citation, et écarte une inventée', () => {
+    const evidence = askEvidenceOf({
+      ...CONTEXT,
+      personal: { ...PERSONAL, conditions: { status: 'not_yet', opensOn: '2027-05-29' } },
+    });
+    const outcome = askOutcomeOf(
+      {
+        status: 'answered',
+        text: 'Tu passes au col vers 8 h 30.',
+        citedEvidenceIds: ['plan:plan-1', 'conditions:plan-1:none', 'plan:autre-plan'],
+        theme: 'cutoff',
+      },
+      evidence,
+    );
+
+    expect(outcome).toMatchObject({
+      status: 'answered',
+      citations: [
+        { personal: 'plan', racePlanId: 'plan-1' },
+        { personal: 'conditions', racePlanId: 'plan-1', weatherRunId: null },
+      ],
+    });
+  });
+
+  it('les consignes interdisent toute météo hors des Conditions, pour tous', () => {
+    expect(askInstructions(CONTEXT.race)).toContain('Tes Conditions');
+    expect(askInstructions(CONTEXT.race)).not.toContain('données de ce coureur');
+    expect(askInstructions(CONTEXT.race, true)).toContain('ne recalcule aucune heure');
+  });
+});

@@ -114,6 +114,15 @@ describe('lecture', () => {
             excerpt: null,
             trustLevel: 'official',
           },
+          {
+            sourceType: null,
+            title: null,
+            personalSource: 'plan',
+            planVersion: 3,
+            planGeneratedAt: '2026-12-01T08:00:00Z',
+            forecastFetchedAt: null,
+          },
+          { personalSource: 'inconnu' },
         ],
       },
       {
@@ -137,7 +146,15 @@ describe('lecture', () => {
       date: '2026-11-02',
       pageStart: 4,
       trustLevel: 'official',
+      personalSource: null,
     });
+    // 0144 : une citation personnelle garde sa nature et la version du Plan.
+    expect(view?.messages[1]?.citations[1]).toMatchObject({
+      personalSource: 'plan',
+      planVersion: 3,
+      trustLevel: null,
+    });
+    expect(view?.messages[1]?.citations[2]?.personalSource).toBeNull();
     expect(view?.pending).toBe(true);
   });
 

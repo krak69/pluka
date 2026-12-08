@@ -1447,6 +1447,8 @@ Les Insights utilisent un pipeline séparé.
 
 **Tranche 1 (0138).** Le coureur pose et relit par `ask_pluka` et `ask_pluka_conversation`, qui vérifient qu'il possède la participation ; il n'écrit plus ni conversation ni message directement (insert et update retirés à `authenticated` sur `pluka_conversations` ; il garde la lecture et la suppression). Le worker lit les preuves par `worker_ask_context` — faits publiés de la course, puis passages des sources prêtes de son édition publiée, jamais d'une autre course — et écrit la réponse par `worker_record_ask_answer`, qui revérifie chaque citation contre la course (`service_role`). Les journaux du worker ne portent ni la question ni la réponse. L'organisation ne lit rien (pgTAP 109).
 
+**Tranche 2 (0144).** `worker_ask_personal_context` (`service_role`) rend au worker le Plan actif, la nutrition, les sacs, les points d'assistance et la dernière prévision active de la seule participation qui pose la question — sans identité de l'assistant ni du contact d'urgence, sans consigne libre d'assistance. Les droits (`ask.personal_context`, `conditions.race.read`, fenêtre J-14) sont décidés dans le domaine par le worker, jamais par le client. `worker_record_ask_answer` ne garde une citation personnelle (`pluka_answer_sources.personal_source`, `race_plan_id`, `weather_run_id`) que si le Plan appartient à cette participation et la prévision à ce Plan. Ces citations restent lisibles par le seul propriétaire (pgTAP 114).
+
 ---
 
 # 65. Question Insights

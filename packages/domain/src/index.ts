@@ -1345,6 +1345,7 @@ export {
   getAskConversation,
   type AskAnswerStatus,
   type AskCitationView,
+  type AskPersonalSourceView,
   type AskUseCaseContext,
   type AskConversationView,
   type AskMessageView,

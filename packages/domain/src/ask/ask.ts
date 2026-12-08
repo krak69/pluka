@@ -82,7 +82,26 @@ export interface AskCitationView {
   readonly excerpt: string | null;
   /** Le niveau de confiance d'un fait cité ; nul pour un passage de document. */
   readonly trustLevel: AskTrustLevel | null;
+  /**
+   * 0144 : la donnée du coureur citée — son Plan, sa nutrition, ses sacs, son
+   * assistance ou ses Conditions ; nul pour une information de la course.
+   */
+  readonly personalSource: AskPersonalSourceView | null;
+  /** La version du Plan cité, et quand elle a été calculée. */
+  readonly planVersion: number | null;
+  readonly planGeneratedAt: string | null;
+  /** Quand la prévision citée a été récupérée. */
+  readonly forecastFetchedAt: string | null;
 }
+
+export type AskPersonalSourceView = 'plan' | 'nutrition' | 'bags' | 'assistance' | 'conditions';
+const PERSONAL_SOURCES: readonly AskPersonalSourceView[] = [
+  'plan',
+  'nutrition',
+  'bags',
+  'assistance',
+  'conditions',
+];
 
 export type AskTrustLevel =
   'official' | 'pluka_validated' | 'community' | 'external_forecast' | 'estimated';
@@ -146,6 +165,10 @@ function citationOf(row: Row): AskCitationView {
     sectionLabel: str(row['sectionLabel']),
     excerpt: str(row['excerpt']),
     trustLevel: TRUST_LEVELS.find((level) => level === row['trustLevel']) ?? null,
+    personalSource: PERSONAL_SOURCES.find((source) => source === row['personalSource']) ?? null,
+    planVersion: num(row['planVersion']),
+    planGeneratedAt: str(row['planGeneratedAt']),
+    forecastFetchedAt: str(row['forecastFetchedAt']),
   };
 }
 

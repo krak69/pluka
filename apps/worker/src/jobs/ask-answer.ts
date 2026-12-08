@@ -5,10 +5,13 @@ import {
   askInstructions,
   askOutcomeOf,
   type AskCitation,
+  type AskConditions,
+  type AskPersonalContext,
 } from '@pluka/sources';
+import { weatherEligibility } from '@pluka/weather';
 
 import { normalizeError } from '../errors.js';
-import type { QueueMessage, WorkerPorts } from '../ports.js';
+import type { AskAccess, AskPersonalRecord, QueueMessage, WorkerPorts } from '../ports.js';
 
 /**
  * Job `ask.answer` — Demander à PLUKA ; 00 §22, 01 §19, SOURCES_EXTRACTION
@@ -19,7 +22,10 @@ import type { QueueMessage, WorkerPorts } from '../ports.js';
  *    configuré, ne sert alors qu'à classer la question (0139) ;
  * 3. sans fournisseur configuré, ou après trois échecs, la question est
  *    close comme « indisponible » : rien n'est inventé (AGENTS §37, §38) ;
- * 4. une réponse qui ne cite aucune preuve fournie devient « non trouvée ».
+ * 4. une réponse qui ne cite aucune preuve fournie devient « non trouvée » ;
+ * 5. (0144) un coureur premium fait lire aussi son Plan, sa nutrition, ses sacs
+ *    et son assistance ; ses Conditions seulement entre J-14 et le départ.
+ *    Les droits se décident dans le domaine à chaque réponse (AC-ASK-05).
  *
  * Les journaux portent l'identifiant du message et des comptes, jamais la
  * question ni la réponse (AGENTS §62).
@@ -45,6 +51,55 @@ export function isAskMessage(message: QueueMessage): boolean {
 }
 
 const NO_CITATIONS: readonly AskCitation[] = [];
+
+/**
+ * Ce que le modèle lit du coureur — 0144, 04 §84 à §86, AC-ASK-04/05. Pur.
+ *
+ * Sans `ask.personal_context`, ou sans Plan actif : rien. Les Conditions
+ * suivent leur propre règle — flag, `conditions.race.read`, fenêtre J-14 :
+ * avant, PLUKA dit seulement quand elles ouvrent ; après le départ, rien.
+ */
+export function personalContextOf(
+  record: AskPersonalRecord | null,
+  access: AskAccess,
+  options: { readonly conditionsEnabled: boolean; readonly now: Date },
+): AskPersonalContext | undefined {
+  if (record === null || record.plan === null || !access.personal) return undefined;
+
+  let conditions: AskConditions | undefined;
+  if (options.conditionsEnabled && access.conditions) {
+    const eligibility = weatherEligibility({
+      scope: 'race_plan',
+      now: options.now.toISOString(),
+      timezone: record.timezone,
+      startAt: record.startDatetime,
+      startDate: null,
+      hasPlan: true,
+      entitled: true,
+    });
+    if (eligibility.status === 'too_early' && eligibility.opensOn !== null) {
+      conditions = { status: 'not_yet', opensOn: eligibility.opensOn };
+    } else if (eligibility.status === 'eligible') {
+      conditions =
+        record.conditions === null
+          ? { status: 'unavailable' }
+          : { status: 'available', ...record.conditions };
+    }
+  }
+
+  return {
+    racePlanId: record.plan.racePlanId,
+    planVersion: record.plan.version,
+    timezone: record.timezone,
+    targetDurationSeconds: record.plan.targetDurationSeconds,
+    plannedFinishAt: record.plan.plannedFinishAt,
+    waypoints: record.plan.waypoints,
+    nutrition: record.nutrition,
+    bags: record.bags,
+    assistance: record.assistance,
+    ...(conditions === undefined ? {} : { conditions }),
+  };
+}
 
 export async function handleAskMessage(
   ports: WorkerPorts,
@@ -74,7 +129,16 @@ export async function handleAskMessage(
       return { kind: 'recorded', status: 'unavailable' };
     };
 
-    const evidence = askEvidenceOf(context);
+    // 0144 : les données du coureur, si ses droits les ouvrent — relus ici, jamais reçus du client.
+    const record = await ask.personalContext(messageId);
+    const personal =
+      record === null
+        ? undefined
+        : personalContextOf(record, await ask.access(record.userId, record.participantRaceId), {
+            conditionsEnabled: ask.conditionsEnabled,
+            now: ask.now(),
+          });
+    const evidence = askEvidenceOf(personal === undefined ? context : { ...context, personal });
     // Sans preuve et sans fournisseur : non trouvée, sans thème. Avec un
     // fournisseur, le modèle est appelé pour classer la question (0139) ; il
     // ne peut rien citer, la réponse reste « non trouvée ».
@@ -99,7 +163,7 @@ export async function handleAskMessage(
     let result;
     try {
       result = await ai.provider.answerFromEvidence({
-        instructions: askInstructions(context.race),
+        instructions: askInstructions(context.race, personal !== undefined),
         question: context.question,
         evidence,
         themes: ASK_THEME_KEYS,
@@ -128,6 +192,7 @@ export async function handleAskMessage(
       messageId,
       status: outcome.status,
       evidence: evidence.length,
+      personal: personal !== undefined,
       citations: outcome.status === 'answered' ? outcome.citations.length : 0,
     });
     return { kind: 'recorded', status: outcome.status };

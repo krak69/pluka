@@ -14565,6 +14565,17 @@ a.cm-tag-point:hover {
   color: var(--pk-text-secondary);
 }
 
+/* 0144 : une donnée du coureur, pas une source officielle — pas de badge de confiance. */
+.ak-citation-personal .ak-citation-title a {
+  color: inherit;
+}
+
+.ak-upsell {
+  margin: 0;
+  color: var(--pk-text-secondary);
+  font-size: 14px;
+}
+
 .ak-composer {
   display: flex;
   flex-direction: column;

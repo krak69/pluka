@@ -92,6 +92,8 @@ const RACE_PASS_CAPABILITIES: readonly Capability[] = [
   'postrace.edit_advanced',
   // 00 §6.2 : « exports / Race Pack » font partie du Race Pass.
   'racepack.export',
+  // 04 §84 : « Premium peut exploiter les données personnelles premium autorisées ».
+  'ask.personal_context',
 ];
 
 /**

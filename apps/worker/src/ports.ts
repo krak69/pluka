@@ -3,8 +3,13 @@ import type { BillingWebhookRepository, RaceIntelligenceWorkerRepository } from 
 import type { ProcessedTrack } from '@pluka/gpx';
 import type { DeclaredWaypoint, PlanMicroSegment, PlanRaceSegmentInput } from '@pluka/plan-engine';
 import type {
+  AskAssistancePoint,
+  AskBag,
   AskCitation,
   AskContext,
+  AskForecastPoint,
+  AskNutritionPoint,
+  AskPlanWaypoint,
   AskTheme,
   Capture,
   ExtractedCandidate,
@@ -339,8 +344,43 @@ export interface Logger {
  * ses preuves autorisées. `null` : la question n'existe plus (conversation
  * supprimée). L'écriture de la réponse est idempotente côté base.
  */
+/**
+ * Les données du coureur qui pose la question, telles que la base les rend
+ * (0144) — avant toute décision de droit. Le job ne les passe au modèle
+ * qu'après `access`.
+ */
+export interface AskPersonalRecord {
+  readonly userId: string;
+  readonly participantRaceId: string;
+  readonly startDatetime: string | null;
+  readonly timezone: string;
+  readonly plan: {
+    readonly racePlanId: string;
+    readonly version: number;
+    readonly targetDurationSeconds: number | null;
+    readonly plannedFinishAt: string | null;
+    readonly waypoints: readonly AskPlanWaypoint[];
+  } | null;
+  readonly nutrition: readonly AskNutritionPoint[];
+  readonly bags: readonly AskBag[];
+  readonly assistance: readonly AskAssistancePoint[];
+  readonly conditions: {
+    readonly weatherRunId: string;
+    readonly fetchedAt: string;
+    readonly points: readonly AskForecastPoint[];
+  } | null;
+}
+
+/** Ce que les droits du coureur ouvrent, décidé dans le domaine (04 §84). */
+export interface AskAccess {
+  readonly personal: boolean;
+  readonly conditions: boolean;
+}
+
 export interface AskStore {
   context(messageId: string): Promise<(AskContext & { readonly answerStatus: string }) | null>;
+  /** 0144 : nul si la question ou sa participation n'existe plus. */
+  personalContext(messageId: string): Promise<AskPersonalRecord | null>;
   record(
     messageId: string,
     answer: {
@@ -355,6 +395,14 @@ export interface AskStore {
       readonly theme: AskTheme | null;
     },
   ): Promise<void>;
+}
+
+/** Demander à PLUKA : la base, les droits du coureur, le flag des Conditions, l'horloge. */
+export interface AskPorts extends AskStore {
+  access(userId: string, participantRaceId: string): Promise<AskAccess>;
+  /** Flag `weather_conditions` : éteint, les Conditions n'existent pas (AGENTS §47). */
+  readonly conditionsEnabled: boolean;
+  now(): Date;
 }
 
 export interface ConfiguredAI {
@@ -746,7 +794,7 @@ export interface WorkerPorts {
   readonly weather: WeatherPorts;
   readonly raceIntelligence: RaceIntelligencePorts;
   readonly discoveries: DiscoveryStore;
-  readonly ask: AskStore;
+  readonly ask: AskPorts;
   /**
    * Fournisseur email, ou son absence.
    *

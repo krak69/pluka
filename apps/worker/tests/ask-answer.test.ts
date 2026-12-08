@@ -2,9 +2,20 @@ import type { AIGroundedAnswerRequest, AIGroundedAnswerResult, AIProvider } from
 import { ASK_NOT_FOUND_TEXT, type AskContext } from '@pluka/sources';
 import { describe, expect, it } from 'vitest';
 
-import { ASK_UNAVAILABLE_TEXT, handleAskMessage, isAskMessage } from '../src/jobs/ask-answer.js';
+import {
+  ASK_UNAVAILABLE_TEXT,
+  handleAskMessage,
+  isAskMessage,
+  personalContextOf,
+} from '../src/jobs/ask-answer.js';
 import { permanent, transient } from '../src/errors.js';
-import type { AskStore, QueueMessage, WorkerPorts } from '../src/ports.js';
+import type {
+  AskAccess,
+  AskPersonalRecord,
+  AskStore,
+  QueueMessage,
+  WorkerPorts,
+} from '../src/ports.js';
 
 /**
  * Job `ask.answer` — Demander à PLUKA, migration 0138 ; AC-ASK-01 à 03.
@@ -48,6 +59,9 @@ function setup(options: {
   context?: (AskContext & { answerStatus: string }) | null;
   answer?: (request: AIGroundedAnswerRequest) => Promise<AIGroundedAnswerResult>;
   noAI?: boolean;
+  personal?: AskPersonalRecord | null;
+  access?: AskAccess;
+  now?: string;
 }) {
   const recorded: Recorded[] = [];
   const requests: AIGroundedAnswerRequest[] = [];
@@ -77,6 +91,10 @@ function setup(options: {
     ai: options.noAI === true ? null : { provider, model: 'modele-test' },
     ask: {
       context: () => Promise.resolve(options.context === undefined ? CONTEXT : options.context),
+      personalContext: () => Promise.resolve(options.personal ?? null),
+      access: () => Promise.resolve(options.access ?? { personal: false, conditions: false }),
+      conditionsEnabled: true,
+      now: () => new Date(options.now ?? '2027-06-01T08:00:00Z'),
       record: (_id: string, answer: Recorded) => {
         recorded.push(answer);
         return Promise.resolve();
@@ -216,5 +234,124 @@ describe('ask.answer', () => {
     const dump = JSON.stringify(logs);
     expect(dump).not.toContain('bâtons');
     expect(dump).not.toContain('autorisés');
+  });
+});
+
+// --- Contexte personnel premium — 0144, AC-ASK-04, AC-ASK-05 -------------------
+
+const RECORD: AskPersonalRecord = {
+  userId: 'u-1',
+  participantRaceId: 'pr-1',
+  startDatetime: '2027-06-12T05:00:00Z',
+  timezone: 'Europe/Paris',
+  plan: {
+    racePlanId: 'plan-1',
+    version: 2,
+    targetDurationSeconds: 9000,
+    plannedFinishAt: '2027-06-12T07:30:00Z',
+    waypoints: [
+      {
+        name: 'Col',
+        type: 'aid_station',
+        distanceKm: 21,
+        elevationGainM: 1200,
+        plannedArrivalAt: '2027-06-12T06:30:00Z',
+        elapsedSeconds: 5400,
+        stopSeconds: 0,
+        cutoffAt: null,
+        cutoffBasis: null,
+        marginSeconds: null,
+        marginStatus: null,
+      },
+    ],
+  },
+  nutrition: [],
+  bags: [],
+  assistance: [],
+  conditions: {
+    weatherRunId: 'run-1',
+    fetchedAt: '2027-06-10T06:00:00Z',
+    points: [],
+  },
+};
+
+const PREMIUM: AskAccess = { personal: true, conditions: true };
+
+describe('ask.answer — contexte personnel', () => {
+  it('AC-ASK-05 — un coureur Free ne fait lire que la course', async () => {
+    const { ports, requests } = setup({ personal: RECORD });
+    await handleAskMessage(ports, message());
+
+    expect(requests[0]?.evidence.map((item) => item.evidenceId)).toEqual(['fact:v1']);
+    expect(requests[0]?.instructions).not.toContain('données de ce coureur');
+  });
+
+  it('un coureur premium fait lire son Plan, et la citation personnelle est gardée', async () => {
+    const { ports, requests, recorded } = setup({
+      personal: RECORD,
+      access: PREMIUM,
+      now: '2027-05-01T08:00:00Z',
+      answer: () =>
+        Promise.resolve({
+          answer: {
+            status: 'answered' as const,
+            text: 'Tu passes au col vers 8 h 30.',
+            citedEvidenceIds: ['plan:plan-1'],
+            theme: 'cutoff',
+          },
+          model: { provider: 'fake', model: 'modele-test', promptVersion: 'x' },
+          usage: null,
+        }),
+    });
+    await handleAskMessage(ports, message());
+
+    expect(requests[0]?.evidence.map((item) => item.evidenceId)).toEqual([
+      'fact:v1',
+      'plan:plan-1',
+      'conditions:plan-1:none',
+    ]);
+    expect(recorded[0]?.citations).toEqual([{ personal: 'plan', racePlanId: 'plan-1' }]);
+  });
+
+  it('AC-ASK-04 — avant J-14, aucune prévision même si un run existe : seulement l’ouverture', () => {
+    const personal = personalContextOf(RECORD, PREMIUM, {
+      conditionsEnabled: true,
+      now: new Date('2027-05-01T08:00:00Z'),
+    });
+
+    expect(personal?.conditions).toEqual({ status: 'not_yet', opensOn: '2027-05-29' });
+  });
+
+  it('entre J-14 et le départ, la prévision active est lue', () => {
+    const personal = personalContextOf(RECORD, PREMIUM, {
+      conditionsEnabled: true,
+      now: new Date('2027-06-05T08:00:00Z'),
+    });
+
+    expect(personal?.conditions).toMatchObject({ status: 'available', weatherRunId: 'run-1' });
+  });
+
+  it('sans droit aux Conditions, ou flag éteint, rien n’est dit de la météo', () => {
+    const now = new Date('2027-06-05T08:00:00Z');
+
+    expect(
+      personalContextOf(
+        RECORD,
+        { personal: true, conditions: false },
+        { conditionsEnabled: true, now },
+      )?.conditions,
+    ).toBeUndefined();
+    expect(
+      personalContextOf(RECORD, PREMIUM, { conditionsEnabled: false, now })?.conditions,
+    ).toBeUndefined();
+  });
+
+  it('sans Plan actif, pas de contexte personnel', () => {
+    expect(
+      personalContextOf({ ...RECORD, plan: null }, PREMIUM, {
+        conditionsEnabled: true,
+        now: new Date('2027-06-05T08:00:00Z'),
+      }),
+    ).toBeUndefined();
   });
 });

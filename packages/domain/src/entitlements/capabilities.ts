@@ -61,6 +61,9 @@ export const CAPABILITIES = [
 
   // Race Pack — 00_PRODUCT_SPEC §6.2, §40 ; 04 §51, §56 (décision du 2026-12-07)
   'racepack.export',
+
+  // Demander à PLUKA, contexte premium — 04 §84 ; décision du 2026-12-08 (0144)
+  'ask.personal_context',
 ] as const;
 
 export type Capability = (typeof CAPABILITIES)[number];
@@ -92,6 +95,7 @@ const PARTICIPANT_RACE_SCOPED: readonly Capability[] = [
   'postrace.read',
   'postrace.edit_advanced',
   'racepack.export',
+  'ask.personal_context',
 ];
 
 // `conditions.outing.read` n'en est pas, comme `outing.edit` : il se juge sur

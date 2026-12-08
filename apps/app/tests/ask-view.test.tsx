@@ -34,9 +34,28 @@ const ANSWER: AskMessageView = {
       sectionLabel: 'Article 9',
       excerpt: null,
       trustLevel: 'official',
+      personalSource: null,
+      planVersion: null,
+      planGeneratedAt: null,
+      forecastFetchedAt: null,
     },
   ],
 };
+
+const PERSONAL = {
+  sourceType: null,
+  title: null,
+  url: null,
+  date: null,
+  pageStart: null,
+  pageEnd: null,
+  sectionLabel: null,
+  excerpt: null,
+  trustLevel: null,
+  planVersion: 4,
+  planGeneratedAt: '2026-12-01T08:00:00Z',
+  forecastFetchedAt: null,
+} as const;
 
 describe('AskThread', () => {
   it('la réponse cite sa source : document, pages, article, date, et « Officielle »', () => {
@@ -62,5 +81,33 @@ describe('AskThread', () => {
       />,
     );
     expect(html).not.toContain('Sources');
+  });
+
+  it('0144 — une citation personnelle dit la version du Plan et mène au Plan, sans badge', () => {
+    const html = renderToStaticMarkup(
+      <AskThread
+        participantRaceId="pr-1"
+        messages={[
+          QUESTION,
+          {
+            ...ANSWER,
+            citations: [
+              { ...PERSONAL, personalSource: 'plan' },
+              {
+                ...PERSONAL,
+                personalSource: 'conditions',
+                forecastFetchedAt: '2027-06-10T06:00:00Z',
+              },
+            ],
+          },
+        ]}
+      />,
+    );
+    expect(html).toContain('Ton Plan');
+    expect(html).toContain('Plan version 4 du 1 décembre 2026');
+    expect(html).toContain('href="/courses/pr-1/plan"');
+    expect(html).toContain('prévision du 10 juin 2027');
+    expect(html).toContain('href="/courses/pr-1/plan/conditions"');
+    expect(html).not.toContain('Officielle');
   });
 });

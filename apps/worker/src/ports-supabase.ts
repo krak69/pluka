@@ -88,7 +88,28 @@ export function createPorts(
     staffInvitations: createStaffInvitationStore(client),
     participantInvitations: createParticipantInvitationStore(client),
     siteContacts: createSiteContactStore(client),
-    ask: createAskStore(client),
+    ask: {
+      ...createAskStore(client),
+      // 04 §84 : le contexte premium et les Conditions se décident dans le domaine, à chaque réponse.
+      async access(userId, participantRaceId) {
+        const context = await resolveEntitlements(
+          {
+            repositories: createEntitlementRepositories({ client }),
+            actor: { userId },
+            now: () => new Date(),
+          },
+          { participantRaceId },
+        );
+        return {
+          personal: can(context, 'ask.personal_context').allowed,
+          conditions: can(context, 'conditions.race.read').allowed,
+        };
+      },
+      conditionsEnabled: loadFeatureFlags({
+        FLAG_WEATHER_CONDITIONS: process.env.FLAG_WEATHER_CONDITIONS,
+      }).weather_conditions,
+      now: () => new Date(),
+    },
     accountNotices: createAccountNoticeStore(client),
     communityNotices: createCommunityNoticeStore(client),
     startChanges: createStartChangeStore(client),

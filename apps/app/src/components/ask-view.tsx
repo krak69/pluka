@@ -1,8 +1,11 @@
 import {
   DomainError,
+  can,
   getAskConversation,
+  resolveEntitlements,
   type AskCitationView,
   type AskMessageView,
+  type AskPersonalSourceView,
 } from '@pluka/domain';
 import { TrustBadge } from '@pluka/ui';
 import Link from 'next/link';
@@ -11,6 +14,7 @@ import { notFound } from 'next/navigation';
 import { AskComposer } from '@/components/ask-composer';
 import { askContext } from '@/lib/ask';
 import { askHref } from '@/lib/ask-href';
+import { planContext } from '@/lib/plan';
 import type { Session } from '@/lib/session';
 
 /**
@@ -21,6 +25,11 @@ import type { Session } from '@/lib/session';
  * l'ordre ; chaque réponse dit d'où elle vient : la source, le document, la
  * page ou l'article, la date. Une réponse non trouvée ou indisponible le dit,
  * sans rien inventer.
+ *
+ * Tranche 2 (0144) : avec le Race Pass, PLUKA+ ou Organizer Included, une
+ * réponse peut citer le Plan du coureur, sa nutrition, ses sacs, son
+ * assistance ou ses Conditions ; la citation dit de quelle version ou de
+ * quelle prévision il s'agit. Le Free le découvre par une ligne discrète.
  */
 
 const SOURCE_TYPE_LABELS: Readonly<Record<string, string>> = {
@@ -47,7 +56,83 @@ function dateOf(day: string | null): string | null {
   }).format(new Date(`${day}T00:00:00Z`));
 }
 
-function Citation({ citation }: { readonly citation: AskCitationView }) {
+const PERSONAL_LABELS: Readonly<Record<AskPersonalSourceView, string>> = {
+  plan: 'Ton Plan',
+  nutrition: 'Ta nutrition',
+  bags: 'Tes sacs',
+  assistance: 'Ton assistance',
+  conditions: 'Tes Conditions',
+};
+
+function personalHref(participantRaceId: string, source: AskPersonalSourceView): string {
+  const base = `/courses/${participantRaceId}`;
+  switch (source) {
+    case 'plan':
+    case 'nutrition':
+      return `${base}/plan`;
+    case 'bags':
+      return `${base}/preparation`;
+    case 'assistance':
+      return `${base}/assistance`;
+    case 'conditions':
+      return `${base}/plan/conditions`;
+  }
+}
+
+function dayOf(instant: string | null): string | null {
+  return instant === null ? null : dateOf(instant.slice(0, 10));
+}
+
+function PersonalCitation({
+  citation,
+  source,
+  participantRaceId,
+}: {
+  readonly citation: AskCitationView;
+  readonly source: AskPersonalSourceView;
+  readonly participantRaceId: string | null;
+}) {
+  const label = PERSONAL_LABELS[source];
+  const forecast = dayOf(citation.forecastFetchedAt);
+  const where =
+    source === 'conditions'
+      ? forecast === null
+        ? 'prévision pas encore disponible'
+        : `prévision du ${forecast}`
+      : citation.planVersion === null
+        ? null
+        : `Plan version ${String(citation.planVersion)}${citation.planGeneratedAt === null ? '' : ` du ${dayOf(citation.planGeneratedAt) ?? ''}`}`;
+
+  return (
+    <li className="ak-citation ak-citation-personal">
+      <span className="ak-citation-title">
+        {participantRaceId === null ? (
+          label
+        ) : (
+          <Link href={personalHref(participantRaceId, source)}>{label}</Link>
+        )}
+      </span>
+      {where === null ? null : <span className="ak-citation-where">{where}</span>}
+    </li>
+  );
+}
+
+function Citation({
+  citation,
+  participantRaceId,
+}: {
+  readonly citation: AskCitationView;
+  readonly participantRaceId: string | null;
+}) {
+  if (citation.personalSource !== null) {
+    return (
+      <PersonalCitation
+        citation={citation}
+        source={citation.personalSource}
+        participantRaceId={participantRaceId}
+      />
+    );
+  }
   const where = [
     citation.sourceType === null ? null : (SOURCE_TYPE_LABELS[citation.sourceType] ?? null),
     pagesOf(citation),
@@ -74,7 +159,13 @@ function Citation({ citation }: { readonly citation: AskCitationView }) {
   );
 }
 
-function Message({ message }: { readonly message: AskMessageView }) {
+function Message({
+  message,
+  participantRaceId,
+}: {
+  readonly message: AskMessageView;
+  readonly participantRaceId: string | null;
+}) {
   if (message.role === 'user') {
     return (
       <li className="ak-message ak-question">
@@ -97,7 +188,7 @@ function Message({ message }: { readonly message: AskMessageView }) {
           <span className="pk-label">Sources</span>
           <ul className="ak-citations">
             {message.citations.map((citation, index) => (
-              <Citation key={index} citation={citation} />
+              <Citation key={index} citation={citation} participantRaceId={participantRaceId} />
             ))}
           </ul>
         </div>
@@ -107,11 +198,17 @@ function Message({ message }: { readonly message: AskMessageView }) {
 }
 
 /** La conversation, dans l'ordre. Exportée pour les tests de rendu. */
-export function AskThread({ messages }: { readonly messages: readonly AskMessageView[] }) {
+export function AskThread({
+  messages,
+  participantRaceId = null,
+}: {
+  readonly messages: readonly AskMessageView[];
+  readonly participantRaceId?: string | null;
+}) {
   return (
     <ol className="ak-thread" aria-label="Conversation">
       {messages.map((message) => (
-        <Message key={message.id} message={message} />
+        <Message key={message.id} message={message} participantRaceId={participantRaceId} />
       ))}
     </ol>
   );
@@ -140,6 +237,12 @@ export async function AskView({
     throw error;
   });
 
+  // 04 §84 : le serveur décide ; la participation est déjà vérifiée ci-dessus.
+  const personal = can(
+    await resolveEntitlements(planContext(session), { participantRaceId }),
+    'ask.personal_context',
+  ).allowed;
+
   const shown = fresh ? null : conversation;
   const others = (conversation?.conversations ?? []).filter((item) => item.id !== shown?.id);
 
@@ -155,7 +258,9 @@ export async function AskView({
         </p>
       </header>
 
-      {shown === null ? null : <AskThread messages={shown.messages} />}
+      {shown === null ? null : (
+        <AskThread messages={shown.messages} participantRaceId={participantRaceId} />
+      )}
 
       <AskComposer
         participantRaceId={participantRaceId}
@@ -163,6 +268,14 @@ export async function AskView({
         pending={shown?.pending ?? false}
         inDrawer={inDrawer}
       />
+
+      {personal ? null : (
+        <p className="ak-upsell">
+          Avec le Race Pass, PLUKA répond aussi à partir de ton Plan, de ton assistance et des
+          Conditions à J-14.{' '}
+          <Link href={`/offre?course=${participantRaceId}`}>Voir le Race Pass</Link>
+        </p>
+      )}
 
       {shown === null && others.length === 0 ? null : (
         <nav aria-label="Tes conversations" className="ak-history">

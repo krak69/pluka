@@ -209,6 +209,7 @@ describe('E01 — Free', () => {
       'strategy.reuse',
       'season.memory',
       'racepack.export',
+      'ask.personal_context',
     ] as const) {
       await expect(decisionFor(capability)).resolves.toMatchObject({ allowed: false });
     }
@@ -245,6 +246,7 @@ describe('E02 / E03 — Race Pass et son scope', () => {
       'conditions.race.read',
       'postrace.edit_advanced',
       'racepack.export',
+      'ask.personal_context',
     ] as const) {
       await expect(decisionFor(capability)).resolves.toMatchObject({
         allowed: true,
@@ -263,6 +265,11 @@ describe('E02 / E03 — Race Pass et son scope', () => {
     });
     // Le Race Pack d'une course ne s'ouvre pas avec le Race Pass d'une autre.
     await expect(decisionFor('racepack.export', otherParticipation)).resolves.toMatchObject({
+      allowed: false,
+      reason: 'wrong_scope',
+    });
+    // AC-ASK-05 : Demander à PLUKA ne lit pas le Plan d'une course non couverte.
+    await expect(decisionFor('ask.personal_context', otherParticipation)).resolves.toMatchObject({
       allowed: false,
       reason: 'wrong_scope',
     });

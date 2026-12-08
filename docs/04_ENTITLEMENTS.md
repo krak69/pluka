@@ -1315,6 +1315,9 @@ type Capability =
 
   // Race Pack (décision du 2026-12-07)
   | 'racepack.export'
+
+  // Demander à PLUKA, contexte premium (décision du 2026-12-08)
+  | 'ask.personal_context'
 ```
 
 `racepack.export` (ajouté le 2026-12-07) : compiler le Race Pack imprimable d'une participation
@@ -1322,6 +1325,13 @@ type Capability =
 couverte ; refusé au Free. Seule la compilation est premium : chacune des informations reprises
 reste lisible dans l'app selon sa propre capability, et l'information officielle n'est jamais
 derrière un paywall (§6).
+
+`ask.personal_context` (ajouté le 2026-12-08, migration 0144) : Demander à PLUKA répond aussi à
+partir des données du coureur sur la participation couverte — Plan actif, nutrition, sacs,
+assistance sans identité, et Conditions quand `conditions.race.read` et la fenêtre J-14 les
+ouvrent (§84 à §86). Race Pass, Organizer Included et PLUKA+ ; refusé au Free, qui garde les
+informations de la course (« limité » du tableau §7). Le worker la résout dans le domaine à chaque
+réponse.
 
 ---
 
@@ -1348,6 +1358,7 @@ library.edit                 ✗
 strategy.reuse               ✗
 season.memory                ✗
 racepack.export              ✗
+ask.personal_context         ✗
 ```
 
 ## Décisions de complétion
@@ -1422,6 +1433,7 @@ assistance.*                 ✓
 conditions.race.read         ✓
 postrace.*                   ✓
 racepack.export              ✓
+ask.personal_context         ✓
 outing.create_linked         ✓ quota 2
 conditions.outing.read       ✓ uniquement sorties liées couvertes
 ```
@@ -1455,6 +1467,7 @@ strategy.reuse               ✓
 season.memory                ✓
 postrace.*                   ✓
 racepack.export              ✓
+ask.personal_context         ✓
 ```
 
 ---
@@ -1472,6 +1485,7 @@ assistance.*                 ✓
 conditions.race.read         ✓
 postrace.*                   ✓
 racepack.export              ✓
+ask.personal_context         ✓
 outing.create_linked         ✓ quota 2
 conditions.outing.read       ✓ sorties liées couvertes
 ```
@@ -2121,6 +2135,21 @@ Peut exploiter les données personnelles premium autorisées :
 - etc.
 
 Le moteur Q&A applique lui aussi les droits du scope.
+
+**Mise en œuvre (0144, décisions du 2026-12-08).** Capability `ask.personal_context`,
+résolue par le worker dans le domaine à chaque réponse. Free : les informations de la course
+seules, et une ligne discrète sous la saisie renvoie vers le Race Pass. Premium : le Plan actif
+point par point (heure, temps écoulé, arrêt, barrière et marge), ce qui est prévu à chaque point
+(nutrition, sacs) et les points d'assistance avec leur heure — jamais le nom, le téléphone ni le
+courriel de l'assistant ou du contact d'urgence, ni les consignes libres d'assistance. Le modèle
+redit ces données, il ne recalcule rien. Une réponse qui ne cite que des données du coureur n'a
+pas de thème : elle ne nourrit pas les questions agrégées.
+
+**Météo (§86, AC-ASK-04).** Règle J-14 stricte : avec `conditions.race.read` et le flag
+`weather_conditions`, entre J-14 et le départ PLUKA répond depuis les Conditions personnelles en
+datant la prévision ; avant J-14, il dit seulement quand elles ouvrent, sans prévision ni tendance,
+même si une prévision existe en base. Sans ce droit, seules les notices officielles peuvent être
+citées.
 
 ---
 
