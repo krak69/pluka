@@ -187,15 +187,15 @@ select lives_ok(
   'ASK-17 — la réponse reçue, la question suivante passe');
 reset role;
 
--- Garde-fou : 30 questions par 24 h.
+-- Garde-fou : 10 questions par 24 h (0145).
 insert into public.pluka_messages (conversation_id, role, content, answer_status)
 select 'aaaaaaaa-0000-4000-8000-000000000121', 'user', 'question ' || g, 'answered'
-from generate_series(1, 28) g;
+from generate_series(1, 8) g;
 select pg_temp.act_as('11111111-1111-4111-8111-111111111111');
 select throws_ok(
   $$ select public.ask_pluka('aaaaaaaa-0000-4000-8000-000000000031', null, 'Une de plus ?') $$,
   '55000', 'ASK_DAILY_LIMIT',
-  'ASK-22 — au-delà de 30 questions en 24 h, la suivante attend');
+  'ASK-22 — au-delà de 10 questions en 24 h, la suivante attend');
 reset role;
 
 -- ------------------------------------------------------------

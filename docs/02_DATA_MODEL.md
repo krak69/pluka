@@ -1752,7 +1752,7 @@ Une réponse factuelle doit rester vérifiable.
 - `pluka_messages.ai_model`, `prompt_version`, `input_tokens`, `output_tokens` : sur la réponse, le modèle et sa consommation, pour l'audit et le coût. Jamais exposés à l'écran.
 - `pluka_answer_sources.source_chunk_id` (→ `private.source_chunks`, set null) : le passage cité quand la preuve venait d'un extrait de document.
 - Écritures par fonctions : `ask_pluka` (le coureur), `worker_record_ask_answer` (le worker, `service_role`). Lecture par `ask_pluka_conversation`.
-- Garde-fou de coût : 30 questions par 24 h glissantes et par utilisateur (à confirmer).
+- Garde-fou de coût : 10 questions par 24 h glissantes et par utilisateur, toutes courses confondues, identique pour toutes les formules (0145, décision du 2026-12-08 ; 30 en 0138). Ce n'est pas une règle commerciale : aucune formule ne l'achète ni ne la relève. Atteinte, PLUKA dit « Tu as posé beaucoup de questions aujourd’hui. Reviens un peu plus tard. ».
 
 ---
 
