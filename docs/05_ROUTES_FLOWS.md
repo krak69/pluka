@@ -199,9 +199,18 @@ Règles :
 ```text
 /                        Homepage coureur
 /organisateurs           Landing organisateurs
+/contact                 Contact — oriente chaque demande (§12.9)
+/confidentialite         Politique de confidentialité
+/cgu                     Conditions d'utilisation
+/mentions-legales        Mentions légales
+/faq                     Questions des deux landings réunies — non indexée (§12.9)
+/a-propos                À propos, provisoire — non indexée (§12.9)
+/blog                    Bientôt — non indexée
+/courses                 Bientôt — non indexée
+/preparation-trail       Bientôt — non indexée
 ```
 
-Deux pages, contenu entièrement statique, aucune donnée privée (`01_ARCHITECTURE.md` §4.1).
+Deux landings et des pages secondaires, contenu entièrement statique, aucune donnée privée (`01_ARCHITECTURE.md` §4.1).
 
 Le commutateur d'audience de l'en-tête relie les deux par `<Link>` interne. Tous les appels à l'action renvoient vers `NEXT_PUBLIC_APP_URL` en absolu (§1.6).
 
@@ -800,7 +809,7 @@ Les pieds de page des deux landings annoncent Blog, FAQ, Courses, Préparation t
 
 Lesquelles deviennent des pages de `apps/www` relève du produit, pas de ces règles.
 
-**Tranché le 2026-12-08 : Contact et pages légales maintenant, le reste attend son contenu.** `/contact` oriente chaque demande vers sa porte (coureurs, organisateurs, données personnelles, signalement) avec l'adresse de `content/legal.ts` ; les deux pieds de page y mènent. `/confidentialite`, `/cgu` et `/mentions-legales` existaient déjà. Blog, FAQ, Courses, Préparation trail et À propos restent des ancres de la landing tant qu'ils n'ont pas de contenu.
+**Tranché le 2026-12-08 : Contact et pages légales maintenant, le reste attend son contenu.** `/contact` oriente chaque demande vers sa porte (coureurs, organisateurs, données personnelles, signalement) avec l'adresse de `content/legal.ts` ; les deux pieds de page y mènent. `/confidentialite`, `/cgu` et `/mentions-legales` existaient déjà. Complété le même jour : le pied de page mène à de vraies pages. `/faq` réunit les questions des deux landings, lues depuis les mêmes fichiers ; `/a-propos` ne reprend que des phrases déjà publiées, en attendant un texte propre. Toutes deux sont `noindex, follow` : le même texte à deux adresses serait du contenu dupliqué, et ce sont les landings qui restent référencées. `/a-propos` deviendra indexable avec son propre texte. Blog, Courses et Préparation trail sont des pages « bientôt », non indexées, sans date ni contenu annoncé.
 
 ## 12.10 Accès par lien direct à une course `unlisted` — tranché
 

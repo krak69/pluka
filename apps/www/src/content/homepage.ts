@@ -448,10 +448,10 @@ export const footerColumns: readonly FooterColumn[] = [
   {
     title: 'Ressources',
     links: [
-      { label: 'Courses', href: '#ressources' },
-      { label: 'Préparation trail', href: '#ressources' },
-      { label: 'Blog', href: '#ressources' },
-      { label: 'FAQ', href: '#ressources' },
+      { label: 'Courses', href: '/courses' },
+      { label: 'Préparation trail', href: '/preparation-trail' },
+      { label: 'Blog', href: '/blog' },
+      { label: 'FAQ', href: '/faq' },
     ],
   },
   {
@@ -464,7 +464,7 @@ export const footerColumns: readonly FooterColumn[] = [
   {
     title: 'PLUKA',
     links: [
-      { label: 'À propos', href: '#contact' },
+      { label: 'À propos', href: '/a-propos' },
       { label: 'Contact', href: '/contact' },
       { label: 'Confidentialité', href: '/confidentialite' },
       { label: 'CGU', href: '/cgu' },
