@@ -1390,6 +1390,14 @@ payload, version 1, validé par le domaine à la lecture :
 Une stratégie gardée est une copie : appliquer, c'est réécrire la Nutrition de la course visée
 par les mêmes chemins que le réglage à la main (`nutrition_plans`, `nutrition_conditions`).
 
+**Migration 0147 (décisions produit du 2026-12-11).** « Mes sacs » utilise `library_templates`
+avec `template_type = 'bag'`, sous la même RLS du propriétaire. La base vérifie que le payload
+porte `version` et un tableau `items` (`library_templates_bag_shape`). Le payload, version 1,
+validé par le domaine à la lecture : `items`, une liste de `{ label, quantity }` (intitulé de 1 à
+120 caractères, quantité entière de 1 à 99), 100 pièces au plus, sans doublon à la casse près.
+Ni point de course ni produit Nutrition. Remplir un sac de course depuis un modèle copie les
+pièces absentes dans `bag_items` en texte libre, sans lien vers le modèle.
+
 ## 17.2 `user_equipment_items` — « Mon matériel »
 
 **Migration 0092 (décisions produit du 2026-11-13).** L'inventaire du matériel que le coureur

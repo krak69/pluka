@@ -1124,6 +1124,12 @@ personnel, volume d'une boisson), mettre en favori et retirer un produit demande
 `nutrition.edit` (Race Pass), depuis celle d'une sortie le droit de la modifier
 (00 §19.3) : le produit rejoint la même banque.
 
+**« Mes sacs » (décisions produit du 2026-12-11, 0147).** Même règle que « Mon matériel ». Les
+modèles de sacs se lisent avec `library.read` (Free : un PLUKA+ expiré garde ses modèles) ; les
+créer, les modifier, les retirer et « Garder comme modèle » un sac de course demandent
+`library.edit` (PLUKA+). Remplir un sac de course depuis un modèle est un geste de la course
+(`preparation.edit_advanced`, Race Pass).
+
 Le détail UX est défini par Product Spec.
 
 ---

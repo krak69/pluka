@@ -1,10 +1,12 @@
 import {
+  createBagRepositories,
+  createBagTemplateRepositories,
   createEntitlementRepositories,
   createLibraryRepositories,
   myProductsRepository,
   nutritionLibraryRepository,
 } from '@pluka/db';
-import type { LibraryContext, NutritionLibraryContext } from '@pluka/domain';
+import type { BagTemplatesContext, LibraryContext, NutritionLibraryContext } from '@pluka/domain';
 
 import type { Session } from '@/lib/session';
 import { createDataClient } from '@/lib/supabase/data';
@@ -40,6 +42,25 @@ export function nutritionLibraryContext(session: Session): NutritionLibraryConte
       ...createEntitlementRepositories({ client }),
       myProducts: myProductsRepository({ client }),
       nutritionLibrary: nutritionLibraryRepository({ client }),
+    },
+    actor: { userId: session.userId },
+    now: () => new Date(),
+  };
+}
+
+/**
+ * Modèles de sacs (0147). Lire est gratuit ; créer, modifier, retirer et
+ * garder un sac de course comme modèle est PLUKA+, résolu par le domaine. Les
+ * sacs de course servent à « Garder comme modèle » ; la RLS les borne au coureur.
+ */
+export function bagTemplatesContext(session: Session): BagTemplatesContext {
+  const client = createDataClient(session.accessToken);
+
+  return {
+    repositories: {
+      ...createEntitlementRepositories({ client }),
+      ...createBagTemplateRepositories({ client }),
+      ...createBagRepositories({ client }),
     },
     actor: { userId: session.userId },
     now: () => new Date(),

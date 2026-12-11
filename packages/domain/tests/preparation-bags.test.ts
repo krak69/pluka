@@ -1,6 +1,7 @@
 import type {
   BagRecord,
   BagRepository,
+  BagTemplateRecord,
   CourseWaypointRecord,
   LibraryRepository,
   ParticipantRaceSettingsRecord,
@@ -18,6 +19,7 @@ import {
   deleteBag,
   dismissBagSuggestion,
   EntitlementError,
+  fillBagFromTemplate,
   getBags,
   removeBagItem,
   restoreBagSuggestions,
@@ -114,6 +116,7 @@ let assistance: ParticipantRaceSettingsRecord['assistanceStatus'] | null;
 type StoredBag = BagRecord & { readonly participantRaceId: string };
 let bags: StoredBag[];
 let dismissed: { participantRaceId: string; key: string }[];
+let bagTemplates: (BagTemplateRecord & { readonly userId: string })[];
 
 function id(prefix: string): string {
   sequence += 1;
@@ -223,6 +226,18 @@ function context(userId: string = RUNNER_A): BagsContext {
           { id: 'lib2', label: 'frontale', category: 'light', tags: [] },
         ],
       } as unknown as LibraryRepository,
+      // Comme la RLS de 0005 : chacun ne lit que ses modèles.
+      bagTemplates: {
+        list: async (owner: string) =>
+          bagTemplates.filter((template) => template.userId === owner && owner === userId),
+        findById: async (templateId: string) =>
+          bagTemplates.find(
+            (template) => template.id === templateId && template.userId === userId,
+          ) ?? null,
+        create: async () => '',
+        update: async () => undefined,
+        remove: async () => undefined,
+      },
     },
     actor: { userId },
     now: () => NOW,
@@ -249,6 +264,7 @@ beforeEach(() => {
   assistance = null;
   bags = [];
   dismissed = [];
+  bagTemplates = [];
 });
 
 describe('suggestBags — fonction pure', () => {
@@ -639,5 +655,88 @@ describe('Nutrition — ce que la stratégie range dans les sacs (NUTRITION_ENGI
       { participantRaceId: own },
     );
     expect(overview.bags[0]?.nutrition).toEqual([]);
+  });
+});
+
+describe('depuis mes modèles', () => {
+  const NIGHT = '0b100000-0000-4000-8000-000000000001';
+  const THEIRS = '0b100000-0000-4000-8000-000000000002';
+
+  beforeEach(() => {
+    bagTemplates = [
+      {
+        id: NIGHT,
+        userId: RUNNER_A,
+        name: 'Nuit',
+        payload: {
+          version: 1,
+          items: [
+            { label: 'Frontale', quantity: 1 },
+            { label: 'Piles', quantity: 4 },
+          ],
+        },
+        createdAt: NOW.toISOString(),
+      },
+      {
+        id: THEIRS,
+        userId: RUNNER_B,
+        name: 'Sac de B',
+        payload: { version: 1, items: [{ label: 'Secret', quantity: 1 }] },
+        createdAt: NOW.toISOString(),
+      },
+    ];
+  });
+
+  async function startBag(): Promise<string> {
+    racePass();
+    await createBag(context(), { participantRaceId: own, bagType: 'start' });
+    return bags[0]?.id ?? '';
+  }
+
+  it('propose ses modèles qui apportent encore quelque chose, avec le nombre de pièces', async () => {
+    const bagId = await startBag();
+    await addBagItems(context(), { participantRaceId: own, bagId, labels: ['frontale'] });
+
+    const overview = await getBags(context(), { participantRaceId: own });
+
+    expect(overview.bags[0]?.templates).toEqual([{ id: NIGHT, name: 'Nuit', missing: 1 }]);
+  });
+
+  it('remplit le sac des pièces absentes, avec leurs quantités, sans doublon', async () => {
+    const bagId = await startBag();
+    await addBagItems(context(), { participantRaceId: own, bagId, labels: ['frontale'] });
+
+    const added = await fillBagFromTemplate(context(), {
+      participantRaceId: own,
+      bagId,
+      templateId: NIGHT,
+    });
+
+    expect(added).toBe(1);
+    expect(bags[0]?.items.map((item) => [item.label, item.quantity])).toEqual([
+      ['frontale', 1],
+      ['Piles', 4],
+    ]);
+    const overview = await getBags(context(), { participantRaceId: own });
+    expect(overview.bags[0]?.templates).toEqual([]);
+  });
+
+  it('refuse sans Race Pass', async () => {
+    await expect(
+      fillBagFromTemplate(context(), {
+        participantRaceId: own,
+        bagId: '0f000000-0000-4000-8000-000000000999',
+        templateId: NIGHT,
+      }),
+    ).rejects.toBeInstanceOf(EntitlementError);
+  });
+
+  it('ne lit jamais le modèle d’un autre', async () => {
+    const bagId = await startBag();
+
+    await expect(
+      fillBagFromTemplate(context(), { participantRaceId: own, bagId, templateId: THEIRS }),
+    ).rejects.toMatchObject({ code: 'not_found' });
+    expect(bags[0]?.items).toEqual([]);
   });
 });

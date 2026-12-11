@@ -1,12 +1,14 @@
 'use client';
 
 import type { BagPoint } from '@pluka/domain';
+import Link from 'next/link';
 import { useActionState, useEffect, useId, useRef, useState } from 'react';
 
 import {
   addBagItemAction,
   createBagAction,
   renameBagAction,
+  saveBagAsTemplateAction,
   type BagActionState,
 } from '@/app/(shell)/courses/[participantRaceId]/preparation/sacs/actions';
 
@@ -113,6 +115,52 @@ export function RenameBagForm({
       <button type="submit" className="pk-btn pk-button-secondary bg-add-button" disabled={pending}>
         Renommer
       </button>
+      <ErrorLine id={`${id}-error`} state={state} />
+    </form>
+  );
+}
+
+/**
+ * « Garder comme modèle » : une copie du contenu du sac dans Ma bibliothèque ›
+ * Sacs, sous le nom donné (PLUKA+, 0147). Sans coches, sans point.
+ */
+export function SaveBagAsTemplateForm({
+  participantRaceId,
+  bagId,
+  name,
+}: {
+  readonly participantRaceId: string;
+  readonly bagId: string;
+  readonly name: string;
+}) {
+  const [state, save, pending] = useActionState(saveBagAsTemplateAction, INITIAL);
+  const id = useId();
+
+  return (
+    <form action={save} className="bg-add">
+      <input type="hidden" name="participantRaceId" value={participantRaceId} />
+      <input type="hidden" name="bagId" value={bagId} />
+      <label htmlFor={`${id}-name`} className="pk-visually-hidden">
+        Nom du modèle
+      </label>
+      <input
+        id={`${id}-name`}
+        name="name"
+        className="eq-add-input"
+        defaultValue={name}
+        maxLength={80}
+        required
+        autoComplete="off"
+        aria-describedby={state.error === undefined ? undefined : `${id}-error`}
+      />
+      <button type="submit" className="pk-btn pk-button-secondary bg-add-button" disabled={pending}>
+        Garder comme modèle
+      </button>
+      {state.saved === true ? (
+        <p className="bg-form-note" role="status">
+          Gardé dans <Link href="/bibliotheque/sacs">Ma bibliothèque › Sacs</Link>.
+        </p>
+      ) : null}
       <ErrorLine id={`${id}-error`} state={state} />
     </form>
   );

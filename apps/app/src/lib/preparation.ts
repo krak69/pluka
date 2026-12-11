@@ -1,5 +1,6 @@
 import {
   createBagRepositories,
+  createBagTemplateRepositories,
   createEntitlementRepositories,
   createLibraryRepositories,
   createPreparationRepositories,
@@ -53,6 +54,7 @@ export function bagsContext(session: Session): BagsContext {
       ...createLibraryRepositories({ client }),
       ...createEntitlementRepositories({ client }),
       ...createBagRepositories({ client }),
+      ...createBagTemplateRepositories({ client }),
       publishedFacts: course.publishedFacts,
       waypoints: course.waypoints,
     },

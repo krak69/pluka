@@ -266,6 +266,7 @@ describe('racePackBags', () => {
               reserve: 0,
             },
           ],
+          templates: [],
         },
       ],
       ready: { ready: 0, total: 1 },
@@ -275,6 +276,7 @@ describe('racePackBags', () => {
       dropBagPoints: [],
       assistancePoints: [],
       canEdit: true,
+      canSaveTemplates: false,
     };
 
     const [bag] = racePackBags(overview);

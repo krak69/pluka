@@ -3,6 +3,7 @@ import { z } from 'zod';
 import type {
   BagRecord,
   BagRepositories,
+  BagTemplateRepository,
   BagType,
   CourseWaypointRecord,
   EntitlementRepositories,
@@ -18,6 +19,7 @@ import type { Capability } from '../entitlements/capabilities.js';
 import { can } from '../entitlements/resolver.js';
 import { authorizeCapability, resolveEntitlements } from '../entitlements/use-cases.js';
 import { notFoundError, parseCommand, validationError } from '../errors.js';
+import { bagTemplateItems, type BagTemplateItem } from '../library/bag-templates.js';
 import { cleanLabels, labelKey } from '../library/equipment-library.js';
 import type { NutritionSupply, NutritionSupplyReader, SuppliedItem } from '../nutrition/supply.js';
 
@@ -47,6 +49,8 @@ export interface BagsContext {
     EntitlementRepositories & {
       readonly publishedFacts: PublishedFactRepository;
       readonly waypoints: RaceWaypointRepository;
+      /** Ses modèles de sacs (0147) ; absent, aucun n'est proposé. */
+      readonly bagTemplates?: BagTemplateRepository;
     };
   readonly actor: Actor;
   /** Horloge serveur, transmise au service de droits (04_ENTITLEMENTS §22). */
@@ -101,6 +105,15 @@ export interface BagView {
    * suit chaque changement de stratégie et se règle depuis la Nutrition.
    */
   readonly nutrition: readonly SuppliedItem[];
+  /** Ses modèles de sacs qui apporteraient encore quelque chose à ce sac. */
+  readonly templates: readonly BagTemplateOffer[];
+}
+
+export interface BagTemplateOffer {
+  readonly id: string;
+  readonly name: string;
+  /** Le nombre de pièces du modèle qui ne sont pas encore dans le sac. */
+  readonly missing: number;
 }
 
 export interface OfficialBagNote {
@@ -121,6 +134,8 @@ export interface BagsOverview {
   readonly assistancePoints: readonly BagPoint[];
   /** Créer, remplir, cocher : Race Pass. */
   readonly canEdit: boolean;
+  /** « Garder comme modèle » : PLUKA+ (`library.edit`, 0147). */
+  readonly canSaveTemplates: boolean;
 }
 
 const NAME_MAX = 80;
@@ -246,6 +261,10 @@ const itemCommand = z
 
 const checkCommand = itemCommand.extend({ checked: z.boolean() }).strict();
 
+const fillCommand = z
+  .object({ participantRaceId: z.uuid(), bagId: z.uuid(), templateId: z.uuid() })
+  .strict();
+
 const dismissCommand = z
   .object({
     participantRaceId: z.uuid(),
@@ -323,11 +342,27 @@ function nutritionOf(bag: BagRecord, supply: NutritionSupply | null): readonly S
   return [];
 }
 
+interface TemplateContent {
+  readonly id: string;
+  readonly name: string;
+  readonly items: readonly BagTemplateItem[];
+}
+
+/** Les pièces d'un modèle qui ne sont pas encore dans le sac, à la casse près. */
+export function missingFromBag(
+  bagItems: readonly { readonly label: string }[],
+  templateItems: readonly BagTemplateItem[],
+): readonly BagTemplateItem[] {
+  const inside = new Set(bagItems.map((item) => labelKey(item.label)));
+  return templateItems.filter((item) => !inside.has(labelKey(item.label)));
+}
+
 function viewOf(
   bag: BagRecord,
   waypoints: ReadonlyMap<string, CourseWaypointRecord>,
   picks: readonly string[],
   supply: NutritionSupply | null,
+  templates: readonly TemplateContent[],
 ): BagView {
   const waypoint = bag.raceWaypointId === null ? undefined : waypoints.get(bag.raceWaypointId);
   const wantsPoint = bag.bagType === 'drop_bag' || bag.bagType === 'assistance';
@@ -352,7 +387,25 @@ function viewOf(
     ready: bag.items.length > 0 && checkedCount === bag.items.length,
     picks: picks.filter((label) => !inside.has(labelKey(label))),
     nutrition: nutritionOf(bag, supply),
+    templates: templates
+      .map((template) => ({
+        id: template.id,
+        name: template.name,
+        missing: missingFromBag(bag.items, template.items).length,
+      }))
+      .filter((offer) => offer.missing > 0),
   };
+}
+
+async function templatesOf(context: BagsContext): Promise<readonly TemplateContent[]> {
+  const repository = context.repositories.bagTemplates;
+  if (repository === undefined) return [];
+  const records = await repository.list(context.actor.userId);
+  return records.map((record) => ({
+    id: record.id,
+    name: record.name,
+    items: bagTemplateItems(record.payload),
+  }));
 }
 
 /** Les sacs d'une participation, les suggestions qui restent, et les consignes officielles. */
@@ -363,7 +416,7 @@ export async function getBags(context: BagsContext, input: unknown): Promise<Bag
   await authorize(context, 'preparation.read', participantRaceId);
 
   const raceId = await raceIdOf(context, participantRaceId, useCase);
-  const [bags, waypoints, settings, dismissed, facts, entitlements, picks, supply] =
+  const [bags, waypoints, settings, dismissed, facts, entitlements, picks, supply, templates] =
     await Promise.all([
       context.repositories.bags.listBags(participantRaceId),
       context.repositories.waypoints.listByRace(raceId),
@@ -373,10 +426,11 @@ export async function getBags(context: BagsContext, input: unknown): Promise<Bag
       resolveEntitlements(serviceContext(context), { participantRaceId }),
       pickableLabels(context, participantRaceId, raceId),
       context.nutritionSupply?.(participantRaceId) ?? null,
+      templatesOf(context),
     ]);
 
   const byId = new Map(waypoints.map((waypoint) => [waypoint.id, waypoint]));
-  const views = bags.map((bag) => viewOf(bag, byId, picks, supply));
+  const views = bags.map((bag) => viewOf(bag, byId, picks, supply, templates));
   const dismissedKeys = new Set(dismissed);
   const suggestions = suggestBags({
     waypoints,
@@ -406,6 +460,7 @@ export async function getBags(context: BagsContext, input: unknown): Promise<Bag
     dropBagPoints: dropBagWaypoints(waypoints).map(pointOf),
     assistancePoints: assistanceWaypoints(waypoints).map(pointOf),
     canEdit: can(entitlements, 'preparation.edit_advanced').allowed,
+    canSaveTemplates: can(entitlements, 'library.edit').allowed,
   };
 }
 
@@ -524,6 +579,26 @@ export async function addBagItems(context: BagsContext, input: unknown): Promise
     labels.map((label) => ({ label, quantity: command.quantity })),
   );
   return labels.length;
+}
+
+/**
+ * « Depuis mes modèles » : met dans le sac les pièces d'un de ses modèles qui
+ * n'y sont pas encore, avec leurs quantités — copiées, sans lien. Un geste de
+ * la course (Race Pass) ; le modèle doit être à soi (RLS, 0005). Rend le
+ * nombre d'éléments ajoutés.
+ */
+export async function fillBagFromTemplate(context: BagsContext, input: unknown): Promise<number> {
+  const useCase = 'fillBagFromTemplate';
+  const command = parseCommand(fillCommand, input, useCase);
+  await authorize(context, 'preparation.edit_advanced', command.participantRaceId);
+
+  const bag = await ownedBag(context, command.participantRaceId, command.bagId, useCase);
+  const record = (await context.repositories.bagTemplates?.findById(command.templateId)) ?? null;
+  if (record === null) throw notFoundError(useCase, 'modèle de sac');
+
+  const missing = missingFromBag(bag.items, bagTemplateItems(record.payload));
+  if (missing.length > 0) await context.repositories.bags.addItems(command.bagId, missing);
+  return missing.length;
 }
 
 export async function setBagItemChecked(context: BagsContext, input: unknown): Promise<void> {

@@ -417,6 +417,13 @@ export {
 } from './repositories/race-intelligence.js';
 export { seasonRepository, type SeasonRepository } from './repositories/season.js';
 export {
+  bagTemplateRepository,
+  createBagTemplateRepositories,
+  type BagTemplateRecord,
+  type BagTemplateRepositories,
+  type BagTemplateRepository,
+} from './repositories/bag-templates.js';
+export {
   strategyTemplateRepository,
   type StrategyTemplateRecord,
   type StrategyTemplateRepository,

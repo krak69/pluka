@@ -116,7 +116,7 @@
   font-family: var(--font-heading);
   font-variation-settings: 'wdth' 113;
   font-weight: 600;
-  font-size: 14.5px;
+  font-size: 15px;
 }
 
 .ap-ask,
@@ -161,7 +161,7 @@
   font-family: var(--font-heading);
   font-variation-settings: 'wdth' 114;
   font-weight: 600;
-  font-size: 14.5px;
+  font-size: 15px;
   letter-spacing: -0.015em;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -171,7 +171,7 @@
   flex: none;
   color: var(--pk-text-muted);
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 11px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -226,14 +226,14 @@
 
 .ap-picker-option-name {
   font-family: var(--font-body);
-  font-size: 14.5px;
+  font-size: 15px;
   font-weight: 500;
 }
 
 .ap-picker-option-when {
   color: var(--pk-text-muted);
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 11px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -325,7 +325,7 @@
 
 .ap-mobile-label {
   font-family: var(--font-body);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 500;
   text-align: center;
 }
@@ -458,7 +458,7 @@
   background: var(--pk-error-bg);
   color: var(--pk-error);
   font-family: var(--font-body);
-  font-size: 14.5px;
+  font-size: 15px;
   line-height: 1.5;
 }
 
@@ -582,7 +582,7 @@
 .rp-result-race-meta {
   color: var(--pk-text-muted);
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -784,7 +784,7 @@ select.pk-input {
 
 .rp-fact-group-title {
   margin: 0 0 var(--space-3);
-  font-size: 19px;
+  font-size: 20px;
 }
 
 .rp-fact-list {
@@ -847,7 +847,7 @@ select.pk-input {
   margin: 0;
   color: var(--pk-text-muted);
   font-family: var(--font-body);
-  font-size: 13.5px;
+  font-size: 14px;
 }
 
 /*
@@ -931,7 +931,7 @@ select.pk-input {
   padding: 0 var(--space-3);
   color: var(--pk-text-muted);
   font-family: var(--font-body);
-  font-size: 13.5px;
+  font-size: 14px;
   text-decoration: none;
 }
 
@@ -980,7 +980,7 @@ select.pk-input {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
-  font-size: 13.5px;
+  font-size: 14px;
   color: var(--pk-text-muted);
 }
 
@@ -1001,7 +1001,7 @@ select.pk-input {
   box-sizing: border-box;
   min-height: 44px;
   padding: var(--space-2) var(--space-4);
-  font-size: 14.5px;
+  font-size: 15px;
   text-decoration: none;
 }
 
@@ -1014,7 +1014,7 @@ select.pk-input {
   padding: 0;
   border: 0;
   background: transparent;
-  font-size: 13.5px;
+  font-size: 14px;
 }
 
 .or-main input[type='file']::file-selector-button {
@@ -1033,7 +1033,7 @@ select.pk-input {
 /* L'accueil : la conclusion dans la scène, puis « À retenir » (§125). */
 .or-summary {
   font-family: var(--font-mono);
-  font-size: 12.5px;
+  font-size: 13px;
 }
 
 .or-attention {
@@ -1099,7 +1099,7 @@ select.pk-input {
 .or-topic-title {
   margin: 0;
   font-family: var(--font-heading);
-  font-size: 19px;
+  font-size: 20px;
   font-weight: 600;
 }
 
@@ -1127,7 +1127,7 @@ select.pk-input {
 }
 
 .cr-fact-value {
-  font-size: 15.5px;
+  font-size: 15px;
   overflow-wrap: anywhere;
 }
 
@@ -1147,7 +1147,7 @@ select.pk-input {
 }
 
 .cr-fact-actions summary {
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 500;
   color: var(--pk-text-secondary);
 }
@@ -1293,7 +1293,7 @@ select.pk-input {
 }
 
 .pa-correction summary {
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 500;
   color: var(--pk-text-secondary);
 }
@@ -1400,7 +1400,7 @@ select.pk-input {
 }
 
 .pa-flag {
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 500;
 }
 
@@ -1495,7 +1495,7 @@ select.pk-input {
   display: grid;
   flex-basis: 100%;
   min-width: 0;
-  font-size: 13.5px;
+  font-size: 14px;
   color: var(--pk-text-muted);
 }
 
@@ -1704,7 +1704,7 @@ select.pk-input {
 }
 
 .or-row-meta {
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--pk-text-muted);
 }
 
@@ -1852,7 +1852,7 @@ select.pk-input {
   color: var(--pk-text-secondary);
   cursor: pointer;
   font: inherit;
-  font-size: 14.5px;
+  font-size: 15px;
   text-align: left;
 }
 
@@ -1920,7 +1920,7 @@ a.st-tab {
   color: var(--pk-text);
   cursor: pointer;
   font: inherit;
-  font-size: 13.5px;
+  font-size: 14px;
   text-align: left;
 }
 
@@ -2080,7 +2080,7 @@ a.st-tab {
 }
 
 .st-preview-title {
-  font-size: 26px;
+  font-size: 28px;
   font-weight: 700;
   color: var(--pk-ink);
 }
@@ -2189,7 +2189,7 @@ a.st-tab {
 .st-program-place,
 .st-program-auto {
   color: var(--pk-text-muted);
-  font-size: 13.5px;
+  font-size: 14px;
 }
 
 .st-program-actions {
@@ -2448,7 +2448,7 @@ a.st-tab {
   padding: var(--space-1) 10px;
   border-radius: var(--radius-sm);
   background: var(--pk-glacier-bg);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 500;
   color: var(--pk-text);
 }
@@ -2461,7 +2461,7 @@ a.st-tab {
 .of-name {
   margin: 0;
   font-family: var(--font-heading);
-  font-size: 19px;
+  font-size: 20px;
   font-weight: 600;
 }
 
@@ -2475,7 +2475,7 @@ a.st-tab {
 
 .of-amount {
   font-family: var(--font-heading);
-  font-size: 30px;
+  font-size: 28px;
   font-weight: 700;
   letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
@@ -2488,7 +2488,7 @@ a.st-tab {
 }
 
 .of-per {
-  font-size: 13.5px;
+  font-size: 14px;
   color: var(--pk-text-secondary);
 }
 
@@ -2497,13 +2497,13 @@ a.st-tab {
   margin: 0;
   padding-left: 10px;
   border-left: 2px solid var(--pk-dawn);
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 500;
 }
 
 .of-tagline {
   margin: 0;
-  font-size: 14.5px;
+  font-size: 15px;
   line-height: 1.5;
   color: var(--pk-text-secondary);
 }
@@ -2514,7 +2514,7 @@ a.st-tab {
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 14.5px;
+  font-size: 15px;
   line-height: 1.45;
 }
 
@@ -2593,7 +2593,7 @@ a.st-tab {
 .of-banner-title {
   margin: 0;
   font-family: var(--font-heading);
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 600;
 }
 
@@ -2672,7 +2672,7 @@ a.st-tab {
 
 .pt-note {
   margin: 0;
-  font-size: 13.5px;
+  font-size: 14px;
   line-height: 1.5;
   color: var(--pk-text-secondary);
 }
@@ -2710,7 +2710,7 @@ a.st-tab {
 
 .pt-test {
   margin: var(--space-4) 0 0;
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.5;
   text-align: center;
   color: var(--pk-text-muted);
@@ -2902,7 +2902,7 @@ a.st-tab {
 }
 
 .ap-sidebar .ap-picker-name {
-  font-size: 15.5px;
+  font-size: 15px;
 }
 
 .ap-sidebar .ap-picker-button-on-dark .ap-picker-countdown {
@@ -2988,12 +2988,12 @@ a.st-tab {
 
 .ap-plan-title {
   font-family: var(--font-heading);
-  font-size: 14.5px;
+  font-size: 15px;
   font-weight: 600;
 }
 
 .ap-plan-line {
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.4;
   color: color-mix(in srgb, var(--pk-text-on-dark) 70%, transparent);
 }
@@ -3056,13 +3056,13 @@ a.st-tab {
   align-items: center;
   gap: var(--space-3);
   min-width: 0;
-  font-size: 13.5px;
+  font-size: 14px;
   color: var(--pk-text-secondary);
 }
 
 .ap-header-countdown {
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--pk-text-muted);
 }
 
@@ -3107,7 +3107,7 @@ a.st-tab {
 }
 
 .ap-picker-button-compact .ap-picker-name {
-  font-size: 15.5px;
+  font-size: 15px;
 }
 
 /* Barre du bas : libellés en capitales mono, actif marqué d'un filet Lichen. */
@@ -3123,7 +3123,7 @@ a.st-tab {
 
 .ap-mobile-label {
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: 11px;
   font-weight: 400;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -3228,7 +3228,7 @@ a.st-tab {
 
 .hm-stats dt {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 11px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: color-mix(in srgb, var(--pk-text-on-dark) 65%, transparent);
@@ -3266,7 +3266,7 @@ a.st-tab {
 
 .hm-noplan p {
   margin: 0;
-  font-size: 15.5px;
+  font-size: 15px;
 }
 
 /* Les jauges de Préparation : un filet fin et un chiffre (DS §172), pas de donut. */
@@ -3340,7 +3340,7 @@ a.st-tab {
 
 .hm-todo-count {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--pk-text-secondary);
 }
 
@@ -3384,7 +3384,7 @@ a.st-tab {
 }
 
 .hm-todo-label {
-  font-size: 15.5px;
+  font-size: 15px;
 }
 
 .hm-todo-reason {
@@ -3476,7 +3476,7 @@ a.st-tab {
 }
 
 .hm-tile-detail {
-  font-size: 13.5px;
+  font-size: 14px;
   line-height: 1.5;
   color: var(--pk-text-secondary);
 }
@@ -3497,7 +3497,7 @@ a.st-tab {
 .hm-season-line {
   margin: var(--space-2) 0 0;
   font-family: var(--font-heading);
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 600;
 }
 
@@ -3568,7 +3568,7 @@ a.st-tab {
   background: var(--pk-ink);
   color: var(--pk-lichen);
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 11px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
@@ -3682,7 +3682,7 @@ a.st-tab {
 .pl-hero-lead {
   margin: 0;
   max-width: 60ch;
-  font-size: 15.5px;
+  font-size: 15px;
   line-height: 1.55;
   color: color-mix(in srgb, var(--pk-text-on-dark) 80%, transparent);
 }
@@ -3695,7 +3695,7 @@ a.st-tab {
 
 .pl-hero-line {
   margin: 0;
-  font-size: 15.5px;
+  font-size: 15px;
 }
 
 .pl-hero-facts {
@@ -3703,7 +3703,7 @@ a.st-tab {
   flex-wrap: wrap;
   gap: var(--space-2) var(--space-6);
   margin: var(--space-1) 0 0;
-  font-size: 13.5px;
+  font-size: 14px;
   color: color-mix(in srgb, var(--pk-text-on-dark) 75%, transparent);
 }
 
@@ -4018,7 +4018,7 @@ a.st-tab {
   position: absolute;
   top: 0;
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: 12px;
   white-space: nowrap;
   color: color-mix(in srgb, var(--pk-text-on-dark) 85%, transparent);
 }
@@ -4097,13 +4097,13 @@ a.st-tab {
 .pl-drift-title {
   margin: 0;
   font-family: var(--font-heading);
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 600;
 }
 
 .pl-drift-text {
   margin: var(--space-1) 0 0;
-  font-size: 14.5px;
+  font-size: 15px;
   color: var(--pk-text-secondary);
 }
 
@@ -4285,14 +4285,14 @@ a.st-tab {
 .pl-name {
   margin: 0;
   font-family: var(--font-heading);
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 600;
   line-height: 1.2;
 }
 
 .pl-kind {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 11px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--pk-text-muted);
@@ -4305,7 +4305,7 @@ a.st-tab {
 .pl-facts {
   margin: 0;
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--pk-text-secondary);
 }
 
@@ -4325,7 +4325,7 @@ a.st-tab {
   border-radius: var(--radius-sm);
   background: var(--pk-sand);
   font-family: var(--font-body);
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--pk-text);
 }
 
@@ -4366,7 +4366,7 @@ a.st-tab {
 .pl-stepper-value {
   min-width: 50px;
   font-family: var(--font-mono);
-  font-size: 12.5px;
+  font-size: 13px;
   font-variant-numeric: tabular-nums;
   text-align: center;
 }
@@ -4433,7 +4433,7 @@ a.st-tab {
   align-items: center;
   gap: 6px 10px;
   padding: 5px 0;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--pk-text-secondary);
 }
 
@@ -4461,7 +4461,7 @@ a.st-tab {
 .pl-seg-value {
   min-width: 48px;
   font-family: var(--font-mono);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   text-align: center;
@@ -4479,7 +4479,7 @@ a.st-tab {
   background: var(--pk-success-bg);
   color: var(--pk-success);
   font: inherit;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 500;
   cursor: pointer;
 }
@@ -4586,11 +4586,11 @@ a.st-tab {
   }
 
   .pl-tl-clock {
-    font-size: 13.5px;
+    font-size: 14px;
   }
 
   .pl-tl-time-take {
-    font-size: 10.5px;
+    font-size: 11px;
   }
 
   .pl-tl-body,
@@ -4604,7 +4604,7 @@ a.st-tab {
   }
 
   .pl-name {
-    font-size: 16.5px;
+    font-size: 16px;
   }
 
   .pl-card-margin {
@@ -4632,7 +4632,7 @@ a.st-tab {
   justify-self: start;
   min-height: 44px;
   padding: var(--space-2) var(--space-4);
-  font-size: 14.5px;
+  font-size: 15px;
 }
 
 /* Réglages du plan : objectif et remise à zéro. */
@@ -4647,7 +4647,7 @@ a.st-tab {
 .pl-settings-title {
   margin: 0;
   font-family: var(--font-heading);
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 600;
 }
 
@@ -4680,14 +4680,14 @@ a.st-tab {
 
 .pl-setting-text {
   margin: 0;
-  font-size: 14.5px;
+  font-size: 15px;
   line-height: 1.5;
   color: var(--pk-text-secondary);
 }
 
 .pl-version {
   margin: 0;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--pk-text-muted);
 }
 
@@ -4755,7 +4755,7 @@ a.st-tab {
 
 .rf-empty {
   margin: 0;
-  font-size: 14.5px;
+  font-size: 15px;
   line-height: 1.5;
   color: var(--pk-text-secondary);
 }
@@ -4785,7 +4785,7 @@ a.st-tab {
   margin: var(--space-1) 0 0;
   padding-top: var(--space-3);
   border-top: 1px solid var(--pk-hairline);
-  font-size: 13.5px;
+  font-size: 14px;
   line-height: 1.5;
   color: var(--pk-text-secondary);
 }
@@ -4827,7 +4827,7 @@ a.st-tab {
   background: transparent;
   color: color-mix(in srgb, var(--pk-text-on-dark) 70%, transparent);
   font-family: var(--font-body);
-  font-size: 13.5px;
+  font-size: 14px;
   cursor: pointer;
 }
 
@@ -4872,14 +4872,14 @@ a.st-tab {
 }
 
 .os-org-back {
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--pk-text-muted);
 }
 
 .os-org-name {
   margin: var(--space-1) 0 0;
   font-family: var(--font-heading);
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 600;
   line-height: 1.2;
   overflow-wrap: anywhere;
@@ -4887,7 +4887,7 @@ a.st-tab {
 
 .os-org-sub {
   margin: 0;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--pk-text-secondary);
 }
 
@@ -4896,7 +4896,7 @@ a.st-tab {
   align-items: center;
   gap: 6px;
   margin: var(--space-2) 0 0;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--pk-text-muted);
 }
 
@@ -4917,7 +4917,7 @@ a.st-tab {
   padding: 0 var(--space-3);
   border-radius: var(--radius-sm);
   color: var(--pk-text-secondary);
-  font-size: 14.5px;
+  font-size: 15px;
   font-weight: 500;
   text-decoration: none;
   white-space: nowrap;
@@ -4988,7 +4988,7 @@ a.st-tab {
 }
 
 .os-header-org {
-  font-size: 13.5px;
+  font-size: 14px;
   color: var(--pk-text-muted);
 }
 
@@ -4998,7 +4998,7 @@ a.st-tab {
   padding: var(--space-3) var(--space-4);
   border-left: 3px solid var(--pk-ink);
   background: var(--pk-sand);
-  font-size: 14.5px;
+  font-size: 15px;
   line-height: 1.5;
 }
 
@@ -5145,7 +5145,7 @@ a.st-tab {
   margin: 0;
   padding: var(--space-3) var(--space-4);
   background: var(--pk-glacier-bg);
-  font-size: 14.5px;
+  font-size: 15px;
 }
 
 .eq-notice-done svg {
@@ -5167,7 +5167,7 @@ a.st-tab {
   padding: var(--space-4) var(--space-5);
   background: var(--pk-surface);
   box-shadow: 0 0 0 1px var(--pk-hairline);
-  font-size: 14.5px;
+  font-size: 15px;
   color: var(--pk-text-secondary);
 }
 
@@ -5239,7 +5239,7 @@ a.st-tab {
   align-items: center;
   gap: var(--space-1) var(--space-3);
   padding-left: calc(18px + var(--space-3));
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--pk-text-secondary);
 }
 
@@ -5248,7 +5248,7 @@ a.st-tab {
   border-radius: 2px;
   background: var(--pk-sand);
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--pk-text);
@@ -5332,7 +5332,7 @@ a.st-tab {
 .eq-locked p {
   margin: 0;
   max-width: 60ch;
-  font-size: 14.5px;
+  font-size: 15px;
   line-height: 1.55;
   color: var(--pk-text-secondary);
 }
@@ -5370,7 +5370,7 @@ a.st-tab {
   padding: var(--space-5);
   background: var(--pk-surface);
   box-shadow: 0 0 0 1px var(--pk-hairline);
-  font-size: 14.5px;
+  font-size: 15px;
   color: var(--pk-text-secondary);
 }
 
@@ -5412,7 +5412,7 @@ a.st-tab {
 
 .lb-saved {
   margin: 0;
-  font-size: 13.5px;
+  font-size: 14px;
   color: var(--pk-success);
 }
 
@@ -5638,7 +5638,7 @@ a.st-tab {
   min-height: 40px;
   cursor: pointer;
   font-family: var(--font-heading);
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--pk-forest);
 }
@@ -5753,7 +5753,7 @@ a.st-tab {
   flex: none;
   align-items: center;
   gap: var(--space-1);
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--pk-forest);
 }
 
@@ -5777,7 +5777,7 @@ a.st-tab {
 
 .lp-used {
   margin: 0;
-  font-size: 13.5px;
+  font-size: 14px;
   line-height: 1.5;
   color: var(--pk-text-secondary);
 }
@@ -5796,7 +5796,7 @@ a.st-tab {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--pk-text-secondary);
 }
 
@@ -5850,7 +5850,7 @@ a.st-tab {
 
 .eq-chip-group-title {
   margin: 0;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--pk-text-secondary);
 }
@@ -5903,7 +5903,7 @@ a.st-tab {
   padding: var(--space-2) var(--space-3);
   border-left: 3px solid var(--pk-dawn);
   background: var(--pk-warning-bg);
-  font-size: 13.5px;
+  font-size: 14px;
 }
 
 .bg-bar {
@@ -5940,7 +5940,7 @@ a.st-tab {
 
 .bg-nutrition-note {
   margin: 0;
-  font-size: 13.5px;
+  font-size: 14px;
   color: var(--pk-text-secondary);
 }
 
@@ -6002,6 +6002,13 @@ a.st-tab {
   margin: 0;
 }
 
+.bg-form-note {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 13px;
+  color: var(--pk-granite);
+}
+
 .bg-picks {
   display: grid;
   gap: var(--space-2);
@@ -6031,7 +6038,7 @@ a.st-tab {
 }
 
 .bg-note {
-  font-size: 14.5px;
+  font-size: 15px;
   line-height: 1.5;
 }
 
@@ -6146,7 +6153,7 @@ a.st-tab {
 
 .td-hint {
   margin: 0 0 var(--space-3);
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--pk-text-secondary);
 }
 
@@ -6179,11 +6186,11 @@ a.st-tab {
 .td-check {
   width: 100%;
   min-height: 44px;
-  font-size: 14.5px;
+  font-size: 15px;
 }
 
 .td-due-text {
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--pk-text-secondary);
 }
 
@@ -6223,7 +6230,7 @@ a.st-tab {
 
 .td-edit-title {
   flex: 1 1 14rem;
-  font-size: 14.5px;
+  font-size: 15px;
 }
 
 .td-row-button {
@@ -6231,7 +6238,7 @@ a.st-tab {
   align-items: center;
   gap: var(--space-2);
   min-height: 44px;
-  font-size: 13.5px;
+  font-size: 14px;
 }
 
 .td-suggestions {
@@ -6251,7 +6258,7 @@ a.st-tab {
 }
 
 .td-suggestion-title {
-  font-size: 14.5px;
+  font-size: 15px;
 }
 
 .td-suggestion-actions {
@@ -6451,7 +6458,7 @@ a.st-tab {
 
 .as-passage dt {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 11px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--pk-text-secondary);
@@ -6460,7 +6467,7 @@ a.st-tab {
 .as-passage dd {
   margin: 0;
   font-family: var(--font-heading);
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
@@ -6654,7 +6661,7 @@ a.st-tab {
 
 .ax-times dt {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 11px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--pk-text-secondary);
@@ -6759,7 +6766,7 @@ a.st-tab {
 .as-emergency-name {
   margin: 0;
   font-family: var(--font-heading);
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 600;
 }
 
@@ -6768,7 +6775,7 @@ a.st-tab {
   align-items: flex-start;
   gap: var(--space-3);
   min-height: 44px;
-  font-size: 14.5px;
+  font-size: 15px;
   line-height: 1.5;
   cursor: pointer;
 }
@@ -6807,7 +6814,7 @@ a.st-tab {
 
 .pa-emergency-label {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 11px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--pk-dawn-ink);
@@ -6902,7 +6909,7 @@ a.st-tab {
 }
 
 .nu-choice-hint {
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--pk-text-secondary);
 }
 
@@ -6924,7 +6931,7 @@ a.st-tab {
 
 .nu-total-label {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 11px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--pk-text-secondary);
@@ -6932,7 +6939,7 @@ a.st-tab {
 
 .nu-total-value {
   font-family: var(--font-heading);
-  font-size: 26px;
+  font-size: 28px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -7125,7 +7132,7 @@ a.st-tab {
   background: transparent;
   color: var(--pk-text-secondary);
   font-family: var(--font-body);
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 500;
   cursor: pointer;
 }
@@ -7203,7 +7210,7 @@ a.st-tab {
   gap: var(--space-2);
   min-height: 44px;
   font-family: var(--font-heading);
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--pk-forest);
   white-space: nowrap;
@@ -7344,7 +7351,7 @@ a.st-tab {
 .nu-dialog-title {
   margin: 0;
   font-family: var(--font-heading);
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 700;
 }
 
@@ -7356,7 +7363,7 @@ a.st-tab {
 .nu-dialog-body,
 .nu-dialog-note {
   margin: 0;
-  font-size: 14.5px;
+  font-size: 15px;
   color: var(--pk-text-secondary);
 }
 
@@ -7407,7 +7414,7 @@ a.st-tab {
   }
 
   .nu-dialog-title {
-    font-size: 19px;
+    font-size: 20px;
   }
 
   .nu-dialog-actions > .pk-btn {
@@ -7475,7 +7482,7 @@ a.st-tab {
   border-radius: 2px;
   background: var(--pk-sand);
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 11px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -7688,7 +7695,7 @@ a.st-tab {
 .nu-step-value {
   min-width: 1.5ch;
   font-family: var(--font-heading);
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 600;
   text-align: center;
   font-variant-numeric: tabular-nums;
@@ -7738,7 +7745,7 @@ a.st-tab {
 .nu-planned-value {
   margin: 0;
   font-family: var(--font-heading);
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
@@ -8368,14 +8375,14 @@ a.st-tab {
 }
 
 .nu-prep-name {
-  font-size: 14.5px;
+  font-size: 15px;
   font-weight: 600;
 }
 
 .nu-prep-total {
   flex: none;
   font-family: var(--font-heading);
-  font-size: 14.5px;
+  font-size: 15px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   text-align: right;
@@ -8442,12 +8449,12 @@ a.st-tab {
 
 .nu-bar-coverage {
   font-family: var(--font-heading);
-  font-size: 19px;
+  font-size: 20px;
   font-weight: 600;
 }
 
 .nu-bar-todo {
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--pk-text-secondary);
 }
 
@@ -8460,7 +8467,7 @@ a.st-tab {
 .nu-bar-btn {
   min-height: 44px;
   padding: var(--space-2) 14px;
-  font-size: 13.5px;
+  font-size: 14px;
 }
 
 .nu-foot {
@@ -8533,7 +8540,7 @@ a.st-tab {
 .nu-drawer-title {
   margin: 0;
   font-family: var(--font-heading);
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 600;
   line-height: 1.15;
 }
@@ -8607,7 +8614,7 @@ a.st-tab {
   border-radius: var(--radius-sm);
   background: var(--pk-surface);
   color: var(--pk-forest);
-  font-size: 12.5px;
+  font-size: 13px;
 }
 
 .nu-spot .nu-prep-choice {
@@ -8759,7 +8766,7 @@ a.st-tab {
 .hm-conditions-text {
   flex: 1;
   min-width: 0;
-  font-size: 14.5px;
+  font-size: 15px;
 }
 
 /* Accueil, prototype `wxNextPoint` : une bande Ardoise sous celle de la course. */
@@ -8792,7 +8799,7 @@ a.st-tab {
 
 .hm-next-name {
   font-family: var(--font-heading);
-  font-size: 30px;
+  font-size: 28px;
   font-weight: 700;
   line-height: 1;
 }
@@ -8809,7 +8816,7 @@ a.st-tab {
 }
 
 .hm-next-temp .pk-data {
-  font-size: 44px;
+  font-size: 48px;
   line-height: 1;
 }
 
@@ -8879,7 +8886,7 @@ a.st-tab {
 .cd-on-dark-muted {
   margin: 0;
   color: color-mix(in srgb, var(--pk-text-on-dark) 66%, transparent);
-  font-size: 11.5px;
+  font-size: 12px;
 }
 
 .cd-hero {
@@ -8924,7 +8931,7 @@ a.st-tab {
   max-width: 50ch;
   margin: var(--space-3) 0 0;
   color: color-mix(in srgb, var(--pk-text-on-dark) 72%, transparent);
-  font-size: 15.5px;
+  font-size: 15px;
   line-height: 1.55;
 }
 
@@ -8959,7 +8966,7 @@ a.st-tab {
   align-items: center;
   min-height: 44px;
   color: var(--pk-lichen);
-  font-size: 13.5px;
+  font-size: 14px;
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
@@ -8992,7 +8999,7 @@ a.st-tab {
 .cd-empty-title {
   margin: 0;
   font-family: var(--font-heading);
-  font-size: 21px;
+  font-size: 20px;
   font-weight: 600;
 }
 
@@ -9035,13 +9042,13 @@ a.st-tab {
 
 .cd-summary-figure {
   color: var(--pk-text);
-  font-size: 26px;
+  font-size: 28px;
   line-height: 1;
 }
 
 .cd-summary-rain {
   font-family: var(--font-heading);
-  font-size: 19px;
+  font-size: 20px;
   line-height: 1.15;
 }
 
@@ -9138,7 +9145,7 @@ a.st-tab {
 }
 
 .cd-row-name {
-  font-size: 15.5px;
+  font-size: 15px;
 }
 
 .cd-row-meta {
@@ -9182,14 +9189,14 @@ a.st-tab {
 .cd-selected-name {
   margin: 0;
   font-family: var(--font-heading);
-  font-size: 22px;
+  font-size: 24px;
   line-height: 1.1;
 }
 
 .cd-selected-eta {
   margin: 0;
   color: var(--pk-lichen);
-  font-size: 11.5px;
+  font-size: 12px;
 }
 
 .cd-selected-temp {
@@ -9199,12 +9206,12 @@ a.st-tab {
   margin-top: var(--space-3);
   padding-top: var(--space-4);
   border-top: 1px solid color-mix(in srgb, var(--pk-text-on-dark) 16%, transparent);
-  font-size: 34px;
+  font-size: 32px;
   line-height: 1;
 }
 
 .cd-selected-temp .pk-data {
-  font-size: 34px;
+  font-size: 32px;
 }
 
 .cd-selected-icon {
@@ -9214,7 +9221,7 @@ a.st-tab {
 .cd-selected-sky {
   margin: 0;
   color: color-mix(in srgb, var(--pk-text-on-dark) 78%, transparent);
-  font-size: 14.5px;
+  font-size: 15px;
 }
 
 .cd-selected-facts {
@@ -9238,7 +9245,7 @@ a.st-tab {
   margin: 0;
   padding: var(--space-4) var(--space-1);
   color: var(--pk-text-secondary);
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.55;
 }
 
@@ -9305,7 +9312,7 @@ a.st-tab {
   justify-self: start;
   min-height: 44px;
   color: var(--pk-forest);
-  font-size: 14.5px;
+  font-size: 15px;
   font-weight: 500;
   text-decoration: none;
 }
@@ -9391,7 +9398,7 @@ a.st-tab {
 }
 
 .cm-picker-races {
-  font-size: 12.5px;
+  font-size: 13px;
   color: color-mix(in srgb, var(--pk-text-on-dark) 70%, transparent);
 }
 
@@ -9415,7 +9422,7 @@ a.st-tab {
   border-radius: var(--radius-sm);
   background: var(--pk-surface);
   color: var(--pk-text-secondary);
-  font-size: 13.5px;
+  font-size: 14px;
   white-space: nowrap;
   text-decoration: none;
 }
@@ -9491,7 +9498,7 @@ a.st-tab {
   border-radius: var(--radius-sm);
   background: var(--pk-warning-bg);
   color: var(--pk-text);
-  font-size: 13.5px;
+  font-size: 14px;
   line-height: 1.5;
 }
 
@@ -9538,7 +9545,7 @@ a.st-tab {
 .cm-thread-title {
   font-family: var(--font-heading);
   font-variation-settings: 'wdth' 112;
-  font-size: 17.5px;
+  font-size: 17px;
   font-weight: 600;
   line-height: 1.3;
   letter-spacing: -0.01em;
@@ -9564,7 +9571,7 @@ a.st-tab {
   display: flex;
   gap: var(--space-4);
   font-family: var(--font-mono);
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--pk-text-muted);
 }
 
@@ -9603,7 +9610,7 @@ a.st-tab {
   border-radius: var(--radius-sm);
   background: var(--pk-warning-bg);
   color: var(--pk-warning);
-  font-size: 11.5px;
+  font-size: 12px;
 }
 
 /* L'auteur : ses initiales dans un rond, son nom, le moment. */
@@ -9625,7 +9632,7 @@ a.st-tab {
 }
 
 .cm-byline-when {
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--pk-text-muted);
 }
 
@@ -9658,7 +9665,7 @@ a.st-tab {
 .cm-empty-text {
   margin: 0 0 var(--space-2);
   max-width: 46ch;
-  font-size: 14.5px;
+  font-size: 15px;
   line-height: 1.55;
   color: var(--pk-text-secondary);
 }
@@ -9707,7 +9714,7 @@ a.st-tab {
 
 .cm-side-count {
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--pk-text-muted);
   white-space: nowrap;
 }
@@ -9890,7 +9897,7 @@ a.st-tab {
 }
 
 .cm-link-host {
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--pk-text-muted);
 }
 
@@ -9980,7 +9987,7 @@ a.st-tab {
   gap: 6px;
   min-height: 44px;
   margin: 0;
-  font-size: 13.5px;
+  font-size: 14px;
   color: var(--pk-success);
 }
 
@@ -9995,7 +10002,7 @@ a.st-tab {
   gap: var(--space-2);
   margin: var(--space-2) 0 0;
   font-family: var(--font-heading);
-  font-size: 19px;
+  font-size: 20px;
   font-weight: 600;
 }
 
@@ -10122,7 +10129,7 @@ a.st-tab {
   border-radius: var(--radius-sm);
   background: var(--pk-surface);
   color: var(--pk-text-secondary);
-  font-size: 13.5px;
+  font-size: 14px;
   cursor: pointer;
 }
 
@@ -10142,7 +10149,7 @@ a.st-tab {
   align-items: center;
   gap: var(--space-2);
   min-height: 44px;
-  font-size: 14.5px;
+  font-size: 15px;
   cursor: pointer;
 }
 
@@ -10407,7 +10414,7 @@ a.st-tab {
 }
 
 .md-context {
-  font-size: 13.5px;
+  font-size: 14px;
   color: var(--pk-text-secondary);
 }
 
@@ -10472,7 +10479,7 @@ a.st-tab {
   flex-wrap: wrap;
   align-items: baseline;
   gap: var(--space-1) var(--space-3);
-  font-size: 13.5px;
+  font-size: 14px;
 }
 
 .md-reason {
@@ -10569,7 +10576,7 @@ a.st-tab {
 /* Le motif d'un contenu masqué, tel que son auteur le lit (0117). */
 .md-reason-line {
   margin: 0;
-  font-size: 13.5px;
+  font-size: 14px;
   color: var(--pk-text-secondary);
 }
 
@@ -10587,7 +10594,7 @@ a.st-tab {
   border: 1px dashed var(--pk-hairline);
   border-radius: var(--radius-sm);
   color: var(--pk-text-secondary);
-  font-size: 12.5px;
+  font-size: 13px;
   list-style: none;
   cursor: pointer;
 }
@@ -10640,7 +10647,7 @@ a.st-tab {
   min-height: 44px;
   margin-left: auto;
   color: var(--pk-forest);
-  font-size: 13.5px;
+  font-size: 14px;
 }
 
 a.cm-tag-point {
@@ -10677,7 +10684,7 @@ a.cm-tag-point:hover {
   align-items: center;
   gap: 6px;
   margin: 0;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--pk-text-secondary);
 }
 
@@ -10720,7 +10727,7 @@ a.cm-tag-point:hover {
   align-items: center;
   min-height: 44px;
   color: var(--pk-forest);
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 500;
 }
 
@@ -10733,12 +10740,12 @@ a.cm-tag-point:hover {
   justify-self: start;
   min-height: 32px;
   color: var(--pk-forest);
-  font-size: 13.5px;
+  font-size: 14px;
 }
 
 .rp-community-ask {
   margin: var(--space-3) 0 0;
-  font-size: 13.5px;
+  font-size: 14px;
   color: var(--pk-text-secondary);
 }
 
@@ -10892,7 +10899,7 @@ a.cm-tag-point:hover {
   padding: 0 var(--space-3);
   border-radius: var(--radius-sm);
   color: var(--pk-text-secondary);
-  font-size: 14.5px;
+  font-size: 15px;
   text-decoration: none;
 }
 
@@ -10946,7 +10953,7 @@ a.cm-tag-point:hover {
   margin: 0;
   font-family: var(--font-heading);
   font-variation-settings: 'wdth' 112;
-  font-size: 21px;
+  font-size: 20px;
   font-weight: 600;
   letter-spacing: -0.015em;
 }
@@ -10954,7 +10961,7 @@ a.cm-tag-point:hover {
 .pf-card-sub {
   margin: 0;
   max-width: 64ch;
-  font-size: 14.5px;
+  font-size: 15px;
   line-height: 1.55;
   color: var(--pk-text-secondary);
 }
@@ -11078,7 +11085,7 @@ a.cm-tag-point:hover {
   align-items: center;
   gap: 6px;
   margin: 0;
-  font-size: 13.5px;
+  font-size: 14px;
   color: var(--pk-success);
 }
 
@@ -11319,7 +11326,7 @@ a.cm-tag-point:hover {
 
 .pf-mono {
   font-family: var(--font-mono);
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--pk-text-secondary);
 }
 
@@ -11382,7 +11389,7 @@ a.cm-tag-point:hover {
   min-height: 44px;
   margin-bottom: calc(-1 * var(--space-3));
   color: var(--pk-text-secondary);
-  font-size: 14.5px;
+  font-size: 15px;
   text-decoration: none;
 }
 
@@ -11453,7 +11460,7 @@ a.cm-tag-point:hover {
 .so-card-sub {
   margin: 0;
   max-width: 64ch;
-  font-size: 14.5px;
+  font-size: 15px;
   line-height: 1.55;
   color: var(--pk-text-secondary);
 }
@@ -11553,7 +11560,7 @@ a.cm-tag-point:hover {
 
 .so-side-list dt,
 .so-recap-list dt {
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--pk-text-secondary);
 }
 
@@ -11620,7 +11627,7 @@ a.cm-tag-point:hover {
 /* La liste : une carte par sortie, en grille sur grand écran. */
 .so-outings {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: var(--space-4);
   margin: 0;
   padding: 0;
@@ -11668,7 +11675,7 @@ a.cm-tag-point:hover {
 .so-outing-name {
   font-family: var(--font-heading);
   font-variation-settings: 'wdth' 112;
-  font-size: 19px;
+  font-size: 20px;
   font-weight: 600;
   line-height: 1.25;
   letter-spacing: -0.01em;
@@ -11707,7 +11714,7 @@ a.cm-tag-point:hover {
   justify-content: space-between;
   gap: var(--space-3);
   color: var(--pk-text-secondary);
-  font-size: 13.5px;
+  font-size: 14px;
 }
 
 .so-outing-link {
@@ -11777,7 +11784,7 @@ a.cm-tag-point:hover {
 
 .so-hint {
   margin: 0;
-  font-size: 13.5px;
+  font-size: 14px;
   color: var(--pk-text-secondary);
 }
 
@@ -11836,14 +11843,14 @@ a.cm-tag-point:hover {
 }
 
 .pace-readout-figure dt {
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--pk-text-secondary);
 }
 
 .pace-readout-figure dd {
   margin: 0;
   font-family: var(--font-heading);
-  font-size: 19px;
+  font-size: 20px;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -11880,7 +11887,7 @@ a.cm-tag-point:hover {
   border: 1px solid var(--pk-hairline);
   border-radius: var(--radius-sm);
   background: var(--pk-surface);
-  font-size: 14.5px;
+  font-size: 15px;
   cursor: pointer;
 }
 
@@ -11905,7 +11912,7 @@ a.cm-tag-point:hover {
 .so-optional {
   margin-left: var(--space-1);
   font-family: var(--font-body);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 400;
   letter-spacing: normal;
   text-transform: none;
@@ -11965,12 +11972,12 @@ a.cm-tag-point:hover {
 
 .so-wx-range {
   color: var(--pk-text);
-  font-size: 21px;
+  font-size: 20px;
 }
 
 .so-wx-fact {
   color: var(--pk-text-secondary);
-  font-size: 14.5px;
+  font-size: 15px;
 }
 
 .so-wx-nights {
@@ -12026,7 +12033,7 @@ a.cm-tag-point:hover {
   flex: none;
   min-width: 52px;
   color: var(--pk-text);
-  font-size: 13.5px;
+  font-size: 14px;
 }
 
 .so-wx-place,
@@ -12042,7 +12049,7 @@ a.cm-tag-point:hover {
 
 .so-wx-name {
   color: var(--pk-text);
-  font-size: 14.5px;
+  font-size: 15px;
 }
 
 .so-wx-meta {
@@ -12196,7 +12203,7 @@ a.cm-tag-point:hover {
 
 .onu-km,
 .onu-need {
-  font-size: 13.5px;
+  font-size: 14px;
   color: var(--pk-text-secondary);
 }
 
@@ -12319,7 +12326,7 @@ a.cm-tag-point:hover {
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-sm);
   background: var(--pk-sand);
-  font-size: 13.5px;
+  font-size: 14px;
   line-height: 1.5;
   color: var(--pk-text-secondary);
 }
@@ -12390,7 +12397,7 @@ a.cm-tag-point:hover {
 }
 
 .so-drop-title {
-  font-size: 15.5px;
+  font-size: 15px;
   font-weight: 600;
   color: var(--pk-text);
 }
@@ -12420,7 +12427,7 @@ a.cm-tag-point:hover {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  font-size: 14.5px;
+  font-size: 15px;
 }
 
 .so-spin {
@@ -12455,7 +12462,7 @@ a.cm-tag-point:hover {
   flex: 1;
   min-width: 0;
   overflow: hidden;
-  font-size: 14.5px;
+  font-size: 15px;
   font-weight: 500;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -12489,7 +12496,7 @@ a.cm-tag-point:hover {
 .so-trace-facts dd {
   margin: 0;
   font-family: var(--font-heading);
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 600;
 }
 
@@ -12555,7 +12562,7 @@ a.cm-tag-point:hover {
 
 .so-profile-caption {
   font-family: var(--font-mono);
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--pk-text-secondary);
 }
 
@@ -12574,14 +12581,14 @@ a.cm-tag-point:hover {
 }
 
 .so-figure dt {
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--pk-text-secondary);
 }
 
 .so-figure dd {
   margin: 0;
   font-family: var(--font-heading);
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 600;
   letter-spacing: -0.01em;
   white-space: nowrap;
@@ -12615,7 +12622,7 @@ a.cm-tag-point:hover {
 
 .so-panel-sub {
   flex: 1;
-  font-size: 13.5px;
+  font-size: 14px;
   color: var(--pk-text-secondary);
 }
 
@@ -12680,7 +12687,7 @@ a.cm-tag-point:hover {
 }
 
 .so-step-meta {
-  font-size: 13.5px;
+  font-size: 14px;
   color: var(--pk-text-secondary);
 }
 
@@ -12800,7 +12807,7 @@ a.cm-tag-point:hover {
 .pn-sub {
   margin: 0;
   max-width: 64ch;
-  font-size: 14.5px;
+  font-size: 15px;
   line-height: 1.55;
   color: var(--pk-text-secondary);
 }
@@ -12858,7 +12865,7 @@ a.cm-tag-point:hover {
 
 .pn-table thead th {
   border-top: 0;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 500;
   color: var(--pk-text-secondary);
 }
@@ -12875,7 +12882,7 @@ a.cm-tag-point:hover {
 
 .pn-partial {
   margin-left: var(--space-2);
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--pk-text-secondary);
 }
 
@@ -12884,14 +12891,14 @@ a.cm-tag-point:hover {
   align-items: center;
   gap: var(--space-1);
   margin-top: 2px;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--pk-forest);
   white-space: normal;
 }
 
 .pn-relief {
   font-family: var(--font-mono);
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--pk-text-secondary);
 }
 
@@ -12953,7 +12960,7 @@ a.cm-tag-point:hover {
   align-items: center;
   gap: var(--space-2);
   margin: 0;
-  font-size: 14.5px;
+  font-size: 15px;
   line-height: 1.5;
   color: var(--pk-text-secondary);
 }
@@ -13106,7 +13113,7 @@ a.cm-tag-point:hover {
 .st-band-title {
   margin: 0;
   font-family: var(--font-heading);
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 600;
 }
 
@@ -13120,7 +13127,7 @@ a.cm-tag-point:hover {
 
 .st-band-text {
   margin: var(--space-1) 0 0;
-  font-size: 13.5px;
+  font-size: 14px;
   line-height: 1.5;
   color: color-mix(in srgb, var(--pk-text-on-dark) 82%, transparent);
 }
@@ -13289,7 +13296,7 @@ a.cm-tag-point:hover {
   align-items: center;
   gap: var(--space-2);
   margin: 0;
-  font-size: 13.5px;
+  font-size: 14px;
 }
 
 .fb-note {
@@ -13342,7 +13349,7 @@ a.cm-tag-point:hover {
 
 .fb-adjustment-detail {
   grid-column: 1 / -1;
-  font-size: 13.5px;
+  font-size: 14px;
   color: var(--pk-text-secondary);
 }
 
@@ -13417,7 +13424,7 @@ a.cm-tag-point:hover {
   align-items: center;
   gap: var(--space-2);
   margin: 0;
-  font-size: 13.5px;
+  font-size: 14px;
   color: var(--pk-text-secondary);
 }
 
@@ -13455,9 +13462,6 @@ a.cm-tag-point:hover {
 
 /* Ma saison (00 §11, prototype `isSaison`) : une section par année, les
    courses en bandes, la mémoire d'une course passée sur fond calcaire. */
-.ss-page {
-  max-width: 60rem;
-}
 
 .ss-year {
   display: grid;
@@ -13518,7 +13522,7 @@ a.cm-tag-point:hover {
 
 .ss-month {
   margin-top: 5px;
-  font-size: 10.5px;
+  font-size: 11px;
 }
 
 .ss-body {
@@ -13538,7 +13542,7 @@ a.cm-tag-point:hover {
 
 .ss-name {
   font-family: var(--font-heading);
-  font-size: 19px;
+  font-size: 20px;
   font-weight: 600;
 }
 
@@ -13568,7 +13572,7 @@ a.cm-tag-point:hover {
 
 .ss-meta {
   margin: 0;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--pk-text-muted);
 }
 
@@ -13580,7 +13584,7 @@ a.cm-tag-point:hover {
   padding: var(--space-3) var(--space-4);
   background: var(--pk-limestone);
   box-shadow: inset 2px 0 0 var(--pk-lichen);
-  font-size: 13.5px;
+  font-size: 14px;
   color: var(--pk-text-secondary);
 }
 
@@ -13632,14 +13636,14 @@ a.cm-tag-point:hover {
 .ls-name {
   margin: 0;
   font-family: var(--font-heading);
-  font-size: 19px;
+  font-size: 20px;
   font-weight: 600;
 }
 
 .ls-source,
 .ls-details {
   margin: 0;
-  font-size: 13.5px;
+  font-size: 14px;
   color: var(--pk-text-secondary);
 }
 
@@ -13664,7 +13668,7 @@ a.cm-tag-point:hover {
   margin: 0;
   padding: var(--space-3) var(--space-4);
   background: var(--pk-limestone);
-  font-size: 13.5px;
+  font-size: 14px;
   color: var(--pk-text-secondary);
 }
 
@@ -13730,7 +13734,7 @@ a.cm-tag-point:hover {
 }
 
 .ls-course-meta {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--pk-text-muted);
 }
 
@@ -13748,7 +13752,7 @@ a.cm-tag-point:hover {
 }
 
 .ls-compare td.pk-data {
-  font-size: 13.5px;
+  font-size: 14px;
 }
 
 .ls-compare thead th {
@@ -13888,21 +13892,21 @@ a.cm-tag-point:hover {
 }
 
 .ps-option-hint {
-  font-size: 13.5px;
+  font-size: 14px;
   color: var(--pk-text-secondary);
   overflow-wrap: anywhere;
 }
 
 .ps-preview-author {
   margin: 0;
-  font-size: 13.5px;
+  font-size: 14px;
   color: var(--pk-text-secondary);
 }
 
 .ps-preview-title {
   margin: 0;
   font-family: var(--font-heading);
-  font-size: 19px;
+  font-size: 20px;
   font-weight: 700;
   line-height: 1.25;
   overflow-wrap: anywhere;
@@ -13920,7 +13924,7 @@ a.cm-tag-point:hover {
   align-items: center;
   gap: var(--space-2);
   margin: 0;
-  font-size: 13.5px;
+  font-size: 14px;
   color: var(--pk-text-secondary);
 }
 
@@ -13966,7 +13970,7 @@ a.cm-tag-point:hover {
 
 .rv-facts-list li {
   padding: 2px var(--space-2);
-  font-size: 13.5px;
+  font-size: 14px;
   background: var(--pk-limestone);
   border-radius: var(--radius-sm);
 }
@@ -13982,14 +13986,14 @@ a.cm-tag-point:hover {
 }
 
 .cm-thread-review {
-  font-size: 13.5px;
+  font-size: 14px;
   color: var(--pk-text-secondary);
 }
 
 /* « Le plus aidé », « Et PLUKA ? » (0130) : la précision sous une question à plusieurs choix. */
 .pr-hint {
   margin: 0 0 var(--space-2);
-  font-size: 13.5px;
+  font-size: 14px;
   color: var(--pk-text-secondary);
 }
 
@@ -14142,7 +14146,7 @@ a.cm-tag-point:hover {
 .ob-shared-meta {
   margin: 0;
   font-family: var(--font-mono);
-  font-size: 12.5px;
+  font-size: 13px;
 }
 
 .ob-shared-text {
@@ -14193,7 +14197,7 @@ a.cm-tag-point:hover {
 .ri-race-title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 700;
 }
 
@@ -14816,7 +14820,7 @@ a.cm-tag-point:hover {
 }
 
 .rk-h2 {
-  font-size: 18px;
+  font-size: 17px;
 }
 
 .rk-h3 {
@@ -15059,5 +15063,854 @@ a.cm-tag-point:hover {
 
   .rk-section {
     break-inside: auto;
+  }
+}
+
+/* Échelle typographique de l’espace coureur : 11 · 12 · 13 · 14 · 15 · 16 · 17
+   pour le texte, 20 · 24 · 28 · 32 · 40 · 48 pour les titres et les chiffres.
+   Pas de demi-pixel : une nouvelle taille se choisit dans cette échelle. */
+
+/* ── Espace coureur : socle commun (passe UX/UI du 2026-12-11) ─────────────
+ *
+ * Un seul langage d'un écran à l'autre : chaque écran s'ouvre sur la bande de
+ * terrain (`CourseBand` / `SpaceBand`), ses onglets sont un filet souligné et
+ * non une rangée de boutons, et son contenu vit dans des encarts blancs cernés
+ * d'un filet (06 §18, §23 : pas d'ombre, rayon 2 px).
+ */
+
+.rn-band-lead {
+  margin: 0;
+  max-width: 62ch;
+  color: color-mix(in oklab, var(--pk-text-on-dark) 82%, transparent);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+/*
+ * Les onglets d'un écran : une barre blanche cernée d'un filet, posée sous la
+ * bande, des intitulés lisibles (15 px, gras) et l'onglet courant marqué d'un
+ * trait Forêt de 3 px. Un simple filet souligné passait inaperçu.
+ */
+.ap-frame .pk-tabs {
+  gap: 0;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--pk-hairline);
+  border-radius: var(--radius-sm);
+  background: var(--pk-surface);
+  overflow-x: auto;
+  flex-wrap: nowrap;
+  scrollbar-width: none;
+}
+
+.ap-frame .pk-tab {
+  flex: none;
+  min-height: 52px;
+  padding: 0 var(--space-4);
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-top: 3px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--pk-text-secondary);
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ap-frame .pk-tab:hover {
+  border-bottom-color: var(--pk-hairline);
+  color: var(--pk-ink);
+}
+
+.ap-frame .pk-tab-current,
+.ap-frame .pk-tab-current:hover {
+  border-bottom-color: var(--pk-forest);
+  background: transparent;
+  color: var(--pk-ink);
+}
+
+/* ── Vocabulaire commun de l'espace coureur ─────────────────────────────── */
+
+/* La grille d'un écran : le travail à gauche, « où tu en es » à droite. */
+.rn-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.rn-main,
+.rn-aside {
+  display: grid;
+  gap: var(--space-6);
+  min-width: 0;
+}
+
+@media (width >= 1080px) {
+  .rn-split {
+    grid-template-columns: minmax(0, 1fr) 300px;
+  }
+
+  .rn-aside {
+    position: sticky;
+    top: var(--space-6);
+  }
+}
+
+/* L'encart : surface blanche, filet, en-tête titre + phrase + action. */
+.rn-panel {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-6);
+  border: 1px solid var(--pk-hairline);
+  border-radius: var(--radius-sm);
+  background: var(--pk-surface);
+}
+
+.rn-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-5);
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.rn-panel-heading {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+  flex: 1 1 20rem;
+}
+
+.rn-panel-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.rn-panel-sub {
+  margin: 0;
+  max-width: 68ch;
+  color: var(--pk-text-secondary);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* Un sous-titre dans un encart : micro-label mono, comme partout. */
+.rn-subhead,
+.rn-eyebrow {
+  margin: 0;
+  color: var(--pk-text-muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* Dans un encart, une liste perd sa propre boîte : elle se lit sur des filets. */
+.rn-panel .eq-list {
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  border-top: 1px solid var(--pk-hairline);
+}
+
+.rn-panel .eq-row:last-child {
+  border-bottom: 1px solid var(--pk-hairline);
+}
+
+.rn-panel .eq-empty {
+  padding: var(--space-4);
+  background: var(--pk-limestone);
+  box-shadow: none;
+}
+
+.rn-panel .eq-add {
+  margin-top: 0;
+}
+
+.rn-panel .eq-from-library {
+  margin: 0 calc(var(--space-6) * -1) calc(var(--space-6) * -1);
+  padding: var(--space-5) var(--space-6);
+  border: 0;
+  border-top: 1px solid var(--pk-hairline);
+  background: var(--pk-limestone);
+}
+
+/* La colonne « où tu en es » : un chiffre, une jauge, une phrase. */
+.rn-progress {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.rn-stat {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 48px;
+  font-weight: 700;
+  font-variation-settings: 'wdth' 112;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.rn-stat-of {
+  color: var(--pk-text-muted);
+  font-size: 28px;
+}
+
+.rn-stat-label {
+  margin: 0;
+  color: var(--pk-text-secondary);
+  font-size: 14px;
+}
+
+.rn-meter {
+  height: 6px;
+  margin-top: var(--space-2);
+  background: var(--pk-sand);
+}
+
+.rn-meter span {
+  display: block;
+  height: 100%;
+  background: var(--pk-forest);
+}
+
+.rn-progress-note {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 0;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.rn-progress-done svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--pk-forest);
+}
+
+.rn-progress-empty {
+  margin: 0;
+  color: var(--pk-text-secondary);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.rn-facts {
+  display: grid;
+  margin: 0;
+  border-top: 1px solid var(--pk-hairline);
+}
+
+.rn-facts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--pk-hairline);
+  font-size: 14px;
+}
+
+.rn-facts dt {
+  color: var(--pk-text-secondary);
+}
+
+.rn-facts dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.rn-aside-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  color: var(--pk-forest);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.rn-aside-link:hover {
+  text-decoration: underline;
+}
+
+@media (width < 640px) {
+  .rn-panel {
+    padding: var(--space-4);
+  }
+
+  .rn-panel .eq-from-library {
+    margin: 0 calc(var(--space-4) * -1) calc(var(--space-4) * -1);
+    padding: var(--space-4);
+  }
+}
+
+/*
+ * Sous la bande de l'écran, « Sorties de préparation » devient un encart
+ * clair : deux bandes sombres empilées se disputaient le regard, et la seule
+ * action Lichen de l'écran est celle de son contenu (AGENTS §43).
+ */
+.rn-page .st-band {
+  margin-bottom: 0;
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--pk-hairline);
+  border-left: 3px solid var(--pk-forest);
+  border-radius: var(--radius-sm);
+  background: var(--pk-surface);
+  color: var(--pk-ink);
+}
+
+.rn-page .st-band-icon {
+  color: var(--pk-forest);
+}
+
+.rn-page .st-band-title {
+  font-size: 16px;
+}
+
+.rn-page .st-band-text {
+  color: var(--pk-text-secondary);
+  font-size: 14px;
+}
+
+.rn-page .st-band-link {
+  border: 1px solid var(--pk-hairline);
+  color: var(--pk-ink);
+}
+
+.rn-page .st-band-link:hover {
+  border-color: var(--pk-forest);
+}
+
+.rn-page .st-band-link-offer {
+  border-color: var(--pk-forest);
+  color: var(--pk-forest);
+}
+
+.rn-page .st-band :focus-visible {
+  outline-color: var(--pk-focus-light);
+}
+
+/* Les deux gestes de l'encart à la même taille. */
+.rn-page .st-band-actions .pk-btn,
+.rn-page .st-band-link {
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  font-size: 14px;
+}
+
+/* Sur mobile, la barre défile : un fondu à droite dit qu'il reste des onglets. */
+@media (width < 640px) {
+  .ap-frame .pk-tabs {
+    padding: 0;
+    mask-image: linear-gradient(to right, var(--pk-ink) calc(100% - 32px), transparent);
+  }
+
+  .ap-frame .pk-tab {
+    padding: 0 var(--space-3);
+  }
+
+  .ap-frame .pk-tab:last-child {
+    margin-right: var(--space-8);
+  }
+}
+
+.rn-panel .eq-from-library {
+  border-left: 0;
+  box-shadow: none;
+}
+
+/* ── Préparation dans les encarts ─────────────────────────────────────────── */
+
+/* Les gestes d'une ligne : compacts, à 44 px, jamais des boutons de page. */
+.rn-panel .bg-add-button,
+.rn-panel .td-row-button {
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  font-size: 14px;
+}
+
+/* Un sac est un encart comme les autres. */
+.rn-main .bg-bags {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.rn-main .bg-bag {
+  gap: var(--space-3);
+  padding: var(--space-6);
+  border: 1px solid var(--pk-hairline);
+  border-radius: var(--radius-sm);
+  box-shadow: none;
+}
+
+.rn-main .bg-bag-name {
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.rn-main .bg-bar {
+  height: 6px;
+  background: var(--pk-sand);
+}
+
+.rn-main .bg-bar span {
+  background: var(--pk-forest);
+}
+
+/* Le formulaire d'un nouveau sac vit dans son encart : plus de seconde boîte. */
+.rn-panel .bg-new {
+  padding: 0;
+  box-shadow: none;
+}
+
+/* À faire : l'ajout pleine largeur, puis la liste sur des filets. */
+.rn-panel .td-add {
+  flex: none;
+  margin: 0;
+}
+
+.rn-panel .td-list {
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  border-top: 1px solid var(--pk-hairline);
+  border-bottom: 1px solid var(--pk-hairline);
+}
+
+.rn-panel .td-suggestions {
+  gap: 0;
+  border-top: 1px solid var(--pk-hairline);
+}
+
+.rn-panel .td-suggestion {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  padding: var(--space-3) 0;
+  border: 0;
+  border-bottom: 1px solid var(--pk-hairline);
+  border-radius: 0;
+}
+
+.rn-panel .td-suggestion-actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+@media (width < 640px) {
+  .rn-main .bg-bag {
+    padding: var(--space-4);
+  }
+
+  .rn-panel .td-suggestion {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Mobile : « où tu en es » d'abord (court), puis le travail ; l'encart des
+   sorties se resserre, ses deux gestes côte à côte. */
+@media (width < 1080px) {
+  .rn-split > .rn-aside {
+    order: -1;
+  }
+
+  .rn-aside .rn-stat {
+    font-size: 40px;
+  }
+}
+
+@media (width < 640px) {
+  .rn-page .st-band {
+    gap: var(--space-3);
+    padding: var(--space-4);
+  }
+
+  .rn-page .st-band-icon {
+    display: none;
+  }
+
+  .rn-page .st-band-actions {
+    width: 100%;
+    flex-wrap: nowrap;
+  }
+
+  .rn-page .st-band-actions > * {
+    flex: 1 1 0;
+    justify-content: center;
+    padding: 0 var(--space-3);
+    white-space: nowrap;
+  }
+}
+
+/* Mobile : « où tu en es » tient en trois lignes — chiffre et libellé côte à côte. */
+@media (width < 1080px) {
+  .rn-aside .rn-panel {
+    gap: var(--space-3);
+    padding: var(--space-4) var(--space-5);
+  }
+
+  .rn-aside .rn-progress {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: baseline;
+    column-gap: var(--space-3);
+  }
+
+  .rn-aside .rn-stat {
+    font-size: 32px;
+  }
+
+  .rn-aside .rn-stat-of {
+    font-size: 20px;
+  }
+
+  .rn-aside .rn-meter,
+  .rn-aside .rn-progress-note {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ── Bibliothèque dans les encarts ────────────────────────────────────────── */
+
+.rn-panel .lb-inventory {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.rn-panel .lb-inventory + .lb-inventory {
+  margin-top: var(--space-3);
+}
+
+.rn-panel .lb-empty {
+  padding: var(--space-4);
+  background: var(--pk-limestone);
+  box-shadow: none;
+}
+
+.rn-panel.lp-new {
+  border-left: 1px solid var(--pk-hairline);
+  box-shadow: none;
+}
+
+/* Une ligne d'inventaire ne se casse jamais : le nom prend la place, les gestes restent à droite. */
+.rn-panel .lb-row {
+  flex-wrap: nowrap;
+  padding: var(--space-1) 0;
+}
+
+.rn-panel .lb-row-main {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.rn-panel .lb-filter[aria-current='true'] .lb-count {
+  color: var(--pk-lichen);
+}
+
+/* Le pied d'un encart : un geste secondaire sur fond Calcaire, sous un filet. */
+.rn-panel-foot {
+  margin: var(--space-2) calc(var(--space-6) * -1) calc(var(--space-6) * -1);
+  padding: var(--space-4) var(--space-6);
+  border-top: 1px solid var(--pk-hairline);
+  background: var(--pk-limestone);
+}
+
+.rn-panel-foot .rp-repere {
+  margin: 0;
+  border: 0;
+  background: none;
+}
+
+.rn-panel .rp-form {
+  max-width: 36rem;
+}
+
+@media (width < 640px) {
+  .rn-panel-foot {
+    margin: var(--space-2) calc(var(--space-4) * -1) calc(var(--space-4) * -1);
+    padding: var(--space-4);
+  }
+}
+
+/* ── Assistance dans les encarts ──────────────────────────────────────────── */
+
+/* Le choix « pendant la course » : une pile de trois, le choix courant marqué. */
+.rn-aside .as-status-choices {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.rn-aside .as-status-choices form,
+.rn-aside .as-status-choice {
+  width: 100%;
+}
+
+.rn-aside .as-status-choice {
+  text-align: left;
+}
+
+.rn-panel.as-emergency {
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--pk-hairline);
+}
+
+.rn-main .as-person {
+  padding: var(--space-6);
+}
+
+@media (width < 640px) {
+  .rn-main .as-person,
+  .rn-panel.as-emergency {
+    padding: var(--space-4);
+  }
+}
+
+/* Dans un encart, les gestes secondaires restent compacts (44 px, 14 px) : seul
+   le geste principal garde la taille d'un bouton de page. */
+.rn-page .rn-panel .pk-btn:not(.pk-button-primary),
+.rn-page .as-person .pk-btn:not(.pk-button-primary) {
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  font-size: 14px;
+}
+
+.rn-page .rn-panel .pk-button-primary {
+  min-height: 48px;
+  padding: 0 var(--space-5);
+  font-size: 15px;
+}
+
+/* Le contact d'urgence dans sa colonne : l'encart suffit, plus de liseré. */
+.rn-aside .as-emergency-card {
+  padding: 0;
+  border: 0;
+}
+
+.rn-aside .as-emergency-card .pk-button-ghost {
+  padding: 0;
+}
+
+/* Repère : chaque moitié du couple tient sur une ligne de quatre champs. */
+.rn-panel .rp-pair-fieldset {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--space-3) var(--space-4);
+  margin: 0 0 var(--space-5);
+  padding: 0;
+  border: 0;
+}
+
+.rn-panel .rp-pair-fieldset legend {
+  margin-bottom: var(--space-3);
+  padding: 0;
+}
+
+@media (width >= 900px) {
+  .rn-panel .rp-pair-fieldset {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* ── Ma saison : une année = un encart, ses courses sur des filets ────────── */
+
+.ss-year {
+  gap: var(--space-4);
+  padding: var(--space-6);
+  border: 1px solid var(--pk-hairline);
+  border-radius: var(--radius-sm);
+  background: var(--pk-surface);
+}
+
+.ss-year-head {
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--pk-hairline);
+}
+
+.ss-races {
+  gap: 0;
+}
+
+.ss-races .ss-race {
+  padding: var(--space-5) 0;
+  border-bottom: 1px solid var(--pk-hairline);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.ss-races > li:last-child .ss-race {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+/* La course en préparation : sa date passe en Forêt, sans cadre de plus. */
+.ss-race-current .ss-day,
+.ss-race-current .ss-month {
+  color: var(--pk-forest);
+}
+
+.ss-actions .pk-btn:not(.pk-button-primary) {
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  font-size: 14px;
+}
+
+.ss-actions .pk-button-primary {
+  min-height: 44px;
+  padding: 0 var(--space-5);
+  font-size: 15px;
+}
+
+@media (width < 640px) {
+  .ss-year {
+    padding: var(--space-4);
+  }
+}
+
+/* Profil : trois chiffres de l'effort sur une ligne. */
+.rp-form-row-3 {
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+
+/* Les encarts du profil suivent la règle des encarts : gestes compacts. */
+.pf-card .pk-btn:not(.pk-button-primary) {
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  font-size: 14px;
+}
+
+.pf-card .pk-button-primary {
+  min-height: 48px;
+  padding: 0 var(--space-5);
+  font-size: 15px;
+}
+
+/* ── Plan : le pied Nutrition devient un encart, ses gestes au pied ───────── */
+.nu-foot {
+  padding: var(--space-6);
+  border: 1px solid var(--pk-hairline);
+  border-radius: var(--radius-sm);
+  background: var(--pk-surface);
+}
+
+.nu-foot .nu-planned-title {
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.nu-foot .pk-btn:not(.pk-button-primary) {
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  font-size: 14px;
+}
+
+.nu-foot .nu-disable .pk-button-ghost {
+  padding: 0;
+  color: var(--pk-text-secondary);
+}
+
+@media (width < 640px) {
+  .nu-foot {
+    padding: var(--space-4);
+  }
+}
+
+.nu-foot .nu-planned {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+/* Un enfant de page ne force jamais la largeur : une barre d'index qui défile
+   (La course) ne doit pas pousser l'écran hors du mobile. */
+.rn-page > * {
+  min-width: 0;
+}
+
+/* La course sur mobile : la grille suit l'écran, l'index défile dedans. */
+.rf-layout {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.rf-index {
+  min-width: 0;
+}
+
+@media (width >= 1000px) {
+  .rf-layout {
+    grid-template-columns: 220px minmax(0, 1fr);
+  }
+}
+
+/* Les quatre illustrations du profil : une ligne, deux sur un petit écran. */
+.pf-illustration-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  max-width: 34rem;
+}
+
+.pf-illustration-grid > * {
+  min-width: 0;
+}
+
+.pf-illustration {
+  min-width: 0;
+}
+
+@media (width < 480px) {
+  .pf-illustration-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* PaceNotes sur mobile : les cinq colonnes tiennent sans défiler ; la barre,
+   simple repère, s'efface (le chiffre fait foi). */
+@media (width < 640px) {
+  .pn-bar {
+    display: none;
+  }
+
+  .pn-table {
+    font-size: 13px;
+  }
+
+  .pn-table th,
+  .pn-table td {
+    padding-right: 6px;
+    padding-left: 6px;
+  }
+
+  .pn-relief {
+    font-size: 12px;
+  }
+
+  /* Le temps cumulé s'efface : l'heure de passage suffit en course, et le
+     bracelet imprimé garde les deux. */
+  .pn-table-timed th:nth-child(4),
+  .pn-table-timed td:nth-child(4) {
+    display: none;
+  }
+
+  .pn-km,
+  .pn-pace-value {
+    min-width: 0;
+    font-size: 14px;
+  }
+
+  .pn-card {
+    padding-right: var(--space-4);
+    padding-left: var(--space-4);
   }
 }

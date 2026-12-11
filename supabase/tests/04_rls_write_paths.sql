@@ -170,8 +170,9 @@ reset role;
 select pg_temp.act_as('11111111-1111-4111-8111-111111111111');
 
 select lives_ok(
-  $$ insert into public.library_templates (user_id, template_type, name)
-     values ('11111111-1111-4111-8111-111111111111', 'bag', 'Sac type 50K') $$,
+  $$ insert into public.library_templates (user_id, template_type, name, payload)
+     values ('11111111-1111-4111-8111-111111111111', 'bag', 'Sac type 50K',
+             '{"version": 1, "items": []}'::jsonb) $$,
   'PRIVACY — Runner A crée un template dans sa bibliothèque'
 );
 

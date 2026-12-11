@@ -7,13 +7,16 @@ import {
   dismissBagSuggestion,
   DomainError,
   EntitlementError,
+  fillBagFromTemplate,
   removeBagItem,
   renameBag,
   restoreBagSuggestions,
+  saveBagAsTemplate,
   setBagItemChecked,
 } from '@pluka/domain';
 import { revalidatePath } from 'next/cache';
 
+import { bagTemplatesContext } from '@/lib/library';
 import { bagsContext } from '@/lib/preparation';
 import { requireSession } from '@/lib/session';
 
@@ -25,6 +28,8 @@ import { requireSession } from '@/lib/session';
 
 export interface BagActionState {
   readonly error?: string;
+  /** « Garder comme modèle » a réussi. */
+  readonly saved?: boolean;
 }
 
 function field(form: FormData, name: string): string {
@@ -192,4 +197,39 @@ export async function removeBagItemAction(form: FormData): Promise<void> {
       itemId: field(form, 'itemId'),
     }),
   );
+}
+
+/** « Depuis mes modèles » : les pièces d'un modèle qui manquent au sac, d'un clic. */
+export async function fillBagFromTemplateAction(form: FormData): Promise<void> {
+  await run(form, async (participantRaceId) =>
+    fillBagFromTemplate(await context(participantRaceId), {
+      participantRaceId,
+      bagId: field(form, 'bagId'),
+      templateId: field(form, 'templateId'),
+    }),
+  );
+}
+
+/** « Garder comme modèle » : une copie du sac dans Ma bibliothèque › Sacs (PLUKA+). */
+export async function saveBagAsTemplateAction(
+  _previous: BagActionState,
+  form: FormData,
+): Promise<BagActionState> {
+  const participantRaceId = field(form, 'participantRaceId');
+  const name = field(form, 'name').trim();
+  try {
+    await saveBagAsTemplate(bagTemplatesContext(await requireSession(pathOf(participantRaceId))), {
+      participantRaceId,
+      bagId: field(form, 'bagId'),
+      ...(name === '' ? {} : { name }),
+    });
+  } catch (error) {
+    if (error instanceof EntitlementError) {
+      return { error: 'Garder tes sacs comme modèles fait partie de PLUKA+.' };
+    }
+    return { error: messageOf(error) };
+  }
+  revalidatePath(pathOf(participantRaceId));
+  revalidatePath('/bibliotheque/sacs');
+  return { saved: true };
 }
