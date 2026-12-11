@@ -20,7 +20,7 @@ export function AddToLibraryForm() {
 
   return (
     <form ref={form} action={add} className="lb-form">
-      <label htmlFor="lb-labels" className="pk-label">
+      <label htmlFor="lb-labels" className="or-visually-hidden">
         Ajouter du matériel, une pièce par ligne
       </label>
       <textarea

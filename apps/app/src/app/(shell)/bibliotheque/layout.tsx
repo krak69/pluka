@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 
+import { SpaceBand } from '@/components/course-band';
 import { SubTabs } from '@/components/sub-tabs';
 
 /**
@@ -17,7 +18,12 @@ const TABS = [
 
 export default function BibliothequeLayout({ children }: { readonly children: ReactNode }) {
   return (
-    <div className="ap-page">
+    <div className="ap-page rn-page">
+      <SpaceBand
+        eyebrow="Mon espace"
+        title="Ma bibliothèque"
+        lead="Ton matériel, tes produits, tes sacs et tes stratégies, à reprendre d’une course à l’autre sans rien retaper."
+      />
       <SubTabs label="Sections de la bibliothèque" tabs={TABS} />
       {children}
     </div>

@@ -8,6 +8,7 @@ import {
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
+import { CourseBand } from '@/components/course-band';
 import { RaceFacts } from '@/components/race-facts';
 import { communityContext, communityEnabled } from '@/lib/community';
 import { communityNewHref, pointCommunities } from '@/lib/community-format';
@@ -84,9 +85,9 @@ export default async function RaceInformationPage({
       <p className="pk-label">
         {information.event.name} · {String(information.edition.year)}
       </p>
-      <h1 id="rf-lead-title" className="rf-lead-title">
+      <h2 id="rf-lead-title" className="rf-lead-title">
         {race.name}
-      </h1>
+      </h2>
       <ul className="rf-lead-facts">
         <li>
           {formatDistance(race.distanceKm)} km
@@ -123,7 +124,12 @@ export default async function RaceInformationPage({
   );
 
   return (
-    <div className="ap-page">
+    <div className="ap-page rn-page">
+      <CourseBand
+        participantRaceId={participantRaceId}
+        title="La course"
+        lead="Règlement, matériel obligatoire, ravitaillements et barrières : l’information officielle, chacune avec sa source."
+      />
       <RaceFacts
         facts={information.facts}
         cutoffs={information.cutoffs}

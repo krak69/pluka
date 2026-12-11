@@ -1,7 +1,8 @@
 import { searchRaces } from '@pluka/domain';
-import { EmptyState, SectionHeader } from '@pluka/ui';
+import { EmptyState } from '@pluka/ui';
 import Link from 'next/link';
 
+import { SpaceBand } from '@/components/course-band';
 import { raceContext } from '@/lib/race-information';
 
 /**
@@ -30,8 +31,12 @@ export default async function SearchPage({
   const results = term.length < 2 ? [] : await searchRaces(await raceContext(), { query: term });
 
   return (
-    <div className="ap-page">
-      <SectionHeader eyebrow="Ma saison" title="Trouver ma course" />
+    <div className="ap-page rn-page">
+      <SpaceBand
+        eyebrow="Ma saison"
+        title="Trouver ma course"
+        lead="Cherche ta course par le nom de l’événement, puis ajoute-la à ta saison pour préparer ton Plan."
+      />
 
       <form method="get" className="rp-search-form">
         <label className="pk-field-label" htmlFor="q">

@@ -1,6 +1,5 @@
-import { SectionHeader } from '@pluka/ui';
-
 import { PostRaceReview } from '@/app/(shell)/courses/[participantRaceId]/apres-course/post-race-review';
+import { CourseBand } from '@/components/course-band';
 import { communityEnabled } from '@/lib/community';
 import { readPostRace, readPostRaceShare, startDayLabel } from '@/lib/post-race';
 
@@ -36,10 +35,11 @@ export default async function PostRacePage({
       : undefined;
 
   return (
-    <div className="ap-page pr-page">
-      <SectionHeader
-        eyebrow={`${view.raceName} · ${startDayLabel(view.startDay)}`}
+    <div className="ap-page rn-page pr-page">
+      <CourseBand
+        participantRaceId={participantRaceId}
         title={view.review === null ? 'Après-course' : 'Course terminée'}
+        lead={`Ton bilan privé de la course du ${startDayLabel(view.startDay)} : ce qui a marché, ce que tu changerais.`}
       />
       <PostRaceReview
         view={view}

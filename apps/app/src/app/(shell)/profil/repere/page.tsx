@@ -1,8 +1,8 @@
 import { listMyCalibrationPairs } from '@pluka/domain';
-import { Divider, SectionHeader } from '@pluka/ui';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
+import { SpaceBand } from '@/components/course-band';
 import { repereCalibrationContext, repereEnabled } from '@/lib/repere';
 import { requireSession } from '@/lib/session';
 
@@ -39,48 +39,76 @@ export default async function RepereCalibrationPage() {
   const pairs = await listMyCalibrationPairs(repereCalibrationContext(session));
 
   return (
-    <div className="ap-page">
+    <div className="ap-page rn-page">
       <Link href="/profil" className="pk-link">
         Mon profil
       </Link>
 
-      <SectionHeader eyebrow="Repère PLUKA · Bêta" title="Aider à calibrer le Repère" />
+      <SpaceBand
+        eyebrow="Repère PLUKA · Bêta"
+        title="Aider à calibrer le Repère"
+        lead="Le Repère propose une plage de chrono à partir d’une sortie récente. Pour le rendre juste, PLUKA a besoin de vrais exemples : une sortie, puis une course que tu as courue quelques semaines ou mois après. Chaque couple que tu donnes aide à régler la plage."
+      />
+      <div className="rn-split">
+        <div className="rn-main">
+          <section className="rn-panel" aria-labelledby="rp-add-title">
+            <header className="rn-panel-head">
+              <div className="rn-panel-heading">
+                <h2 id="rp-add-title" className="rn-panel-title">
+                  Ajouter un couple
+                </h2>
+                <p className="rn-panel-sub">
+                  Une sortie récente, puis la course que tu as courue ensuite.
+                </p>
+              </div>
+            </header>
+            <CalibrationPairForm />
+          </section>
 
-      <p className="pk-body rp-measure">
-        Le Repère propose une plage de chrono à partir d’une sortie récente. Pour le rendre juste,
-        PLUKA a besoin de vrais exemples : une sortie, puis une course que tu as courue quelques
-        semaines ou mois après. Chaque couple que tu donnes aide à régler la plage.
-      </p>
-      <p className="rp-hint">
-        Tes couples restent les tiens. PLUKA n’en lit que des chiffres anonymes : ni ton nom, ni le
-        nom des courses, ni les dates.
-      </p>
+          {pairs.length === 0 ? null : (
+            <section className="rn-panel" aria-labelledby="rp-pairs-title">
+              <header className="rn-panel-head">
+                <div className="rn-panel-heading">
+                  <h2 id="rp-pairs-title" className="rn-panel-title">
+                    Tes couples · {pairs.length}
+                  </h2>
+                </div>
+              </header>
+              <ul className="rp-pairs">
+                {pairs.map((pair) => (
+                  <li key={pair.id} className="rp-pair">
+                    <span>
+                      {pair.referenceDistanceKm} km · {pair.referenceElevationGainM} m D+ en{' '}
+                      {clock(pair.referenceDurationSeconds)} ({day(pair.referenceDate)})
+                    </span>
+                    <span>
+                      puis {pair.courseDistanceKm} km · {pair.courseElevationGainM} m D+ en{' '}
+                      {clock(pair.courseDurationSeconds)} ({day(pair.courseDate)})
+                    </span>
+                    <RemovePairForm pairId={pair.id} />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </div>
 
-      <Divider spaced />
-
-      <CalibrationPairForm />
-
-      {pairs.length === 0 ? null : (
-        <>
-          <Divider spaced />
-          <h2 className="pk-h2">Tes couples · {pairs.length}</h2>
-          <ul className="rp-pairs">
-            {pairs.map((pair) => (
-              <li key={pair.id} className="rp-pair">
-                <span>
-                  {pair.referenceDistanceKm} km · {pair.referenceElevationGainM} m D+ en{' '}
-                  {clock(pair.referenceDurationSeconds)} ({day(pair.referenceDate)})
-                </span>
-                <span>
-                  puis {pair.courseDistanceKm} km · {pair.courseElevationGainM} m D+ en{' '}
-                  {clock(pair.courseDurationSeconds)} ({day(pair.courseDate)})
-                </span>
-                <RemovePairForm pairId={pair.id} />
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
+        <aside className="rn-aside" aria-label="Confidentialité">
+          <section className="rn-panel">
+            <p className="rn-eyebrow">Tes données</p>
+            <p className="rn-progress-empty">
+              Tes couples restent les tiens. PLUKA n’en lit que des chiffres anonymes : ni ton nom,
+              ni le nom des courses, ni les dates.
+            </p>
+            <dl className="rn-facts">
+              <div>
+                <dt>Couples donnés</dt>
+                <dd>{pairs.length}</dd>
+              </div>
+            </dl>
+          </section>
+        </aside>
+      </div>
     </div>
   );
 }

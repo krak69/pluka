@@ -206,7 +206,7 @@ export default async function StrategiesPage({
   return (
     <div className="lb-page">
       <header className="lb-intro">
-        <h1 className="lb-title">Mes stratégies</h1>
+        <h2 className="lb-title">Mes stratégies</h2>
         <p className="lb-sub">
           {countLine(library.strategies.length)} Nutrition, gardées depuis tes courses ou créées
           ici. Appliquer une stratégie à une autre course reprend ses cibles, ses produits, ses

@@ -210,64 +210,66 @@ export default async function NutritionLibraryPage({
   return (
     <div className="lb-page">
       <header className="lb-intro">
-        <h1 className="lb-title">Mes produits nutrition</h1>
+        <h2 className="lb-title">Mes produits nutrition</h2>
         <p className="lb-sub">
           {countLine(mine.total)}, réutilisables sur toutes tes courses et tes sorties : la
           Nutrition de chacune choisit ici ses produits, et ce que tu y ajoutes arrive ici.
         </p>
       </header>
 
-      {mine.total === 0 ? null : (
-        <nav className="lb-filters" aria-label="Filtrer mes produits nutrition">
-          <ul className="lb-filter-row">
-            <li>
-              <Link
-                href={filterHref()}
-                className="lb-filter"
-                aria-current={filter === undefined ? 'true' : undefined}
-              >
-                Tous <span className="lb-count">{mine.total}</span>
-              </Link>
-            </li>
-            {NUTRITION_PRODUCT_FILTERS.map((value) => (
-              <li key={value}>
+      <section className="rn-panel" aria-label="Mes produits">
+        {mine.total === 0 ? null : (
+          <nav className="lb-filters" aria-label="Filtrer mes produits nutrition">
+            <ul className="lb-filter-row">
+              <li>
                 <Link
-                  href={filterHref(value)}
+                  href={filterHref()}
                   className="lb-filter"
-                  aria-current={filter === value ? 'true' : undefined}
+                  aria-current={filter === undefined ? 'true' : undefined}
                 >
-                  {FILTER_LABELS[value]} <span className="lb-count">{mine.counts[value]}</span>
+                  Tous <span className="lb-count">{mine.total}</span>
                 </Link>
               </li>
+              {NUTRITION_PRODUCT_FILTERS.map((value) => (
+                <li key={value}>
+                  <Link
+                    href={filterHref(value)}
+                    className="lb-filter"
+                    aria-current={filter === value ? 'true' : undefined}
+                  >
+                    {FILTER_LABELS[value]} <span className="lb-count">{mine.counts[value]}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
+
+        {mine.total === 0 ? (
+          <p className="lb-empty">
+            Aucun produit pour l’instant.{' '}
+            {mine.canEdit
+              ? 'Ajoute-les ci-dessous, ou depuis la Nutrition d’une course ou d’une sortie : ils arrivent ici.'
+              : 'Ceux que tu choisis dans la Nutrition d’une course arrivent ici.'}
+          </p>
+        ) : mine.products.length === 0 ? (
+          <p className="lb-empty">
+            Aucun produit dans ce filtre.{' '}
+            <Link href={PATH} className="pk-link">
+              Tout afficher
+            </Link>
+          </p>
+        ) : (
+          <ul className="lp-grid">
+            {mine.products.map((product) => (
+              <ProductCard key={product.id} product={product} canEdit={mine.canEdit} />
             ))}
           </ul>
-        </nav>
-      )}
-
-      {mine.total === 0 ? (
-        <p className="lb-empty">
-          Aucun produit pour l’instant.{' '}
-          {mine.canEdit
-            ? 'Ajoute-les ci-dessous, ou depuis la Nutrition d’une course ou d’une sortie : ils arrivent ici.'
-            : 'Ceux que tu choisis dans la Nutrition d’une course arrivent ici.'}
-        </p>
-      ) : mine.products.length === 0 ? (
-        <p className="lb-empty">
-          Aucun produit dans ce filtre.{' '}
-          <Link href={PATH} className="pk-link">
-            Tout afficher
-          </Link>
-        </p>
-      ) : (
-        <ul className="lp-grid">
-          {mine.products.map((product) => (
-            <ProductCard key={product.id} product={product} canEdit={mine.canEdit} />
-          ))}
-        </ul>
-      )}
+        )}
+      </section>
 
       {filter !== undefined ? null : mine.canEdit ? (
-        <section className="lp-new" aria-label="Ajouter à mes produits nutrition">
+        <section className="rn-panel lp-new" aria-label="Ajouter à mes produits nutrition">
           <LibraryAdder />
         </section>
       ) : (

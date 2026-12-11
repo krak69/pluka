@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, MicroLabel } from '@pluka/ui';
+import { Button } from '@pluka/ui';
 import Link from 'next/link';
 import { useActionState, type ReactNode } from 'react';
 
@@ -57,12 +57,22 @@ export function ObjectiveForm({
   );
 
   return (
-    <section>
-      <MicroLabel>{hasPlan ? 'Changer d’objectif' : 'Premier objectif'}</MicroLabel>
-
-      <h2 className="pk-h2" style={{ margin: 'var(--space-2) 0 var(--space-3)' }}>
-        Quel chrono prépares-tu ?
-      </h2>
+    <section className="rn-panel rp-panel" aria-labelledby="rp-title">
+      <header className="rn-panel-head">
+        <div className="rn-panel-heading">
+          <p className="rn-eyebrow">{hasPlan ? 'Changer d’objectif' : 'Premier objectif'}</p>
+          <h2 id="rp-title" className="rn-panel-title">
+            Quel chrono prépares-tu ?
+          </h2>
+          <p className="rn-panel-sub">
+            {hasPlan
+              ? 'Ton plan est recalculé pour finir sur ce chrono. Tes arrêts et tes passages verrouillés sont conservés.'
+              : canChangeTarget
+                ? 'PLUKA construit un premier plan, que tu pourras ajuster point par point ensuite.'
+                : 'PLUKA construit un premier plan sur ce chrono. Avec l’accès gratuit, cet objectif ne se change plus ensuite : prends le temps de le choisir.'}
+          </p>
+        </div>
+      </header>
 
       {hasPlan && !canChangeTarget ? (
         <p className="pk-body rp-notice">
@@ -94,15 +104,7 @@ export function ObjectiveForm({
         </div>
       </form>
 
-      {repere}
-
-      <p className="rp-hint">
-        {hasPlan
-          ? 'Ton plan est recalculé pour finir sur ce chrono. Tes arrêts et tes passages verrouillés sont conservés.'
-          : canChangeTarget
-            ? 'PLUKA construit un premier plan, que tu pourras ajuster point par point ensuite.'
-            : 'PLUKA construit un premier plan sur ce chrono. Avec l’accès gratuit, cet objectif ne se change plus ensuite : prends le temps de le choisir.'}
-      </p>
+      {repere === undefined ? null : <div className="rn-panel-foot">{repere}</div>}
     </section>
   );
 }

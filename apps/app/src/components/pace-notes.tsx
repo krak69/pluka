@@ -67,7 +67,7 @@ export function PaceNotesCard({
       ) : null}
 
       <div className="pn-table-wrap">
-        <table className="pn-table">
+        <table className={view.timed ? 'pn-table pn-table-timed' : 'pn-table'}>
           <caption className="pk-visually-hidden">
             PaceNotes : allure, temps et relief de chaque kilomètre
           </caption>

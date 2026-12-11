@@ -44,105 +44,145 @@ export default async function TasksPage({
   const { progress, canEdit } = overview;
 
   return (
-    <div className="eq-page td-page">
-      <div className="td-head">
-        <h1 className="td-count">
-          {progress.done} / {progress.total} terminée{progress.done > 1 ? 's' : ''}
-        </h1>
-        {canEdit ? <AddTaskForm participantRaceId={participantRaceId} /> : null}
-      </div>
-
-      <section aria-labelledby="td-mine-title">
-        <h2 id="td-mine-title" className="td-label">
-          Mes tâches
-        </h2>
-        {overview.mine.length === 0 ? (
-          <p className="eq-empty">
-            {canEdit
-              ? 'Ajoute ici ce que tu dois faire avant le départ, ou reprends une suggestion PLUKA.'
-              : 'Ajoute ici les suggestions PLUKA qui te concernent.'}
-          </p>
-        ) : (
-          <ul className="td-list">
-            {overview.mine.map((task) => (
-              <TaskRow
-                key={task.id}
-                task={task}
-                participantRaceId={participantRaceId}
-                canEdit={canEdit}
-              />
-            ))}
-          </ul>
-        )}
-        {canEdit ? null : (
-          <div className="eq-locked">
-            <p>
-              Écris tes propres tâches, avec leur échéance, et coche-les au fil de ta préparation.
-              Tes tâches font partie de la préparation complète.
-            </p>
-            <Link
-              href={`/offre?course=${participantRaceId}`}
-              className="pk-btn pk-button-secondary"
-            >
-              Voir le Race Pass
-            </Link>
-          </div>
-        )}
-      </section>
-
-      {overview.suggestions.length === 0 && overview.dismissedCount === 0 ? null : (
-        <section aria-labelledby="td-suggestions-title">
-          <h2 id="td-suggestions-title" className="td-label td-label-accent">
-            Suggestions PLUKA
-          </h2>
-          {overview.suggestions.length === 0 ? null : (
-            <>
-              <p className="td-hint">
-                Ajoute-les à tes tâches si elles te concernent, ou écarte-les.
+    <div className="eq-page td-page rn-split">
+      <div className="rn-main">
+        <section className="rn-panel" aria-labelledby="td-mine-title">
+          <header className="rn-panel-head">
+            <div className="rn-panel-heading">
+              <h2 id="td-mine-title" className="rn-panel-title">
+                Mes tâches
+              </h2>
+              <p className="rn-panel-sub">
+                Ce que tu dois faire avant le départ, avec son échéance.
               </p>
-              <ul className="td-suggestions">
-                {overview.suggestions.map((suggestion) => (
-                  <li key={suggestion.key} className="td-suggestion">
-                    <span className="td-suggestion-title">{suggestion.title}</span>
-                    <div className="td-suggestion-actions">
-                      <form action={adoptSuggestionAction}>
-                        <input type="hidden" name="participantRaceId" value={participantRaceId} />
-                        <input type="hidden" name="key" value={suggestion.key} />
-                        <button
-                          type="submit"
-                          className="pk-btn pk-button-secondary td-row-button"
-                          aria-label={`Ajouter à mes tâches : ${suggestion.title}`}
-                        >
-                          <Icon name="Plus" size={16} /> Ajouter à mes tâches
-                        </button>
-                      </form>
-                      <form action={dismissSuggestionAction}>
-                        <input type="hidden" name="participantRaceId" value={participantRaceId} />
-                        <input type="hidden" name="key" value={suggestion.key} />
-                        <button
-                          type="submit"
-                          className="pk-btn pk-button-ghost td-row-button"
-                          aria-label={`Écarter : ${suggestion.title}`}
-                        >
-                          Écarter
-                        </button>
-                      </form>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </>
+            </div>
+          </header>
+          {canEdit ? <AddTaskForm participantRaceId={participantRaceId} /> : null}
+          {overview.mine.length === 0 ? (
+            <p className="eq-empty">
+              {canEdit
+                ? 'Ajoute ici ce que tu dois faire avant le départ, ou reprends une suggestion PLUKA.'
+                : 'Ajoute ici les suggestions PLUKA qui te concernent.'}
+            </p>
+          ) : (
+            <ul className="td-list">
+              {overview.mine.map((task) => (
+                <TaskRow
+                  key={task.id}
+                  task={task}
+                  participantRaceId={participantRaceId}
+                  canEdit={canEdit}
+                />
+              ))}
+            </ul>
           )}
-          {overview.dismissedCount === 0 ? null : (
-            <form action={restoreSuggestionsAction} className="bg-restore">
-              <input type="hidden" name="participantRaceId" value={participantRaceId} />
-              <button type="submit" className="eq-add-all">
-                Réafficher les suggestions écartées ({overview.dismissedCount})
-              </button>
-            </form>
+          {canEdit ? null : (
+            <div className="eq-locked">
+              <p>
+                Écris tes propres tâches, avec leur échéance, et coche-les au fil de ta préparation.
+                Tes tâches font partie de la préparation complète.
+              </p>
+              <Link
+                href={`/offre?course=${participantRaceId}`}
+                className="pk-btn pk-button-secondary"
+              >
+                Voir le Race Pass
+              </Link>
+            </div>
           )}
         </section>
-      )}
+
+        {overview.suggestions.length === 0 && overview.dismissedCount === 0 ? null : (
+          <section className="rn-panel" aria-labelledby="td-suggestions-title">
+            <header className="rn-panel-head">
+              <div className="rn-panel-heading">
+                <h2 id="td-suggestions-title" className="rn-panel-title">
+                  Suggestions PLUKA
+                </h2>
+                <p className="rn-panel-sub">
+                  Ajoute-les à tes tâches si elles te concernent, ou écarte-les.
+                </p>
+              </div>
+            </header>
+            {overview.suggestions.length === 0 ? null : (
+              <>
+                <ul className="td-suggestions">
+                  {overview.suggestions.map((suggestion) => (
+                    <li key={suggestion.key} className="td-suggestion">
+                      <span className="td-suggestion-title">{suggestion.title}</span>
+                      <div className="td-suggestion-actions">
+                        <form action={adoptSuggestionAction}>
+                          <input type="hidden" name="participantRaceId" value={participantRaceId} />
+                          <input type="hidden" name="key" value={suggestion.key} />
+                          <button
+                            type="submit"
+                            className="pk-btn pk-button-secondary td-row-button"
+                            aria-label={`Ajouter à mes tâches : ${suggestion.title}`}
+                          >
+                            <Icon name="Plus" size={16} /> Ajouter à mes tâches
+                          </button>
+                        </form>
+                        <form action={dismissSuggestionAction}>
+                          <input type="hidden" name="participantRaceId" value={participantRaceId} />
+                          <input type="hidden" name="key" value={suggestion.key} />
+                          <button
+                            type="submit"
+                            className="pk-btn pk-button-ghost td-row-button"
+                            aria-label={`Écarter : ${suggestion.title}`}
+                          >
+                            Écarter
+                          </button>
+                        </form>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+            {overview.dismissedCount === 0 ? null : (
+              <form action={restoreSuggestionsAction} className="bg-restore">
+                <input type="hidden" name="participantRaceId" value={participantRaceId} />
+                <button type="submit" className="eq-add-all">
+                  Réafficher les suggestions écartées ({overview.dismissedCount})
+                </button>
+              </form>
+            )}
+          </section>
+        )}
+      </div>
+
+      <aside className="rn-aside" aria-label="Où tu en es">
+        <section className="rn-panel">
+          <p className="rn-eyebrow">Où tu en es</p>
+          {progress.total === 0 ? (
+            <p className="rn-progress-empty">Aucune tâche pour l’instant.</p>
+          ) : (
+            <div className="rn-progress">
+              <p className="rn-stat">
+                {progress.done}
+                <span className="rn-stat-of"> / {progress.total}</span>
+              </p>
+              <p className="rn-stat-label">
+                tâche{progress.total > 1 ? 's' : ''} terminée{progress.total > 1 ? 's' : ''}
+              </p>
+              <div
+                className="rn-meter"
+                role="progressbar"
+                aria-label="Tâches terminées"
+                aria-valuemin={0}
+                aria-valuemax={progress.total}
+                aria-valuenow={progress.done}
+              >
+                <span
+                  style={{
+                    width: `${String(Math.round((progress.done / progress.total) * 100))}%`,
+                  }}
+                />
+              </div>
+            </div>
+          )}
+        </section>
+      </aside>
     </div>
   );
 }

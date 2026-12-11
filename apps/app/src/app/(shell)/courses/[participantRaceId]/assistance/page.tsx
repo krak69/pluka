@@ -7,7 +7,6 @@ import {
   type AssistantView,
   type RendezvousView,
 } from '@pluka/domain';
-import { SectionHeader } from '@pluka/ui';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
@@ -27,6 +26,7 @@ import {
   LinkPanel,
   PersonHeader,
 } from '@/app/(shell)/courses/[participantRaceId]/assistance/assistance-forms';
+import { CourseBand } from '@/components/course-band';
 import { Icon } from '@/components/icon';
 import {
   NutritionSendAlert,
@@ -116,68 +116,88 @@ export default async function AssistancePage({
   const emergency = await getEmergencyContact(assistanceContext(session), { participantRaceId });
 
   return (
-    <div className="ap-page as-page">
-      <SectionHeader eyebrow="Ma course" title="Assistance" />
-      <p className="as-lead">Qui te retrouve, où, et avec quoi.</p>
+    <div className="ap-page rn-page as-page">
+      <CourseBand
+        participantRaceId={participantRaceId}
+        title="Assistance"
+        lead="Qui te retrouve, où, et avec quoi."
+      />
 
-      <section className="as-status" aria-labelledby="as-status-title">
-        <h2 id="as-status-title" className="pk-label">
-          Pendant la course
-        </h2>
-        <div className="as-status-choices">
-          {STATUSES.map((choice) => (
-            <ActionForm
-              key={choice.value}
-              action={setStatusAction}
+      <div className="rn-split">
+        <div className="rn-main">
+          {staleSends(overview).map((line) => (
+            <NutritionSendAlert
+              key={line.rendezvousId}
               participantRaceId={participantRaceId}
-            >
-              <input type="hidden" name="status" value={choice.value} />
-              <button
-                type="submit"
-                className="as-status-choice"
-                aria-pressed={overview.status === choice.value}
-              >
-                {choice.label}
-              </button>
-            </ActionForm>
+              line={line}
+              canSend={overview.canEdit}
+            />
           ))}
+
+          {overview.status === 'autonomous' ? (
+            <Autonomous participantRaceId={participantRaceId} />
+          ) : overview.status === 'to_define' ? (
+            <section className="rn-panel" aria-labelledby="as-undecided-title">
+              <header className="rn-panel-head">
+                <div className="rn-panel-heading">
+                  <h2 id="as-undecided-title" className="rn-panel-title">
+                    Quelqu’un te retrouve ?
+                  </h2>
+                  <p className="rn-panel-sub">
+                    Dis-le dans « Pendant la course » : un accompagnant, ou en autonomie. Rien ne
+                    bloque ta préparation en attendant.
+                  </p>
+                </div>
+              </header>
+            </section>
+          ) : (
+            <Crew participantRaceId={participantRaceId} overview={overview} />
+          )}
         </div>
-      </section>
 
-      {staleSends(overview).map((line) => (
-        <NutritionSendAlert
-          key={line.rendezvousId}
-          participantRaceId={participantRaceId}
-          line={line}
-          canSend={overview.canEdit}
-        />
-      ))}
+        <aside className="rn-aside" aria-label="Pendant la course et urgence">
+          <section className="rn-panel" aria-labelledby="as-status-title">
+            <h2 id="as-status-title" className="rn-eyebrow">
+              Pendant la course
+            </h2>
+            <div className="as-status-choices">
+              {STATUSES.map((choice) => (
+                <ActionForm
+                  key={choice.value}
+                  action={setStatusAction}
+                  participantRaceId={participantRaceId}
+                >
+                  <input type="hidden" name="status" value={choice.value} />
+                  <button
+                    type="submit"
+                    className="as-status-choice"
+                    aria-pressed={overview.status === choice.value}
+                  >
+                    {choice.label}
+                  </button>
+                </ActionForm>
+              ))}
+            </div>
+          </section>
 
-      {overview.status === 'autonomous' ? (
-        <Autonomous participantRaceId={participantRaceId} />
-      ) : overview.status === 'to_define' ? (
-        <p className="as-note">
-          Tu n’as pas encore dit si quelqu’un pourra te retrouver pendant la course. Rien ne bloque
-          ta préparation.
-        </p>
-      ) : (
-        <Crew participantRaceId={participantRaceId} overview={overview} />
-      )}
-
-      <section className="as-emergency" aria-labelledby="as-emergency-title">
-        <h2 id="as-emergency-title" className="as-add-title">
-          Contact d’urgence
-        </h2>
-        <p className="as-hint">
-          La personne à joindre en cas de problème. Différente d’un accompagnant, et utile même en
-          autonomie.
-        </p>
-        <EmergencyContactPanel
-          participantRaceId={participantRaceId}
-          contact={emergency.contact}
-          raceName={emergency.raceName}
-        />
-      </section>
+          <section className="rn-panel as-emergency" aria-labelledby="as-emergency-title">
+            <header className="rn-panel-heading">
+              <h2 id="as-emergency-title" className="rn-eyebrow">
+                Contact d’urgence
+              </h2>
+              <p className="rn-panel-sub">
+                La personne à joindre en cas de problème. Différente d’un accompagnant, et utile
+                même en autonomie.
+              </p>
+            </header>
+            <EmergencyContactPanel
+              participantRaceId={participantRaceId}
+              contact={emergency.contact}
+              raceName={emergency.raceName}
+            />
+          </section>
+        </aside>
+      </div>
     </div>
   );
 }
@@ -185,11 +205,18 @@ export default async function AssistancePage({
 function Autonomous({ participantRaceId }: { readonly participantRaceId: string }) {
   const base = `/courses/${participantRaceId}`;
   return (
-    <section className="as-note" aria-label="Autonomie">
-      <p>
-        Aucun accompagnant n’est prévu. Ton organisation reste complète : ravitaillements officiels,
-        sacs autorisés et autonomie entre les points.
-      </p>
+    <section className="rn-panel" aria-labelledby="as-autonomous-title">
+      <header className="rn-panel-head">
+        <div className="rn-panel-heading">
+          <h2 id="as-autonomous-title" className="rn-panel-title">
+            En autonomie
+          </h2>
+          <p className="rn-panel-sub">
+            Aucun accompagnant n’est prévu. Ton organisation reste complète : ravitaillements
+            officiels, sacs autorisés et autonomie entre les points.
+          </p>
+        </div>
+      </header>
       <div className="as-row-actions">
         <Link href={`${base}/course`} className="pk-btn pk-button-secondary">
           Ravitos et règlement
@@ -235,10 +262,17 @@ function Crew({
         </ul>
       )}
 
-      <section className="as-add" aria-labelledby="as-add-title">
-        <h2 id="as-add-title" className="as-add-title">
-          {overview.people.length === 0 ? 'Qui t’assiste ?' : 'Ajouter une personne'}
-        </h2>
+      <section className="rn-panel as-add" aria-labelledby="as-add-title">
+        <header className="rn-panel-head">
+          <div className="rn-panel-heading">
+            <h2 id="as-add-title" className="rn-panel-title">
+              {overview.people.length === 0 ? 'Qui t’assiste ?' : 'Ajouter une personne'}
+            </h2>
+            <p className="rn-panel-sub">
+              Son nom, son téléphone, puis les points où elle te retrouve.
+            </p>
+          </div>
+        </header>
         {overview.canEdit ? (
           <AddPersonForm participantRaceId={participantRaceId} />
         ) : (

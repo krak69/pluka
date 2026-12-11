@@ -24,12 +24,22 @@ export function CalibrationPairForm() {
 
   return (
     <form ref={form} action={action} className="rp-form">
-      <h2 className="pk-h2">Ajouter un couple</h2>
-
       <fieldset className="rp-pair-fieldset">
         <legend className="pk-label">La sortie de référence</legend>
-        <Input id="cal-ref-distance" name="referenceDistance" label="Distance (km)" inputMode="decimal" required />
-        <Input id="cal-ref-elevation" name="referenceElevation" label="D+ (m)" inputMode="numeric" required />
+        <Input
+          id="cal-ref-distance"
+          name="referenceDistance"
+          label="Distance (km)"
+          inputMode="decimal"
+          required
+        />
+        <Input
+          id="cal-ref-elevation"
+          name="referenceElevation"
+          label="D+ (m)"
+          inputMode="numeric"
+          required
+        />
         <Input
           id="cal-ref-duration"
           name="referenceDuration"
@@ -50,8 +60,20 @@ export function CalibrationPairForm() {
 
       <fieldset className="rp-pair-fieldset">
         <legend className="pk-label">La course courue ensuite</legend>
-        <Input id="cal-course-distance" name="courseDistance" label="Distance (km)" inputMode="decimal" required />
-        <Input id="cal-course-elevation" name="courseElevation" label="D+ (m)" inputMode="numeric" required />
+        <Input
+          id="cal-course-distance"
+          name="courseDistance"
+          label="Distance (km)"
+          inputMode="decimal"
+          required
+        />
+        <Input
+          id="cal-course-elevation"
+          name="courseElevation"
+          label="D+ (m)"
+          inputMode="numeric"
+          required
+        />
         <Input
           id="cal-course-duration"
           name="courseDuration"

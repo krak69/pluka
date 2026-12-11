@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
+import { CourseBand } from '@/components/course-band';
 import { Icon } from '@/components/icon';
 import { SubTabs } from '@/components/sub-tabs';
 import { readRaceOutingTest } from '@/lib/outings';
@@ -32,7 +33,12 @@ export default async function PreparationLayout({
   const band = test === null ? null : strategyTestBand(test);
 
   return (
-    <div className="ap-page">
+    <div className="ap-page rn-page">
+      <CourseBand
+        participantRaceId={participantRaceId}
+        title="Préparation"
+        lead="Ton matériel, tes sacs et ce qu’il reste à faire avant le départ."
+      />
       {band === null ? null : <OutingsBand band={band} />}
       <SubTabs
         label="Sections de la préparation"
@@ -72,7 +78,7 @@ function OutingsBand({ band }: { readonly band: StrategyTestBand }) {
           Mes sorties
         </Link>
         {band.action.primary ? (
-          <Link href={band.action.href} className="pk-btn pk-button-primary st-test">
+          <Link href={band.action.href} className="pk-btn pk-button-secondary st-test">
             {band.action.label}
           </Link>
         ) : (

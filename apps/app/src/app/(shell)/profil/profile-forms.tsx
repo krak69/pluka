@@ -114,25 +114,27 @@ export function ProfileForms({ profile }: { readonly profile: TrailProfileRecord
             seulement ton allure de confort plus bas.
           </p>
 
-          <Input
-            id="effort-label"
-            name="representativeEffortLabel"
-            label="Quel effort"
-            hint="Course ou sortie longue."
-            placeholder="SaintéLyon 2025"
-            defaultValue={profile?.representativeEffortLabel ?? ''}
-          />
-
-          <Input
-            id="effort-date"
-            name="representativeEffortDate"
-            type="date"
-            label="Quand"
-            hint="Facultatif."
-            defaultValue={profile?.representativeEffortDate ?? ''}
-          />
-
           <div className="rp-form-row">
+            <Input
+              id="effort-label"
+              name="representativeEffortLabel"
+              label="Quel effort"
+              hint="Course ou sortie longue."
+              placeholder="SaintéLyon 2025"
+              defaultValue={profile?.representativeEffortLabel ?? ''}
+            />
+
+            <Input
+              id="effort-date"
+              name="representativeEffortDate"
+              type="date"
+              label="Quand"
+              hint="Facultatif."
+              defaultValue={profile?.representativeEffortDate ?? ''}
+            />
+          </div>
+
+          <div className="rp-form-row rp-form-row-3">
             <Input
               id="effort-distance"
               name="representativeDistanceKm"
@@ -151,16 +153,15 @@ export function ProfileForms({ profile }: { readonly profile: TrailProfileRecord
               placeholder="4600"
               defaultValue={numberValue(profile?.representativeElevationGainM ?? null)}
             />
+            <Input
+              id="effort-duration"
+              name="representativeDurationSeconds"
+              label="Durée"
+              hint="Format HH:MM."
+              placeholder="12:30"
+              defaultValue={toClock(profile?.representativeDurationSeconds ?? null)}
+            />
           </div>
-
-          <Input
-            id="effort-duration"
-            name="representativeDurationSeconds"
-            label="Durée"
-            hint="Format HH:MM."
-            placeholder="12:30"
-            defaultValue={toClock(profile?.representativeDurationSeconds ?? null)}
-          />
 
           <Input
             id="effort-pace"

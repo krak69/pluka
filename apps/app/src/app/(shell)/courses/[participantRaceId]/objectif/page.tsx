@@ -5,8 +5,8 @@ import {
   getTrailProfile,
   resolveEntitlements,
 } from '@pluka/domain';
-import { Divider, SectionHeader } from '@pluka/ui';
 
+import { CourseBand } from '@/components/course-band';
 import { ObjectiveForm } from '@/app/(shell)/courses/[participantRaceId]/objectif/objective-form';
 import { RepereHelper } from '@/app/(shell)/courses/[participantRaceId]/objectif/repere-helper';
 import { planContext, readRaceFigures, redirectOnDomainError } from '@/lib/plan';
@@ -64,15 +64,12 @@ export default async function ObjectivePage({
   });
 
   return (
-    <div className="ap-page">
-      <SectionHeader eyebrow="Ma course" title="Mon objectif" />
-
-      <p className="pk-body rp-measure">
-        Indique le chrono que tu vises, arrêts compris. PLUKA le répartit sur le parcours réel —
-        distance, dénivelé et sections — puis te montre les temps de passage qui en découlent.
-      </p>
-
-      <Divider spaced />
+    <div className="ap-page rn-page">
+      <CourseBand
+        participantRaceId={participantRaceId}
+        title="Mon objectif"
+        lead="Indique le chrono que tu vises, arrêts compris. PLUKA le répartit sur le parcours réel — distance, dénivelé et sections — puis te montre les temps de passage qui en découlent."
+      />
 
       <ObjectiveForm
         participantRaceId={participantRaceId}
