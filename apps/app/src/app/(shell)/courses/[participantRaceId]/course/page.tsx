@@ -3,16 +3,19 @@ import {
   getMyAidNotes,
   getParticipation,
   getParticipationCommunity,
+  listOfficialChanges,
   listRaceInformation,
 } from '@pluka/domain';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import { CourseBand } from '@/components/course-band';
+import { OfficialChanges } from '@/components/official-changes';
 import { RaceFacts } from '@/components/race-facts';
 import { communityContext, communityEnabled } from '@/lib/community';
 import { communityNewHref, pointCommunities } from '@/lib/community-format';
 import { nutritionContext } from '@/lib/nutrition';
+import { officialChangeContext, officialChangeLines } from '@/lib/official-changes';
 import { participationContext } from '@/lib/participations';
 import { formatClock, formatDistance } from '@/lib/plan-format';
 import { sessionRaceContext } from '@/lib/race-information';
@@ -55,7 +58,7 @@ export default async function RaceInformationPage({
     },
   );
 
-  const [information, aidNotes, community] = await Promise.all([
+  const [information, aidNotes, community, changes] = await Promise.all([
     listRaceInformation(sessionRaceContext(session), { raceId: detail.participation.raceId }),
     // Ses notes sur les ravitaillements (0110) : un échec ne cache pas la course.
     getMyAidNotes(nutritionContext(session), { participantRaceId }).catch(() => []),
@@ -65,6 +68,8 @@ export default async function RaceInformationPage({
           () => null,
         )
       : Promise.resolve(null),
+    // Les changements officiels (0149) : un échec ne cache pas la course.
+    listOfficialChanges(officialChangeContext(session), { participantRaceId }).catch(() => []),
   ]);
 
   const publicPath = `/epreuves/${information.event.slug}/${information.edition.slug}/${information.race.slug}`;
@@ -149,7 +154,19 @@ export default async function RaceInformationPage({
               }
         }
         indexed
-        lead={lead}
+        lead={
+          changes.length === 0 ? (
+            lead
+          ) : (
+            <>
+              <OfficialChanges
+                participantRaceId={participantRaceId}
+                lines={officialChangeLines(changes, race.timezone)}
+              />
+              {lead}
+            </>
+          )
+        }
       />
     </div>
   );

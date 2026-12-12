@@ -53,6 +53,37 @@ const MODULE_LABEL: Readonly<Record<ImpactedModule, string>> = {
   conditions: 'tes Conditions',
 };
 
+/**
+ * L'élément changé, tel que le coureur le lit dans l'onglet Course : sa
+ * catégorie (« Parcours », « Barrières horaires »), jamais la clé technique du
+ * fait (« course/distance »). Une catégorie inconnue retombe sur un mot neutre.
+ */
+const CATEGORY_LABEL: Readonly<Record<string, string>> = {
+  general: 'Général',
+  start: 'Départ',
+  bib: 'Dossard',
+  course: 'Parcours',
+  gpx: 'Trace GPX',
+  aid: 'Ravitaillement',
+  cutoff: 'Barrières horaires',
+  equipment: 'Matériel',
+  assistance: 'Assistance',
+  bag: 'Sacs',
+  transport: 'Transport',
+  safety: 'Sécurité',
+  withdrawal: 'Abandon',
+  rules: 'Règlement',
+  contact: 'Contact',
+  weather: 'Météo',
+  other: 'Autres informations',
+};
+
+export function changeTitleOf(category: string | null): string {
+  return category === null
+    ? 'Information de course'
+    : (CATEGORY_LABEL[category] ?? 'Information de course');
+}
+
 export const CHANGE_SEVERITIES = ['info', 'important', 'critical'] as const;
 
 export type ChangeSeverity = (typeof CHANGE_SEVERITIES)[number];
@@ -70,7 +101,7 @@ export interface ChangeImpactNotice {
   readonly recipientFirstName: string | null;
   readonly eventName: string;
   readonly raceName: string;
-  /** Titre du changement : la clé logique du fact, une information de course. */
+  /** L'élément changé, par sa catégorie (`changeTitleOf`) : une information de course. */
   readonly changeTitle: string;
   readonly severity: ChangeSeverity;
   readonly modules: readonly ImpactedModule[];

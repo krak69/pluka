@@ -6,6 +6,7 @@ import {
   getPlanOverview,
   getRaceConditions,
   getTasks,
+  listOfficialChanges,
   nextActions,
   type AssistanceOverview,
   type NextAction,
@@ -15,6 +16,7 @@ import Link from 'next/link';
 import { signOut } from '@/app/actions';
 import { Icon, type IconName } from '@/components/icon';
 import { dueCalendarDay, dueDelay } from '@/lib/due-day';
+import { OFFICIAL_CHANGES_ANCHOR, officialChangeContext } from '@/lib/official-changes';
 import { listMyRaces } from '@/lib/participations';
 import { planContext } from '@/lib/plan';
 import { formatClock, formatDistance, formatDuration } from '@/lib/plan-format';
@@ -109,16 +111,19 @@ export default async function HomePage() {
   const participation = await context.repositories.participantRaces.findById(
     current.participantRaceId,
   );
-  const [race, overview, equipment, bags, tasks, assistance, conditions] = await Promise.all([
-    participation === null ? null : context.repositories.races.findById(participation.raceId),
-    orNull(getPlanOverview(context, input)),
-    orNull(getEquipmentChecklist(preparationContext(session), input)),
-    orNull(getBags(bagsContext(session), input)),
-    orNull(getTasks(tasksContext(session), input)),
-    orNull(getAssistance(assistanceContext(session), input)),
-    // Prototype `wxCta` : le lien vers les Conditions, une fois J-14 ouvert.
-    conditionsEnabled() ? orNull(getRaceConditions(conditionsContext(session), input)) : null,
-  ]);
+  const [race, overview, equipment, bags, tasks, assistance, conditions, changes] =
+    await Promise.all([
+      participation === null ? null : context.repositories.races.findById(participation.raceId),
+      orNull(getPlanOverview(context, input)),
+      orNull(getEquipmentChecklist(preparationContext(session), input)),
+      orNull(getBags(bagsContext(session), input)),
+      orNull(getTasks(tasksContext(session), input)),
+      orNull(getAssistance(assistanceContext(session), input)),
+      // Prototype `wxCta` : le lien vers les Conditions, une fois J-14 ouvert.
+      conditionsEnabled() ? orNull(getRaceConditions(conditionsContext(session), input)) : null,
+      // 00 §10 : les changements officiels récents. Un échec ne cache pas l'Accueil.
+      listOfficialChanges(officialChangeContext(session), input).catch(() => null),
+    ]);
   // Prototype `homeTestStrategy` (00 §19.5) : une sortie test liée à la course.
   const outingTest = await orNull(readRaceOutingTest(session, current.participantRaceId));
   const conditionsSub = conditions === null ? null : conditionsTeaser(conditions);
@@ -127,6 +132,7 @@ export default async function HomePage() {
     mandatory: equipment?.mandatory ?? null,
     bags: bags?.bags ?? [],
     tasks: tasks?.mine ?? [],
+    unseenOfficialChanges: (changes ?? []).filter((change) => !change.seen).length,
   });
 
   const timeZone = race?.timezone ?? overview?.timezone ?? 'Europe/Paris';
@@ -418,6 +424,18 @@ function describe(
   href: string;
 } {
   switch (action.kind) {
+    case 'official_change':
+      return {
+        key: 'official_change',
+        icon: 'BookOpenText',
+        title: 'Consulter une modification officielle',
+        reason:
+          action.unseen > 1
+            ? `${String(action.unseen)} informations de ta course ont changé`
+            : 'Une information de ta course a changé',
+        late: false,
+        href: `${base}/course#${OFFICIAL_CHANGES_ANCHOR}`,
+      };
     case 'task':
       return {
         key: `task:${action.id}`,

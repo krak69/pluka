@@ -2378,6 +2378,69 @@ a.st-tab {
   gap: var(--space-3);
 }
 
+/* Changements officiels (0149) : un liseré Aube tant que le coureur n'a pas
+   pris connaissance, des lignes séparées par des filets, l'avant estompé. */
+.oc-card[data-unseen='true'] {
+  box-shadow:
+    inset 3px 0 0 var(--pk-dawn),
+    0 0 0 1px var(--pk-hairline);
+}
+
+.oc-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.oc-row {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--pk-hairline);
+}
+
+.oc-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.oc-label {
+  font-weight: 600;
+}
+
+.oc-day {
+  color: var(--pk-text-muted);
+  font-size: 14px;
+}
+
+.oc-row[data-seen='false'] .oc-day {
+  color: var(--pk-dawn-ink, var(--pk-text));
+  font-weight: 600;
+}
+
+.oc-before {
+  color: var(--pk-text-muted);
+  text-decoration: line-through;
+}
+
+.oc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.oc-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 /* ── Choix de l'offre (/offre) — prototype, écran `offre` ─────────────────*/
 
 .of-page {

@@ -1,4 +1,5 @@
 import {
+  changeTitleOf,
   isNotificationError,
   sendChangeImpactNotice,
   sendRaceCancelledNotice,
@@ -106,7 +107,9 @@ export async function handleNotificationMessage(
       recipientFirstName: claim.recipientFirstName,
       eventName: claim.eventName ?? '',
       raceName: claim.raceName ?? '',
-      raceUrl: `${ports.appUrl}/courses/${claim.raceId ?? ''}`,
+      // La participation, pas l'épreuve : /courses/<id> est l'espace du coureur
+      // (0149 ; le lien menait jusque-là à une page introuvable).
+      raceUrl: `${ports.appUrl}/courses/${claim.participantRaceId ?? ''}`,
     };
     const delivery = { idempotencyKey: claim.idempotencyKey, notice: recipient };
     const sent =
@@ -118,7 +121,9 @@ export async function handleNotificationMessage(
               idempotencyKey: claim.idempotencyKey,
               notice: {
                 ...recipient,
-                changeTitle: claim.changeTitle ?? '',
+                // Droit vers « Changements officiels », dans l'onglet Course.
+                raceUrl: `${recipient.raceUrl}/course#changements`,
+                changeTitle: changeTitleOf(claim.changeCategory),
                 severity: claim.severity ?? 'info',
                 modules: (claim.modules ?? []) as readonly ImpactedModule[],
               },

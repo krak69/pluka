@@ -36,7 +36,11 @@ function bag(id: string, checked: number, total: number): BagView {
 
 function order(actions: ReturnType<typeof nextActions>): string[] {
   return actions.map((action) =>
-    action.kind === 'mandatory_equipment' ? 'equipment' : `${action.kind}:${action.id}`,
+    action.kind === 'mandatory_equipment'
+      ? 'equipment'
+      : action.kind === 'official_change'
+        ? 'official_change'
+        : `${action.kind}:${action.id}`,
   );
 }
 
@@ -95,5 +99,24 @@ describe('nextActions — « À faire maintenant » (décision du 2026-11-17)', 
     });
 
     expect(order(actions)).toEqual(['task:c', 'task:b', 'task:a']);
+  });
+
+  it('un changement officiel pas consulté passe avant tout, en une seule ligne (0149)', () => {
+    const actions = nextActions({
+      mandatory: { ready: 0, total: 2 },
+      bags: [],
+      tasks: [task('retard', -1)],
+      unseenOfficialChanges: 3,
+    });
+
+    expect(order(actions)).toEqual(['official_change', 'task:retard', 'equipment']);
+    expect(actions[0]).toEqual({ kind: 'official_change', unseen: 3 });
+  });
+
+  it('tout consulté, ou rien de lu : pas de ligne de changement', () => {
+    expect(nextActions({ mandatory: null, bags: [], tasks: [], unseenOfficialChanges: 0 })).toEqual(
+      [],
+    );
+    expect(nextActions({ mandatory: null, bags: [], tasks: [] })).toEqual([]);
   });
 });

@@ -8,10 +8,13 @@ import type { MyTaskView } from './tasks.js';
  * — chaque ligne dit sa raison ; « Mes tâches » seules, jamais les suggestions
  * non ajoutées ; l'Accueil en montre cinq, l'onglet Préparation le reste.
  *
- * L'ordre : les tâches en retard ou du jour, le matériel obligatoire manquant,
- * les sacs pas prêts, les tâches datées à venir, puis celles sans date.
+ * L'ordre : les changements officiels pas encore consultés (une seule ligne,
+ * 0149 — une information de l'organisation passe avant une tâche personnelle),
+ * les tâches en retard ou du jour, le matériel obligatoire manquant, les sacs
+ * pas prêts, les tâches datées à venir, puis celles sans date.
  */
 export type NextAction =
+  | { readonly kind: 'official_change'; readonly unseen: number }
   | {
       readonly kind: 'task';
       readonly id: string;
@@ -33,6 +36,8 @@ export interface NextActionsInput {
   readonly mandatory: { readonly ready: number; readonly total: number } | null;
   readonly bags: readonly BagView[];
   readonly tasks: readonly MyTaskView[];
+  /** Changements officiels pas encore consultés (0149) ; zéro quand ils n'ont pu être lus. */
+  readonly unseenOfficialChanges?: number;
 }
 
 function taskAction(task: MyTaskView): NextAction {
@@ -56,7 +61,11 @@ export function nextActions(input: NextActionsInput): readonly NextAction[] {
   const upcoming = dated.filter((task) => task.daysLeft > 0);
   const undated = open.filter((task) => task.daysLeft === null);
 
-  const actions: NextAction[] = due.map(taskAction);
+  const actions: NextAction[] = [];
+  const unseen = input.unseenOfficialChanges ?? 0;
+  if (unseen > 0) actions.push({ kind: 'official_change', unseen });
+
+  actions.push(...due.map(taskAction));
 
   const mandatory = input.mandatory;
   if (mandatory !== null && mandatory.ready < mandatory.total) {

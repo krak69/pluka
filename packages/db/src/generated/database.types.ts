@@ -6610,6 +6610,10 @@ export type Database = {
         Args: { p_token_hash: string }
         Returns: Database["public"]["Enums"]["staff_role"]
       }
+      acknowledge_official_changes: {
+        Args: { p_participant_race_id: string }
+        Returns: number
+      }
       acknowledge_start_changes: {
         Args: { p_participant_race_id: string }
         Returns: number
@@ -7413,6 +7417,26 @@ export type Database = {
           trust_level: Database["public"]["Enums"]["trust_level"]
         }[]
       }
+      list_official_changes: {
+        Args: { p_limit?: number; p_participant_race_id: string }
+        Returns: {
+          category: Database["public"]["Enums"]["fact_category"]
+          change_event_id: string
+          change_kind: string
+          modules: string[]
+          new_json: Json
+          new_number: number
+          new_text: string
+          new_unit: string
+          previous_json: Json
+          previous_number: number
+          previous_text: string
+          previous_unit: string
+          published_at: string
+          seen: boolean
+          severity: Database["public"]["Enums"]["change_severity"]
+        }[]
+      }
       list_plan_fact_dependencies: {
         Args: { p_race_id: string }
         Returns: {
@@ -8146,6 +8170,7 @@ export type Database = {
         Returns: {
           already_sent: boolean
           attempts: number
+          change_category: Database["public"]["Enums"]["fact_category"]
           change_title: string
           delivery_id: string
           event_name: string
@@ -8153,6 +8178,7 @@ export type Database = {
           locale: string
           max_attempts: number
           modules: string[]
+          participant_race_id: string
           race_id: string
           race_name: string
           recipient_email: string

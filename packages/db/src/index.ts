@@ -494,6 +494,14 @@ export {
   type AccountDeletionOutcome,
 } from './repositories/account-closure.js';
 export {
+  createOfficialChangeRepositories,
+  officialChangeRepository,
+  type OfficialChangeRecord,
+  type OfficialChangeRepositories,
+  type OfficialChangeRepository,
+  type OfficialFactValue,
+} from './repositories/official-changes.js';
+export {
   createStartChangeRepositories,
   startChangeRepository,
   type StartChangeRecord,

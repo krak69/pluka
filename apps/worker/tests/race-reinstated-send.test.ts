@@ -28,9 +28,11 @@ const CLAIM: NotificationClaim = {
   changeTitle: null,
   severity: null,
   modules: [],
+  participantRaceId: '00000000-0000-4000-8000-000000000073',
+  changeCategory: null,
 };
 
-function setup() {
+function setup(claim: NotificationClaim = CLAIM) {
   const sent: EmailMessage[] = [];
   const completed: { templateVersion: string }[] = [];
   const provider: EmailProvider = {
@@ -45,7 +47,7 @@ function setup() {
     email: provider,
     appUrl: 'https://app.pluka.test',
     notifications: {
-      claim: () => Promise.resolve(CLAIM),
+      claim: () => Promise.resolve(claim),
       complete: (_id: string, result: { templateVersion: string }) => {
         completed.push(result);
         return Promise.resolve();
@@ -93,5 +95,38 @@ describe('le statut d’une course', () => {
     await handleNotificationMessage(ports, message('race_change_impact'));
 
     expect(sent[0]?.subject).toBe('Mise à jour — Grand Parcours');
+  });
+});
+
+describe('le lien et l’élément d’un changement officiel (0149)', () => {
+  it('mène à la participation, sur « Changements officiels », et nomme la catégorie', async () => {
+    const { ports, sent } = setup({
+      ...CLAIM,
+      changeTitle: 'course/distance',
+      changeCategory: 'course',
+      severity: 'critical',
+      modules: ['plan'],
+    });
+
+    await handleNotificationMessage(ports, message('race_change_impact'));
+
+    const body = sent[0]?.textBody ?? '';
+    expect(body).toContain(
+      'https://app.pluka.test/courses/00000000-0000-4000-8000-000000000073/course#changements',
+    );
+    expect(body).toContain('Élément concerné : Parcours');
+    expect(body).not.toContain('course/distance');
+    // L'identifiant de l'épreuve n'est pas une adresse de l'app coureur.
+    expect(body).not.toContain('000000000072');
+  });
+
+  it('une annulation mène aussi à la participation', async () => {
+    const { ports, sent } = setup();
+
+    await handleNotificationMessage(ports, message('race_cancelled'));
+
+    expect(sent[0]?.textBody).toContain(
+      'https://app.pluka.test/courses/00000000-0000-4000-8000-000000000073',
+    );
   });
 });

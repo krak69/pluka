@@ -29,6 +29,10 @@ export interface NotificationClaim {
   readonly changeTitle: string | null;
   readonly severity: ChangeSeverity | null;
   readonly modules: readonly string[];
+  /** La participation (0149) : le lien de l'e-mail y mène. */
+  readonly participantRaceId: string | null;
+  /** La catégorie du fait changé (0149), pour le nommer comme l'app. */
+  readonly changeCategory: string | null;
 }
 
 export interface NotificationResult {

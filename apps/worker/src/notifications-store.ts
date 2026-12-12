@@ -59,6 +59,8 @@ export function createNotificationStore(client: PlukaClient): NotificationStore 
         changeTitle: text(row.change_title),
         severity: text(row.severity) as NotificationClaim['severity'],
         modules: Array.isArray(row.modules) ? (row.modules as string[]) : [],
+        participantRaceId: text(row.participant_race_id),
+        changeCategory: text(row.change_category),
       };
     },
 

@@ -757,6 +757,11 @@ export {
   type ParticipantImportContext,
 } from './participants/use-cases.js';
 export {
+  acknowledgeOfficialChanges,
+  listOfficialChanges,
+  type OfficialChangeContext,
+} from './facts/official-changes.js';
+export {
   acknowledgeStartChanges,
   declareStartWave,
   deleteStartWave,

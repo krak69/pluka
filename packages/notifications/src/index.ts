@@ -21,6 +21,7 @@
 export {
   CHANGE_SEVERITIES,
   IMPACTED_MODULES,
+  changeTitleOf,
   listModules,
   renderChangeImpactNotice,
   type ChangeImpactNotice,
