@@ -29,6 +29,12 @@ select plan(31);
 
 \ir _personas.psql
 
+-- 0151 : un changement publié après le départ ne prévient plus personne. La
+-- course de la fixture est partie le 20 juin 2026 : on la remet dans le futur
+-- pour que l'analyse d'impact ait des coureurs à prévenir.
+update public.races set start_datetime = now() + interval '30 days'
+where id = 'aaaaaaaa-0000-4000-8000-000000000013';
+
 -- ============================================================
 -- Deux coureurs de plus, pour que l'analyse ait à discriminer
 -- ============================================================

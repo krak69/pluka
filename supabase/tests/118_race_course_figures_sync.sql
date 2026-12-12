@@ -17,6 +17,12 @@ select plan(18);
 
 \ir _personas.psql
 
+-- 0151 : un changement publié après le départ ne prévient plus personne. La
+-- course de la fixture est partie le 20 juin 2026 : on la remet dans le futur
+-- pour que l'analyse d'impact ait des coureurs à prévenir.
+update public.races set start_datetime = now() + interval '30 days'
+where id = 'aaaaaaaa-0000-4000-8000-000000000013';
+
 -- Lue aussi pendant un retrait, que la RLS cache à l'organisation : hors RLS.
 create function pg_temp.distance_fact() returns uuid language sql security definer as $$
   select id from public.race_facts

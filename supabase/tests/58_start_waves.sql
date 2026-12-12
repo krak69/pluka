@@ -139,6 +139,12 @@ select is(
   '2026-06-20T05:00:00Z'::timestamptz,
   'WAVE-14 — la vague porte la nouvelle heure');
 
+-- 0151 : un changement publié après le départ ne prévient plus personne. La
+-- course de la fixture est partie le 20 juin 2026 : on la remet dans le futur
+-- pour que l'analyse d'impact ait des coureurs à prévenir.
+update public.races set start_datetime = now() + interval '30 days'
+where id = 'aaaaaaaa-0000-4000-8000-000000000013';
+
 select ok(
   private.analyze_change_impact(
     (select ce.id from public.race_change_events ce

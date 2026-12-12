@@ -1176,6 +1176,12 @@ Le moteur Sources ne réécrit pas lui-même les objets downstream.
 
 Il signale le changement.
 
+**Après le départ (migration 0151, décision du 2026-12-12).** Un changement publié à partir de
+l'heure de départ officielle de l'épreuve ne prévient plus les coureurs : ni alerte « Consulter
+une modification officielle », ni e-mail. L'information est corrigée et versionnée comme toute
+autre ; seule l'alerte est épargnée, parce qu'elle ne sert plus la préparation d'une course déjà
+partie. Les alertes non consultées déjà créées dans ce cas ont été retirées par la migration.
+
 ---
 
 # 45. Plan version dependencies
