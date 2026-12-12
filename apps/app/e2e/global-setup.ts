@@ -5,7 +5,7 @@ import { join, resolve } from 'node:path';
 import { E2E_DIR, WORLD_FILE, readStackEnv, workerEnv } from './support/env';
 import { createServiceRoleClient } from '@pluka/db/server';
 
-import { buildWorld, type World } from './support/world';
+import { buildWorld, ensureCatalogue, type World } from './support/world';
 
 /**
  * Avant les parcours : le worker démarre sur la pile e2e (il traite la trace,
@@ -34,6 +34,8 @@ export default async function globalSetup(): Promise<void> {
   worker.stdout.pipe(log);
   worker.stderr.pipe(log);
   writeFileSync(join(E2E_DIR, '.stack', 'worker.pid'), String(worker.pid));
+
+  await ensureCatalogue(stack);
 
   // Le monde survit d'un passage à l'autre tant que la pile n'est pas
   // remontée : on le reprend plutôt que de le reconstruire (slugs uniques).

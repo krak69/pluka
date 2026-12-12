@@ -75,3 +75,22 @@ export async function prepareRace(page: Page, target: string): Promise<string> {
 
   return participantRaceId;
 }
+
+/**
+ * Achète le Race Pass de cette course par le prestataire de test, et attend
+ * que le webhook ait donné le droit. E2E-C03 vérifie ce chemin en détail ; ici
+ * il n'est qu'un préalable.
+ */
+export async function buyRacePass(page: Page, participantRaceId: string): Promise<void> {
+  await page.goto(`/offre?course=${participantRaceId}`);
+  await page.getByRole('button', { name: 'Choisir Race Pass' }).click();
+  await page.waitForURL(/\/paiement-test\//);
+  await page.getByRole('button', { name: 'Débloquer ma préparation' }).click();
+  await page.waitForURL(/\/offre\/merci/);
+  await expect(async () => {
+    await page.reload();
+    await expect(page.getByRole('heading', { name: 'Ton Race Pass est actif.' })).toBeVisible({
+      timeout: 2_000,
+    });
+  }).toPass({ timeout: 60_000 });
+}

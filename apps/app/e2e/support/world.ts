@@ -71,6 +71,47 @@ async function waitFor<T>(label: string, probe: () => Promise<T | null>, seconds
   throw new Error(`le worker n’a pas produit ${label} en ${seconds} s`);
 }
 
+/**
+ * Quelques fiches validées du catalogue : la Nutrition choisit ses produits
+ * dedans. Fictives (marque « E2E ») ; reprises telles quelles si elles existent.
+ */
+export async function ensureCatalogue(stack: StackEnv): Promise<void> {
+  const service = createServiceRoleClient({ url: stack.apiUrl, secretKey: stack.serviceRoleKey });
+  const { error } = await service.from('nutrition_products').upsert(
+    [
+      {
+        brand: 'E2E',
+        name: 'Gel Endurance',
+        variant: 'Citron',
+        category: 'gel',
+        carbs_g: 25,
+        sodium_mg: 50,
+        caffeine_mg: 0,
+        hydration_ml: 0,
+        serving_quantity: 40,
+        serving_unit: 'g',
+        status: 'validated',
+      },
+      {
+        brand: 'E2E',
+        name: 'Boisson Effort',
+        variant: 'Orange',
+        category: 'drink',
+        carbs_g: 40,
+        sodium_mg: 400,
+        caffeine_mg: 0,
+        hydration_ml: 500,
+        serving_quantity: 50,
+        serving_unit: 'g',
+        status: 'validated',
+      },
+    ],
+    { onConflict: 'id', ignoreDuplicates: false },
+  );
+  // Le doublon de clé naturelle dit que le catalogue est déjà là.
+  if (error !== null && error.code !== '23505') throw new Error(`catalogue : ${error.message}`);
+}
+
 export async function buildWorld(stack: StackEnv): Promise<World> {
   const service = createServiceRoleClient({ url: stack.apiUrl, secretKey: stack.serviceRoleKey });
 
