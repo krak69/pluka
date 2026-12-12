@@ -2,6 +2,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { FAKE_OPEN_METEO_URL } from './fake-open-meteo';
+
 /**
  * L'environnement des tests de bout en bout : la pile jetable de
  * `e2e/stack.mjs`, un serveur Next sur le port 3101, un worker.
@@ -98,5 +100,7 @@ export function workerEnv(stack: StackEnv): Record<string, string> {
     ...NO_PROVIDERS,
     ...BILLING,
     ...FLAGS,
+    // La météo vient du faux Open-Meteo de `fake-open-meteo.ts`, jamais du réseau.
+    OPEN_METEO_BASE_URL: FAKE_OPEN_METEO_URL,
   };
 }

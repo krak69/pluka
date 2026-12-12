@@ -121,7 +121,14 @@ export function createPorts(
     weather: {
       store: createWeatherStore(client),
       // Offre gratuite d'Open-Meteo : évaluation et bêta ; un abonnement avant la mise en vente.
-      provider: createOpenMeteoProvider({ fetch, now: () => new Date() }),
+      provider: createOpenMeteoProvider({
+        fetch,
+        now: () => new Date(),
+        // Les tests de bout en bout servent un faux Open-Meteo local ; jamais en production.
+        ...(process.env.NODE_ENV !== 'production' && process.env.OPEN_METEO_BASE_URL
+          ? { baseUrl: process.env.OPEN_METEO_BASE_URL }
+          : {}),
+      }),
       identity: {
         provider: OPEN_METEO.provider,
         providerModel: OPEN_METEO.model,

@@ -5,15 +5,18 @@ import { join, resolve } from 'node:path';
 import { E2E_DIR, WORLD_FILE, readStackEnv, workerEnv } from './support/env';
 import { createServiceRoleClient } from '@pluka/db/server';
 
+import { startFakeOpenMeteo } from './support/fake-open-meteo';
 import { buildWorld, ensureCatalogue, type World } from './support/world';
 
 /**
  * Avant les parcours : le worker démarre sur la pile e2e (il traite la trace,
- * les sections, les webhooks de paiement), puis le monde commun est construit.
+ * les sections, les webhooks de paiement, la météo servie par le faux
+ * Open-Meteo), puis le monde commun est construit.
  * Le worker reste allumé pendant tous les tests ; `global-teardown` l'arrête.
  */
 export default async function globalSetup(): Promise<void> {
   const stack = readStackEnv();
+  await startFakeOpenMeteo();
   const workerDir = resolve(E2E_DIR, '../../worker');
   const log = createWriteStream(join(E2E_DIR, '.stack', 'worker.log'));
 

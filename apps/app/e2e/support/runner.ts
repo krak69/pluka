@@ -5,7 +5,7 @@ import { createServerClient, createServiceRoleClient } from '@pluka/db/server';
 import { expect, type BrowserContext, type Page } from '@playwright/test';
 
 import { readStackEnv, WORLD_FILE } from './env';
-import { createUser, PASSWORD, type World } from './world';
+import { createUser, PASSWORD, syntheticGpx, type World } from './world';
 
 export function readWorld(): World {
   return JSON.parse(readFileSync(WORLD_FILE, 'utf8')) as World;
@@ -60,11 +60,15 @@ export async function signInNewRunner(
 
 /**
  * Le chemin commun : fiche épreuve → « Je prépare cette course » → premier
- * objectif. Rend l'identifiant de la participation, Plan créé.
+ * objectif, sur l'épreuve du monde ou une autre. Rend l'identifiant de la
+ * participation, Plan créé.
  */
-export async function prepareRace(page: Page, target: string): Promise<string> {
-  const world = readWorld();
-  await page.goto(world.racePath);
+export async function prepareRace(
+  page: Page,
+  target: string,
+  racePath: string = readWorld().racePath,
+): Promise<string> {
+  await page.goto(racePath);
   await page.getByRole('button', { name: 'Je prépare cette course' }).click();
   await page.waitForURL(/\/courses\/[0-9a-f-]+\/objectif/);
   const participantRaceId = /\/courses\/([0-9a-f-]+)\//.exec(page.url())?.[1] ?? '';
@@ -93,4 +97,71 @@ export async function buyRacePass(page: Page, participantRaceId: string): Promis
       timeout: 2_000,
     });
   }).toPass({ timeout: 60_000 });
+}
+
+/**
+ * Une stratégie Nutrition générée sur la course : cibles du coureur et les
+ * deux fiches « E2E » du catalogue. E2E-C04 vérifie ce chemin en détail.
+ */
+export async function activateRaceNutrition(
+  page: Page,
+  participantRaceId: string,
+  carbsGPerHour: number,
+): Promise<void> {
+  await page.goto(`/courses/${participantRaceId}/plan`);
+  await page.getByRole('button', { name: 'Activer la nutrition' }).click();
+  const dialog = page.locator('dialog[open]');
+  await dialog.locator('input[name="carbsGPerHour"]').fill(String(carbsGPerHour));
+  await dialog.locator('input[name="hydrationMlPerHour"]').fill('500');
+  await dialog.locator('input[name="sodiumMgPerHour"]').fill('400');
+  await dialog.locator('input[name="caffeineTotalMg"]').fill('0');
+  await dialog.getByRole('button', { name: 'Choisir mes produits' }).click();
+  await dialog.getByRole('button', { name: 'Ajouter un produit' }).click();
+  await dialog.getByPlaceholder('Marque, produit ou saveur').fill('e2e');
+  await dialog.getByRole('button', { name: /Ajouter .*Gel Endurance.* à mes produits/ }).click();
+  await dialog.getByRole('button', { name: /Ajouter .*Boisson Effort.* à mes produits/ }).click();
+  await dialog.getByRole('button', { name: 'Générer ma stratégie' }).click();
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
+}
+
+/** La cible de glucides de la stratégie de course, relue dans « Mes paramètres ». */
+export async function raceCarbsTarget(page: Page, participantRaceId: string): Promise<string> {
+  await page.goto(`/courses/${participantRaceId}/plan`);
+  await page.getByRole('button', { name: 'Mes paramètres' }).click();
+  const dialog = page.locator('dialog[open]');
+  const value = await dialog.locator('input[name="carbsGPerHour"]').inputValue();
+  await dialog.getByRole('button', { name: 'Fermer sans enregistrer' }).click();
+  return value;
+}
+
+/** Aujourd'hui, à Paris : « 2026-12-12 ». */
+export function parisToday(): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Europe/Paris',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date());
+}
+
+/**
+ * Remplit et envoie le formulaire de sortie déjà ouvert : la trace de 30 km,
+ * un nom, le jour, 5 h visées. Rend l'identifiant de la sortie créée.
+ */
+export async function submitOutingForm(
+  page: Page,
+  outing: { readonly name: string; readonly day: string },
+): Promise<string> {
+  await page.locator('#so-gpx').setInputFiles({
+    name: 'sortie-e2e.gpx',
+    mimeType: 'application/gpx+xml',
+    buffer: Buffer.from(syntheticGpx()),
+  });
+  await expect(page.getByText('Distance').first()).toBeVisible();
+  await page.locator('#so-name').fill(outing.name);
+  await page.locator('#so-new-date').fill(outing.day);
+  await page.getByLabel('Heures').fill('5');
+  await page.getByRole('button', { name: 'Préparer cette sortie' }).click();
+  await page.waitForURL(/\/sorties\/[0-9a-f-]{36}(?:[/?#]|$)/);
+  return /\/sorties\/([0-9a-f-]{36})/.exec(page.url())?.[1] ?? '';
 }

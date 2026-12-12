@@ -42,7 +42,7 @@ export async function createUser(service: ServiceClient, email: string): Promise
 }
 
 /** Une trace de 30 km, montée puis descente, un point tous les 100 m. */
-function syntheticGpx(): string {
+export function syntheticGpx(): string {
   const points: string[] = [];
   const steps = 300;
   for (let index = 0; index <= steps; index += 1) {
@@ -112,45 +112,50 @@ export async function ensureCatalogue(stack: StackEnv): Promise<void> {
   if (error !== null && error.code !== '23505') throw new Error(`catalogue : ${error.message}`);
 }
 
-export async function buildWorld(stack: StackEnv): Promise<World> {
+export interface RaceSpec {
+  readonly eventName: string;
+  readonly eventSlug: string;
+  readonly year: number;
+  /** Le jour du départ, « 2027-06-20 ». */
+  readonly startDate: string;
+  /** L'instant du départ, en ISO. */
+  readonly startAt: string;
+  readonly raceName: string;
+  readonly raceSlug: string;
+}
+
+export interface BuiltRace {
+  readonly raceId: string;
+  readonly racePath: string;
+}
+
+function check(table: string, error: { message: string } | null): void {
+  if (error !== null) throw new Error(`${table} : ${error.message}`);
+}
+
+/**
+ * Une épreuve publiée de 30 km de l'organisation du monde, à la date voulue :
+ * Départ, Col des Fées (km 10, ravitaillement, sac, assistance), Refuge du Lac
+ * (km 20, barrière 6 h après le départ, assistance), Arrivée.
+ */
+export async function buildRace(
+  stack: StackEnv,
+  owner: { readonly organizationId: string; readonly organizerEmail: string },
+  spec: RaceSpec,
+): Promise<BuiltRace> {
   const service = createServiceRoleClient({ url: stack.apiUrl, secretKey: stack.serviceRoleKey });
-
-  const organizerEmail = 'organisateur@e2e.pluka.test';
-  const organizerId = await createUser(service, organizerEmail);
-
-  const organizationId = randomUUID();
   const eventId = randomUUID();
   const editionId = randomUUID();
   const raceId = randomUUID();
-  const raceName = 'Trail des Crêtes 30K';
 
-  const check = (table: string, error: { message: string } | null) => {
-    if (error !== null) throw new Error(`${table} : ${error.message}`);
-  };
-  check(
-    'organizations',
-    (
-      await service
-        .from('organizations')
-        .insert({ id: organizationId, name: 'Trail des Crêtes', slug: 'trail-des-cretes' })
-    ).error,
-  );
-  check(
-    'organization_members',
-    (
-      await service
-        .from('organization_members')
-        .insert({ organization_id: organizationId, user_id: organizerId, role: 'owner' })
-    ).error,
-  );
   check(
     'events',
     (
       await service.from('events').insert({
         id: eventId,
-        organization_id: organizationId,
-        name: 'Trail des Crêtes',
-        slug: 'trail-des-cretes',
+        organization_id: owner.organizationId,
+        name: spec.eventName,
+        slug: spec.eventSlug,
         status: 'published',
       })
     ).error,
@@ -161,9 +166,9 @@ export async function buildWorld(stack: StackEnv): Promise<World> {
       await service.from('editions').insert({
         id: editionId,
         event_id: eventId,
-        year: 2027,
-        slug: '2027',
-        start_date: '2027-06-20',
+        year: spec.year,
+        slug: String(spec.year),
+        start_date: spec.startDate,
         status: 'published',
       })
     ).error,
@@ -174,10 +179,10 @@ export async function buildWorld(stack: StackEnv): Promise<World> {
       await service.from('races').insert({
         id: raceId,
         edition_id: editionId,
-        name: raceName,
-        slug: '30k',
+        name: spec.raceName,
+        slug: spec.raceSlug,
         distance_km: 30,
-        start_datetime: '2027-06-20T05:00:00Z',
+        start_datetime: spec.startAt,
         timezone: 'Europe/Paris',
         status: 'draft',
       })
@@ -186,11 +191,14 @@ export async function buildWorld(stack: StackEnv): Promise<World> {
 
   const anonymous = createServerClient({ url: stack.apiUrl, publishableKey: stack.anonKey });
   const signedIn = await anonymous.auth.signInWithPassword({
-    email: organizerEmail,
+    email: owner.organizerEmail,
     password: PASSWORD,
   });
   const accessToken = signedIn.data.session?.access_token;
-  if (accessToken === undefined) throw new Error('connexion de l’organisateur impossible');
+  const organizerId = signedIn.data.user?.id;
+  if (accessToken === undefined || organizerId === undefined) {
+    throw new Error('connexion de l’organisateur impossible');
+  }
   const client = createServerClient({
     url: stack.apiUrl,
     publishableKey: stack.anonKey,
@@ -203,7 +211,7 @@ export async function buildWorld(stack: StackEnv): Promise<World> {
     { repositories: createGpxRepositories({ client }), actor },
     {
       raceId,
-      fileName: 'trail-des-cretes-30k.gpx',
+      fileName: `${spec.eventSlug}-${spec.raceSlug}.gpx`,
       content: gpx,
       contentHash: createHash('sha256').update(gpx).digest('hex'),
     },
@@ -217,6 +225,7 @@ export async function buildWorld(stack: StackEnv): Promise<World> {
     return (data?.current_course_geometry_id as string | null | undefined) ?? null;
   });
 
+  const cutoffAt = new Date(Date.parse(spec.startAt) + 6 * 3600 * 1000).toISOString();
   await setRaceWaypoints(
     { repositories: createCourseRepositories({ client }), actor },
     {
@@ -234,7 +243,7 @@ export async function buildWorld(stack: StackEnv): Promise<World> {
           name: 'Refuge du Lac',
           waypointType: 'aid_station',
           distanceKm: 20,
-          cutoffAt: '2027-06-20T11:00:00+00:00',
+          cutoffAt,
           assistanceAllowed: true,
         },
         { name: 'Arrivée', waypointType: 'finish', distanceKm: 30 },
@@ -256,10 +265,49 @@ export async function buildWorld(stack: StackEnv): Promise<World> {
   if (publishError !== null) throw new Error(`publication : ${publishError.message}`);
 
   return {
-    organizationId,
-    organizerEmail,
     raceId,
-    raceName,
-    racePath: '/epreuves/trail-des-cretes/2027/30k',
+    racePath: `/epreuves/${spec.eventSlug}/${String(spec.year)}/${spec.raceSlug}`,
   };
+}
+
+export async function buildWorld(stack: StackEnv): Promise<World> {
+  const service = createServiceRoleClient({ url: stack.apiUrl, secretKey: stack.serviceRoleKey });
+
+  const organizerEmail = 'organisateur@e2e.pluka.test';
+  const organizerId = await createUser(service, organizerEmail);
+  const organizationId = randomUUID();
+
+  check(
+    'organizations',
+    (
+      await service
+        .from('organizations')
+        .insert({ id: organizationId, name: 'Trail des Crêtes', slug: 'trail-des-cretes' })
+    ).error,
+  );
+  check(
+    'organization_members',
+    (
+      await service
+        .from('organization_members')
+        .insert({ organization_id: organizationId, user_id: organizerId, role: 'owner' })
+    ).error,
+  );
+
+  const raceName = 'Trail des Crêtes 30K';
+  const race = await buildRace(
+    stack,
+    { organizationId, organizerEmail },
+    {
+      eventName: 'Trail des Crêtes',
+      eventSlug: 'trail-des-cretes',
+      year: 2027,
+      startDate: '2027-06-20',
+      startAt: '2027-06-20T05:00:00Z',
+      raceName,
+      raceSlug: '30k',
+    },
+  );
+
+  return { organizationId, organizerEmail, raceId: race.raceId, raceName, racePath: race.racePath };
 }
