@@ -96,6 +96,8 @@ function toReview(row: Record<string, unknown>): FactCandidateReviewRecord {
     ) as FactCandidateReviewRecord['publishedTrustLevel'],
     publishedValueJson: (row.published_value_json ??
       null) as FactCandidateReviewRecord['publishedValueJson'],
+    publishedValueNumber: number(row.published_value_number),
+    publishedUnit: text(row.published_unit),
     conflictType: text(row.conflict_type),
     conflictStatus: text(row.conflict_status),
     excerpt: text(row.excerpt),

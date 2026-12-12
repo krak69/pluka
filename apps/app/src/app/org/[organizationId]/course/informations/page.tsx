@@ -72,8 +72,15 @@ function Candidate({
           {conflicting ? 'Contradiction' : 'À vérifier'} · {label}
         </p>
         <h3 className="or-topic-title">{factValue(candidate)}</h3>
-        {candidate.publishedValueText === null ? null : (
-          <p className="pk-body">Publié aujourd’hui : {candidate.publishedValueText}</p>
+        {candidate.publishedValueText === null && candidate.publishedValueNumber === null ? null : (
+          <p className="pk-body">
+            Publié aujourd’hui :{' '}
+            {factValue({
+              valueText: candidate.publishedValueText,
+              valueNumber: candidate.publishedValueNumber,
+              unit: candidate.publishedUnit,
+            })}
+          </p>
         )}
         {candidate.excerpt === null ? null : (
           <p className="or-row-meta">

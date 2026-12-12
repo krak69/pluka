@@ -77,18 +77,34 @@ function equipmentDraftOf(candidate: FactCandidateReviewRecord): EquipmentDraft 
   return { label: candidate.valueText ?? '', ...value };
 }
 
+function valueLine(
+  valueText: string | null,
+  valueNumber: number | null,
+  unit: string | null,
+): string {
+  if (valueText !== null) return valueText;
+  if (valueNumber !== null) return unit === null ? String(valueNumber) : `${valueNumber} ${unit}`;
+
+  return '—';
+}
+
 function proposedValue(candidate: FactCandidateReviewRecord): string {
   if (candidate.category === 'equipment') {
     return equipmentLine(candidate.valueText, candidate.valueJson);
   }
-  if (candidate.valueText !== null) return candidate.valueText;
-  if (candidate.valueNumber !== null) {
-    return candidate.unit === null
-      ? String(candidate.valueNumber)
-      : `${candidate.valueNumber} ${candidate.unit}`;
-  }
+  return valueLine(candidate.valueText, candidate.valueNumber, candidate.unit);
+}
 
-  return '—';
+/** La valeur publiée en regard : un fait chiffré n'a pas de texte (0148). */
+function publishedValue(candidate: FactCandidateReviewRecord): string {
+  if (candidate.category === 'equipment') {
+    return equipmentLine(candidate.publishedValueText, candidate.publishedValueJson);
+  }
+  return valueLine(
+    candidate.publishedValueText,
+    candidate.publishedValueNumber,
+    candidate.publishedUnit,
+  );
 }
 
 /**
@@ -194,18 +210,11 @@ function CandidateCard({
       <div style={{ display: 'flex', gap: 'var(--space-10)', flexWrap: 'wrap' }}>
         <DataValue label="Valeur proposée" value={proposedValue(candidate)} emphasis="strong" />
 
-        {candidate.publishedValueText === null ? (
+        {candidate.publishedValueText === null && candidate.publishedValueNumber === null ? (
           <DataValue label="Fact courant" value="aucun" />
         ) : (
           <span style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }}>
-            <DataValue
-              label="Fact courant"
-              value={
-                equipment
-                  ? equipmentLine(candidate.publishedValueText, candidate.publishedValueJson)
-                  : candidate.publishedValueText
-              }
-            />
+            <DataValue label="Fact courant" value={publishedValue(candidate)} />
             {candidate.publishedTrustLevel === null ? null : (
               <TrustBadge level={candidate.publishedTrustLevel} />
             )}

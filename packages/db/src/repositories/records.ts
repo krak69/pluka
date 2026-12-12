@@ -300,6 +300,9 @@ export interface FactCandidateReviewRecord {
   readonly publishedTrustLevel: Enum<'trust_level'> | null;
   /** 0046 : la structure publiée — l'exigence d'un matériel, pour lire une contradiction. */
   readonly publishedValueJson: Readonly<Record<string, unknown>> | null;
+  /** 0148 : la valeur publiée d'un fait chiffré, qui n'a pas de texte (distance, dénivelé). */
+  readonly publishedValueNumber: number | null;
+  readonly publishedUnit: string | null;
   readonly conflictType: string | null;
   readonly conflictStatus: string | null;
   readonly excerpt: string | null;

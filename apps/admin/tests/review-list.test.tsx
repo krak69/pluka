@@ -38,6 +38,8 @@ function candidate(overrides: Partial<FactCandidateReviewRecord> = {}): FactCand
     publishedVersionId: null,
     publishedTrustLevel: null,
     publishedValueJson: null,
+    publishedValueNumber: null,
+    publishedUnit: null,
     conflictType: null,
     conflictStatus: null,
     excerpt: 'Assistance autorisée uniquement à Lenk.',
@@ -196,6 +198,27 @@ describe('fact courant en regard', () => {
 
     expect(validated).toContain('Validée PLUKA');
     expect(validated).toContain('data-trust-level="pluka_validated"');
+  });
+
+  it('affiche aussi une valeur publiée chiffrée, qui n’a pas de texte — 0148', () => {
+    const html = render([
+      candidate({
+        category: 'course',
+        factKey: 'course/distance',
+        valueText: null,
+        valueNumber: 33,
+        unit: 'km',
+        status: 'conflict',
+        matchedFactId: 'aaaa',
+        publishedValueNumber: 31,
+        publishedUnit: 'km',
+        publishedTrustLevel: 'official',
+      }),
+    ]);
+
+    expect(html).toContain('33 km');
+    expect(html).toContain('31 km');
+    expect(html).not.toContain('aucun');
   });
 
   it('le dit quand il n’y en a pas', () => {
@@ -363,7 +386,13 @@ describe('correction d’un matériel avant publication', () => {
   it('ne transmet rien quand le relecteur publie tel quel', () => {
     expect(
       equipmentCandidateCorrection(
-        form({ ...ORIGINAL, label: 'Gants', requirement: 'mandatory', condition: 'ignorée', detail: '' }),
+        form({
+          ...ORIGINAL,
+          label: 'Gants',
+          requirement: 'mandatory',
+          condition: 'ignorée',
+          detail: '',
+        }),
       ),
     ).toEqual({});
   });

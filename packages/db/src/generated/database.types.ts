@@ -3744,11 +3744,14 @@ export type Database = {
           fact_version_id: string | null
           id: string
           message_id: string
+          personal_source: string | null
+          race_plan_id: string | null
           relevance_score: number | null
           source_chunk_id: string | null
           source_id: string | null
           source_snapshot_id: string | null
           weather_forecast_point_id: string | null
+          weather_run_id: string | null
         }
         Insert: {
           citation_order?: number
@@ -3756,11 +3759,14 @@ export type Database = {
           fact_version_id?: string | null
           id?: string
           message_id: string
+          personal_source?: string | null
+          race_plan_id?: string | null
           relevance_score?: number | null
           source_chunk_id?: string | null
           source_id?: string | null
           source_snapshot_id?: string | null
           weather_forecast_point_id?: string | null
+          weather_run_id?: string | null
         }
         Update: {
           citation_order?: number
@@ -3768,11 +3774,14 @@ export type Database = {
           fact_version_id?: string | null
           id?: string
           message_id?: string
+          personal_source?: string | null
+          race_plan_id?: string | null
           relevance_score?: number | null
           source_chunk_id?: string | null
           source_id?: string | null
           source_snapshot_id?: string | null
           weather_forecast_point_id?: string | null
+          weather_run_id?: string | null
         }
         Relationships: [
           {
@@ -3787,6 +3796,13 @@ export type Database = {
             columns: ["message_id"]
             isOneToOne: false
             referencedRelation: "pluka_messages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pluka_answer_sources_race_plan_id_fkey"
+            columns: ["race_plan_id"]
+            isOneToOne: false
+            referencedRelation: "race_plans"
             referencedColumns: ["id"]
           },
           {
@@ -3808,6 +3824,13 @@ export type Database = {
             columns: ["weather_forecast_point_id"]
             isOneToOne: false
             referencedRelation: "weather_forecast_points"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pluka_answer_sources_weather_run_id_fkey"
+            columns: ["weather_run_id"]
+            isOneToOne: false
+            referencedRelation: "weather_forecast_runs"
             referencedColumns: ["id"]
           },
         ]
@@ -7352,7 +7375,9 @@ export type Database = {
           page_number: number
           provider: string
           published_trust_level: Database["public"]["Enums"]["trust_level"]
+          published_unit: string
           published_value_json: Json
+          published_value_number: number
           published_value_text: string
           published_version_id: string
           race_id: string
@@ -8040,6 +8065,10 @@ export type Database = {
         Returns: boolean
       }
       worker_ask_context: { Args: { p_message_id: string }; Returns: Json }
+      worker_ask_personal_context: {
+        Args: { p_message_id: string }
+        Returns: Json
+      }
       worker_backfill_geometry_elevation: {
         Args: {
           p_course_geometry_id: string

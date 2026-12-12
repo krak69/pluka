@@ -46,6 +46,8 @@ function candidate(overrides: Partial<FactCandidateReviewRecord>): FactCandidate
     publishedVersionId: null,
     publishedTrustLevel: null,
     publishedValueJson: null,
+    publishedValueNumber: null,
+    publishedUnit: null,
     conflictType: null,
     conflictStatus: null,
     excerpt: 'Gants obligatoires.',
