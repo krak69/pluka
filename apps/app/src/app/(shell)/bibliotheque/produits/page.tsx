@@ -11,7 +11,10 @@ import {
   removeProductAction,
   setFavoriteAction,
 } from '@/app/(shell)/bibliotheque/produits/actions';
-import { LibraryAdder, LibraryVolume } from '@/app/(shell)/bibliotheque/produits/library-products';
+import {
+  LibraryProductActions,
+  LibraryVolume,
+} from '@/app/(shell)/bibliotheque/produits/library-products';
 import { Icon } from '@/components/icon';
 import { ProductPhoto } from '@/components/product-photo';
 import { nutritionLibraryContext } from '@/lib/library';
@@ -209,12 +212,15 @@ export default async function NutritionLibraryPage({
 
   return (
     <div className="lb-page">
-      <header className="lb-intro">
-        <h2 className="lb-title">Mes produits nutrition</h2>
-        <p className="lb-sub">
-          {countLine(mine.total)}, réutilisables sur toutes tes courses et tes sorties : la
-          Nutrition de chacune choisit ici ses produits, et ce que tu y ajoutes arrive ici.
-        </p>
+      <header className="lb-intro lp-intro">
+        <div>
+          <h2 className="lb-title">Mes produits nutrition</h2>
+          <p className="lb-sub">
+            {countLine(mine.total)}, réutilisables sur toutes tes courses et tes sorties : la
+            Nutrition de chacune choisit ici ses produits, et ce que tu y ajoutes arrive ici.
+          </p>
+        </div>
+        {mine.canEdit ? <LibraryProductActions /> : null}
       </header>
 
       <section className="rn-panel" aria-label="Mes produits">
@@ -249,7 +255,7 @@ export default async function NutritionLibraryPage({
           <p className="lb-empty">
             Aucun produit pour l’instant.{' '}
             {mine.canEdit
-              ? 'Ajoute-les ci-dessous, ou depuis la Nutrition d’une course ou d’une sortie : ils arrivent ici.'
+              ? 'Ajoute-les depuis le catalogue PLUKA, ou depuis la Nutrition d’une course ou d’une sortie : ils arrivent ici.'
               : 'Ceux que tu choisis dans la Nutrition d’une course arrivent ici.'}
           </p>
         ) : mine.products.length === 0 ? (
@@ -268,11 +274,7 @@ export default async function NutritionLibraryPage({
         )}
       </section>
 
-      {filter !== undefined ? null : mine.canEdit ? (
-        <section className="rn-panel lp-new" aria-label="Ajouter à mes produits nutrition">
-          <LibraryAdder />
-        </section>
-      ) : (
+      {mine.canEdit ? null : (
         <section className="eq-locked" aria-label="Mes produits nutrition avec PLUKA+">
           <p>
             Avec PLUKA+, ta banque de produits se gère ici : ajouter, créer, mettre en favori,

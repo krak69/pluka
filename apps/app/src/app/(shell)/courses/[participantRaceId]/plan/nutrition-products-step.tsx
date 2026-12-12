@@ -4,16 +4,13 @@ import Link from 'next/link';
 import { type Dispatch, type SetStateAction, useId, useState, useTransition } from 'react';
 
 import {
-  addCatalogueProductAction,
-  createProductAction,
-  searchCatalogueAction,
   setProductVolumeAction,
-  type CatalogueResult,
   type NutritionScope,
   type PickableProduct,
 } from '@/app/(shell)/courses/[participantRaceId]/plan/nutrition-actions';
+import { Icon } from '@/components/icon';
+import { CatalogueBrowser, CustomProductForm } from '@/components/product-catalogue';
 import { ProductPhoto } from '@/components/product-photo';
-import { NUTRITION_CATEGORY_LABELS } from '@/lib/nutrition-products';
 
 /**
  * « Quels produits veux-tu utiliser ? » — prototype `nutStepProducts`.
@@ -29,16 +26,6 @@ const GROUPS: readonly { readonly title: string; readonly categories: readonly s
   { title: 'Barres et solides', categories: ['bar', 'solid', 'salty', 'other', 'generic_aid'] },
   { title: 'Sodium', categories: ['capsule', 'electrolyte'] },
 ];
-
-const EMPTY_DRAFT = {
-  name: '',
-  brand: '',
-  category: 'gel',
-  carbsG: '',
-  sodiumMg: '',
-  caffeineMg: '',
-  hydrationMl: '',
-};
 
 function meta(product: PickableProduct): string {
   const parts = [`${String(Math.round(product.carbsG))} g glucides`];
@@ -184,8 +171,9 @@ export function ProductsStep({
 
 /**
  * Enrichir « Mes produits nutrition » : un produit du catalogue PLUKA, ou un
- * produit personnel. Le même geste dans la modale d'une course ou d'une
- * sortie et dans la bibliothèque ; le droit vient de `scope`.
+ * produit personnel. Dans la modale Nutrition d'une course ou d'une sortie, le
+ * panneau s'ouvre sous les produits — pas de modale dans la modale. La
+ * bibliothèque ouvre les mêmes composants dans ses propres modales.
  */
 export function ProductAdder({
   scope,
@@ -196,69 +184,15 @@ export function ProductAdder({
   readonly onAdded: (product: PickableProduct) => void;
   readonly createLabel: string;
 }) {
-  const [panel, setPanel] = useState<'none' | 'search' | 'create'>('none');
-  const [query, setQuery] = useState('');
-  const [results, setResults] = useState<readonly CatalogueResult[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [pending, startTransition] = useTransition();
-  const id = useId();
-
-  const search = () =>
-    startTransition(async () => {
-      setResults(await searchCatalogueAction(scope, query));
-    });
-
-  const add = (result: CatalogueResult) =>
-    startTransition(async () => {
-      const outcome = await addCatalogueProductAction(scope, result.catalogueId);
-      if (outcome.id === undefined) {
-        setError(outcome.error ?? 'Ce produit n’a pas pu être ajouté.');
-        return;
-      }
-      setError(null);
-      onAdded({
-        id: outcome.id,
-        name: result.name,
-        category: result.category,
-        carbsG: result.carbsG,
-        sodiumMg: result.sodiumMg,
-        caffeineMg: result.caffeineMg,
-        hydrationMl: result.hydrationMl,
-        imageUrl: result.imageUrl,
-      });
-    });
-
-  const [draft, setDraft] = useState(EMPTY_DRAFT);
-  const create = () =>
-    startTransition(async () => {
-      const product = {
-        name: draft.name,
-        brand: draft.brand,
-        category: draft.category,
-        carbsG: Number(draft.carbsG.replace(',', '.') || 0),
-        sodiumMg: Math.round(Number(draft.sodiumMg || 0)),
-        caffeineMg: Math.round(Number(draft.caffeineMg || 0)),
-        hydrationMl: Math.round(Number(draft.hydrationMl || 0)),
-      };
-      const outcome = await createProductAction(scope, product);
-      if (outcome.id === undefined) {
-        setError(outcome.error ?? 'Ce produit n’a pas pu être créé.');
-        return;
-      }
-      setError(null);
-      onAdded({
-        id: outcome.id,
-        name: product.brand === '' ? product.name : `${product.brand} ${product.name}`,
-        category: product.category,
-        carbsG: product.carbsG,
-        sodiumMg: product.sodiumMg,
-        caffeineMg: product.caffeineMg,
-        hydrationMl: product.hydrationMl,
-        imageUrl: null,
-      });
-      setPanel('none');
-      setDraft(EMPTY_DRAFT);
-    });
+  const [panel, setPanel] = useState<
+    { readonly kind: 'none' } | { readonly kind: 'search' | 'create'; readonly text: string }
+  >({ kind: 'none' });
+  // Chaque ouverture repart d'un panneau neuf, avec le texte passé de l'un à l'autre.
+  const [session, setSession] = useState(0);
+  const open = (kind: 'search' | 'create', text = '') => {
+    setSession((current) => current + 1);
+    setPanel(panel.kind === kind && text === '' ? { kind: 'none' } : { kind, text });
+  };
 
   return (
     <>
@@ -266,175 +200,49 @@ export function ProductAdder({
         <button
           type="button"
           className="pk-btn pk-button-secondary"
-          aria-expanded={panel === 'search'}
-          onClick={() => setPanel(panel === 'search' ? 'none' : 'search')}
+          aria-expanded={panel.kind === 'search'}
+          onClick={() => open('search')}
         >
-          Ajouter un produit
+          <Icon name="MagnifyingGlass" size={16} /> Ajouter un produit
         </button>
         <button
           type="button"
-          className="pk-btn pk-button-secondary"
-          aria-expanded={panel === 'create'}
-          onClick={() => setPanel(panel === 'create' ? 'none' : 'create')}
+          className="pk-btn pk-button-ghost"
+          aria-expanded={panel.kind === 'create'}
+          onClick={() => open('create')}
         >
-          Créer un produit personnel
+          <Icon name="Plus" size={16} /> Créer un produit personnel
         </button>
       </div>
 
-      {panel === 'search' ? (
-        <div className="nu-panel">
-          <label className="pk-field-label" htmlFor={`${id}-query`}>
-            Chercher dans le catalogue PLUKA
-          </label>
-          <div className="as-inline-form">
-            <input
-              id={`${id}-query`}
-              className="pk-input"
-              value={query}
-              placeholder="Maurten, Näak, gel…"
-              onChange={(event) => setQuery(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter') {
-                  event.preventDefault();
-                  search();
-                }
-              }}
-            />
-            <button
-              type="button"
-              className="pk-btn pk-button-secondary"
-              onClick={search}
-              disabled={pending}
-            >
-              Chercher
-            </button>
-          </div>
-          {results === null ? null : results.length === 0 ? (
-            <p className="pk-field-hint" role="status">
-              Aucun produit ne correspond. Essaie la marque seule, ou crée ton produit personnel.
-            </p>
-          ) : (
-            <ul className="nu-results">
-              {results.map((result) => (
-                <li key={result.catalogueId} className="nu-result">
-                  <ProductPhoto url={result.imageUrl} />
-                  <span className="nu-pick-text">
-                    <span className="nu-pick-name">{result.name}</span>
-                    <span className="nu-meta">{meta(result)}</span>
-                  </span>
-                  <button
-                    type="button"
-                    className="pk-btn pk-button-ghost nu-pick-add"
-                    disabled={pending}
-                    onClick={() => add(result)}
-                  >
-                    Ajouter
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
+      {panel.kind === 'search' ? (
+        <div className="nu-panel pc-inline">
+          <CatalogueBrowser
+            key={session}
+            scope={scope}
+            onAdded={onAdded}
+            initialQuery={panel.text}
+            autoFocus
+            onCreateInstead={(text) => open('create', text)}
+          />
         </div>
       ) : null}
 
-      {panel === 'create' ? (
-        <div
-          className="nu-panel"
-          onKeyDown={(event) => {
-            // Seulement depuis un champ : Entrée sur le bouton le clique déjà.
-            if (
-              event.key === 'Enter' &&
-              event.target instanceof HTMLInputElement &&
-              !pending &&
-              draft.name.trim() !== ''
-            )
-              create();
-          }}
-        >
-          <div className="nu-fields">
-            <label className="pk-field">
-              <span className="pk-field-label">Nom</span>
-              <input
-                className="pk-input"
-                value={draft.name}
-                onChange={(event) => setDraft({ ...draft, name: event.target.value })}
-              />
-            </label>
-            <label className="pk-field">
-              <span className="pk-field-label">Marque (facultatif)</span>
-              <input
-                className="pk-input"
-                value={draft.brand}
-                onChange={(event) => setDraft({ ...draft, brand: event.target.value })}
-              />
-            </label>
-            <label className="pk-field">
-              <span className="pk-field-label">Type</span>
-              <select
-                className="pk-input"
-                value={draft.category}
-                onChange={(event) => setDraft({ ...draft, category: event.target.value })}
-              >
-                {NUTRITION_CATEGORY_LABELS.map(([value, label]) => (
-                  <option key={value} value={value}>
-                    {label}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="pk-field">
-              <span className="pk-field-label">Glucides par portion (g)</span>
-              <input
-                className="pk-input"
-                inputMode="decimal"
-                value={draft.carbsG}
-                onChange={(event) => setDraft({ ...draft, carbsG: event.target.value })}
-              />
-            </label>
-            <label className="pk-field">
-              <span className="pk-field-label">Sodium (mg)</span>
-              <input
-                className="pk-input"
-                inputMode="numeric"
-                value={draft.sodiumMg}
-                onChange={(event) => setDraft({ ...draft, sodiumMg: event.target.value })}
-              />
-            </label>
-            <label className="pk-field">
-              <span className="pk-field-label">Caféine (mg)</span>
-              <input
-                className="pk-input"
-                inputMode="numeric"
-                value={draft.caffeineMg}
-                onChange={(event) => setDraft({ ...draft, caffeineMg: event.target.value })}
-              />
-            </label>
-            <label className="pk-field">
-              <span className="pk-field-label">Volume (ml, boissons)</span>
-              <input
-                className="pk-input"
-                inputMode="numeric"
-                value={draft.hydrationMl}
-                onChange={(event) => setDraft({ ...draft, hydrationMl: event.target.value })}
-              />
-            </label>
-          </div>
-          <button
-            type="button"
-            className="pk-btn pk-button-secondary"
-            onClick={create}
-            disabled={pending || draft.name.trim() === ''}
-          >
-            {createLabel}
-          </button>
+      {panel.kind === 'create' ? (
+        <div className="nu-panel pc-inline">
+          <CustomProductForm
+            key={session}
+            scope={scope}
+            createLabel={createLabel}
+            initialName={panel.text.trim()}
+            onCreated={(product) => {
+              onAdded(product);
+              setPanel({ kind: 'none' });
+            }}
+            onSearchInstead={(text) => open('search', text)}
+          />
         </div>
       ) : null}
-
-      {error === null ? null : (
-        <p className="pk-field-error" role="alert">
-          {error}
-        </p>
-      )}
     </>
   );
 }

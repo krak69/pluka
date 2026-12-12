@@ -27,6 +27,7 @@ import type { Capability } from '../entitlements/capabilities.js';
 import { EntitlementError } from '../entitlements/errors.js';
 import { invalidStateError, notFoundError, parseCommand } from '../errors.js';
 import { decideOutingEdit } from '../outings/outings.js';
+import { searchCatalogueForRunner } from './catalogue-search.js';
 import { outingSchedule, trackFromCoordinates } from '../outings/track.js';
 import {
   addFromCatalogueCommand,
@@ -471,7 +472,12 @@ export async function searchOutingNutritionCatalogue(
   const useCase = 'searchOutingNutritionCatalogue';
   const command = parseCommand(outingSearchQuery, input, useCase);
   await authorizeEdit(context, command.outingId, useCase);
-  return context.repositories.myProducts.searchCatalogue(command.query);
+  return searchCatalogueForRunner(
+    context.repositories.myProducts,
+    context.actor.userId,
+    command.query,
+    command.filter,
+  );
 }
 
 /** Ajoute un produit du catalogue à « Mes produits » ; rend son identifiant. */

@@ -588,7 +588,11 @@ export interface MyProductRecord {
 export interface CatalogueProductRecord {
   readonly id: string;
   readonly brand: string | null;
+  /** Le nom et la saveur ensemble, tels qu'on les lit dans une liste. */
   readonly name: string;
+  /** Le nom seul et la saveur seule, pour une fiche qui les distingue. */
+  readonly productName: string;
+  readonly variant: string | null;
   readonly category: NutritionProductCategory;
   readonly carbsG: number;
   readonly sodiumMg: number;
@@ -597,6 +601,23 @@ export interface CatalogueProductRecord {
   /** Photo de la fiche (https, site de la marque) ; null si la fiche n'en a pas. */
   readonly imageUrl: string | null;
 }
+
+/** Les familles proposées en filtre dans la recherche du catalogue. */
+export const CATALOGUE_FILTERS = ['gel', 'drink', 'bar', 'chew', 'sodium', 'caffeine'] as const;
+export type CatalogueFilter = (typeof CATALOGUE_FILTERS)[number];
+
+const FILTER_CATEGORIES: Readonly<
+  Record<Exclude<CatalogueFilter, 'caffeine'>, readonly NutritionProductCategory[]>
+> = {
+  gel: ['gel', 'puree'],
+  drink: ['drink'],
+  bar: ['bar', 'solid', 'salty'],
+  chew: ['chew'],
+  sodium: ['capsule', 'electrolyte'],
+};
+
+/** Le plus de fiches rendues par une recherche ; au-delà, l'écran invite à préciser. */
+export const CATALOGUE_SEARCH_LIMIT = 60;
 
 export interface CustomProductInput {
   readonly brand: string | null;
@@ -612,11 +633,15 @@ export interface CustomProductInput {
 export interface MyProductsRepository {
   list(userId: string): Promise<readonly MyProductRecord[]>;
   /**
-   * Le catalogue validé ; 30 résultats au plus. Chaque mot tapé doit se
-   * retrouver dans la marque, le nom ou la variante, sans tenir compte des
-   * accents ni de la casse (« naak » trouve « Näak », 0105).
+   * Le catalogue validé ; `CATALOGUE_SEARCH_LIMIT` résultats au plus. Chaque
+   * mot tapé doit se retrouver dans la marque, le nom ou la variante, sans
+   * tenir compte des accents ni de la casse (« naak » trouve « Näak », 0105).
+   * Sans texte, l'aperçu du catalogue ; un filtre borne à une famille.
    */
-  searchCatalogue(query: string): Promise<readonly CatalogueProductRecord[]>;
+  searchCatalogue(
+    query: string,
+    filter?: CatalogueFilter,
+  ): Promise<readonly CatalogueProductRecord[]>;
   /** Ajoute un produit du catalogue ; déjà présent, ne fait rien. Rend l'identifiant. */
   addFromCatalogue(userId: string, catalogueProductId: string): Promise<string>;
   createCustom(userId: string, product: CustomProductInput): Promise<string>;
@@ -664,6 +689,38 @@ type CatalogueRow = {
   hydration_ml: number;
   image_url: string | null;
 };
+
+/** Les fiches lues pour être classées, au-delà desquelles la recherche est à préciser. */
+const CATALOGUE_RANK_POOL = 400;
+
+/**
+ * La pertinence d'une fiche pour les mots tapés, du plus au moins parlant :
+ * la marque commence par le mot (« na » → Näak), un mot de la marque, du nom
+ * ou de la saveur commence par lui, puis le mot est n'importe où (« Banane »).
+ * À égalité, l'ordre alphabétique de la base est gardé (tri stable).
+ */
+export function rankCatalogue<T extends Pick<CatalogueRow, 'brand' | 'name' | 'variant'>>(
+  rows: readonly T[],
+  words: readonly string[],
+): T[] {
+  if (words.length === 0) return [...rows];
+  const score = (row: T): number => {
+    const brand = foldSearchText(row.brand ?? '');
+    const rest = foldSearchText(`${row.name} ${row.variant ?? ''}`);
+    const startsAWord = (text: string, word: string) =>
+      text.split(/[^\p{L}\p{N}]+/u).some((part) => part.startsWith(word));
+    return words.reduce((total, word) => {
+      if (brand.startsWith(word)) return total;
+      if (startsAWord(brand, word)) return total + 1;
+      if (startsAWord(rest, word)) return total + 2;
+      return total + 3;
+    }, 0);
+  };
+  return rows
+    .map((row, index) => ({ row, index, score: score(row) }))
+    .sort((left, right) => left.score - right.score || left.index - right.index)
+    .map((entry) => entry.row);
+}
 
 /** Même repli que `public.nutrition_search_fold` (0105) : casse et accents. */
 function foldSearchText(text: string): string {
@@ -734,7 +791,7 @@ export const myProductsRepository = defineRepository<MyProductsRepository>((cont
     });
   },
 
-  async searchCatalogue(query) {
+  async searchCatalogue(query, filter) {
     // `%` et `_` sont des jokers de `ilike` : on les retire de la saisie.
     const words = foldSearchText(query)
       .replace(/[%_\\]/gu, ' ')
@@ -747,21 +804,30 @@ export const myProductsRepository = defineRepository<MyProductsRepository>((cont
       .eq('status', 'validated')
       .order('brand', { ascending: true })
       .order('name', { ascending: true })
-      .limit(30);
+      .order('variant', { ascending: true })
+      // Le catalogue tient en quelques centaines de fiches : on les classe ici
+      // par pertinence avant de ne garder que les premières.
+      .limit(words.length === 0 ? CATALOGUE_SEARCH_LIMIT : CATALOGUE_RANK_POOL);
     for (const word of words) request = request.ilike('search_key', `%${word}%`);
+    if (filter === 'caffeine') request = request.gt('caffeine_mg', 0);
+    else if (filter !== undefined) request = request.in('category', [...FILTER_CATEGORIES[filter]]);
     const rows = unwrapMaybe(await request, 'nutrition_products.search') as CatalogueRow[] | null;
 
-    return (rows ?? []).map((row) => ({
-      id: row.id,
-      brand: row.brand,
-      name: nameOf(row.name, row.variant),
-      category: row.category,
-      carbsG: Number(row.carbs_g),
-      sodiumMg: row.sodium_mg,
-      caffeineMg: row.caffeine_mg,
-      hydrationMl: row.hydration_ml,
-      imageUrl: row.image_url,
-    }));
+    return rankCatalogue(rows ?? [], words)
+      .slice(0, CATALOGUE_SEARCH_LIMIT)
+      .map((row) => ({
+        id: row.id,
+        brand: row.brand,
+        name: nameOf(row.name, row.variant),
+        productName: row.name,
+        variant: row.variant === '' ? null : row.variant,
+        category: row.category,
+        carbsG: Number(row.carbs_g),
+        sodiumMg: row.sodium_mg,
+        caffeineMg: row.caffeine_mg,
+        hydrationMl: row.hydration_ml,
+        imageUrl: row.image_url,
+      }));
   },
 
   async addFromCatalogue(userId, catalogueProductId) {

@@ -27,6 +27,7 @@ import {
   sendNutritionToAssistant,
   setAidNote,
   setNutritionAidDrink,
+  type CatalogueFilter,
 } from '@pluka/domain';
 import { revalidatePath } from 'next/cache';
 
@@ -184,39 +185,67 @@ export interface PickableProduct {
 /** Un résultat du catalogue, avec la photo de sa fiche quand elle en a une. */
 export interface CatalogueResult extends PickableProduct {
   readonly catalogueId: string;
+  readonly brand: string | null;
+  /** Le nom seul et la saveur seule, pour la fiche de la recherche. */
+  readonly productName: string;
+  readonly variant: string | null;
+  /** Déjà dans « Mes produits nutrition ». */
+  readonly owned: boolean;
 }
 
+export interface CatalogueSearch {
+  readonly products: readonly CatalogueResult[];
+  /** Plus de fiches que la limite : préciser la recherche. */
+  readonly limited: boolean;
+  /** La recherche n'a pas pu se faire (droit, réseau) : l'écran le dit. */
+  readonly failed?: boolean;
+}
+
+/**
+ * Le catalogue validé : un aperçu sans texte, sinon chaque mot tapé dans la
+ * marque, le nom ou la saveur, sans accents ni casse. Un filtre borne à une
+ * famille ; une valeur inconnue est ignorée par le domaine (Zod).
+ */
 export async function searchCatalogueAction(
   scope: NutritionScope,
   query: string,
-): Promise<readonly CatalogueResult[]> {
+  filter?: CatalogueFilter,
+): Promise<CatalogueSearch> {
   const session = await requireSession(scopePath(scope));
+  const search = { query, ...(filter === undefined ? {} : { filter }) };
   try {
-    const rows =
+    const result =
       'library' in scope
-        ? await searchLibraryNutritionCatalogue(nutritionLibraryContext(session), { query })
+        ? await searchLibraryNutritionCatalogue(nutritionLibraryContext(session), search)
         : 'outingId' in scope
           ? await searchOutingNutritionCatalogue(outingNutritionContext(session), {
               outingId: scope.outingId,
-              query,
+              ...search,
             })
           : await searchNutritionCatalogue(nutritionContext(session), {
               participantRaceId: scope.participantRaceId,
-              query,
+              ...search,
             });
-    return rows.map((row) => ({
-      id: row.id,
-      catalogueId: row.id,
-      name: row.brand === null ? row.name : `${row.brand} ${row.name}`,
-      category: row.category,
-      carbsG: row.carbsG,
-      sodiumMg: row.sodiumMg,
-      caffeineMg: row.caffeineMg,
-      hydrationMl: row.hydrationMl,
-      imageUrl: row.imageUrl,
-    }));
+    return {
+      limited: result.limited,
+      products: result.products.map((row) => ({
+        id: row.id,
+        catalogueId: row.id,
+        name: row.brand === null ? row.name : `${row.brand} ${row.name}`,
+        brand: row.brand,
+        productName: row.productName,
+        variant: row.variant,
+        owned: row.owned,
+        category: row.category,
+        carbsG: row.carbsG,
+        sodiumMg: row.sodiumMg,
+        caffeineMg: row.caffeineMg,
+        hydrationMl: row.hydrationMl,
+        imageUrl: row.imageUrl,
+      })),
+    };
   } catch {
-    return [];
+    return { products: [], limited: false, failed: true };
   }
 }
 

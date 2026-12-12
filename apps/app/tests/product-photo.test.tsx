@@ -11,7 +11,7 @@ import { ProductPhoto } from '@/components/product-photo';
 vi.mock('@/app/(shell)/courses/[participantRaceId]/plan/nutrition-actions', () => {
   const noop = async () => ({});
   return {
-    searchCatalogueAction: async () => [],
+    searchCatalogueAction: async () => ({ products: [], limited: false }),
     addCatalogueProductAction: noop,
     createProductAction: noop,
     setProductVolumeAction: noop,

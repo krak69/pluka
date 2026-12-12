@@ -44,6 +44,36 @@ function product(overrides: Partial<MyProductRecord> & Pick<MyProductRecord, 'id
   } satisfies MyProductRecord;
 }
 
+/** Deux fiches du catalogue : la première est déjà dans ses produits (GEL, COFFEE_GEL). */
+const CATALOGUE = [
+  {
+    id: 'cccccccc-0000-4000-8000-0000000000ff',
+    brand: 'Näak',
+    name: 'Boost Gel Citron',
+    productName: 'Boost Gel',
+    variant: 'Citron',
+    category: 'gel' as const,
+    carbsG: 30,
+    sodiumMg: 100,
+    caffeineMg: 0,
+    hydrationMl: 0,
+    imageUrl: null,
+  },
+  {
+    id: 'cccccccc-0000-4000-8000-0000000000ee',
+    brand: 'Maurten',
+    name: 'Gel 100',
+    productName: 'Gel 100',
+    variant: null,
+    category: 'gel' as const,
+    carbsG: 25,
+    sodiumMg: 0,
+    caffeineMg: 0,
+    hydrationMl: 0,
+    imageUrl: null,
+  },
+];
+
 const GEL = product({ id: 'cccccccc-0000-4000-8000-000000000001', name: 'Gel citron' });
 const COFFEE_GEL = product({
   id: 'cccccccc-0000-4000-8000-000000000002',
@@ -84,9 +114,9 @@ function setup(options: { plus?: boolean } = {}) {
       ...createFakeEntitlementRepositories(state),
       myProducts: {
         list: async (owner) => (owner === RUNNER_A ? [...products.values()] : []),
-        searchCatalogue: async (query) => {
-          calls.push(`search:${query}`);
-          return [];
+        searchCatalogue: async (query, filter) => {
+          calls.push(filter === undefined ? `search:${query}` : `search:${query}:${filter}`);
+          return query === '' ? CATALOGUE : [];
         },
         addFromCatalogue: async (_owner, id) => {
           calls.push(`add:${id}`);
@@ -240,6 +270,32 @@ describe('Mes produits nutrition — modifier', () => {
         setMyNutritionProductFavorite(context, { userProductId: other, favorite: true }),
       ),
     ).toBe('not_found');
+    expect(calls).toEqual([]);
+  });
+});
+
+describe('Mes produits nutrition — chercher dans le catalogue', () => {
+  it('sans texte, rend l’aperçu et dit ce qui est déjà dans ses produits', async () => {
+    const { context, calls } = setup({ plus: true });
+
+    const result = await searchLibraryNutritionCatalogue(context, { query: '', filter: 'gel' });
+
+    expect(calls).toEqual(['search::gel']);
+    expect(result.limited).toBe(false);
+    expect(result.products.map((entry) => [entry.productName, entry.variant, entry.owned])).toEqual(
+      [
+        ['Boost Gel', 'Citron', true],
+        ['Gel 100', null, false],
+      ],
+    );
+  });
+
+  it('refuse une famille inconnue', async () => {
+    const { context, calls } = setup({ plus: true });
+
+    await expect(
+      searchLibraryNutritionCatalogue(context, { query: 'gel', filter: 'pizza' }),
+    ).rejects.toMatchObject({ code: 'validation' });
     expect(calls).toEqual([]);
   });
 });

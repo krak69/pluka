@@ -1364,6 +1364,18 @@ Bibliothèque ; un produit ajouté dans la Bibliothèque se choisit dans la Nutr
   volume d'une boisson, et son origine (« Mon produit » ou « Catalogue PLUKA ») ; les favoris
   (étoile) en premier, puis par nom. On ajoute un produit du catalogue ou on crée un produit
   personnel avec les mêmes panneaux que dans la Nutrition, on met en favori, on retire.
+- **Ajouter et créer** (décisions du 2026-12-12) : « Ajouter un produit » et « Créer un produit
+  personnel » sont en haut de la page, chacun dans une modale (plein écran sur mobile). La
+  recherche part au fil de la frappe, sans bouton ; sans texte, elle montre un aperçu du
+  catalogue. Chaque mot tapé doit se retrouver dans la marque, le nom ou la saveur, sans accents
+  ni casse ; les fiches dont la marque commence par le mot passent devant, puis les mots qui
+  commencent par lui, puis le reste (« na » : Näak d'abord, « Banane » ensuite). Le passage qui
+  correspond est surligné. Des familles filtrent la recherche : gels et purées, boissons, barres
+  et solides, gommes, sodium, caféinés. Chaque fiche montre photo, marque, nom, saveur, type,
+  glucides, sodium et caféine, et dit « Dans tes produits » quand elle y est déjà ; la modale
+  reste ouverte pour en ajouter plusieurs. La création montre la fiche pendant la saisie et
+  renvoie d'abord vers le catalogue. Dans la Nutrition d'une course ou d'une sortie, la même
+  recherche et la même création s'ouvrent sous les produits de la modale, sans seconde modale.
 - **Photo** (demande du 2026-12-03) : pour reconnaître ses produits au moment de les choisir,
   chaque produit du catalogue montre la photo de sa fiche dans la liste où l'on choisit ses
   produits (Nutrition d'une course ou d'une sortie), dans la recherche du catalogue et sur les

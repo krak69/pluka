@@ -1083,6 +1083,12 @@ export {
   type OrphanMilestoneView,
 } from './nutrition/strategy.js';
 export {
+  CATALOGUE_FILTERS,
+  type CatalogueFilter,
+  type CatalogueSearchProduct,
+  type CatalogueSearchResult,
+} from './nutrition/catalogue-search.js';
+export {
   getRaceConditions,
   requestRaceConditionsRefresh,
   type ConditionsContext,

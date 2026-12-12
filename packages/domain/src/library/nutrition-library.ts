@@ -12,6 +12,7 @@ import type { Capability } from '../entitlements/capabilities.js';
 import { can } from '../entitlements/resolver.js';
 import { authorizeCapability, resolveEntitlements } from '../entitlements/use-cases.js';
 import { notFoundError, parseCommand } from '../errors.js';
+import { searchCatalogueForRunner } from '../nutrition/catalogue-search.js';
 import {
   addFromCatalogueCommand,
   createProductCommand,
@@ -210,7 +211,12 @@ export async function searchLibraryNutritionCatalogue(
 ) {
   const command = parseCommand(librarySearchQuery, input, 'searchLibraryNutritionCatalogue');
   await authorizeLibraryEdit(context);
-  return context.repositories.myProducts.searchCatalogue(command.query);
+  return searchCatalogueForRunner(
+    context.repositories.myProducts,
+    context.actor.userId,
+    command.query,
+    command.filter,
+  );
 }
 
 /** Ajoute un produit du catalogue ; déjà présent, rend celui qu'il a. */

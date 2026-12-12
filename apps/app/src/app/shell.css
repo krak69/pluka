@@ -15914,3 +15914,366 @@ a.cm-tag-point:hover {
     padding-left: var(--space-4);
   }
 }
+
+/* ══ Catalogue PLUKA : chercher, ajouter, créer (décisions du 2026-12-12) ══ */
+
+/* Bibliothèque : les deux gestes en haut, à droite du titre ; pleine largeur sur mobile. */
+.lp-intro {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: end;
+}
+
+.lp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.lp-actions > .pk-btn {
+  flex: 1 1 auto;
+}
+
+@media (min-width: 900px) {
+  .lp-intro {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-6);
+  }
+
+  .lp-actions > .pk-btn {
+    flex: none;
+  }
+}
+
+/* La modale de la bibliothèque : plus large que celle des objectifs, plein écran sur mobile. */
+.nu-dialog.pc-dialog {
+  width: min(100% - 2rem, 60rem);
+}
+
+@media (max-width: 639px) {
+  .nu-dialog.pc-dialog {
+    width: 100%;
+    max-width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    border: 0;
+    border-radius: 0;
+  }
+}
+
+.pc-dialog-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-content: stretch;
+  gap: var(--space-4);
+}
+
+.pc-dialog-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.pc-dialog-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+/* Le champ et les familles. */
+.pc-controls {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.pc-inline .pc-controls {
+  margin-bottom: var(--space-1);
+}
+
+.pc-search {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 48px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--pk-hairline);
+  border-radius: var(--radius-sm);
+  background: var(--pk-surface);
+  color: var(--pk-text-secondary);
+}
+
+.pc-search:focus-within {
+  border-color: var(--pk-forest);
+  outline: 2px solid var(--pk-focus-light);
+  outline-offset: 1px;
+}
+
+.pc-search-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 46px;
+  border: 0;
+  background: transparent;
+  color: var(--pk-text);
+  font-family: var(--font-body);
+  font-size: 16px;
+}
+
+.pc-search-input:focus {
+  outline: none;
+}
+
+.pc-search-input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.pc-search-clear {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-right: calc(var(--space-2) * -1);
+  border: 0;
+  background: transparent;
+  color: var(--pk-text-secondary);
+  cursor: pointer;
+}
+
+.pc-filters {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0 0 2px;
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: none;
+}
+
+/* Quand la place manque, les familles défilent : un fondu à droite le dit. */
+.pc-inline .pc-filters {
+  padding-right: var(--space-6);
+  mask-image: linear-gradient(to right, var(--pk-ink) calc(100% - 32px), transparent);
+}
+
+@media (max-width: 639px) {
+  .pc-filters {
+    padding-right: var(--space-6);
+    mask-image: linear-gradient(to right, var(--pk-ink) calc(100% - 32px), transparent);
+  }
+}
+
+.pc-filter {
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--pk-hairline);
+  border-radius: var(--radius-sm);
+  background: var(--pk-surface);
+  color: var(--pk-text);
+  font-family: var(--font-body);
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.pc-filter[aria-pressed='true'] {
+  border-color: var(--pk-forest);
+  background: var(--pk-forest);
+  color: var(--pk-text-on-dark);
+}
+
+.pc-count {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--pk-text-secondary);
+}
+
+/* Les fiches : une grille qui s'adapte à la largeur, de la modale Nutrition à la bibliothèque. */
+.pc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transition: opacity 120ms ease;
+}
+
+.pc-grid-loading {
+  opacity: 0.55;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pc-grid {
+    transition: none;
+  }
+}
+
+.pc-card {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  grid-template-rows: 1fr auto;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--pk-hairline);
+  border-radius: var(--radius-sm);
+  background: var(--pk-surface);
+}
+
+.pc-card-owned {
+  border-color: var(--pk-forest);
+  background: var(--pk-glacier-bg);
+}
+
+.pc-photo {
+  grid-row: 1 / span 2;
+  width: 64px;
+  height: 64px;
+}
+
+.pc-card-text {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  min-width: 0;
+}
+
+.pc-brand {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--pk-text-secondary);
+}
+
+.pc-name {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--pk-text);
+}
+
+.pc-variant {
+  font-size: 14px;
+  color: var(--pk-text);
+}
+
+.pc-values {
+  margin-top: var(--space-1);
+  font-size: 12px;
+  color: var(--pk-text-secondary);
+}
+
+.pc-mark {
+  padding: 0;
+  background: color-mix(in srgb, var(--pk-lichen) 55%, transparent);
+  color: inherit;
+  font-weight: 700;
+}
+
+.pc-add {
+  justify-self: start;
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  font-size: 13px;
+}
+
+.pc-owned {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  justify-self: start;
+  min-height: 36px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--pk-forest);
+}
+
+.pc-empty {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border: 1px dashed var(--pk-hairline);
+  border-radius: var(--radius-sm);
+  color: var(--pk-text-secondary);
+}
+
+.pc-empty p {
+  margin: 0;
+}
+
+/* Produit personnel : les champs et la fiche qui se dessine. */
+.pc-create {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.pc-create-hint {
+  margin: 0;
+  padding: var(--space-3);
+  border-left: 2px solid var(--pk-glacier);
+  background: var(--pk-limestone);
+  font-size: 14px;
+  color: var(--pk-text-secondary);
+}
+
+.pc-link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.pc-create-layout {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.pc-create-fields {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.pc-create-values {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.pc-preview {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+}
+
+.pc-preview-title {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--pk-text-secondary);
+}
+
+.pc-create-submit {
+  justify-self: start;
+}
+
+@media (min-width: 720px) {
+  .pc-dialog .pc-create-layout {
+    grid-template-columns: minmax(0, 1fr) 16rem;
+  }
+
+  .pc-create-values {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .pc-dialog .pc-create-values {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

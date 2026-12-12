@@ -13,7 +13,7 @@ vi.mock('@/app/(shell)/courses/[participantRaceId]/plan/nutrition-actions', () =
   const noop = async () => ({});
   return {
     saveNutritionAction: noop,
-    searchCatalogueAction: async () => [],
+    searchCatalogueAction: async () => ({ products: [], limited: false }),
     addCatalogueProductAction: noop,
     createProductAction: noop,
     setProductVolumeAction: noop,

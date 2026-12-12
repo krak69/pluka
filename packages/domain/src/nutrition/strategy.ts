@@ -15,6 +15,7 @@ import type {
   NutritionSettingsRecord,
   RacePlanRecord,
 } from '@pluka/db';
+import { catalogueSearchFields, searchCatalogueForRunner } from './catalogue-search.js';
 import {
   type ConditionTargets,
   type CustomItem,
@@ -1015,7 +1016,7 @@ export async function disableNutrition(context: NutritionContext, input: unknown
 // ------------------------------------------------------------
 
 export const searchQuery = z
-  .object({ participantRaceId: z.uuid(), query: z.string().max(80) })
+  .object({ participantRaceId: z.uuid(), ...catalogueSearchFields })
   .strict();
 
 export const addFromCatalogueCommand = z
@@ -1064,7 +1065,12 @@ export async function searchNutritionCatalogue(context: NutritionContext, input:
     capability: 'nutrition.edit',
     participantRaceId: command.participantRaceId,
   });
-  return context.repositories.myProducts.searchCatalogue(command.query);
+  return searchCatalogueForRunner(
+    context.repositories.myProducts,
+    context.actor.userId,
+    command.query,
+    command.filter,
+  );
 }
 
 /** Ajoute un produit du catalogue à « Mes produits » ; rend son identifiant. */
