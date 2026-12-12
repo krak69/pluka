@@ -146,6 +146,8 @@ export function UpdateRaceForm({ race }: { readonly race: RaceRecord }) {
           inputMode="decimal"
           defaultValue={race.distanceKm}
           error={errors['distanceKm']}
+          // 0150 : la fiche et l'information « Parcours » ne font qu'un.
+          hint="Distance, D+ et D- modifiés publient l’information « Parcours » : les coureurs inscrits en sont prévenus."
         />
         <Input
           id="race-gain"

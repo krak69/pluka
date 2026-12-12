@@ -356,6 +356,20 @@ Principales données structurées :
 
 Le GPX source et la géométrie courante sont référencés par pointeurs dédiés.
 
+**Distance et dénivelés synchronisés (migration 0150, décision du 2026-12-12).** La distance,
+le D+ et le D- de la fiche ne font qu'un avec les informations officielles `course/distance`,
+`course/elevation_gain` et `course/elevation_loss`, dans les deux sens. Publier, corriger ou
+restaurer l'une de ces informations met la fiche à jour dans la même transaction (unité lue :
+km ou m ; une autre unité ne se devine pas et laisse la fiche telle quelle) ; un retrait ne
+touche pas la fiche. Modifier l'un de ces chiffres dans la fiche publie une nouvelle version de
+l'information, au nom de son auteur (« Officielle » pour l'organisation, « Validée PLUKA » pour
+un admin hors organisation), source « Saisie de l'organisation » ou « Saisie PLUKA » : c'est un
+changement officiel comme un autre, signalé aux coureurs, qui ne réécrit jamais leur Plan. Quand
+l'information n'existait pas encore, la valeur que la fiche portait jusque-là devient la
+version 1, aussitôt remplacée, pour que le coureur lise « avant → après ». Seul un geste humain
+publie : une écriture sans utilisateur met la fiche à jour sans rien publier. Un dénivelé
+effacé dans la fiche ne retire pas l'information.
+
 ## 6.5 `race_start_waves`
 
 Vagues officielles de départ.

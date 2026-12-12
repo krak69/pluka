@@ -230,6 +230,10 @@ test('E2E-S01/S02 côté coureur — l’Accueil et la course disent ce qui a ch
     changes.getByRole('listitem').filter({ hasText: 'Nouvelle information : 31 km' }),
   ).toBeVisible();
 
+  // La fiche de l'épreuve suit l'information publiée (0150) : un seul chiffre.
+  await expect(page.getByText('33,0 km', { exact: true })).toBeVisible();
+  await expect(page.getByText('30,0 km', { exact: true })).toHaveCount(0);
+
   // Il en prend connaissance : la ligne de l'Accueil s'en va, l'historique reste.
   await changes.getByRole('button', { name: 'J’ai pris connaissance' }).click();
   await expect(changes.getByRole('button', { name: 'J’ai pris connaissance' })).toHaveCount(0);
@@ -238,6 +242,7 @@ test('E2E-S01/S02 côté coureur — l’Accueil et la course disent ce qui a ch
 
   await page.goto('/');
   await expect(page.getByText('Consulter une modification officielle')).toHaveCount(0);
+  await expect(page.getByText('33,0 km', { exact: true }).first()).toBeVisible();
 
   // Son Plan n'a pas bougé (§46) : même ligne, même version.
   const { data: after } = await serviceClient()

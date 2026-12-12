@@ -431,6 +431,11 @@ export function UpdateRaceForm({
           defaultValue={race.elevationGainM === null ? '' : String(race.elevationGainM)}
         />
       </div>
+      {/* 0150 : la fiche et l'information « Parcours » ne font qu'un. */}
+      <p className="pk-field-hint">
+        Modifier la distance ou le dénivelé publie une information officielle : les coureurs
+        inscrits en sont prévenus.
+      </p>
       <Input
         id={`${id}-location`}
         name="startLocationName"
