@@ -270,11 +270,13 @@ export async function buildRace(
   };
 }
 
-export async function buildWorld(stack: StackEnv): Promise<World> {
+/** Une organisation et son propriétaire, qui se connecte avec `PASSWORD`. */
+export async function buildOrganization(
+  stack: StackEnv,
+  spec: { readonly name: string; readonly slug: string; readonly ownerEmail: string },
+): Promise<{ readonly organizationId: string; readonly organizerEmail: string }> {
   const service = createServiceRoleClient({ url: stack.apiUrl, secretKey: stack.serviceRoleKey });
-
-  const organizerEmail = 'organisateur@e2e.pluka.test';
-  const organizerId = await createUser(service, organizerEmail);
+  const organizerId = await createUser(service, spec.ownerEmail);
   const organizationId = randomUUID();
 
   check(
@@ -282,7 +284,7 @@ export async function buildWorld(stack: StackEnv): Promise<World> {
     (
       await service
         .from('organizations')
-        .insert({ id: organizationId, name: 'Trail des Crêtes', slug: 'trail-des-cretes' })
+        .insert({ id: organizationId, name: spec.name, slug: spec.slug })
     ).error,
   );
   check(
@@ -293,21 +295,26 @@ export async function buildWorld(stack: StackEnv): Promise<World> {
         .insert({ organization_id: organizationId, user_id: organizerId, role: 'owner' })
     ).error,
   );
+  return { organizationId, organizerEmail: spec.ownerEmail };
+}
+
+export async function buildWorld(stack: StackEnv): Promise<World> {
+  const owner = await buildOrganization(stack, {
+    name: 'Trail des Crêtes',
+    slug: 'trail-des-cretes',
+    ownerEmail: 'organisateur@e2e.pluka.test',
+  });
 
   const raceName = 'Trail des Crêtes 30K';
-  const race = await buildRace(
-    stack,
-    { organizationId, organizerEmail },
-    {
-      eventName: 'Trail des Crêtes',
-      eventSlug: 'trail-des-cretes',
-      year: 2027,
-      startDate: '2027-06-20',
-      startAt: '2027-06-20T05:00:00Z',
-      raceName,
-      raceSlug: '30k',
-    },
-  );
+  const race = await buildRace(stack, owner, {
+    eventName: 'Trail des Crêtes',
+    eventSlug: 'trail-des-cretes',
+    year: 2027,
+    startDate: '2027-06-20',
+    startAt: '2027-06-20T05:00:00Z',
+    raceName,
+    raceSlug: '30k',
+  });
 
-  return { organizationId, organizerEmail, raceId: race.raceId, raceName, racePath: race.racePath };
+  return { ...owner, raceId: race.raceId, raceName, racePath: race.racePath };
 }

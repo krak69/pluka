@@ -18,6 +18,8 @@ const here = dirname(fileURLToPath(import.meta.url));
 export const E2E_DIR = join(here, '..');
 export const STACK_ENV_FILE = join(E2E_DIR, '.stack', 'env.json');
 export const WORLD_FILE = join(E2E_DIR, '.stack', 'world.json');
+/** Les emails du worker, écrits par le fournisseur `capture` au lieu d'être envoyés. */
+export const EMAIL_DIR = join(E2E_DIR, '.stack', 'emails');
 
 export const APP_PORT = 3101;
 export const APP_URL = `http://localhost:${APP_PORT}`;
@@ -39,10 +41,14 @@ export function readStackEnv(): StackEnv {
   return JSON.parse(readFileSync(STACK_ENV_FILE, 'utf8')) as StackEnv;
 }
 
-/** Les flags tels qu'en bêta : tout ce qui existe est allumé, sauf Race Intelligence. */
+/**
+ * Les flags tels qu'en bêta : tout ce qui existe est allumé. Race Intelligence
+ * l'est aussi, et reste réservée aux organisations pilotes, que l'admin PLUKA
+ * active une par une (E2E-O04).
+ */
 const FLAGS = {
   FLAG_REPERE_PLUKA: 'true',
-  FLAG_RACE_INTELLIGENCE: 'false',
+  FLAG_RACE_INTELLIGENCE: 'true',
   FLAG_ADVANCED_OFFLINE: 'true',
   FLAG_PARTICIPANT_INVITATIONS: 'true',
   FLAG_WEATHER_CONDITIONS: 'true',
@@ -102,5 +108,10 @@ export function workerEnv(stack: StackEnv): Record<string, string> {
     ...FLAGS,
     // La météo vient du faux Open-Meteo de `fake-open-meteo.ts`, jamais du réseau.
     OPEN_METEO_BASE_URL: FAKE_OPEN_METEO_URL,
+    // Les emails sont écrits dans `.stack/emails`, jamais envoyés.
+    EMAIL_PROVIDER: 'capture',
+    EMAIL_API_KEY: 'capture',
+    EMAIL_FROM: 'PLUKA <e2e@pluka.test>',
+    EMAIL_CAPTURE_DIR: EMAIL_DIR,
   };
 }

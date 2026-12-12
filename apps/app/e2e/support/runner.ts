@@ -32,9 +32,24 @@ export async function signInNewRunner(
   context: BrowserContext,
   label: string,
 ): Promise<{ userId: string; email: string }> {
+  return signInAs(context, `${label}-${randomUUID().slice(0, 8)}@e2e.pluka.test`);
+}
+
+/** Comme `signInNewRunner`, à une adresse donnée : celle qui a reçu une invitation. */
+export async function signInAs(
+  context: BrowserContext,
+  email: string,
+): Promise<{ userId: string; email: string }> {
+  await createUser(serviceClient(), email);
+  return signInExisting(context, email);
+}
+
+/** Ouvre la session d'un compte qui existe déjà : un organisateur, par exemple. */
+export async function signInExisting(
+  context: BrowserContext,
+  email: string,
+): Promise<{ userId: string; email: string }> {
   const stack = readStackEnv();
-  const email = `${label}-${randomUUID().slice(0, 8)}@e2e.pluka.test`;
-  const userId = await createUser(serviceClient(), email);
 
   const anonymous = createServerClient({ url: stack.apiUrl, publishableKey: stack.anonKey });
   const { data, error } = await anonymous.auth.signInWithPassword({ email, password: PASSWORD });
@@ -55,7 +70,7 @@ export async function signInNewRunner(
     chunks.map((chunk) => ({ ...chunk, domain: 'localhost', path: '/', sameSite: 'Lax' as const })),
   );
 
-  return { userId, email };
+  return { userId: data.session.user.id, email };
 }
 
 /**
@@ -192,11 +207,11 @@ export async function shareAssistantLink(page: Page, participantRaceId: string):
 
 /**
  * Remplit et envoie le formulaire de sortie déjà ouvert : la trace de 30 km,
- * un nom, le jour, 5 h visées. Rend l'identifiant de la sortie créée.
+ * un nom, le jour (et l'heure de départ si donnée), 5 h visées. Rend l'identifiant de la sortie créée.
  */
 export async function submitOutingForm(
   page: Page,
-  outing: { readonly name: string; readonly day: string },
+  outing: { readonly name: string; readonly day: string; readonly start?: string },
 ): Promise<string> {
   await page.locator('#so-gpx').setInputFiles({
     name: 'sortie-e2e.gpx',
@@ -206,8 +221,26 @@ export async function submitOutingForm(
   await expect(page.getByText('Distance').first()).toBeVisible();
   await page.locator('#so-name').fill(outing.name);
   await page.locator('#so-new-date').fill(outing.day);
+  if (outing.start !== undefined) await page.locator('#so-new-start').fill(outing.start);
   await page.getByLabel('Heures').fill('5');
   await page.getByRole('button', { name: 'Préparer cette sortie' }).click();
   await page.waitForURL(/\/sorties\/[0-9a-f-]{36}(?:[/?#]|$)/);
   return /\/sorties\/([0-9a-f-]{36})/.exec(page.url())?.[1] ?? '';
+}
+
+/**
+ * PLUKA+ pour ce compte. L'abonnement n'est pas encore en vente (« Bientôt
+ * disponible ») et l'admin ne sait pas l'octroyer : le droit est posé tel
+ * qu'un octroi le poserait. Tout le reste — résolution des droits, écrans —
+ * est celui de l'application.
+ */
+export async function grantPlus(userId: string): Promise<void> {
+  const { error } = await serviceClient().from('entitlements').insert({
+    kind: 'plus',
+    scope_type: 'global',
+    source: 'admin',
+    status: 'active',
+    user_id: userId,
+  });
+  if (error !== null) throw new Error(`PLUKA+ : ${error.message}`);
 }
