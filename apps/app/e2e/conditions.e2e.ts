@@ -1,16 +1,12 @@
-import { randomUUID } from 'node:crypto';
-
 import { expect, test } from '@playwright/test';
 
-import { readStackEnv } from './support/env';
 import {
   buyRacePass,
+  datedRace,
   prepareRace,
-  readWorld,
   serviceClient,
   signInNewRunner,
 } from './support/runner';
-import { buildRace } from './support/world';
 
 /**
  * E2E-C06, C07 — Conditions J-14 (WEATHER_CONDITIONS §6 à §12, AGENTS §17).
@@ -19,33 +15,6 @@ import { buildRace } from './support/world';
  * de la course : J-15 puis J-14. La prévision vient du faux Open-Meteo local ;
  * le worker la demande avec son vrai adaptateur.
  */
-
-/** Le jour calendaire, à Paris, dans `days` jours. */
-function parisDatePlus(days: number): string {
-  const today = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Europe/Paris',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(new Date());
-  return new Date(Date.parse(`${today}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
-}
-
-async function datedRace(days: number) {
-  const world = readWorld();
-  const startDate = parisDatePlus(days);
-  const suffix = randomUUID().slice(0, 6);
-  return buildRace(readStackEnv(), world, {
-    eventName: `Trail J-${String(days)} ${suffix}`,
-    eventSlug: `trail-j${String(days)}-${suffix}`,
-    year: Number(startDate.slice(0, 4)),
-    startDate,
-    // 07:00 ou 08:00 à Paris : le même jour calendaire qu'en UTC.
-    startAt: `${startDate}T06:00:00Z`,
-    raceName: `Trail J-${String(days)} 30K`,
-    raceSlug: '30k',
-  });
-}
 
 async function forecastRuns(participantRaceId: string): Promise<number> {
   const service = serviceClient();

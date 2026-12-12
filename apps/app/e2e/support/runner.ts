@@ -5,7 +5,7 @@ import { createServerClient, createServiceRoleClient } from '@pluka/db/server';
 import { expect, type BrowserContext, type Page } from '@playwright/test';
 
 import { readStackEnv, WORLD_FILE } from './env';
-import { createUser, PASSWORD, syntheticGpx, type World } from './world';
+import { buildRace, createUser, PASSWORD, syntheticGpx, type World } from './world';
 
 export function readWorld(): World {
   return JSON.parse(readFileSync(WORLD_FILE, 'utf8')) as World;
@@ -142,6 +142,52 @@ export function parisToday(): string {
     month: '2-digit',
     day: '2-digit',
   }).format(new Date());
+}
+
+/** Le jour calendaire, à Paris, dans `days` jours. */
+export function parisDatePlus(days: number): string {
+  return new Date(Date.parse(`${parisToday()}T00:00:00Z`) + days * 86_400_000)
+    .toISOString()
+    .slice(0, 10);
+}
+
+/**
+ * Une épreuve de l'organisation du monde qui part dans `days` jours, dans le
+ * fuseau de la course : de quoi tester la fenêtre J-14 des Conditions.
+ */
+export async function datedRace(days: number) {
+  const world = readWorld();
+  const startDate = parisDatePlus(days);
+  const suffix = randomUUID().slice(0, 6);
+  return buildRace(readStackEnv(), world, {
+    eventName: `Trail J-${String(days)} ${suffix}`,
+    eventSlug: `trail-j${String(days)}-${suffix}`,
+    year: Number(startDate.slice(0, 4)),
+    startDate,
+    // 07:00 ou 08:00 à Paris : le même jour calendaire qu'en UTC.
+    startAt: `${startDate}T06:00:00Z`,
+    raceName: `Trail J-${String(days)} 30K`,
+    raceSlug: '30k',
+  });
+}
+
+/**
+ * Camille, assistante au Col des Fées, et son lien privé. E2E-C05 vérifie ce
+ * chemin en détail. Rend l'adresse du lien.
+ */
+export async function shareAssistantLink(page: Page, participantRaceId: string): Promise<string> {
+  await page.goto(`/courses/${participantRaceId}/assistance`);
+  await page.getByRole('button', { name: 'Avec assistance' }).click();
+  const add = page.locator('form.as-add-person');
+  await add.getByLabel('Prénom').fill('Camille');
+  await add.getByRole('button', { name: 'Ajouter cette personne' }).click();
+  const point = page.getByLabel('Point du rendez-vous avec Camille');
+  await point.selectOption({
+    label: await point.locator('option', { hasText: 'Col des Fées' }).innerText(),
+  });
+  await page.getByRole('button', { name: 'Ajouter ce rendez-vous' }).click();
+  await page.getByRole('button', { name: 'Créer son lien' }).click();
+  return page.getByLabel('Lien privé de Camille').inputValue();
 }
 
 /**
