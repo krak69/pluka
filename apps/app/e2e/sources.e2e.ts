@@ -35,6 +35,7 @@ let organizerEmail = '';
 let raceId = '';
 let racePath = '';
 let participantRaceId = '';
+let runnerEmail = '';
 
 test.beforeAll(async ({ browser }) => {
   const stack = readStackEnv();
@@ -59,7 +60,7 @@ test.beforeAll(async ({ browser }) => {
   racePath = race.racePath;
 
   const context = await browser.newContext({ locale: 'fr-FR', timezoneId: 'Europe/Paris' });
-  await signInNewRunner(context, 'forts');
+  runnerEmail = (await signInNewRunner(context, 'forts')).email;
   participantRaceId = await prepareRace(await context.newPage(), '5:30', racePath);
   await context.close();
 });
@@ -181,4 +182,67 @@ test('E2E-S02 — une nouvelle source contredit le fait : contradiction, aucune 
     { version: 1, value: 31 },
     { version: 2, value: 33 },
   ]);
+});
+
+test('E2E-S01/S02 côté coureur — l’Accueil et la course disent ce qui a changé, sans rien modifier', async ({
+  page,
+  context,
+}) => {
+  // Les deux publications ont touché sa préparation (S01, S02).
+  await expect(async () => {
+    const { count } = await serviceClient()
+      .from('participant_change_impacts')
+      .select('change_event_id', { count: 'exact', head: true })
+      .eq('participant_race_id', participantRaceId)
+      .eq('impacted_module', 'plan');
+    expect(count).toBe(2);
+  }).toPass({ timeout: 60_000 });
+  const { data: before } = await serviceClient()
+    .from('race_plans')
+    .select('id, version, status')
+    .eq('participant_race_id', participantRaceId);
+
+  await signInExisting(context, runnerEmail);
+
+  // L'Accueil : une ligne, en tête de « À faire maintenant ».
+  await page.goto('/');
+  const todo = page.getByRole('region', { name: 'À faire maintenant' });
+  const line = todo.getByRole('link', { name: /Consulter une modification officielle/ });
+  await expect(line).toBeVisible();
+  await expect(line).toContainText('2 informations de ta course ont changé');
+  await expect(todo.getByRole('listitem').first()).toContainText(
+    'Consulter une modification officielle',
+  );
+  await line.click();
+  await page.waitForURL(/\/course#changements$/);
+
+  // La course : l'avant, l'après, et rien de modifié à sa place.
+  const changes = page.getByRole('region', { name: 'Changements officiels' });
+  await expect(changes).toBeVisible();
+  await expect(
+    changes.getByText('Rien n’a été modifié à ta place', { exact: false }),
+  ).toBeVisible();
+  const revised = changes.getByRole('listitem').filter({ hasText: '33 km' });
+  await expect(revised).toContainText('Parcours');
+  await expect(revised.locator('.oc-before')).toHaveText('31 km');
+  await expect(revised).toContainText('Nouveau');
+  await expect(
+    changes.getByRole('listitem').filter({ hasText: 'Nouvelle information : 31 km' }),
+  ).toBeVisible();
+
+  // Il en prend connaissance : la ligne de l'Accueil s'en va, l'historique reste.
+  await changes.getByRole('button', { name: 'J’ai pris connaissance' }).click();
+  await expect(changes.getByRole('button', { name: 'J’ai pris connaissance' })).toHaveCount(0);
+  await expect(changes.getByText('Nouveau', { exact: false })).toHaveCount(0);
+  await expect(changes.getByRole('listitem').filter({ hasText: '33 km' })).toBeVisible();
+
+  await page.goto('/');
+  await expect(page.getByText('Consulter une modification officielle')).toHaveCount(0);
+
+  // Son Plan n'a pas bougé (§46) : même ligne, même version.
+  const { data: after } = await serviceClient()
+    .from('race_plans')
+    .select('id, version, status')
+    .eq('participant_race_id', participantRaceId);
+  expect(after).toEqual(before);
 });
