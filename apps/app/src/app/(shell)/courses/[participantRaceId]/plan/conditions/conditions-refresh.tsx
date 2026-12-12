@@ -37,6 +37,11 @@ export function ConditionsRefresh({
     let timer: ReturnType<typeof setInterval> | undefined;
     void ask().then((outcome) => {
       if (cancelled) return;
+      // Une prévision arrivée depuis l'affichage : l'écran la relit, une fois.
+      if (outcome.result === 'fresh') {
+        router.refresh();
+        return;
+      }
       if (outcome.result !== 'queued' && outcome.result !== 'already_queued') return;
       setPending(true);
       let tries = 0;
