@@ -1,5 +1,5 @@
 import { defineRepository } from '../repository.js';
-import { unwrap, unwrapMaybe } from '../results.js';
+import { unwrapMaybe } from '../results.js';
 
 /*
  * Le retour d'une sortie test — migration 0125 ; 00_PRODUCT_SPEC §19.5 ;
@@ -77,7 +77,8 @@ export const outingFeedbackRepository = defineRepository<OutingFeedbackRepositor
   },
 
   async save(outingId, answers) {
-    unwrap(
+    // Une écriture sans relecture ne rend aucune ligne : seule une erreur compte.
+    unwrapMaybe(
       await context.client.from('outing_feedback').upsert(
         {
           outing_id: outingId,
@@ -94,7 +95,7 @@ export const outingFeedbackRepository = defineRepository<OutingFeedbackRepositor
   },
 
   async markRaceChangesApplied(outingId, at) {
-    unwrap(
+    unwrapMaybe(
       await context.client
         .from('outing_feedback')
         .update({ race_changes_applied_at: at })
