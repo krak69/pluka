@@ -1,5 +1,6 @@
 import type { EmailProvider } from '@pluka/contracts';
 
+import { createCaptureProvider } from './capture.js';
 import { createResendProvider } from './resend.js';
 
 /**
@@ -22,6 +23,9 @@ export interface EmailEnvironment {
   readonly EMAIL_PROVIDER?: string | undefined;
   readonly EMAIL_API_KEY?: string | undefined;
   readonly EMAIL_FROM?: string | undefined;
+  /** Le dossier du fournisseur `capture` (tests de bout en bout). */
+  readonly EMAIL_CAPTURE_DIR?: string | undefined;
+  readonly NODE_ENV?: string | undefined;
 }
 
 export function createEmail(env: EmailEnvironment): EmailProvider | null {
@@ -38,6 +42,17 @@ export function createEmail(env: EmailEnvironment): EmailProvider | null {
   if (apiKey === undefined || apiKey === '' || from === undefined || from === '') return null;
 
   if (name === 'resend') return createResendProvider({ apiKey, from });
+
+  // Les tests de bout en bout lisent les emails dans des fichiers ; jamais en production.
+  const captureDir = env.EMAIL_CAPTURE_DIR;
+  if (
+    name === 'capture' &&
+    env.NODE_ENV !== 'production' &&
+    captureDir !== undefined &&
+    captureDir !== ''
+  ) {
+    return createCaptureProvider(captureDir);
+  }
 
   // Un fournisseur nommé mais sans adapter n'est pas un fournisseur. Se taire
   // et laisser la livraison en attente vaut mieux qu'échouer au démarrage.
