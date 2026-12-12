@@ -1,0 +1,224 @@
+import { createHash, randomUUID } from 'node:crypto';
+
+import { createCourseRepositories, createGpxRepositories } from '@pluka/db';
+import { createServerClient, createServiceRoleClient } from '@pluka/db/server';
+import { importRaceGpx, setRaceWaypoints } from '@pluka/domain';
+
+import type { StackEnv } from './env';
+
+/**
+ * Le monde commun des parcours : une organisation, son organisateur, et une
+ * épreuve publiée de 30 km avec sa trace et ses points de passage.
+ *
+ * La clé de service ne fait que poser le décor (organisation, événement,
+ * édition, épreuve). La trace et les points passent par les vrais cas
+ * d'usage, sous la session de l'organisateur, et c'est le worker qui calcule
+ * la géométrie et les sections : l'épreuve est celle qu'un organisateur
+ * aurait réellement produite.
+ */
+
+export const PASSWORD = 'pluka-e2e-2026!';
+
+export interface World {
+  readonly organizationId: string;
+  readonly organizerEmail: string;
+  readonly raceId: string;
+  readonly raceName: string;
+  readonly racePath: string;
+}
+
+type ServiceClient = ReturnType<typeof createServiceRoleClient>;
+
+export async function createUser(service: ServiceClient, email: string): Promise<string> {
+  const { data, error } = await service.auth.admin.createUser({
+    email,
+    password: PASSWORD,
+    email_confirm: true,
+  });
+  if (error !== null || data.user === null) {
+    throw new Error(`création du compte ${email} impossible : ${error?.message ?? 'inconnu'}`);
+  }
+  return data.user.id;
+}
+
+/** Une trace de 30 km, montée puis descente, un point tous les 100 m. */
+function syntheticGpx(): string {
+  const points: string[] = [];
+  const steps = 300;
+  for (let index = 0; index <= steps; index += 1) {
+    const lat = 45.9 + index * 0.0009;
+    const lon = 6.8 + Math.sin(index / 40) * 0.01;
+    const ele = 900 + 700 * Math.sin((Math.PI * index) / steps);
+    points.push(
+      `<trkpt lat="${lat.toFixed(6)}" lon="${lon.toFixed(6)}"><ele>${ele.toFixed(1)}</ele></trkpt>`,
+    );
+  }
+  return [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<gpx version="1.1" creator="PLUKA e2e" xmlns="http://www.topografix.com/GPX/1/1">',
+    '<trk><name>Trail e2e</name><trkseg>',
+    ...points,
+    '</trkseg></trk></gpx>',
+  ].join('\n');
+}
+
+async function waitFor<T>(label: string, probe: () => Promise<T | null>, seconds = 90): Promise<T> {
+  for (let elapsed = 0; elapsed < seconds * 2; elapsed += 1) {
+    const value = await probe();
+    if (value !== null) return value;
+    await new Promise((resolve) => setTimeout(resolve, 500));
+  }
+  throw new Error(`le worker n’a pas produit ${label} en ${seconds} s`);
+}
+
+export async function buildWorld(stack: StackEnv): Promise<World> {
+  const service = createServiceRoleClient({ url: stack.apiUrl, secretKey: stack.serviceRoleKey });
+
+  const organizerEmail = 'organisateur@e2e.pluka.test';
+  const organizerId = await createUser(service, organizerEmail);
+
+  const organizationId = randomUUID();
+  const eventId = randomUUID();
+  const editionId = randomUUID();
+  const raceId = randomUUID();
+  const raceName = 'Trail des Crêtes 30K';
+
+  const check = (table: string, error: { message: string } | null) => {
+    if (error !== null) throw new Error(`${table} : ${error.message}`);
+  };
+  check(
+    'organizations',
+    (
+      await service
+        .from('organizations')
+        .insert({ id: organizationId, name: 'Trail des Crêtes', slug: 'trail-des-cretes' })
+    ).error,
+  );
+  check(
+    'organization_members',
+    (
+      await service
+        .from('organization_members')
+        .insert({ organization_id: organizationId, user_id: organizerId, role: 'owner' })
+    ).error,
+  );
+  check(
+    'events',
+    (
+      await service.from('events').insert({
+        id: eventId,
+        organization_id: organizationId,
+        name: 'Trail des Crêtes',
+        slug: 'trail-des-cretes',
+        status: 'published',
+      })
+    ).error,
+  );
+  check(
+    'editions',
+    (
+      await service.from('editions').insert({
+        id: editionId,
+        event_id: eventId,
+        year: 2027,
+        slug: '2027',
+        start_date: '2027-06-20',
+        status: 'published',
+      })
+    ).error,
+  );
+  check(
+    'races',
+    (
+      await service.from('races').insert({
+        id: raceId,
+        edition_id: editionId,
+        name: raceName,
+        slug: '30k',
+        distance_km: 30,
+        start_datetime: '2027-06-20T05:00:00Z',
+        timezone: 'Europe/Paris',
+        status: 'draft',
+      })
+    ).error,
+  );
+
+  const anonymous = createServerClient({ url: stack.apiUrl, publishableKey: stack.anonKey });
+  const signedIn = await anonymous.auth.signInWithPassword({
+    email: organizerEmail,
+    password: PASSWORD,
+  });
+  const accessToken = signedIn.data.session?.access_token;
+  if (accessToken === undefined) throw new Error('connexion de l’organisateur impossible');
+  const client = createServerClient({
+    url: stack.apiUrl,
+    publishableKey: stack.anonKey,
+    accessToken,
+  });
+  const actor = { userId: organizerId };
+
+  const gpx = syntheticGpx();
+  await importRaceGpx(
+    { repositories: createGpxRepositories({ client }), actor },
+    {
+      raceId,
+      fileName: 'trail-des-cretes-30k.gpx',
+      content: gpx,
+      contentHash: createHash('sha256').update(gpx).digest('hex'),
+    },
+  );
+  await waitFor('la géométrie du parcours', async () => {
+    const { data } = await service
+      .from('races')
+      .select('current_course_geometry_id')
+      .eq('id', raceId)
+      .single();
+    return (data?.current_course_geometry_id as string | null | undefined) ?? null;
+  });
+
+  await setRaceWaypoints(
+    { repositories: createCourseRepositories({ client }), actor },
+    {
+      raceId,
+      waypoints: [
+        { name: 'Départ', waypointType: 'start', distanceKm: 0 },
+        {
+          name: 'Col des Fées',
+          waypointType: 'aid_station',
+          distanceKm: 10,
+          dropBagAllowed: true,
+          assistanceAllowed: true,
+        },
+        {
+          name: 'Refuge du Lac',
+          waypointType: 'aid_station',
+          distanceKm: 20,
+          cutoffAt: '2027-06-20T11:00:00+00:00',
+          assistanceAllowed: true,
+        },
+        { name: 'Arrivée', waypointType: 'finish', distanceKm: 30 },
+      ],
+    },
+  );
+  await waitFor('les sections du parcours', async () => {
+    const { count } = await service
+      .from('race_segments')
+      .select('id', { count: 'exact', head: true })
+      .eq('race_id', raceId);
+    return (count ?? 0) >= 3 ? count : null;
+  });
+
+  const { error: publishError } = await service
+    .from('races')
+    .update({ status: 'published', public_visibility: 'public' })
+    .eq('id', raceId);
+  if (publishError !== null) throw new Error(`publication : ${publishError.message}`);
+
+  return {
+    organizationId,
+    organizerEmail,
+    raceId,
+    raceName,
+    racePath: '/epreuves/trail-des-cretes/2027/30k',
+  };
+}

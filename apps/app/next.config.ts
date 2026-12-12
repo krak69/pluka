@@ -68,6 +68,9 @@ const SECURITY_HEADERS = [
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // Les tests de bout en bout lancent un second serveur sur une autre base :
+  // sa sortie vit à part pour ne pas se mêler à celle du serveur de dev.
+  distDir: process.env.PLUKA_NEXT_DIST_DIR ?? '.next',
   // En local, un site se sert sur `{slug}.localhost` : le serveur de dev doit
   // accepter ces hôtes pour ses ressources de rechargement.
   allowedDevOrigins: ['*.localhost'],

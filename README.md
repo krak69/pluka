@@ -22,6 +22,19 @@ pnpm dev
 `supabase start` affiche les clés locales : reporter `anon key` dans
 `NEXT_PUBLIC_SUPABASE_ANON_KEY` et `service_role key` dans `SUPABASE_SERVICE_ROLE_KEY`.
 
+## Tests de bout en bout
+
+Les parcours critiques (ACCEPTANCE_CRITERIA §41 à §50) tournent avec Playwright, sur une pile
+Supabase à part (projet `pluka-e2e`, ports 445xx) : la base de développement n'est pas touchée.
+L'application tourne sur le port 3101 avec sa propre sortie (`.next-e2e`), le worker est lancé
+par les tests ; IA, météo et emails sont coupés, le paiement passe par le prestataire de test.
+
+```bash
+pnpm --filter @pluka/app e2e:stack up     # pile vide, toutes les migrations
+pnpm --filter @pluka/app test:e2e         # navigateur : le Chrome installé
+pnpm --filter @pluka/app e2e:stack down   # arrête et efface la pile
+```
+
 ## Documentation
 
 | Fichier | Objet |

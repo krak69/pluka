@@ -25,3 +25,7 @@ supabase/.temp/
 
 # Claude Code — réglages personnels
 .claude/settings.local.json
+
+# Tests de bout en bout : la pile jetable et la sortie de Next qui lui est propre
+apps/app/e2e/.stack/
+.next-e2e/

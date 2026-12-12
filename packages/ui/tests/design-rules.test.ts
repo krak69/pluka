@@ -36,7 +36,8 @@ function walk(directory: string, extensions: readonly string[]): readonly string
   }
 
   return entries.flatMap((name) => {
-    if (name === 'node_modules' || name === '.next' || name === 'dist') return [];
+    // .next et .next-e2e (serveur des tests de bout en bout) : sorties de build.
+    if (name === 'node_modules' || name.startsWith('.next') || name === 'dist') return [];
 
     const full = join(directory, name);
     if (statSync(full).isDirectory()) return walk(full, extensions);
