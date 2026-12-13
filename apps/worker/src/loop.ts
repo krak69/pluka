@@ -10,6 +10,10 @@ import {
   handleEventSiteContactMessage,
   isEventSiteContactMessage,
 } from './jobs/event-site-contact-send.js';
+import {
+  handlePresentationRequestMessage,
+  isPresentationRequestMessage,
+} from './jobs/presentation-request-send.js';
 import { handleBillingWebhookMessage, isBillingWebhookMessage } from './jobs/billing-webhook.js';
 import { GPX_QUEUE, handleGpxMessage } from './jobs/gpx-process.js';
 import { IMPACT_QUEUE, handleImpactMessage, isImpactMessage } from './jobs/change-impact.js';
@@ -159,6 +163,9 @@ const CONSUMERS: readonly {
         return handleParticipantInvitationMessage(ports, message);
       }
       if (isEventSiteContactMessage(message)) return handleEventSiteContactMessage(ports, message);
+      if (isPresentationRequestMessage(message)) {
+        return handlePresentationRequestMessage(ports, message);
+      }
       if (isAccountNoticeMessage(message)) return handleAccountNoticeMessage(ports, message);
       if (isCommunityNoticeMessage(message)) return handleCommunityNoticeMessage(ports, message);
       if (isStartChangeMessage(message)) return handleStartChangeMessage(ports, message);

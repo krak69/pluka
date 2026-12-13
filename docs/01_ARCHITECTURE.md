@@ -237,6 +237,18 @@ Règles :
 - forte performance ;
 - pas de logique métier critique.
 
+### Une seule écriture : la demande de présentation
+
+Le formulaire « Parler de mon événement » de la homepage organisateur appelle
+`submit_presentation_request` (0152), sous la clé publiable, sans session. C'est
+la seule fonction de la base que `apps/www` appelle, et elle ne lit rien : elle
+met la demande en file et ne rend que `sent` ou `limited`. Le worker l'envoie à
+la boîte PLUKA, puis l'efface. Aucune clé de service ni clé d'e-mail n'entre
+dans `apps/www`.
+
+Toute autre lecture ou écriture reste exclue : un nouvel appel se décide ici
+d'abord.
+
 ### La fiche épreuve publique n’est pas ici
 
 Une version antérieure de cette section confiait à `apps/www` les « pages

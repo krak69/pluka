@@ -6,7 +6,16 @@
  */
 export type ContactOutcome =
   | { readonly state: 'idle' }
-  /** Le formulaire a été soumis ; aucune destination n'est branchée. */
-  | { readonly state: 'unconfigured' };
+  /** La demande est en file : le worker l'envoie à la boîte PLUKA (0152). */
+  | { readonly state: 'sent' }
+  /** Trop de demandes depuis cette adresse, pour l'heure. */
+  | { readonly state: 'limited' }
+  | {
+      readonly state: 'error';
+      readonly message: string;
+      readonly fieldErrors?: Readonly<Record<string, string>>;
+      /** La saisie, rendue au formulaire : React le vide après chaque envoi. */
+      readonly values: Readonly<Record<string, string>>;
+    };
 
 export const initialContactOutcome: ContactOutcome = { state: 'idle' };

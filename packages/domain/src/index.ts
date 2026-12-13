@@ -673,6 +673,11 @@ export {
   type PublicSiteRace,
 } from './site/public-site.js';
 export {
+  submitPresentationRequest,
+  submitPresentationRequestCommandSchema,
+  type PresentationRequestContext,
+} from './contact/presentation-request.js';
+export {
   MAX_ATTENTION_ITEMS,
   eventSiteChecklist,
   organizerAttention,

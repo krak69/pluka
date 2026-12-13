@@ -159,6 +159,13 @@ function createHarness(): Harness {
       complete: async (): Promise<void> => undefined,
       fail: async () => 1,
     },
+    presentationRequests: {
+      claim: async () => {
+        throw new Error('non employé dans ces tests');
+      },
+      complete: async (): Promise<void> => undefined,
+      fail: async () => 1,
+    },
     discoveries: {
       begin: async () => null,
       complete: async (): Promise<void> => undefined,

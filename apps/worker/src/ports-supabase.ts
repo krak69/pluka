@@ -25,6 +25,7 @@ import {
 } from './invitations-store.js';
 import { createAskStore } from './ask-store.js';
 import { createSiteContactStore } from './site-contacts-store.js';
+import { createPresentationRequestStore } from './presentation-requests-store.js';
 import type { ConfiguredAI, WorkerPorts } from './ports.js';
 import { fetchSource } from './fetcher.js';
 import {
@@ -88,6 +89,7 @@ export function createPorts(
     staffInvitations: createStaffInvitationStore(client),
     participantInvitations: createParticipantInvitationStore(client),
     siteContacts: createSiteContactStore(client),
+    presentationRequests: createPresentationRequestStore(client),
     ask: {
       ...createAskStore(client),
       // 04 §84 : le contexte premium et les Conditions se décident dans le domaine, à chaque réponse.

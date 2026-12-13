@@ -482,6 +482,24 @@ export interface StaffInvitationStore {
  * message pgmq rejoué après envoi s'arrête là. `complete` et un `fail`
  * abandonné en effacent le contenu.
  */
+/** Une demande de présentation organisateur à envoyer (0152). */
+export interface PresentationRequestClaim {
+  readonly sendable: boolean;
+  readonly eventName: string | null;
+  readonly contactName: string | null;
+  readonly contactEmail: string | null;
+  readonly expectedParticipants: string | null;
+  readonly body: string | null;
+  readonly attempt: number;
+}
+
+export interface PresentationRequestStore {
+  claim(requestId: string): Promise<PresentationRequestClaim>;
+  complete(requestId: string): Promise<void>;
+  /** Rend le nombre d'envois tentés. */
+  fail(requestId: string, error: string, abandon: boolean): Promise<number>;
+}
+
 export interface EventSiteContactClaim {
   readonly sendable: boolean;
   readonly recipientEmail: string | null;
@@ -787,6 +805,7 @@ export interface WorkerPorts {
   readonly staffInvitations: StaffInvitationStore;
   readonly participantInvitations: ParticipantInvitationStore;
   readonly siteContacts: EventSiteContactStore;
+  readonly presentationRequests: PresentationRequestStore;
   readonly accountNotices: AccountNoticeStore;
   readonly communityNotices: CommunityNoticeStore;
   readonly startChanges: StartChangeStore;

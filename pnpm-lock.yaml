@@ -212,6 +212,12 @@ importers:
       '@pluka/config':
         specifier: workspace:*
         version: link:../../packages/config
+      '@pluka/db':
+        specifier: workspace:*
+        version: link:../../packages/db
+      '@pluka/domain':
+        specifier: workspace:*
+        version: link:../../packages/domain
       '@pluka/ui':
         specifier: workspace:*
         version: link:../../packages/ui

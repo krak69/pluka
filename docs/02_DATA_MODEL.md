@@ -471,6 +471,15 @@ Spécification : `docs/features/EVENT_SITE.md`.
 Le droit d'organisation « site » passe par `private.organization_has_capability` ; en
 bêta, toute organisation active l'a.
 
+Demande de présentation organisateur (formulaire de pluka.run/organisateurs, 0152) :
+
+- `private.presentation_request_attempts` — trace sans contenu des demandes, pour la limite
+  de débit (3 par heure et par empreinte, 30 par heure en tout) ; même empreinte d'IP salée
+  que le formulaire de contact d'un site.
+- `private.presentation_requests` — demande en attente d'envoi par le worker
+  (`submit_presentation_request`, `email.presentation_request`), effacée une fois envoyée à
+  la boîte PLUKA ou abandonnée. Rien n'en est gardé comme prospect.
+
 ---
 
 # 7. Sources, snapshots et faits versionnés

@@ -51,6 +51,10 @@ export {
   renderEventSiteContact,
   type EventSiteContactNotice,
 } from './templates/event-site-contact.js';
+export {
+  renderPresentationRequest,
+  type PresentationRequestNotice,
+} from './templates/presentation-request.js';
 
 export {
   renderRaceCancelledNotice,
@@ -83,12 +87,15 @@ export {
   sendParticipantInvitation,
   type ParticipantInvitationDelivery,
   EVENT_SITE_CONTACT_TEMPLATE_VERSION,
+  PRESENTATION_REQUEST_TEMPLATE_VERSION,
   RACE_CANCELLED_TEMPLATE_VERSION,
   RACE_REINSTATED_TEMPLATE_VERSION,
   sendRaceCancelledNotice,
   sendRaceReinstatedNotice,
   type RaceStatusDelivery,
   sendEventSiteContact,
+  sendPresentationRequest,
+  type PresentationRequestDelivery,
   type EventSiteContactDelivery,
   ACCOUNT_INACTIVITY_TEMPLATE_VERSION,
   sendAccountInactivityNotice,

@@ -336,7 +336,12 @@ export const contact = {
   formTitle: 'Quatre champs suffisent.',
   submit: 'Envoyer ma demande',
   privacyNote:
-    'Vos informations servent uniquement à préparer cet échange. Aucune donnée de vos participants ne nous est nécessaire.',
+    'Vos informations servent uniquement à préparer cet échange : elles nous sont transmises par e-mail, sans être conservées sur PLUKA. Aucune donnée de vos participants ne nous est nécessaire.',
+  sent: {
+    label: 'Demande envoyée',
+    title: 'Merci, votre demande est partie.',
+    text: 'Elle nous arrive par e-mail. Nous vous répondons à l’adresse indiquée, sous quelques jours.',
+  },
 } as const;
 
 export const faq: readonly FaqEntry[] = [

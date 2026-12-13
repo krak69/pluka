@@ -1725,6 +1725,40 @@ a.lp-aud:hover {
   color: var(--pk-warning);
 }
 
+.lp-form-outcome-ok {
+  margin-bottom: 0;
+  border-left-color: var(--pk-success-signal);
+  background: var(--pk-success-bg);
+}
+
+.lp-icon-success {
+  color: var(--pk-success);
+}
+
+.lp-form-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--pk-error);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.lp-form-alert svg {
+  flex: none;
+  margin-top: 1px;
+}
+
+/* Piège à robots : hors de l'écran, hors du parcours clavier et des lecteurs d'écran. */
+.lp-honeypot {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
 .lp-form-privacy {
   display: flex;
   align-items: flex-start;

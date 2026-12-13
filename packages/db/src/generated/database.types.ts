@@ -8068,6 +8068,17 @@ export type Database = {
         }
         Returns: string
       }
+      submit_presentation_request: {
+        Args: {
+          p_body: string
+          p_client_ip: string
+          p_contact_email: string
+          p_contact_name: string
+          p_event_name: string
+          p_expected_participants: string
+        }
+        Returns: string
+      }
       update_outing: {
         Args: { p_outing: Json; p_outing_id: string; p_points: Json }
         Returns: undefined
@@ -8214,6 +8225,18 @@ export type Database = {
           sendable: boolean
         }[]
       }
+      worker_claim_presentation_request: {
+        Args: { p_request_id: string }
+        Returns: {
+          attempt: number
+          body: string
+          contact_email: string
+          contact_name: string
+          event_name: string
+          expected_participants: string
+          sendable: boolean
+        }[]
+      }
       worker_claim_staff_invitation: {
         Args: { p_invitation_id: string; p_token_hash: string }
         Returns: {
@@ -8302,6 +8325,10 @@ export type Database = {
         Args: { p_invitation_id: string }
         Returns: undefined
       }
+      worker_complete_presentation_request: {
+        Args: { p_request_id: string }
+        Returns: undefined
+      }
       worker_complete_staff_invitation: {
         Args: { p_invitation_id: string }
         Returns: undefined
@@ -8353,6 +8380,10 @@ export type Database = {
       }
       worker_fail_participant_invitation: {
         Args: { p_error: string; p_invitation_id: string }
+        Returns: number
+      }
+      worker_fail_presentation_request: {
+        Args: { p_abandon: boolean; p_error: string; p_request_id: string }
         Returns: number
       }
       worker_fail_staff_invitation: {

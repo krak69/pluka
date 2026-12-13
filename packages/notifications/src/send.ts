@@ -29,6 +29,10 @@ import {
   renderEventSiteContact,
   type EventSiteContactNotice,
 } from './templates/event-site-contact.js';
+import {
+  renderPresentationRequest,
+  type PresentationRequestNotice,
+} from './templates/presentation-request.js';
 
 /**
  * Orchestration d'envoi — `01_ARCHITECTURE.md` §4.5, §35.
@@ -57,6 +61,7 @@ export const STAFF_INVITATION_TEMPLATE_VERSION = 'staff-invitation-1.0.0';
 export const PARTICIPANT_INVITATION_TEMPLATE_VERSION = 'participant-invitation-1.1.0';
 
 export const EVENT_SITE_CONTACT_TEMPLATE_VERSION = 'event-site-contact-1.0.0';
+export const PRESENTATION_REQUEST_TEMPLATE_VERSION = 'presentation-request-1.0.0';
 
 export const ACCOUNT_INACTIVITY_TEMPLATE_VERSION = 'account-inactivity-1.0.0';
 
@@ -460,6 +465,59 @@ export async function sendEventSiteContact(
     providerMessageId: result.providerMessageId,
     acceptedAt: result.acceptedAt,
     templateVersion: EVENT_SITE_CONTACT_TEMPLATE_VERSION,
+  };
+}
+
+export interface PresentationRequestDelivery {
+  readonly idempotencyKey: string;
+  readonly notice: PresentationRequestNotice;
+}
+
+/**
+ * La demande d'un organisateur, envoyée à la boîte PLUKA (0152).
+ *
+ * Une adresse de contact inexploitable ne bloque pas l'envoi : la demande
+ * arrive, sans `Reply-To`. Un destinataire inexploitable, si.
+ */
+export async function sendPresentationRequest(
+  provider: EmailProvider,
+  delivery: PresentationRequestDelivery,
+): Promise<NotificationSent> {
+  const { notice } = delivery;
+
+  if (!isPlausibleAddress(notice.recipientEmail)) {
+    throw new NotificationError('RECIPIENT_INVALID', 'adresse destinataire inexploitable');
+  }
+
+  const rendered = renderPresentationRequest(notice);
+  const message: EmailMessage = {
+    to: [{ address: notice.recipientEmail }],
+    subject: rendered.subject,
+    textBody: rendered.textBody,
+    idempotencyKey: delivery.idempotencyKey,
+    ...(isPlausibleAddress(notice.contactEmail)
+      ? {
+          replyTo: {
+            address: notice.contactEmail,
+            // Un nom saisi par un visiteur entre dans un en-tête : jamais de saut de ligne.
+            name: notice.contactName.replace(/[\r\n\t"<>]+/gu, ' ').trim() || 'Organisateur',
+          },
+        }
+      : {}),
+  };
+
+  let result: EmailSendResult;
+  try {
+    result = await provider.send(message);
+  } catch (error) {
+    throw providerFailure(error);
+  }
+
+  return {
+    provider: provider.name,
+    providerMessageId: result.providerMessageId,
+    acceptedAt: result.acceptedAt,
+    templateVersion: PRESENTATION_REQUEST_TEMPLATE_VERSION,
   };
 }
 

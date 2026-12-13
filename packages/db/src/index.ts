@@ -220,6 +220,11 @@ export {
   type SubmitEventSiteContactInput,
 } from './repositories/event-site.js';
 export {
+  presentationRequestRepository,
+  type PresentationRequestRepository,
+  type SubmitPresentationRequestInput,
+} from './repositories/presentation-request.js';
+export {
   EVENT_SITE_ASSETS_BUCKET,
   eventSiteAssetStore,
   eventSiteEditingRepository,
