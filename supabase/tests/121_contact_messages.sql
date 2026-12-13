@@ -42,7 +42,8 @@ select ok(
    from private.contact_message_attempts limit 1),
   'CONTACT-WWW-06 — l''IP n''est gardée qu''en empreinte');
 select is(
-  (select count(*)::integer from private.outbox_events where event_type = 'email.contact_message'),
+  (select count(*)::integer from private.outbox_events
+   where event_type = 'email.contact_message' and created_at = now()),
   1, 'CONTACT-WWW-07 — l''envoi est confié au worker par l''outbox');
 
 -- ============================================================

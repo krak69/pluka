@@ -1765,6 +1765,15 @@ a.lp-aud:hover {
   gap: var(--space-2);
 }
 
+/* Les trois atouts de la bêta, en ligne sous le chapeau, centrés. */
+.lp-beta-points {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: var(--space-6);
+  margin-top: var(--space-6);
+}
+
 /* ── Page Contact ──────────────────────────────────────────────────────── */
 
 /* Desktop : intro et portes à gauche, formulaire à droite. Mobile : le

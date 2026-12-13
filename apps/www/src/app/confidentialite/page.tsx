@@ -109,6 +109,12 @@ export default function PrivacyPage() {
             <strong>Les messages</strong> envoyés depuis le site d’un événement à son organisation.
           </li>
           <li>
+            <strong>Une candidature à la bêta :</strong> prénom, e-mail, ville, courses prévues,
+            expérience et habitudes de préparation, et, si vous le donnez, votre numéro de téléphone
+            pour le groupe WhatsApp de la bêta. Elle est faite sur un formulaire Tally, qui reçoit
+            aussi la page du site d’où vous venez.
+          </li>
+          <li>
             <strong>Des données techniques :</strong> un journal des actions sensibles, sans adresse
             ni contenu, pour la sécurité du service.
           </li>
@@ -127,6 +133,10 @@ export default function PrivacyPage() {
           </li>
           <li>
             <strong>Transmettre un message</strong> à une organisation : votre demande.
+          </li>
+          <li>
+            <strong>Organiser la bêta</strong> (choisir les testeurs, leur écrire, les réunir) :
+            votre candidature, que vous pouvez retirer à tout moment.
           </li>
           <li>
             <strong>Montrer votre contact d’urgence à l’organisation</strong> de votre course :
@@ -199,6 +209,10 @@ export default function PrivacyPage() {
             modération, demandes de présentation des organisateurs, messages du formulaire de
             contact) ;
           </li>
+          <li>Tally : formulaire de candidature à la bêta ;</li>
+          <li>
+            WhatsApp (Meta) : groupe des bêta-testeurs, seulement si vous donnez votre numéro ;
+          </li>
           <li>
             Anthropic : lecture des documents officiels des courses (règlements, guides). Aucune
             donnée de votre préparation ne lui est envoyée.
@@ -209,10 +223,10 @@ export default function PrivacyPage() {
           </li>
         </ul>
         <p>
-          Ces prestataires sont établis aux États-Unis. Resend et Vercel déclarent être certifiés au
-          Data Privacy Framework UE–États-Unis ; Supabase encadre ses transferts par les clauses
-          contractuelles types de la Commission européenne. Anthropic ne reçoit que des documents
-          publics des courses.
+          Tally est établi en Belgique. Les autres prestataires sont établis aux États-Unis. Resend
+          et Vercel déclarent être certifiés au Data Privacy Framework UE–États-Unis ; Supabase
+          encadre ses transferts par les clauses contractuelles types de la Commission européenne.
+          Anthropic ne reçoit que des documents publics des courses.
         </p>
 
         <h2>Combien de temps</h2>
@@ -234,6 +248,10 @@ export default function PrivacyPage() {
           <li>
             Une demande de présentation ou un message envoyé depuis le site (page organisateurs,
             page Contact) : effacé de PLUKA dès qu’il nous est transmis par e-mail.
+          </li>
+          <li>
+            Une candidature à la bêta : jusqu’à la fin de la bêta, et au plus 12 mois après son
+            envoi ; vous pouvez la faire supprimer avant en nous écrivant.
           </li>
           <li>
             Votre photo de profil : effacée dès que vous la retirez ou la remplacez, et dès que vous

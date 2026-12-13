@@ -17,7 +17,7 @@ export const LEGAL = {
   /** Adresse dédiée aux demandes sur les données personnelles. */
   privacyEmail: 'hello@pluka.run' as string | null,
   /** Date de la dernière mise à jour, affichée en tête de page. */
-  updatedOn: '2026-12-02',
+  updatedOn: '2026-12-13',
 } as const;
 
 export function legalComplete(): boolean {

@@ -185,7 +185,7 @@ export default function HomePage() {
               </h1>
               <p className="lp-lede lp-lede-lg">{c.hero.lede}</p>
               <div className="lp-actions">
-                <a className="pk-btn pk-button-primary" href={app}>
+                <a className="pk-btn pk-button-primary" href={c.betaSignupUrl('hero')}>
                   {c.hero.primary}
                   <Icon name="ArrowRight" size={20} />
                 </a>
@@ -240,9 +240,9 @@ export default function HomePage() {
               ))}
             </ol>
             <div className="lp-actions">
-              <a className="pk-btn pk-button-secondary" href={`${app}/recherche`}>
-                <Icon name="MagnifyingGlass" size={19} />
+              <a className="pk-btn pk-button-secondary" href={c.betaSignupUrl('etapes')}>
                 {c.steps.cta}
+                <Icon name="ArrowRight" size={19} />
               </a>
             </div>
           </div>
@@ -271,7 +271,7 @@ export default function HomePage() {
                 ))}
               </ul>
               <div className="lp-actions">
-                <a className="pk-btn pk-button-primary" href={app}>
+                <a className="pk-btn pk-button-primary" href={c.betaSignupUrl('plan')}>
                   {c.plan.cta}
                   <Icon name="ArrowRight" size={20} />
                 </a>
@@ -528,7 +528,12 @@ export default function HomePage() {
                         ? 'pk-btn pk-button-primary lp-btn-block'
                         : 'pk-btn pk-button-secondary lp-btn-block'
                     }
-                    href={app}
+                    href={c.betaSignupUrl(
+                      `tarifs_${plan.name
+                        .toLowerCase()
+                        .replace('+', '_plus')
+                        .replace(/[^a-z0-9]+/g, '_')}`,
+                    )}
                   >
                     {plan.cta}
                   </a>
@@ -577,20 +582,33 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* ═══ Appel final ═══ */}
-        <section className="lp-section lp-tone-ink lp-topo-dark" aria-labelledby="final-title">
+        {/* ═══ Bêta ═══ */}
+        <section
+          id="beta"
+          className="lp-section lp-tone-ink lp-topo-dark"
+          aria-labelledby="beta-title"
+        >
           <div className="lp-wrap lp-final">
-            <h2 id="final-title" className="lp-h2">
-              {c.finalCta.title}
+            <p className="pk-label lp-label-lichen">{c.beta.eyebrow}</p>
+            <h2 id="beta-title" className="lp-h2">
+              {c.beta.title}
             </h2>
-            <p className="lp-lede">{c.finalCta.lede}</p>
+            <p className="lp-lede">{c.beta.lede}</p>
+            <ul className="lp-checks lp-checks-dark lp-beta-points">
+              {c.beta.points.map((point) => (
+                <li key={point}>
+                  <Icon name="Check" size={17} className="lp-ico-lichen" />
+                  {point}
+                </li>
+              ))}
+            </ul>
             <div className="lp-actions lp-actions-center">
-              <a className="pk-btn pk-button-primary" href={app}>
-                {c.finalCta.primary}
+              <a className="pk-btn pk-button-primary" href={c.betaSignupUrl('section_beta')}>
+                {c.beta.primary}
                 <Icon name="ArrowRight" size={20} />
               </a>
               <a className="pk-btn pk-button-ghost-dark" href="/organisateurs">
-                {c.finalCta.secondary}
+                {c.beta.secondary}
               </a>
             </div>
           </div>

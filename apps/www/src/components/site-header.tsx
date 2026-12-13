@@ -38,7 +38,8 @@ type SiteHeaderProps = {
   /** Action principale de l'en-tête. */
   readonly action: { readonly label: string; readonly href: string };
   /** Lien vers l'application. */
-  readonly login: { readonly label: string; readonly href: string };
+  /** Absent tant que l'app n'est pas ouverte au public (bêta de janvier 2027). */
+  readonly login?: { readonly label: string; readonly href: string };
   /** Renvoi vers l'autre audience, repris dans le menu replié. */
   readonly cross: { readonly href: string; readonly title: string; readonly text: string };
 };
@@ -108,9 +109,11 @@ export function SiteHeader({ audience, claim, links, action, login, cross }: Sit
         </nav>
 
         <div className="lp-topbar-actions">
-          <a className="lp-navlink lp-login" href={login.href}>
-            {login.label}
-          </a>
+          {login === undefined ? null : (
+            <a className="lp-navlink lp-login" href={login.href}>
+              {login.label}
+            </a>
+          )}
 
           <a className="pk-btn pk-button-primary lp-btn-compact" href={action.href}>
             {action.label}
@@ -137,9 +140,11 @@ export function SiteHeader({ audience, claim, links, action, login, cross }: Sit
                 {link.label}
               </a>
             ))}
-            <a href={login.href} className="lp-menu-link lp-menu-login">
-              {login.label}
-            </a>
+            {login === undefined ? null : (
+              <a href={login.href} className="lp-menu-link lp-menu-login">
+                {login.label}
+              </a>
+            )}
           </nav>
 
           {/* Sous 480 px, le CTA de la barre passe ici, faute de place. */}

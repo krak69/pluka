@@ -39,7 +39,8 @@ select ok(
    from private.presentation_request_attempts limit 1),
   'PRES-05 — l''IP n''est gardée qu''en empreinte');
 select is(
-  (select count(*)::integer from private.outbox_events where event_type = 'email.presentation_request'),
+  (select count(*)::integer from private.outbox_events
+   where event_type = 'email.presentation_request' and created_at = now()),
   1, 'PRES-06 — l''envoi est confié au worker par l''outbox');
 
 -- ============================================================

@@ -38,9 +38,9 @@ export const hero = {
   titleTop: 'Prépare ta course.',
   titleBottom: 'PLUKA organise le reste.',
   lede: `Une fois inscrit, PLUKA transforme les informations officielles de ta course en un plan concret${NB}: temps de passage, marges aux barrières, nutrition, matériel, assistance et conditions sur le parcours.`,
-  primary: 'Préparer ma course',
+  primary: 'Devenir bêta-testeur',
   secondary: 'Voir comment ça marche',
-  note: `Bêta ouverte${NB}: toutes les fonctionnalités sont gratuites pendant la phase de test.`,
+  note: `Bêta en janvier 2027${NB}: inscris-toi pour faire partie des premiers testeurs, gratuitement.`,
 } as const;
 
 /** Panneau du hero : le Plan d'une course fictive. */
@@ -99,7 +99,7 @@ export const steps = {
       text: 'Nutrition, matériel, sacs, assistance et conditions s’organisent autour de ton plan, et se recalent quand il change.',
     },
   ],
-  cta: 'Trouver ma course',
+  cta: 'Rejoindre la bêta',
 } as const;
 
 export const plan = {
@@ -113,7 +113,7 @@ export const plan = {
     'PaceNotes : ton allure kilomètre par kilomètre, relief compris',
     'Race Pack à imprimer : plan, matériel, sacs et assistance sur papier',
   ],
-  cta: 'Construire mon plan',
+  cta: 'Devenir bêta-testeur',
   timelineTitle: '12 h 37',
   timelineMeta: 'objectif 12 h 30 · stratégie régulière',
   timeline: [
@@ -284,14 +284,14 @@ export const season = {
 export const pricing = {
   eyebrow: 'Tarifs',
   title: 'Gratuit pour commencer. Complet quand tu en as besoin.',
-  beta: `Pendant la bêta, toutes les fonctionnalités sont ouvertes gratuitement aux testeurs. Les prix ci-dessous s’appliqueront après cette phase.`,
+  beta: `La bêta ouvre en janvier 2027${NB}: toutes les fonctionnalités y seront gratuites pour les testeurs. Les prix ci-dessous s’appliqueront après cette phase.`,
   plans: [
     {
       name: 'Free',
       price: '0 €',
       unit: '',
       sub: 'Comprendre et commencer',
-      cta: 'Commencer',
+      cta: 'Rejoindre la bêta',
       featured: false,
       tag: null,
       lines: [
@@ -306,7 +306,7 @@ export const pricing = {
       price: '14,90 €',
       unit: 'par course',
       sub: 'Préparer cette course jusqu’au bout',
-      cta: 'Préparer une course',
+      cta: 'Rejoindre la bêta',
       featured: false,
       tag: null,
       lines: [
@@ -323,7 +323,7 @@ export const pricing = {
       price: '44,90 €',
       unit: 'par an',
       sub: 'Toute ta saison',
-      cta: 'Découvrir PLUKA+',
+      cta: 'Rejoindre la bêta',
       featured: true,
       tag: 'Recommandé',
       lines: [
@@ -391,15 +391,42 @@ export const faq: readonly FaqEntry[] = [
     a: 'Des documents officiels de l’épreuve : règlement, guide coureur, site de l’organisation, trace GPX. Chaque information indique son statut — officielle, validée PLUKA ou communauté — et renvoie vers sa source, page et article compris.',
   },
   {
+    q: 'Quand PLUKA ouvre-t-il ?',
+    a: 'La bêta ouvre en janvier 2027, d’abord pour un premier groupe de traileurs. Inscris-toi avec le bouton « Devenir bêta-testeur » : tu reçois ton invitation dès l’ouverture, et toutes les fonctionnalités sont gratuites pendant la bêta.',
+  },
+  {
     q: 'Ma course n’est pas dans PLUKA : que faire ?',
     a: 'Les courses sont ajoutées par PLUKA ou par leur organisation, à partir des documents officiels. Si la tienne manque, dis-le nous depuis la page Contact : c’est ce qui nous aide à choisir les prochaines.',
   },
 ];
 
-export const finalCta = {
+/**
+ * Bêta — décision du 2026-12-13 : l'app n'ouvre qu'en janvier 2027. Les
+ * bêta-testeurs s'inscrivent sur le formulaire Tally de PLUKA ; chaque bouton
+ * y mène avec ses paramètres UTM, `utm_content` disant lequel a été cliqué.
+ */
+const BETA_FORM_URL = 'https://tally.so/r/OQXroa';
+
+export function betaSignupUrl(placement: string): string {
+  const params = new URLSearchParams({
+    utm_source: 'pluka.run',
+    utm_medium: 'website',
+    utm_campaign: 'beta_janvier_2027',
+    utm_content: placement,
+  });
+  return `${BETA_FORM_URL}?${params.toString()}`;
+}
+
+export const beta = {
+  eyebrow: 'Bêta · janvier 2027',
   title: 'Ta prochaine course mérite mieux qu’un tableur.',
-  lede: 'Trouve ton épreuve, fixe ton objectif et construis ton premier plan.',
-  primary: 'Préparer ma course',
+  lede: `PLUKA ouvre en janvier 2027 à un premier groupe de traileurs. Inscris-toi en deux minutes${NB}: on t’écrit dès l’ouverture.`,
+  points: [
+    'Toutes les fonctionnalités, gratuites pendant la bêta',
+    'Ton invitation dès l’ouverture',
+    'Tes retours orientent le produit',
+  ],
+  primary: 'Devenir bêta-testeur',
   secondary: 'Je suis organisateur',
 } as const;
 

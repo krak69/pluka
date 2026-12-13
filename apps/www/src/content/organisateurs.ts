@@ -38,7 +38,7 @@ export const hero = {
   lede: 'Donnez à PLUKA les informations que vous avez déjà. PLUKA vérifie leur cohérence, prépare chaque participant individuellement et vous remonte ce qui mérite votre attention.',
   primary: 'Parler de mon événement',
   secondary: 'Voir comment ça marche',
-  note: 'Ouverture progressive · aucun engagement à ce stade.',
+  note: 'Bêta en janvier 2027 · premiers organisateurs accompagnés dès maintenant.',
   brief: {
     label: 'Brief avant-course',
     event: 'Grand Trail des Crêtes',
@@ -326,8 +326,9 @@ export const scope = {
 export const contact = {
   eyebrow: 'Parlons de votre événement',
   title: 'Montrez-nous votre course.',
-  lede: `Nous ouvrons PLUKA progressivement à des organisateurs de trail. Décrivez votre épreuve${NB}: nous revenons vers vous avec une présentation construite sur vos propres documents.`,
+  lede: `PLUKA ouvre en bêta en janvier 2027 avec un petit groupe d’organisateurs de trail. Décrivez votre épreuve${NB}: nous revenons vers vous avec une présentation construite sur vos propres documents.`,
   points: [
+    'Une place dans la bêta de janvier 2027',
     'Présentation sur vos documents réels',
     'Aucune donnée de participant nécessaire à ce stade',
     'Réponse en général dans la journée',
@@ -345,6 +346,10 @@ export const contact = {
 } as const;
 
 export const faq: readonly FaqEntry[] = [
+  {
+    q: 'PLUKA est-il déjà ouvert ?',
+    a: 'Pas encore au public : la bêta ouvre en janvier 2027, avec un petit groupe d’organisateurs. Décrivez votre épreuve dans le formulaire de cette page : nous préparons votre présentation dès maintenant, sur vos propres documents, sans engagement.',
+  },
   {
     q: 'Faut-il une intégration technique pour démarrer ?',
     a: 'Non. Un règlement, un guide coureur, votre trace GPX et vos horaires suffisent pour construire un espace de préparation. Vos inscrits s’importent ensuite par un simple fichier CSV.',
