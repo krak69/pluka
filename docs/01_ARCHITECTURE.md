@@ -237,12 +237,13 @@ Règles :
 - forte performance ;
 - pas de logique métier critique.
 
-### Une seule écriture : la demande de présentation
+### Deux écritures : la demande de présentation et le message de contact
 
 Le formulaire « Parler de mon événement » de la homepage organisateur appelle
-`submit_presentation_request` (0152), sous la clé publiable, sans session. C'est
-la seule fonction de la base que `apps/www` appelle, et elle ne lit rien : elle
-met la demande en file et ne rend que `sent` ou `limited`. Le worker l'envoie à
+`submit_presentation_request` (0152), et celui de `/contact`
+`submit_contact_message` (0153), sous la clé publiable, sans session. Ce sont
+les deux seules fonctions de la base que `apps/www` appelle, et elles ne lisent
+rien : elles mettent le message en file et ne rendent que `sent` ou `limited`. Le worker l'envoie à
 la boîte PLUKA, puis l'efface. Aucune clé de service ni clé d'e-mail n'entre
 dans `apps/www`.
 

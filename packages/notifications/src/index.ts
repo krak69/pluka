@@ -55,6 +55,11 @@ export {
   renderPresentationRequest,
   type PresentationRequestNotice,
 } from './templates/presentation-request.js';
+export {
+  contactTopicLabel,
+  renderContactMessage,
+  type ContactMessageNotice,
+} from './templates/contact-message.js';
 
 export {
   renderRaceCancelledNotice,
@@ -88,6 +93,7 @@ export {
   type ParticipantInvitationDelivery,
   EVENT_SITE_CONTACT_TEMPLATE_VERSION,
   PRESENTATION_REQUEST_TEMPLATE_VERSION,
+  CONTACT_MESSAGE_TEMPLATE_VERSION,
   RACE_CANCELLED_TEMPLATE_VERSION,
   RACE_REINSTATED_TEMPLATE_VERSION,
   sendRaceCancelledNotice,
@@ -95,6 +101,8 @@ export {
   type RaceStatusDelivery,
   sendEventSiteContact,
   sendPresentationRequest,
+  sendContactMessage,
+  type ContactMessageDelivery,
   type PresentationRequestDelivery,
   type EventSiteContactDelivery,
   ACCOUNT_INACTIVITY_TEMPLATE_VERSION,

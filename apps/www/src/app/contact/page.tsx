@@ -1,71 +1,70 @@
+import { ArrowRightIcon } from '@phosphor-icons/react/ssr';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
+import { ContactMessageForm } from '@/app/contact/contact-form';
 import { RunnerHeader } from '@/components/page-headers';
 import { SiteFooter } from '@/components/site-footer';
+import { intro, otherDoors } from '@/content/contact';
 import * as home from '@/content/homepage';
-import { LEGAL, legalComplete } from '@/content/legal';
+import { legalComplete } from '@/content/legal';
 
 /**
- * Contact — 05_ROUTES_FLOWS §12.9 (tranché le 2026-12-08 : Contact et pages
- * légales maintenant ; Blog, FAQ, Courses, Préparation trail et À propos
- * attendent leur contenu).
+ * Contact — 05_ROUTES_FLOWS §12.9.
  *
- * Une page d'orientation, pas un formulaire : chaque demande a déjà sa porte.
- * L'adresse vient de `content/legal.ts`, la seule source des informations
- * légales ; tant qu'elle manque, la page n'est pas indexée.
+ * Décision du 2026-12-13 : un vrai formulaire, avec un sujet choisi dans une
+ * liste fermée, qui part à la boîte PLUKA par le worker (0153). Les demandes
+ * qui ont déjà leur porte (présentation organisateur, FAQ, information
+ * officielle) sont rappelées à côté. L'adresse n'est pas affichée ici, pour
+ * limiter le spam : seules les pages légales la citent, parce qu'elles le doivent.
  */
 export function generateMetadata(): Metadata {
   return {
     title: 'Contact — PLUKA',
+    description:
+      'Une question, un problème, une information de course à corriger : écrivez à l’équipe PLUKA.',
     robots: legalComplete() ? undefined : { index: false, follow: false },
   };
 }
 
-const TODO = '[à compléter]';
-
 export default function ContactPage() {
-  const email = LEGAL.privacyEmail;
-  const mail = email === null ? TODO : <a href={`mailto:${email}`}>{email}</a>;
-
   return (
     <div className="lp-shell">
       <RunnerHeader />
 
-      <main className="lp-main lp-legal">
-        <h1>Contact</h1>
-        <p>
-          PLUKA est en bêta et une petite équipe vous répond, en français ou en anglais, en général
-          sous quelques jours.
-        </p>
+      <main className="lp-main">
+        <section className="lp-section lp-contact" aria-labelledby="contact-title">
+          <div className="lp-wrap lp-contact-grid">
+            <div className="lp-head lp-contact-intro">
+              <p className="pk-label lp-label-forest">{intro.eyebrow}</p>
+              <h1 id="contact-title" className="lp-h2">
+                {intro.title}
+              </h1>
+              <p className="lp-lede">{intro.lede}</p>
+            </div>
 
-        <h2>Coureurs</h2>
-        <p>
-          Une question sur PLUKA, un souci dans l’application, une idée : écrivez à {mail}. Pour une
-          information officielle sur une course (horaires, matériel, barrières), c’est
-          l’organisation de la course qui fait foi&nbsp;: PLUKA cite ses sources sur chaque
-          information.
-        </p>
+            <ContactMessageForm />
 
-        <h2>Organisateurs</h2>
-        <p>
-          Pour présenter PLUKA à votre course, utilisez le{' '}
-          <Link href="/organisateurs#contact">formulaire de demande de présentation</Link>. Si vous
-          avez déjà un espace organisateur, écrivez à {mail} en précisant votre course.
-        </p>
-
-        <h2>Données personnelles</h2>
-        <p>
-          Pour accéder à vos données, les corriger ou les supprimer, écrivez à {mail}. La{' '}
-          <Link href="/confidentialite">politique de confidentialité</Link> détaille ce que PLUKA
-          conserve et pourquoi.
-        </p>
-
-        <h2>Signaler un contenu</h2>
-        <p>
-          Dans l’application, utilisez «&nbsp;Signaler&nbsp;» sous le message. Sinon, écrivez à{' '}
-          {mail} en suivant les <Link href="/cgu#contenu-illicite">conditions d’utilisation</Link>.
-        </p>
+            <div className="lp-contact-side">
+              <div className="lp-doors">
+                <p className="pk-label lp-label-forest">{otherDoors.title}</p>
+                <ul className="lp-door-list">
+                  {otherDoors.items.map((item) => (
+                    <li key={item.text} className="lp-door">
+                      <p className="lp-p">{item.text}</p>
+                      {'link' in item ? (
+                        <Link href={item.link.href} className="lp-door-link">
+                          {item.link.label}
+                          <ArrowRightIcon size={16} aria-hidden="true" />
+                        </Link>
+                      ) : null}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
       </main>
 
       <SiteFooter

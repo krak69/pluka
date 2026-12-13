@@ -1,6 +1,7 @@
 import { isNotificationError, sendPresentationRequest } from '@pluka/notifications';
 
 import { formatForStorage, normalizeError, permanent, transient } from '../errors.js';
+import { PLUKA_INBOX } from '../inbox.js';
 import type { QueueMessage, WorkerPorts } from '../ports.js';
 
 /**
@@ -19,8 +20,8 @@ import type { QueueMessage, WorkerPorts } from '../ports.js';
  * son contenu effacé.
  */
 
-/** La boîte qui reçoit les demandes : décision du 2026-12-13. */
-export const PRESENTATION_INBOX = 'hello@pluka.run';
+/** La boîte qui reçoit les demandes. */
+export const PRESENTATION_INBOX = PLUKA_INBOX;
 
 const MAX_ATTEMPTS = 5;
 

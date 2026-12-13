@@ -33,6 +33,7 @@ import {
   renderPresentationRequest,
   type PresentationRequestNotice,
 } from './templates/presentation-request.js';
+import { renderContactMessage, type ContactMessageNotice } from './templates/contact-message.js';
 
 /**
  * Orchestration d'envoi — `01_ARCHITECTURE.md` §4.5, §35.
@@ -62,6 +63,7 @@ export const PARTICIPANT_INVITATION_TEMPLATE_VERSION = 'participant-invitation-1
 
 export const EVENT_SITE_CONTACT_TEMPLATE_VERSION = 'event-site-contact-1.0.0';
 export const PRESENTATION_REQUEST_TEMPLATE_VERSION = 'presentation-request-1.0.0';
+export const CONTACT_MESSAGE_TEMPLATE_VERSION = 'contact-message-1.0.0';
 
 export const ACCOUNT_INACTIVITY_TEMPLATE_VERSION = 'account-inactivity-1.0.0';
 
@@ -518,6 +520,60 @@ export async function sendPresentationRequest(
     providerMessageId: result.providerMessageId,
     acceptedAt: result.acceptedAt,
     templateVersion: PRESENTATION_REQUEST_TEMPLATE_VERSION,
+  };
+}
+
+export interface ContactMessageDelivery {
+  readonly idempotencyKey: string;
+  readonly notice: ContactMessageNotice;
+}
+
+/**
+ * Un message du formulaire de pluka.run/contact, envoyé à la boîte PLUKA (0153).
+ *
+ * Une adresse d'expéditeur inexploitable ne bloque pas l'envoi : le message
+ * arrive, sans `Reply-To`. Un destinataire inexploitable, si.
+ */
+export async function sendContactMessage(
+  provider: EmailProvider,
+  delivery: ContactMessageDelivery,
+): Promise<NotificationSent> {
+  const { notice } = delivery;
+
+  if (!isPlausibleAddress(notice.recipientEmail)) {
+    throw new NotificationError('RECIPIENT_INVALID', 'adresse destinataire inexploitable');
+  }
+
+  const rendered = renderContactMessage(notice);
+  // Un nom saisi par un visiteur entre dans un en-tête : jamais de saut de ligne.
+  const replyName = (notice.senderName ?? '').replace(/[\r\n\t"<>]+/gu, ' ').trim();
+  const message: EmailMessage = {
+    to: [{ address: notice.recipientEmail }],
+    subject: rendered.subject,
+    textBody: rendered.textBody,
+    idempotencyKey: delivery.idempotencyKey,
+    ...(isPlausibleAddress(notice.senderEmail)
+      ? {
+          replyTo:
+            replyName === ''
+              ? { address: notice.senderEmail }
+              : { address: notice.senderEmail, name: replyName },
+        }
+      : {}),
+  };
+
+  let result: EmailSendResult;
+  try {
+    result = await provider.send(message);
+  } catch (error) {
+    throw providerFailure(error);
+  }
+
+  return {
+    provider: provider.name,
+    providerMessageId: result.providerMessageId,
+    acceptedAt: result.acceptedAt,
+    templateVersion: CONTACT_MESSAGE_TEMPLATE_VERSION,
   };
 }
 

@@ -196,7 +196,8 @@ export default function PrivacyPage() {
           <li>Vercel : hébergement de l’application et du site ;</li>
           <li>
             Resend : envoi des e-mails (connexion, invitations, avis sur une course, avis de
-            modération, demandes de présentation des organisateurs) ;
+            modération, demandes de présentation des organisateurs, messages du formulaire de
+            contact) ;
           </li>
           <li>
             Anthropic : lecture des documents officiels des courses (règlements, guides). Aucune
@@ -231,8 +232,8 @@ export default function PrivacyPage() {
           </li>
           <li>Un message envoyé à une organisation : effacé dès qu’il lui est transmis.</li>
           <li>
-            Une demande de présentation envoyée depuis la page organisateurs : effacée de PLUKA dès
-            qu’elle nous est transmise par e-mail.
+            Une demande de présentation ou un message envoyé depuis le site (page organisateurs,
+            page Contact) : effacé de PLUKA dès qu’il nous est transmis par e-mail.
           </li>
           <li>
             Votre photo de profil : effacée dès que vous la retirez ou la remplacez, et dès que vous

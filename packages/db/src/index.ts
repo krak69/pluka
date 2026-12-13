@@ -225,6 +225,11 @@ export {
   type SubmitPresentationRequestInput,
 } from './repositories/presentation-request.js';
 export {
+  contactMessageRepository,
+  type ContactMessageRepository,
+  type SubmitContactMessageInput,
+} from './repositories/contact-message.js';
+export {
   EVENT_SITE_ASSETS_BUCKET,
   eventSiteAssetStore,
   eventSiteEditingRepository,

@@ -480,6 +480,11 @@ Demande de présentation organisateur (formulaire de pluka.run/organisateurs, 01
   (`submit_presentation_request`, `email.presentation_request`), effacée une fois envoyée à
   la boîte PLUKA ou abandonnée. Rien n'en est gardé comme prospect.
 
+Formulaire de contact de pluka.run/contact (0153) : `private.contact_message_attempts` (trace
+sans contenu, 5 par heure et par empreinte, 50 par heure en tout) et `private.contact_messages`
+(sujet dans une liste fermée, nom facultatif, e-mail, message ; `submit_contact_message`,
+`email.contact_message`), effacé une fois envoyé à la boîte PLUKA ou abandonné.
+
 ---
 
 # 7. Sources, snapshots et faits versionnés

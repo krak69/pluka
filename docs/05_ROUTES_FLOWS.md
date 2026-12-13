@@ -199,7 +199,7 @@ Règles :
 ```text
 /                        Homepage coureur
 /organisateurs           Landing organisateurs
-/contact                 Contact — oriente chaque demande (§12.9)
+/contact                 Contact — formulaire à sujets, envoyé à hello@pluka.run (§12.9)
 /confidentialite         Politique de confidentialité
 /cgu                     Conditions d'utilisation
 /mentions-legales        Mentions légales
@@ -810,6 +810,8 @@ Les pieds de page des deux landings annoncent Blog, FAQ, Courses, Préparation t
 Lesquelles deviennent des pages de `apps/www` relève du produit, pas de ces règles.
 
 **Tranché le 2026-12-08 : Contact et pages légales maintenant, le reste attend son contenu.** `/contact` oriente chaque demande vers sa porte (coureurs, organisateurs, données personnelles, signalement) avec l'adresse de `content/legal.ts` ; les deux pieds de page y mènent. `/confidentialite`, `/cgu` et `/mentions-legales` existaient déjà. Complété le même jour : le pied de page mène à de vraies pages. `/faq` réunit les questions des deux landings, lues depuis les mêmes fichiers ; `/a-propos` ne reprend que des phrases déjà publiées, en attendant un texte propre. Toutes deux sont `noindex, follow` : le même texte à deux adresses serait du contenu dupliqué, et ce sont les landings qui restent référencées. `/a-propos` deviendra indexable avec son propre texte. Blog, Courses et Préparation trail sont des pages « bientôt », non indexées, sans date ni contenu annoncé.
+
+**Tranché le 2026-12-13 : `/contact` devient un vrai formulaire.** L’expéditeur choisit un sujet dans une liste fermée (question, problème dans l’application, course ou information, espace organisateur, données personnelles, signalement, presse ou partenariat, autre), laisse son e-mail et son message ; le nom est facultatif. Certains sujets affichent une aide courte et la porte qui répond mieux (demande de présentation, politique de confidentialité, conditions d’utilisation). Le message part par le worker à hello@pluka.run (`email.contact_message`, migration 0153), `Reply-To` à l’expéditeur, puis il est effacé. À côté du formulaire, « Avant d’écrire » rappelle la demande de présentation, la FAQ et la règle des informations officielles ; l’adresse n’y est plus affichée, pour limiter le spam (les pages légales la citent toujours).
 
 ## 12.10 Accès par lien direct à une course `unlisted` — tranché
 

@@ -678,6 +678,13 @@ export {
   type PresentationRequestContext,
 } from './contact/presentation-request.js';
 export {
+  CONTACT_TOPICS,
+  submitContactMessage,
+  submitContactMessageCommandSchema,
+  type ContactMessageContext,
+  type ContactTopic,
+} from './contact/contact-message.js';
+export {
   MAX_ATTENTION_ITEMS,
   eventSiteChecklist,
   organizerAttention,

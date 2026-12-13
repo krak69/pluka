@@ -6,10 +6,11 @@ import {
   LockSimpleIcon,
   WarningCircleIcon,
 } from '@phosphor-icons/react/ssr';
-import { useActionState, useState, type ReactNode } from 'react';
+import { useActionState, useState } from 'react';
 
 import { requestPresentation } from '@/app/organisateurs/actions';
 import { initialContactOutcome } from '@/app/organisateurs/contact-outcome';
+import { BotTraps, FormField, describedBy, inputClass } from '@/components/form-field';
 import { contact } from '@/content/organisateurs';
 
 /**
@@ -51,13 +52,9 @@ export function ContactForm() {
           </div>
         ) : (
           <form action={formAction} className="lp-form-fields" noValidate>
-            <input type="hidden" name="renderedAt" value={renderedAt} />
-            <div className="lp-honeypot" aria-hidden="true">
-              <label htmlFor="org-website">Ne pas remplir</label>
-              <input id="org-website" name="website" tabIndex={-1} autoComplete="off" />
-            </div>
+            <BotTraps id="org" renderedAt={renderedAt} />
 
-            <Field id="org-event" label="Nom de l’événement" error={errors['eventName']}>
+            <FormField id="org-event" label="Nom de l’événement" error={errors['eventName']}>
               <input
                 id="org-event"
                 name="event"
@@ -66,12 +63,12 @@ export function ContactForm() {
                 placeholder="Grand Trail des Crêtes"
                 maxLength={160}
                 required
-                {...described('org-event', errors['eventName'])}
+                {...describedBy('org-event', errors['eventName'])}
               />
-            </Field>
+            </FormField>
 
             <div className="lp-form-grid">
-              <Field id="org-name" label="Votre nom et fonction" error={errors['contactName']}>
+              <FormField id="org-name" label="Votre nom et fonction" error={errors['contactName']}>
                 <input
                   id="org-name"
                   name="name"
@@ -81,11 +78,11 @@ export function ContactForm() {
                   autoComplete="name"
                   maxLength={160}
                   required
-                  {...described('org-name', errors['contactName'])}
+                  {...describedBy('org-name', errors['contactName'])}
                 />
-              </Field>
+              </FormField>
 
-              <Field
+              <FormField
                 id="org-count"
                 label="Participants attendus · facultatif"
                 error={errors['expectedParticipants']}
@@ -98,12 +95,12 @@ export function ContactForm() {
                   inputMode="numeric"
                   placeholder="1 200"
                   maxLength={40}
-                  {...described('org-count', errors['expectedParticipants'])}
+                  {...describedBy('org-count', errors['expectedParticipants'])}
                 />
-              </Field>
+              </FormField>
             </div>
 
-            <Field id="org-mail" label="Email professionnel" error={errors['contactEmail']}>
+            <FormField id="org-mail" label="Email professionnel" error={errors['contactEmail']}>
               <input
                 id="org-mail"
                 name="email"
@@ -114,11 +111,11 @@ export function ContactForm() {
                 autoComplete="email"
                 maxLength={254}
                 required
-                {...described('org-mail', errors['contactEmail'])}
+                {...describedBy('org-mail', errors['contactEmail'])}
               />
-            </Field>
+            </FormField>
 
-            <Field id="org-msg" label="Votre épreuve en quelques mots" error={errors['body']}>
+            <FormField id="org-msg" label="Votre épreuve en quelques mots" error={errors['body']}>
               <textarea
                 id="org-msg"
                 name="message"
@@ -128,9 +125,9 @@ export function ContactForm() {
                 placeholder="Nombre d’épreuves, date de la prochaine édition, ce que vous aimeriez améliorer…"
                 maxLength={5000}
                 required
-                {...described('org-msg', errors['body'])}
+                {...describedBy('org-msg', errors['body'])}
               />
-            </Field>
+            </FormField>
 
             {outcome.state === 'limited' ? (
               <p className="lp-form-alert" role="alert">
@@ -162,42 +159,6 @@ export function ContactForm() {
           </form>
         )}
       </div>
-    </div>
-  );
-}
-
-function inputClass(error: string | undefined): string {
-  return error === undefined ? 'pk-input' : 'pk-input pk-input-invalid';
-}
-
-function described(id: string, error: string | undefined) {
-  return error === undefined
-    ? {}
-    : { 'aria-invalid': true as const, 'aria-describedby': `${id}-error` };
-}
-
-function Field({
-  id,
-  label,
-  error,
-  children,
-}: {
-  readonly id: string;
-  readonly label: string;
-  readonly error: string | undefined;
-  readonly children: ReactNode;
-}) {
-  return (
-    <div className="pk-field">
-      <label className="pk-field-label" htmlFor={id}>
-        {label}
-      </label>
-      {children}
-      {error === undefined ? null : (
-        <p className="pk-field-error" id={`${id}-error`}>
-          {error}
-        </p>
-      )}
     </div>
   );
 }

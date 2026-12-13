@@ -482,6 +482,23 @@ export interface StaffInvitationStore {
  * message pgmq rejoué après envoi s'arrête là. `complete` et un `fail`
  * abandonné en effacent le contenu.
  */
+/** Un message du formulaire de pluka.run/contact à envoyer (0153). */
+export interface ContactMessageClaim {
+  readonly sendable: boolean;
+  readonly topic: string | null;
+  readonly senderName: string | null;
+  readonly senderEmail: string | null;
+  readonly body: string | null;
+  readonly attempt: number;
+}
+
+export interface ContactMessageStore {
+  claim(messageId: string): Promise<ContactMessageClaim>;
+  complete(messageId: string): Promise<void>;
+  /** Rend le nombre d'envois tentés. */
+  fail(messageId: string, error: string, abandon: boolean): Promise<number>;
+}
+
 /** Une demande de présentation organisateur à envoyer (0152). */
 export interface PresentationRequestClaim {
   readonly sendable: boolean;
@@ -806,6 +823,7 @@ export interface WorkerPorts {
   readonly participantInvitations: ParticipantInvitationStore;
   readonly siteContacts: EventSiteContactStore;
   readonly presentationRequests: PresentationRequestStore;
+  readonly contactMessages: ContactMessageStore;
   readonly accountNotices: AccountNoticeStore;
   readonly communityNotices: CommunityNoticeStore;
   readonly startChanges: StartChangeStore;

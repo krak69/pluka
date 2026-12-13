@@ -330,7 +330,7 @@ export const contact = {
   points: [
     'Présentation sur vos documents réels',
     'Aucune donnée de participant nécessaire à ce stade',
-    'Retour sous quelques jours',
+    'Réponse en général dans la journée',
   ],
   formLabel: 'Parler de mon événement',
   formTitle: 'Quatre champs suffisent.',
@@ -340,7 +340,7 @@ export const contact = {
   sent: {
     label: 'Demande envoyée',
     title: 'Merci, votre demande est partie.',
-    text: 'Elle nous arrive par e-mail. Nous vous répondons à l’adresse indiquée, sous quelques jours.',
+    text: 'Elle nous arrive par e-mail. Nous vous répondons à l’adresse indiquée, en général dans la journée.',
   },
 } as const;
 

@@ -8057,6 +8057,16 @@ export type Database = {
           reused: boolean
         }[]
       }
+      submit_contact_message: {
+        Args: {
+          p_body: string
+          p_client_ip: string
+          p_sender_email: string
+          p_sender_name: string
+          p_topic: string
+        }
+        Returns: string
+      }
       submit_event_site_contact: {
         Args: {
           p_body: string
@@ -8152,6 +8162,17 @@ export type Database = {
           sendable: boolean
           thread_id: string
           thread_title: string
+        }[]
+      }
+      worker_claim_contact_message: {
+        Args: { p_message_id: string }
+        Returns: {
+          attempt: number
+          body: string
+          sendable: boolean
+          sender_email: string
+          sender_name: string
+          topic: string
         }[]
       }
       worker_claim_event_site_contact: {
@@ -8274,6 +8295,10 @@ export type Database = {
         Args: { p_notice_id: string }
         Returns: undefined
       }
+      worker_complete_contact_message: {
+        Args: { p_message_id: string }
+        Returns: undefined
+      }
       worker_complete_event_discovery: {
         Args: {
           p_discovery_id: string
@@ -8349,6 +8374,10 @@ export type Database = {
       worker_fail_community_notice: {
         Args: { p_abandon: boolean; p_error: string; p_notice_id: string }
         Returns: undefined
+      }
+      worker_fail_contact_message: {
+        Args: { p_abandon: boolean; p_error: string; p_message_id: string }
+        Returns: number
       }
       worker_fail_event_discovery: {
         Args: { p_discovery_id: string; p_error_code: string }
