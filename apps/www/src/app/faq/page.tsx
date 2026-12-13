@@ -28,7 +28,7 @@ export default function FaqPage() {
       </p>
 
       <h2>Organisateurs</h2>
-      <FaqList entries={organisers.faq} compact />
+      <FaqList entries={organisers.faq} />
       <p>
         <Link href="/organisateurs">Découvrir PLUKA pour les organisateurs</Link>
       </p>

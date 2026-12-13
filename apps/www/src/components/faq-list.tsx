@@ -17,19 +17,12 @@ import { useId, useState } from 'react';
 
 export type FaqEntry = { readonly q: string; readonly a: string };
 
-export function FaqList({
-  entries,
-  compact = false,
-}: {
-  readonly entries: readonly FaqEntry[];
-  /** La page Organisateurs pose ses questions en 17 px, la homepage en 17,5 px. */
-  readonly compact?: boolean;
-}) {
+export function FaqList({ entries }: { readonly entries: readonly FaqEntry[] }) {
   const [openIndex, setOpenIndex] = useState(0);
   const baseId = useId();
 
   return (
-    <div className="lp-stack">
+    <div className="lp-faq">
       {entries.map((entry, index) => {
         const open = openIndex === index;
         const panelId = `${baseId}-${String(index)}`;
@@ -44,8 +37,8 @@ export function FaqList({
               aria-controls={panelId}
               onClick={() => setOpenIndex(open ? -1 : index)}
             >
-              <h3 className={compact ? 'lp-faq-q lp-faq-q-org' : 'lp-faq-q'}>{entry.q}</h3>
-              <Chevron size={19} className="lp-faq-icon" />
+              <h3 className="lp-faq-q">{entry.q}</h3>
+              <Chevron size={19} className="lp-faq-icon" aria-hidden="true" />
             </button>
 
             {open ? (

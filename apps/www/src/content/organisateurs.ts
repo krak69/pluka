@@ -1,206 +1,221 @@
 /**
  * Contenu de la page Organisateurs.
  *
- * Reprise littérale de `reference/prototype/PLUKA Organisateurs.dc.html`, y
- * compris les espaces insécables de la typographie française.
+ * Réécrit le 2026-12-13 à partir de l'espace organisateur réellement livré
+ * dans `apps/app` (/org) : Ma course (informations, sources, épreuves, édition
+ * dupliquée), publication avec provenance, changements officiels signalés aux
+ * participants, Participants (import, invitations), Analyse (bêta), Brief
+ * partageable, questions agrégées, Conditions, site de l'événement, équipe.
  *
- * Les tableaux `heroStats` et `heroRows` du prototype sont volontairement
- * absents : ils sont déclarés dans son `renderVals()` mais jamais rendus dans
- * son balisage. Les porter ici aurait ajouté du contenu que la maquette ne
- * montre pas.
+ * L'exemple est une course fictive (06_DESIGN_SYSTEM §117) et le reste
+ * affiché comme tel : « données simulées ».
+ *
+ * Ton organisation (06 §149) : « PLUKA fait le travail », des conclusions, pas
+ * de jargon analytique.
  */
 
 import type { FaqEntry } from '@/components/faq-list';
 import type { FooterColumn } from '@/components/site-footer';
 import type { NavLink } from '@/components/site-header';
 
-const NB = ' ';
+const NB = ' ';
 
 export const claim = 'Vos informations officielles, transformées en préparation';
 
-/** L'ordre du menu suit l'ordre des sections de la page. */
+/** 06 §77 : pourquoi PLUKA, fonctionnement, participants, FAQ. */
 export const navLinks: readonly NavLink[] = [
-  { label: 'Pourquoi PLUKA', href: '#intelligence' },
+  { label: 'Pourquoi PLUKA', href: '#pourquoi' },
   { label: 'Comment ça marche', href: '#fonctionnement' },
-  { label: 'Pour vos participants', href: '#participant' },
-  { label: 'Questions', href: '#faq' },
+  { label: 'Vos participants', href: '#participants' },
+  { label: 'Questions', href: '#questions' },
 ];
 
+export const demoNote = 'Exemple de démonstration · course fictive · données simulées';
+
 export const hero = {
-  label: 'PLUKA pour les organisateurs',
+  eyebrow: 'PLUKA pour les organisateurs',
   title: 'Votre course, plus claire avant même le départ.',
-  lede: 'Donnez à PLUKA les informations que vous avez déjà. PLUKA vérifie leur cohérence, analyse votre peloton et vous remonte ce qui mérite votre attention — tout en préparant chaque participant individuellement.',
+  lede: 'Donnez à PLUKA les informations que vous avez déjà. PLUKA vérifie leur cohérence, prépare chaque participant individuellement et vous remonte ce qui mérite votre attention.',
   primary: 'Parler de mon événement',
-  secondary: 'Voir un exemple de brief',
-  note: 'Programme d’ouverture progressive · aucun engagement à ce stade.',
-  briefLabel: 'Brief avant-course',
-  event: 'Wildstrubel by UTMB',
-  when: 'Brief avant-course · J-7',
-  /* La mention de simulation appartient au prototype : elle reste affichée. */
-  simulated: 'Exemple de démonstration · données simulées · aucune affiliation',
-  pointsLabel: '3 points à retenir',
-  points: [
-    { n: '01', v: 'La vague 3 est plus hétérogène que les deux autres.' },
-    { n: '02', v: 'Pic attendu à Adelboden entre 10:40 et 11:20.' },
-    { n: '03', v: '38 participants cherchent une information sur le parking assistance.' },
-  ],
-  conditionsLabel: 'Conditions',
-  conditionsWhen: 'à partir de J-14',
-  conditionsTitle: 'Froid + vent probable au col du Rawil',
-  conditionsText: 'Une majorité du peloton devrait traverser le secteur pendant cette période.',
-} as const;
-
-export const intelligence = {
-  label: 'Pas un outil de plus à piloter',
-  title: 'Vous fournissez ce que vous avez déjà. PLUKA fait le travail.',
-  lede: 'Vos documents de course, votre GPX, votre liste d’inscrits. PLUKA les analyse automatiquement et ne vous présente que les informations utiles.',
-  note: `Pas de double saisie. Pas de PC course à remplacer. Pas de nouveau workflow le jour J. Aucune donnée individuelle de participant n’est exposée${NB}: les analyses sont agrégées et anonymisées.`,
-  footer:
-    'PLUKA prépare l’avant-course. Le chronométrage et le pilotage temps réel restent dans vos outils métier — PLUKA ne cherche pas à les remplacer.',
-} as const;
-
-export const controls = {
-  label: 'PLUKA contrôle',
-  title: 'Une course plus cohérente avant publication.',
-  text: 'PLUKA compare votre site, votre règlement, votre guide coureur et votre GPX. Vos contradictions remontent avant celles de vos participants.',
-  insetLabel: 'Assistance · Adelboden',
-  rows: [
-    { k: 'Règlement', v: 'autorisée' },
-    { k: 'Guide coureur', v: 'non mentionnée' },
-  ],
-  verdict: 'PLUKA · information à vérifier',
-} as const;
-
-export const analyses = {
-  label: 'PLUKA analyse',
-  title: 'Comprenez votre peloton sans devenir analyste.',
-  text: 'Vagues, indices de performance quand vous en disposez, plans PLUKA agrégés. PLUKA ne restitue que les conclusions.',
-  insetLabel: 'Wild 70 · 1 091 participants',
-  lines: ['Vagues 1 et 2 · relativement homogènes', 'Vague 3 · plus dispersée'],
-  note: `Les données individuelles restent privées${NB}: l’organisation ne voit que des analyses agrégées.`,
-} as const;
-
-export const anticipates = {
-  label: 'PLUKA anticipe',
-  title: 'Voyez les principaux moments de votre course.',
-  text: 'Prévisions PLUKA — des estimations agrégées, pas des certitudes.',
-  rows: [
-    { k: 'Adelboden', v: 'pic 10:40 → 11:20', tone: 'muted' },
-    { k: 'Iffigenalp', v: 'barrière à surveiller', tone: 'dawn' },
-    { k: 'Rawil', v: 'flux 16:20 → 18:40', tone: 'muted' },
-  ],
-} as const;
-
-export const listens = {
-  label: 'PLUKA écoute',
-  title: 'Découvrez ce que vos participants ne comprennent pas.',
-  askedBy: '38 participants ont demandé',
-  question: `«${NB}Où peut se garer mon accompagnant à Adelboden${NB}?${NB}»`,
-  missing: 'Aucune réponse officielle suffisamment précise',
-  text: `Vous ajoutez la réponse une fois. Elle devient immédiatement exploitable dans La course, dans Assistance et dans «${NB}Demander à PLUKA${NB}» — pour tous vos participants.`,
+  secondary: 'Voir comment ça marche',
+  note: 'Ouverture progressive · aucun engagement à ce stade.',
+  brief: {
+    label: 'Brief avant-course',
+    event: 'Grand Trail des Crêtes',
+    when: 'J-7 · mis à jour aujourd’hui 14:20',
+    pointsLabel: '3 points à retenir',
+    points: [
+      'La vague 3 est plus dispersée que les deux autres.',
+      'Pic attendu aux Granges entre 10:40 et 11:20.',
+      '38 participants cherchent le parking assistance.',
+    ],
+    conditionsLabel: 'Conditions · dès J-14',
+    conditionsTitle: 'Froid et vent probables au col de Bise',
+    conditionsText: 'Une majorité du peloton devrait y passer pendant cette période.',
+  },
 } as const;
 
 export const observation = {
-  title:
-    'Vos informations existent déjà. Elles arrivent simplement trop tard, ou pas au bon endroit.',
+  eyebrow: 'Le constat',
+  title: 'Vos informations existent déjà. Elles arrivent trop tard, ou pas au bon endroit.',
   pains: [
     { icon: 'FilePdf', label: 'Le règlement est lu une fois, puis oublié' },
     { icon: 'Envelope', label: 'Les mêmes questions reviennent chaque année' },
     { icon: 'ChatsCircle', label: 'Des réponses approximatives circulent sur les réseaux' },
-    {
-      icon: 'UsersThree',
-      label: 'Les accompagnants arrivent au mauvais endroit, au mauvais moment',
-    },
+    { icon: 'UsersThree', label: 'Les accompagnants arrivent au mauvais endroit' },
   ],
-  text: `Un règlement de vingt-quatre pages est un document juridique, pas un outil de préparation. PLUKA ne le remplace pas${NB}: il en extrait ce qui concerne chaque coureur — sa barrière horaire, son matériel, sa zone d’assistance — et le lui présente au moment utile, en citant toujours votre document d’origine.`,
+  text: `Un règlement de vingt-quatre pages est un document juridique, pas un outil de préparation. PLUKA ne le remplace pas${NB}: il en extrait ce qui concerne chaque coureur — sa barrière, son matériel, sa zone d’assistance — et le lui présente au bon moment, en citant toujours votre document.`,
 } as const;
 
-export const steps = [
-  {
-    num: '01',
-    title: 'Vous fournissez',
-    text: 'Documents de course, trace GPX, liste d’inscrits. Ce que vous possédez déjà — un lien vers votre site suffit pour démarrer.',
-  },
-  {
-    num: '02',
-    title: 'PLUKA analyse',
-    text: 'Cohérence des informations, composition du peloton, principaux flux sur le parcours, questions de vos participants.',
-  },
-  {
-    num: '03',
-    title: 'Vous décidez',
-    text: 'Vous ne vérifiez que les points qui méritent votre attention. Rien n’est publié sans votre validation.',
-  },
-] as const;
+export const steps = {
+  eyebrow: 'Comment ça marche',
+  title: 'Vous fournissez ce que vous avez déjà. PLUKA fait le travail.',
+  items: [
+    {
+      num: '01',
+      title: 'Vous fournissez',
+      text: 'Règlement, guide coureur, trace GPX, liste d’inscrits. Un lien vers votre site suffit pour démarrer.',
+    },
+    {
+      num: '02',
+      title: 'PLUKA analyse',
+      text: 'Cohérence des documents, composition du peloton, principaux passages sur le parcours, questions de vos participants.',
+    },
+    {
+      num: '03',
+      title: 'Vous décidez',
+      text: 'Vous ne vérifiez que ce qui mérite votre attention. Rien n’est publié comme officiel sans votre validation.',
+    },
+  ],
+  note: `Aucune intégration technique pour commencer. Pas de double saisie, pas de PC course à remplacer, pas de nouvel outil le jour J.`,
+} as const;
 
-export const stepsNote = `Aucune intégration technique n’est nécessaire pour commencer${NB}: un règlement, un guide coureur, une trace GPX et vos horaires suffisent.`;
+/** Les quatre verbes de la page : contrôle, analyse, anticipe, écoute. */
+export const pillars = {
+  eyebrow: 'Pourquoi PLUKA',
+  title: 'Des conclusions, pas un tableau de bord de plus.',
+  cards: [
+    {
+      label: 'PLUKA contrôle',
+      title: 'Une course cohérente avant publication.',
+      text: 'PLUKA compare votre site, votre règlement, votre guide et votre GPX. Vos contradictions remontent avant celles de vos participants.',
+      kind: 'control',
+    },
+    {
+      label: 'PLUKA analyse',
+      title: 'Comprenez votre peloton sans devenir analyste.',
+      text: 'Vagues, profils et plans agrégés : PLUKA ne restitue que les conclusions, jamais un coureur en particulier.',
+      kind: 'analysis',
+    },
+    {
+      label: 'PLUKA anticipe',
+      title: 'Voyez les grands moments de votre course.',
+      text: 'Les passages attendus point par point, à partir des plans de vos participants : des estimations agrégées, pas des certitudes.',
+      kind: 'flow',
+    },
+    {
+      label: 'PLUKA écoute',
+      title: 'Découvrez ce que vos participants ne comprennent pas.',
+      text: 'Les questions posées à PLUKA sont regroupées par thème. Vous répondez une fois : la réponse devient officielle pour tous.',
+      kind: 'listen',
+    },
+  ],
+  control: {
+    label: 'Assistance · Les Granges',
+    rows: [
+      { k: 'Règlement', v: 'autorisée' },
+      { k: 'Guide coureur', v: 'non mentionnée' },
+    ],
+    verdict: 'À vérifier avant publication',
+  },
+  analysis: {
+    label: 'Ultra 72 · 1 091 participants',
+    lines: ['Vagues 1 et 2 · plutôt homogènes', 'Vague 3 · plus dispersée'],
+  },
+  flow: {
+    label: 'Passages attendus · Les Granges',
+    /** Hauteur relative ; le pic à 100 passe en Aube. */
+    bars: [
+      { t: '09:00', v: 18 },
+      { t: '09:30', v: 42 },
+      { t: '10:00', v: 74 },
+      { t: '10:30', v: 100 },
+      { t: '11:00', v: 78 },
+      { t: '11:30', v: 46 },
+      { t: '12:00', v: 24 },
+    ],
+    peak: 'Pic 10:30 → 11:00',
+  },
+  listen: {
+    askedBy: '38 participants',
+    question: `«${NB}Où peut se garer mon accompagnant aux Granges${NB}?${NB}»`,
+    missing: 'Aucune réponse officielle assez précise',
+  },
+  betaNote:
+    'L’analyse du peloton est en bêta : elle s’affiche dès qu’assez de participants ont préparé leur course, jamais sur un groupe de moins de dix.',
+} as const;
 
 export const backOffice = {
+  eyebrow: 'Votre espace organisateur',
   title: 'Vous restez la source officielle.',
-  text: 'Chaque information détectée dans vos documents vous est présentée avec sa provenance. Vous validez, corrigez ou refusez. Rien n’est publié comme officiel sans votre accord, et chaque règle affichée à un coureur renvoie vers votre document, page et article compris.',
+  text: 'Chaque information détectée dans vos documents vous est présentée avec sa provenance. Vous validez, corrigez ou refusez. Chaque règle affichée à un coureur renvoie vers votre document, page et article compris.',
   points: [
-    'Une information, une source : document, page, article',
-    'Statuts explicites : officielle, validée PLUKA, communautaire',
-    'Historique des modifications d’une édition à l’autre',
-    'Prévisualisation « voir comme un participant »',
+    'Une information, une source : document, page, article',
+    'Statuts explicites : officielle, validée PLUKA, communauté',
+    'Une nouvelle édition se prépare en dupliquant la précédente',
+    'Votre équipe avec ses rôles : propriétaire, admin, éditeur, lecteur',
   ],
-  cta: 'Voir une démonstration',
-  tabs: [
-    { label: 'Sources', active: true },
-    { label: 'Informations', active: false },
-    { label: 'Participants', active: false },
-    { label: 'Épreuves', active: false },
-  ],
+  tabs: ['Informations', 'Sources', 'Épreuves', 'Participants'],
   rows: [
     {
       label: 'Matériel obligatoire',
       status: 'Officielle',
       tone: 'official',
-      src: 'Règlement 2026 · page 11 · article 7.2',
+      src: 'Règlement 2027 · page 11 · art. 7.2',
     },
     {
-      label: 'Barrière Iffigenalp 16:31',
+      label: 'Barrière Refuge du Lac 16:31',
       status: 'Officielle',
       tone: 'official',
-      src: 'Règlement 2026 · page 13 · article 8.1',
+      src: 'Règlement 2027 · page 13 · art. 8.1',
     },
     {
       label: 'Dépôt du sac d’arrivée',
       status: 'À vérifier',
       tone: 'check',
-      src: 'Guide coureur 2026 · page 18 — horaire à confirmer',
+      src: 'Guide coureur 2027 · page 18',
     },
     {
-      label: 'Parking assistance Adelboden',
-      status: 'Communautaire',
+      label: 'Parking assistance Les Granges',
+      status: 'Communauté',
       tone: 'community',
-      src: 'Retour de 3 participants · édition 2025',
-    },
-    {
-      label: 'Navettes retour',
-      status: 'Officielle',
-      tone: 'official',
-      src: 'Guide coureur 2026 · page 22',
+      src: 'Retour de 3 participants · 2026',
     },
   ],
 } as const;
 
+export const changes = {
+  eyebrow: 'Changements officiels',
+  title: 'Une correction publiée atteint chaque participant concerné.',
+  text: `Vous modifiez une barrière, une distance ou le matériel${NB}: la nouvelle version est publiée avec sa source, l’ancienne reste dans l’historique. Les participants concernés sont prévenus par e-mail et voient l’avant et l’après dans leur préparation.`,
+  note: 'Une fois la course partie, PLUKA n’envoie plus d’alerte : le jour J reste à vos outils et à vos équipes.',
+  item: 'Barrière du Refuge du Lac',
+  before: '16:31',
+  after: '16:15',
+  impact: '412 participants prévenus',
+} as const;
+
 export const brief = {
-  label: 'Votre brief avant-course',
+  eyebrow: 'Votre brief avant-course',
   title: 'Tout ce qui compte. Une seule page.',
-  lede: 'PLUKA génère votre brief automatiquement et le fait évoluer avec l’échéance. Vous ne le construisez pas.',
-  note: `Partagez-le avec votre équipe${NB}: tout le monde n’a pas besoin d’un compte PLUKA pour en profiter. Il ne contient que des données agrégées, aucune information personnelle de coureur.`,
-  cta: 'Voir un exemple de brief',
-  cardLabel: 'Brief organisation',
-  cardTitle: 'Wild 70 · J-7',
+  lede: 'PLUKA rédige votre brief et le fait évoluer jusqu’au départ. Vous ne le construisez pas.',
+  note: `Partagez-le par lien privé avec votre équipe et vos bénévoles${NB}: pas besoin de compte PLUKA pour le lire. Il ne contient que des données agrégées, aucune information personnelle de coureur.`,
+  cardTitle: 'Ultra 72 · J-7',
   cardUpdated: 'Mis à jour aujourd’hui · 14:20',
   sections: [
     {
       title: 'Course',
-      lines: [
-        '✓ Informations principales validées.',
-        '1 point à vérifier : parking assistance Adelboden.',
-      ],
+      lines: ['Informations principales validées.', '1 point à vérifier : parking assistance.'],
     },
     {
       title: 'Peloton',
@@ -208,82 +223,71 @@ export const brief = {
     },
     {
       title: 'Parcours',
-      lines: ['Adelboden : pic attendu 10:40 → 11:20.', 'Iffigenalp : barrière à surveiller.'],
+      lines: ['Les Granges : pic 10:40 → 11:20.', 'Refuge du Lac : barrière à surveiller.'],
     },
-    {
-      title: 'Participants',
-      lines: ['Assistance : principal sujet de questions cette semaine.'],
-    },
-    { title: 'Conditions', lines: ['Froid + vent prévu au col du Rawil.'] },
+    { title: 'Participants', lines: ['Assistance : premier sujet de questions.'] },
+    { title: 'Conditions', lines: ['Froid et vent probables au col de Bise.'] },
   ],
-  cardFootnote: 'Données agrégées et simulées pour cet exemple.',
 } as const;
 
 export const conditions = {
-  label: 'Conditions',
+  eyebrow: 'Conditions',
   title: 'À J-14, le terrain entre dans l’analyse.',
-  lede: 'Avant J-14, PLUKA n’affiche aucune tendance météo — ni à vos participants, ni à votre organisation. Ensuite, les conditions annoncées sont croisées avec les flux prévisionnels de votre peloton.',
-  point: 'Col du Rawil',
-  risk: 'froid + vent probable',
+  lede: 'Avant J-14, PLUKA n’affiche aucune tendance météo — ni à vos participants, ni à vous. Ensuite, les conditions prévues sont croisées avec les passages attendus de votre peloton.',
+  decision:
+    'PLUKA éclaire la décision ; l’organisation reste seule à décider d’un kit froid, d’un parcours de repli ou d’une consigne. Une décision publiée est visible par tous vos participants, gratuitement, au-dessus de la prévision.',
+  point: 'Col de Bise',
+  risk: 'froid et vent probables',
   window: '15:30 → 19:00',
   figure: '68 %',
-  figureText:
-    'du peloton devrait traverser la zone pendant cette période, selon les flux prévisionnels.',
-  decision:
-    'PLUKA éclaire la décision. L’organisation reste la seule à décider d’un kit froid, d’une modification de parcours ou d’une consigne officielle.',
-  published:
-    'Et une décision publiée reste visible par tous vos participants, quelle que soit leur formule.',
+  figureText: 'du peloton devrait traverser la zone pendant cette période.',
 } as const;
 
 export const participant = {
-  eyebrow: 'Côté participant',
+  eyebrow: 'Vos participants',
   title: 'De votre invitation à son premier plan de course.',
-  lede: 'Vos participants reçoivent une invitation à vos couleurs. En deux minutes, sans configuration, ils obtiennent un espace de préparation construit à partir de vos informations.',
+  lede: 'Importez votre liste d’inscrits : chaque participant reçoit une invitation de votre part et retrouve un espace déjà rempli avec vos informations. Si vous l’offrez, sa préparation complète est incluse.',
   flow: [
     {
-      n: '1',
-      title: 'Invitation à vos couleurs',
-      text: 'Un email signé de votre organisation, propulsé par PLUKA.',
+      title: 'Import de vos inscrits',
+      text: 'Un fichier CSV : nom, e-mail, épreuve, dossard. Rien de plus n’est nécessaire.',
     },
     {
-      n: '2',
-      title: `«${NB}Ton espace Wild 70 est presque prêt${NB}»`,
-      text: 'Vos informations sont déjà préremplies : épreuve, dossard, vague de départ.',
+      title: 'Invitation de votre organisation',
+      text: `«${NB}Ton espace Ultra 72 est prêt${NB}» : épreuve et vague déjà renseignées.`,
     },
     {
-      n: '3',
-      title: 'Le participant fixe son objectif',
-      text: 'Un chrono visé, une question sur son assistance. Rien d’autre.',
+      title: 'Il fixe son objectif',
+      text: 'Un temps visé, une question sur son assistance. Rien d’autre.',
     },
     {
-      n: '4',
-      title: 'Son plan est généré',
-      text: 'Temps de passage, marges aux barrières, matériel, sacs, tâches.',
-    },
-    {
-      n: '5',
-      title: 'Il prépare le reste',
-      text: 'Nutrition, assistance et lien privé pour son accompagnant.',
+      title: 'Son plan est prêt',
+      text: 'Passages, marges aux barrières, matériel, sacs, puis nutrition et assistance.',
     },
   ],
-  cardLabel: 'Ce que voit votre participant',
-  cardTitle: 'Wild 70',
-  cardMeta: '72 km · 4 600 m D+ · 11 septembre 2026 · départ 06:00',
+  cardTitle: 'Ultra 72',
+  cardMeta: '72 km · D+ 4 600 m · départ 06:00',
   rows: [
-    { icon: 'Path', label: 'Plan de course généré', v: '12 h 30' },
-    { icon: 'ClockCountdown', label: 'Barrières contrôlées', v: '4' },
+    { icon: 'Path', label: 'Plan de course', v: '12 h 30' },
+    { icon: 'ClockCountdown', label: 'Barrières suivies', v: '4' },
     { icon: 'ListChecks', label: 'Matériel identifié', v: '22' },
     { icon: 'UsersThree', label: 'Points d’assistance', v: '2' },
     { icon: 'Mountains', label: 'Conditions point par point', v: 'dès J-14' },
   ],
-  officialLabel: 'Information officielle',
   officialText:
     'Assistance autorisée uniquement dans la zone prévue, à la sortie du ravitaillement.',
-  officialSource: 'Votre règlement 2026 · page 14 · article 9.1',
+  officialSource: 'Votre règlement 2027 · page 14 · article 9.1',
+} as const;
+
+export const site = {
+  eyebrow: 'Site de l’événement',
+  title: 'Votre site d’événement, nourri par les mêmes informations.',
+  text: 'Présentation, infos pratiques avant, pendant et après la course, programme, galerie photo et formulaire de contact : vous publiez un site propre à vos couleurs, sans refaire la saisie. Les départs de vos épreuves s’y ajoutent d’eux-mêmes.',
+  pages: ['Accueil', 'Infos pratiques', 'Programme', 'Galerie', 'Contact'],
 } as const;
 
 export const privacy = {
-  label: 'Confidentialité',
+  eyebrow: 'Confidentialité',
   title: 'Le plan reste celui du participant.',
   neverLabel: `L’organisation ne voit jamais${NB}:`,
   never: [
@@ -294,154 +298,81 @@ export const privacy = {
     'Assistance privée',
     'Sacs et notes',
   ],
-  text: `Les analyses organisateur reposent uniquement sur des données agrégées et anonymisées, avec un seuil minimal${NB}: aucune analyse n’est affichée sur un groupe trop petit. Aucun classement de coureurs, aucun score individuel, aucune notion de participant «${NB}à risque${NB}».`,
-} as const;
-
-export const trades = {
-  label: 'Une même donnée',
-  title: 'Plusieurs métiers, une seule source.',
-  roles: [
-    {
-      who: 'Directeur de course',
-      what: 'Les points du parcours et les barrières qui méritent votre attention.',
-    },
-    { who: 'Opérations', what: 'Les principales périodes de charge attendues.' },
-    {
-      who: 'Relation participants',
-      what: 'Les informations que vos coureurs cherchent réellement.',
-    },
-    {
-      who: 'Direction',
-      what: 'Une vision synthétique de l’état de préparation de l’événement.',
-    },
-    {
-      who: 'Marketing',
-      what: 'Une expérience premium offerte aux participants, avec une adoption mesurable.',
-    },
-  ],
-  cardLabel: 'Ce que PLUKA vous remonte · Adelboden',
-  cardMeta: 'km 31,2 · 1 350 m · 1 091 coureurs attendus',
-  /** `v` est la hauteur relative ; le pic à 100 passe en Aube. */
-  bars: [
-    { t: '09:00', v: 18 },
-    { t: '09:30', v: 42 },
-    { t: '10:00', v: 74 },
-    { t: '10:30', v: 100 },
-    { t: '11:00', v: 78 },
-    { t: '11:30', v: 46 },
-    { t: '12:00', v: 24 },
-    { t: '12:30', v: 11 },
-  ],
-  peakLabel: 'Pic attendu',
-  peakWindow: '10:30 → 11:00',
-  coverage:
-    'Basé sur 82 % du peloton avec données exploitables. Analyses agrégées — aucun plan individuel accessible.',
-} as const;
-
-export const benefits = {
-  title: 'Ce que cela change pour votre événement.',
-  cards: [
-    {
-      icon: 'BookOpenText',
-      title: 'Des informations mieux utilisées',
-      text: 'Vos règles apparaissent au moment où le coureur en a besoin, plutôt qu’enfouies page 14 d’un PDF.',
-    },
-    {
-      icon: 'FlagCheckered',
-      title: 'Des participants mieux préparés',
-      text: 'Matériel conforme, horaires réalistes, sacs déposés à temps, accompagnants au bon endroit.',
-    },
-    {
-      icon: 'ChatTeardropText',
-      title: 'Moins de questions répétitives',
-      text: 'Les participants interrogent directement les informations officielles de votre épreuve.',
-    },
-    {
-      icon: 'ChartLine',
-      title: 'Une meilleure lecture des besoins',
-      text: 'Vous voyez l’activation de vos participants et les thématiques les plus consultées.',
-    },
-    {
-      icon: 'Mountains',
-      title: 'Des conditions comprises, pas subies',
-      text: 'À partir de J-14, chaque participant voit les conditions recalées sur son propre plan et ses horaires de passage — et vos décisions météo apparaissent toujours au-dessus de la prévision.',
-    },
-  ],
-  /* Le prototype porte lui-même ce texte d'attente dans son `image-slot`. */
-  photoPlaceholder: 'Photo de votre événement — départ, ravitaillement ou zone d’assistance',
+  text: `Vos analyses reposent uniquement sur des données agrégées, avec un seuil${NB}: rien ne s’affiche sur un groupe de moins de dix participants. Aucun classement, aucun score individuel, aucun participant «${NB}à risque${NB}». C’est vrai même quand vous offrez la préparation.`,
 } as const;
 
 export const scope = {
   title: 'Ce que PLUKA fait — et ne fait pas.',
   doLabel: 'PLUKA prend en charge',
   doList: [
-    'Structurer vos documents officiels en informations exploitables',
-    'Construire le plan de course personnel de chaque participant',
-    'Traduire le matériel obligatoire en checklist individuelle',
-    'Organiser la nutrition et les sacs selon le parcours',
-    'Montrer à chacun les conditions prévues sur son propre horaire, dès J-14',
-    'Donner à chaque accompagnant les consignes qui le concernent',
+    'Structurer vos documents en informations sourcées',
+    'Construire le plan personnel de chaque participant',
+    'Traduire le matériel obligatoire en checklist',
+    'Prévenir les participants quand une information change',
+    'Montrer à chacun les conditions sur son horaire, dès J-14',
+    'Donner à chaque accompagnant ses consignes',
   ],
   dontLabel: 'PLUKA ne remplace pas',
   dontList: [
-    'Votre site officiel et votre communication',
-    'Votre système d’inscription et de chronométrage',
-    'Le suivi live et le tracking GPS des coureurs',
+    'Votre inscription et votre chronométrage',
+    'Le suivi live et le tracking GPS',
+    'Votre PC course et vos décisions de sécurité',
     'Les plans d’entraînement de vos participants',
     'La vente de produits ou de services aux coureurs',
-    'Vous donner accès au plan personnel ou aux conditions d’un participant',
+    'L’accès au plan personnel d’un participant',
   ],
 } as const;
 
 export const contact = {
-  title: 'Parlons de votre événement.',
-  lede: `Nous ouvrons PLUKA progressivement à des organisateurs de trail, pour construire un outil réellement utile aux coureurs comme aux organisations. Décrivez-nous votre épreuve${NB}: nous revenons vers vous avec une présentation adaptée à vos documents.`,
+  eyebrow: 'Parlons de votre événement',
+  title: 'Montrez-nous votre course.',
+  lede: `Nous ouvrons PLUKA progressivement à des organisateurs de trail. Décrivez votre épreuve${NB}: nous revenons vers vous avec une présentation construite sur vos propres documents.`,
   points: [
-    'Présentation adaptée à vos documents réels',
+    'Présentation sur vos documents réels',
     'Aucune donnée de participant nécessaire à ce stade',
     'Retour sous quelques jours',
   ],
   formLabel: 'Parler de mon événement',
   formTitle: 'Quatre champs suffisent.',
-  submit: 'Parler de mon événement',
+  submit: 'Envoyer ma demande',
   privacyNote:
-    'Vos informations servent uniquement à préparer cet échange. Aucune donnée de vos participants ne nous est nécessaire à ce stade.',
+    'Vos informations servent uniquement à préparer cet échange. Aucune donnée de vos participants ne nous est nécessaire.',
 } as const;
 
 export const faq: readonly FaqEntry[] = [
   {
-    q: 'Faut-il une intégration technique pour démarrer ?',
-    a: 'Non. Un règlement, un guide coureur, votre trace GPX et vos horaires officiels suffisent pour construire un espace de préparation. Une connexion à votre système d’inscription peut venir ensuite, pour automatiser les invitations, mais elle n’est pas nécessaire au départ.',
+    q: 'Faut-il une intégration technique pour démarrer ?',
+    a: 'Non. Un règlement, un guide coureur, votre trace GPX et vos horaires suffisent pour construire un espace de préparation. Vos inscrits s’importent ensuite par un simple fichier CSV.',
   },
   {
-    q: 'Qui reste responsable des informations affichées ?',
-    a: 'Vous. Toute information issue de vos documents vous est soumise avant d’être publiée comme officielle, et chaque règle affichée à un coureur cite votre document d’origine avec sa page et son article. Ce que PLUKA n’a pas pu faire confirmer est signalé comme tel, jamais présenté comme officiel.',
+    q: 'Qui reste responsable des informations affichées ?',
+    a: 'Vous. Toute information issue de vos documents vous est soumise avant d’être publiée comme officielle, et chaque règle affichée à un coureur cite votre document avec sa page et son article. Ce qui n’est pas confirmé est signalé comme tel.',
   },
   {
-    q: 'Que se passe-t-il si nous modifions une information après publication ?',
-    a: 'Vous mettez l’information à jour dans votre espace organisateur ; elle est répercutée dans la préparation des participants concernés, et les plans qui en dépendent — barrières, matériel, zones d’assistance — sont recalculés côté coureur.',
+    q: 'Que se passe-t-il si nous modifions une information après publication ?',
+    a: 'Une nouvelle version est publiée, l’ancienne reste dans l’historique. Les participants concernés sont prévenus par e-mail et voient l’avant et l’après dans leur préparation ; leur plan le signale sans être modifié à leur place. Après le départ, aucune alerte n’est plus envoyée.',
   },
   {
-    q: 'PLUKA remplace-t-il notre site ou notre application officielle ?',
-    a: 'Non. Votre site reste la référence de votre événement. PLUKA est l’outil de préparation du coureur : il exploite vos informations pour construire son plan, sa nutrition, son matériel et son assistance, et renvoie systématiquement vers vos documents.',
+    q: 'PLUKA remplace-t-il notre site ou notre application ?',
+    a: 'Non. PLUKA est l’outil de préparation du coureur : il exploite vos informations et renvoie toujours vers vos documents. Si vous le souhaitez, vous pouvez aussi publier un site d’événement depuis votre espace, à partir des mêmes informations.',
   },
   {
-    q: 'Nos participants doivent-ils payer ?',
-    a: 'La préparation reste accessible gratuitement à vos participants pendant la phase d’ouverture. Les conditions applicables à votre événement sont discutées lors de la présentation, sans grille tarifaire imposée à ce stade.',
+    q: 'Nos participants doivent-ils payer ?',
+    a: 'Les informations officielles et vos alertes de sécurité sont toujours gratuites pour eux. Vous pouvez aussi leur offrir la préparation complète de votre course. Les conditions pour votre événement se discutent lors de la présentation.',
   },
   {
-    q: 'Vos participants reçoivent-ils une météo de course ?',
-    a: 'À partir de J-14, les participants équipés d’un Race Pass, d’un PLUKA+ ou d’une préparation offerte par votre organisation voient les conditions prévues point par point, recalées sur leurs propres horaires de passage. Aucune prévision n’est affichée au-delà de J-14. Vos décisions — kit froid, parcours de repli, alerte sécurité — restent gratuites pour tous et s’affichent systématiquement au-dessus de la prévision. Vous n’avez accès ni au plan personnel ni aux conditions individuelles d’un participant.',
+    q: 'Vos participants reçoivent-ils une météo de course ?',
+    a: 'À partir de J-14, les participants qui ont la préparation complète voient les conditions prévues point par point, recalées sur leurs propres horaires. Rien n’est affiché avant J-14. Vos décisions — kit froid, parcours de repli, alerte sécurité — restent gratuites pour tous et s’affichent au-dessus de la prévision.',
   },
   {
-    q: 'Quelles données de participants sont nécessaires ?',
-    a: 'Aucune pour commencer : un espace peut être construit à partir de vos seuls documents officiels. Les invitations personnalisées nécessitent ensuite les éléments strictement utiles — nom, email, épreuve, dossard — que vous restez libre de ne pas transmettre.',
+    q: 'Quelles données de participants sont nécessaires ?',
+    a: 'Aucune pour commencer : un espace se construit à partir de vos seuls documents. Les invitations demandent ensuite le strict nécessaire — nom, e-mail, épreuve, dossard — et vous ne voyez jamais la préparation personnelle de vos coureurs.',
   },
 ];
 
 export const finalCta = {
   title: 'Vos participants arriveront mieux préparés au départ.',
-  lede: `Fournissez vos informations officielles une fois${NB}; PLUKA les transforme en préparation personnelle pour chacun de vos coureurs.`,
+  lede: 'Fournissez vos informations officielles une fois ; PLUKA en fait la préparation de chacun de vos coureurs.',
   primary: 'Demander une présentation',
   secondary: 'Voir PLUKA côté coureur',
 } as const;
@@ -453,10 +384,10 @@ export const footerColumns: readonly FooterColumn[] = [
   {
     title: 'Organisateurs',
     links: [
-      { label: 'Pourquoi PLUKA', href: '#intelligence' },
+      { label: 'Pourquoi PLUKA', href: '#pourquoi' },
       { label: 'Comment ça marche', href: '#fonctionnement' },
-      { label: 'Espace organisateur', href: '#backoffice' },
-      { label: 'Questions', href: '#faq' },
+      { label: 'Vos participants', href: '#participants' },
+      { label: 'Questions', href: '#questions' },
       { label: 'Demander une présentation', href: '#contact' },
     ],
   },

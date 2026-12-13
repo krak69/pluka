@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
+import { RunnerHeader } from '@/components/page-headers';
 import { SiteFooter } from '@/components/site-footer';
 import * as home from '@/content/homepage';
 import { LEGAL, legalComplete } from '@/content/legal';
@@ -29,11 +30,9 @@ export default function ContactPage() {
 
   return (
     <div className="lp-shell">
-      <main className="lp-main lp-legal">
-        <p>
-          <Link href="/">PLUKA</Link>
-        </p>
+      <RunnerHeader />
 
+      <main className="lp-main lp-legal">
         <h1>Contact</h1>
         <p>
           PLUKA est en bêta et une petite équipe vous répond, en français ou en anglais, en général
@@ -70,7 +69,6 @@ export default function ContactPage() {
       </main>
 
       <SiteFooter
-        layout="grid"
         tagline={home.footerTagline}
         columns={home.footerColumns}
         domain="pluka.run"

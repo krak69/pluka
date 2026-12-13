@@ -28,13 +28,9 @@ export function ContactForm() {
 
   return (
     <div className="lp-form-card">
-      <div className="lp-form-head lp-topo">
-        <p className="pk-label lp-label-lichen" style={{ marginBottom: 'var(--space-2)' }}>
-          {contact.formLabel}
-        </p>
-        <p className="lp-hd lp-h3-19" style={{ lineHeight: 1.2 }}>
-          {contact.formTitle}
-        </p>
+      <div className="lp-form-head lp-topo-dark">
+        <p className="pk-label lp-label-lichen">{contact.formLabel}</p>
+        <p className="lp-h3 lp-on-dark">{contact.formTitle}</p>
       </div>
 
       <div className="lp-form-body">
@@ -45,26 +41,21 @@ export function ContactForm() {
               <span className="pk-label lp-label-forest">Formulaire non branché</span>
             </div>
 
-            <h3 className="lp-hd" style={{ fontSize: '22px', margin: 'var(--space-4) 0 10px' }}>
-              Votre demande n’a pas été envoyée.
-            </h3>
+            <h3 className="lp-h3">Votre demande n’a pas été envoyée.</h3>
 
-            <p
-              className="lp-p-15"
-              style={{ color: 'var(--pk-text-secondary)', margin: '0 0 var(--space-3)' }}
-            >
+            <p className="lp-p">
               Ce formulaire n’a pas encore de destination : ni boîte de réception, ni
               enregistrement. Rien de ce que vous avez saisi n’a été transmis ni conservé.
             </p>
 
-            <p className="lp-note-12" style={{ margin: '0 0 var(--space-5)' }}>
+            <p className="lp-inset-note">
               Le canal de contact organisateur reste à définir. En attendant, ce panneau dit ce qui
               se passe réellement plutôt que d’afficher un accusé de réception.
             </p>
           </div>
         ) : null}
 
-        <form action={formAction} className="lp-stack lp-gap-5">
+        <form action={formAction} className="lp-form-fields">
           <div className="pk-field">
             <label className="pk-field-label" htmlFor="org-event">
               Nom de l’événement
@@ -73,7 +64,7 @@ export function ContactForm() {
               id="org-event"
               name="event"
               className="pk-input"
-              placeholder="Wildstrubel by UTMB"
+              placeholder="Grand Trail des Crêtes"
               required
             />
           </div>
@@ -136,8 +127,7 @@ export function ContactForm() {
 
           <button
             type="submit"
-            className="pk-btn pk-button-primary"
-            style={{ width: '100%', marginTop: '2px' }}
+            className="pk-btn pk-button-primary lp-btn-block"
             disabled={pending}
           >
             {contact.submit}
@@ -145,8 +135,8 @@ export function ContactForm() {
           </button>
 
           <div className="lp-form-privacy">
-            <LockSimpleIcon size={15} className="lp-scatter-icon" style={{ marginTop: '2px' }} />
-            <p className="lp-note-12">{contact.privacyNote}</p>
+            <LockSimpleIcon size={15} className="lp-ico-muted" />
+            <p className="lp-inset-note">{contact.privacyNote}</p>
           </div>
         </form>
       </div>

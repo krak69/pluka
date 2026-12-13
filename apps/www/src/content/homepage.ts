@@ -1,70 +1,68 @@
 /**
  * Contenu de la homepage coureur.
  *
- * Reprise littérale de `reference/prototype/PLUKA Homepage.dc.html`. Les
- * espaces insécables du prototype (`&nbsp;` avant `?`, `:`, `!` et autour des
- * guillemets français) sont conservés en ` ` : la typographie française
- * fait partie de la fidélité demandée, et un espace normal produirait un
- * rejet de ponctuation en début de ligne.
+ * Réécrit le 2026-12-13 à partir du produit réellement livré : chaque phrase
+ * décrit une fonction qui existe dans `apps/app` (Plan, PaceNotes, Race Pack,
+ * Nutrition, Préparation, Assistance, Conditions, sources et changements
+ * officiels, Demander à PLUKA, sorties, bibliothèque, Ma saison, après-course).
+ * Rien n'est promis que l'app ne fasse pas.
  *
- * Rien n'est inventé ici et rien n'est résumé. Ces valeurs sont du contenu
- * éditorial figé, pas des données : la page est statique et ne lit pas la base
- * (01_ARCHITECTURE.md §4.1).
+ * La course de démonstration est fictive (« Grand Trail des Crêtes ») : une
+ * course réelle laisserait croire à un partenariat (06_DESIGN_SYSTEM §117).
+ *
+ * Les espaces insécables (`NB`) précèdent `?`, `:`, `!` et entourent les
+ * guillemets français : la typographie française évite qu'une ponctuation
+ * tombe seule en début de ligne.
  */
 
-import type { NavLink } from '@/components/site-header';
 import type { FaqEntry } from '@/components/faq-list';
 import type { FooterColumn } from '@/components/site-footer';
+import type { NavLink } from '@/components/site-header';
 
 const NB = ' ';
 
 export const claim = 'La préparation opérationnelle de ta course de trail';
 
-/** L'ordre du menu suit l'ordre des sections de la page. */
+/** Peu d'entrées, dans l'ordre de la page (06 §77). */
 export const navLinks: readonly NavLink[] = [
+  { label: 'Le produit', href: '#produit' },
   { label: 'Comment ça marche', href: '#comment' },
-  { label: 'Le plan', href: '#produit' },
-  { label: 'Autour du plan', href: '#autour' },
-  { label: 'Conditions', href: '#conditions' },
-  { label: 'Tarifs', href: '#saison' },
-  { label: 'Questions', href: '#ressources' },
+  { label: 'Tarifs', href: '#tarifs' },
+  { label: 'Questions', href: '#questions' },
 ];
 
+export const demoNote = `Exemple${NB}: course fictive, données simulées`;
+
 export const hero = {
-  eyebrow: 'Ton trail, enfin organisé',
+  eyebrow: 'Trail et ultra-trail',
   titleTop: 'Prépare ta course.',
   titleBottom: 'PLUKA organise le reste.',
-  lede: `Une fois inscrit, transforme les informations de ta course en un plan concret${NB}: temps de passage, nutrition, matériel, assistance et conditions sur le parcours.`,
-  primary: 'Préparer ma prochaine course',
+  lede: `Une fois inscrit, PLUKA transforme les informations officielles de ta course en un plan concret${NB}: temps de passage, marges aux barrières, nutrition, matériel, assistance et conditions sur le parcours.`,
+  primary: 'Préparer ma course',
   secondary: 'Voir comment ça marche',
-  note: `Phase de test${NB}: les fonctionnalités sont ouvertes gratuitement aux premiers testeurs.`,
+  note: `Bêta ouverte${NB}: toutes les fonctionnalités sont gratuites pendant la phase de test.`,
 } as const;
 
-/** Panneau de démonstration du hero — plan projeté sur le Wildstrubel 70. */
+/** Panneau du hero : le Plan d'une course fictive. */
 export const heroPlan = {
-  label: 'Mon plan · Wildstrubel 70',
-  eta: '12 h 30',
+  label: 'Mon plan',
+  race: 'Grand Trail des Crêtes',
   meta: '72 km · D+ 4 600 m',
+  target: '12 h 30',
   facts: [
     { label: 'Départ', value: '06:00', tone: 'plain' },
-    { label: 'Arrivée estimée', value: '18:37', tone: 'lichen' },
-    { label: 'Marge la plus courte', value: '37 min', tone: 'dawn' },
+    { label: 'Arrivée', value: '18:37', tone: 'lichen' },
+    { label: 'Marge mini', value: '37 min', tone: 'dawn' },
   ],
   rows: [
-    { mark: 'dot', label: 'Adelboden', meta: 'barrière 13:00', metaTone: 'muted', eta: '11:42' },
+    { mark: 'dot', label: 'Les Granges', meta: 'ravito · assistance', eta: '11:42', alert: false },
+    { mark: 'lock', label: 'Col de Bise', meta: 'passage verrouillé', eta: '14:35', alert: false },
     {
-      mark: 'triangle',
-      label: 'Iffigenalp',
-      meta: 'marge 37 min',
-      metaTone: 'dawn',
+      mark: 'cutoff',
+      label: 'Refuge du Lac',
+      meta: 'barrière 16:31 · marge 37 min',
       eta: '15:54',
-    },
-    {
-      mark: 'crew',
-      label: 'Alice · assistance à Lenk',
-      meta: null,
-      metaTone: 'muted',
-      eta: '14:35',
+      alert: true,
     },
   ],
 } as const;
@@ -76,358 +74,331 @@ export const problem = {
     { icon: 'MapTrifold', label: 'Le GPX sur un autre site' },
     { icon: 'Note', label: 'Les horaires dans une note du téléphone' },
     { icon: 'Table', label: 'La nutrition dans un tableur' },
-    { icon: 'ChatCircle', label: `Les consignes de l'assistance sur WhatsApp` },
+    { icon: 'ChatCircle', label: 'Les consignes de l’assistance sur WhatsApp' },
   ],
-  cta: 'Voir ce que PLUKA construit',
+  answer: 'PLUKA réunit tout au même endroit, à partir des documents officiels de ta course.',
 } as const;
 
-export const steps = [
-  {
-    num: '01',
-    title: 'Choisis ta course',
-    text: 'PLUKA réunit les informations utiles de ton épreuve : parcours, ravitaillements, barrières horaires, règlement, matériel obligatoire, logistique.',
-  },
-  {
-    num: '02',
-    title: 'Fixe ton objectif',
-    text: 'Indique le chrono que tu vises. PLUKA construit un premier plan adapté au profil du parcours, que tu peux ajuster tout de suite.',
-  },
-  {
-    num: '03',
-    title: 'Prépare le reste',
-    text: 'Nutrition, matériel, sacs, assistance et conditions sur le parcours s’organisent autour de ton plan.',
-  },
-] as const;
+export const steps = {
+  eyebrow: 'Comment ça marche',
+  title: 'Trois étapes, et ta course est organisée.',
+  items: [
+    {
+      num: '01',
+      title: 'Trouve ta course',
+      text: 'Parcours, ravitaillements, barrières horaires, matériel obligatoire et logistique sont déjà réunis, à partir des documents officiels de l’épreuve.',
+    },
+    {
+      num: '02',
+      title: 'Fixe ton objectif',
+      text: 'Indique le temps que tu vises. PLUKA construit un premier plan adapté au relief du parcours, que tu ajustes tout de suite.',
+    },
+    {
+      num: '03',
+      title: 'Prépare le reste',
+      text: 'Nutrition, matériel, sacs, assistance et conditions s’organisent autour de ton plan, et se recalent quand il change.',
+    },
+  ],
+  cta: 'Trouver ma course',
+} as const;
 
-export const planPoints = [
-  'Temps de passage par section, arrêts inclus',
-  'Marge restante à chaque barrière horaire',
-  'Horaires verrouillés quand tu connais déjà ton rythme',
-  'Recalcul immédiat de tout le plan après une modification',
-  'Roadbook lisible avant le départ comme en course',
-] as const;
+export const plan = {
+  eyebrow: 'Le cœur de PLUKA',
+  title: 'Un vrai plan de course. Pas une règle de trois.',
+  lede: 'PLUKA répartit ton objectif sur le relief, les sections, les ravitaillements, tes arrêts et les barrières horaires. Tu ajustes une section ou tu verrouilles un horaire : tout le reste se recalcule.',
+  points: [
+    'Temps de passage par point, arrêts compris',
+    'Marge restante à chaque barrière horaire',
+    'Horaires verrouillés quand tu connais déjà ton rythme',
+    'PaceNotes : ton allure kilomètre par kilomètre, relief compris',
+    'Race Pack à imprimer : plan, matériel, sacs et assistance sur papier',
+  ],
+  cta: 'Construire mon plan',
+  timelineTitle: '12 h 37',
+  timelineMeta: 'objectif 12 h 30 · stratégie régulière',
+  timeline: [
+    {
+      name: 'Saint-Aubin · départ',
+      meta: 'km 0 · vague 2',
+      eta: '06:00',
+      icon: 'Flag',
+      tone: 'plain',
+    },
+    {
+      name: 'Les Granges',
+      meta: 'km 31,2 · ravitaillement · assistance',
+      eta: '11:42',
+      icon: 'UsersThree',
+      tone: 'glacier',
+    },
+    {
+      name: 'Col de Bise',
+      meta: 'km 46,0 · passage verrouillé',
+      eta: '14:35',
+      icon: 'LockSimple',
+      tone: 'plain',
+    },
+    {
+      name: 'Refuge du Lac',
+      meta: 'barrière 16:31 · marge 37 min',
+      eta: '15:54',
+      icon: 'ClockCountdown',
+      tone: 'warning',
+    },
+    {
+      name: 'La Combe · arrivée',
+      meta: 'km 72 · D+ 4 600 m',
+      eta: '18:37',
+      icon: 'FlagCheckered',
+      tone: 'plain',
+    },
+  ],
+  chips: ['Arrêts cumulés 26 min', 'Marge mini 37 min', 'Passage verrouillé au col'],
+} as const;
 
-export const timeline = [
-  {
-    name: 'Kandersteg · départ',
-    meta: 'km 0 · vague 2',
-    eta: '06:00',
-    icon: 'Flag',
-    tone: 'muted',
-    row: 'plain',
-  },
-  {
-    name: 'Adelboden',
-    meta: 'km 31,2 · ravitaillement · assistance',
-    eta: '11:42',
-    icon: 'UsersThree',
-    tone: 'forest',
-    row: 'glacier',
-  },
-  {
-    name: 'Lenk',
-    meta: 'km 46,0 · passage verrouillé',
-    eta: '14:35',
-    icon: 'LockSimple',
-    tone: 'forest',
-    row: 'plain',
-  },
-  {
-    name: 'Iffigenalp',
-    meta: 'barrière 16:31 · marge 37 min',
-    eta: '15:54',
-    icon: 'ClockCountdown',
-    tone: 'warning',
-    row: 'warning',
-  },
-  {
-    name: 'Crans-Montana · arrivée',
-    meta: 'km 72 · 4 600 m D+',
-    eta: '18:37',
-    icon: 'FlagCheckered',
-    tone: 'muted',
-    row: 'plain',
-  },
-] as const;
-
-/**
- * Trois tuiles « autour du plan ». Le prototype n'y applique pas la même
- * typographie d'un encart à l'autre : la valeur est en mono pour Nutrition et
- * Assistance, la note l'est pour Préparation. `valueMono` / `noteMono` portent
- * cette différence plutôt que de l'aplatir.
- */
-export const around = [
-  {
-    label: 'Nutrition',
-    title: 'Quoi consommer, quand, et quoi récupérer au prochain ravito.',
-    text: 'Tes cibles horaires sont placées sur ta timeline, section par section, avec les quantités à préparer et ce que tu trouveras sur place.',
-    insetLabel: 'Section Adelboden → Lenk',
-    insetValue: '75 g/h · 550 ml/h · 500 mg/h',
-    valueMono: true,
-    insetNote: '2 gels, 1 barre salée, 1 flasque à remplir',
-    noteMono: false,
-  },
-  {
-    label: 'Préparation',
-    title: 'Matériel obligatoire, sacs, checklists et choses à ne pas oublier.',
-    text: 'Le matériel obligatoire est extrait du règlement de ton épreuve, avec sa source. Tes sacs se remplissent depuis ton plan, pas depuis une liste générique.',
-    insetLabel: 'Sac assistance Adelboden',
-    insetValue: 'Chaussettes sèches · 3 gels · veste',
-    valueMono: false,
-    insetNote: 'À déposer avant 05:30',
-    noteMono: true,
-  },
-  {
-    label: 'Assistance',
-    title: 'Où ton accompagnant doit être, à quelle heure et avec quoi.',
-    text: `Un lien privé suffit${NB}: pas de compte à créer de son côté. Il voit les horaires de passage, l’accès, et ce qu’il doit te donner.`,
-    insetLabel: 'Alice · Adelboden',
-    insetValue: 'passage prévu 11:42 ± 22 min',
-    valueMono: true,
-    insetNote: 'Parking Boden, 5 min à pied',
-    noteMono: false,
-  },
-] as const;
+/** Les trois modules qui découlent du plan. */
+export const around = {
+  eyebrow: 'Autour du plan',
+  title: 'Ton plan organise le reste.',
+  lede: 'Nutrition, matériel et assistance ne sont pas trois outils séparés : ce sont des conséquences de ton plan. Change un horaire, et tout se recale.',
+  cards: [
+    {
+      label: 'Nutrition',
+      icon: 'Flask',
+      title: 'Quoi prendre, quand, et quoi récupérer au prochain ravito.',
+      text: 'Tu fixes tes cibles horaires ; PLUKA les répartit section par section avec tes produits, et te dit ce qu’il faut préparer avant le départ.',
+      insetLabel: 'Les Granges → Col de Bise',
+      insetValue: '75 g/h · 550 ml/h · 500 mg/h',
+      insetNote: '2 gels, 1 barre salée, 1 flasque à remplir',
+    },
+    {
+      label: 'Préparation',
+      icon: 'Backpack',
+      title: 'Matériel obligatoire, sacs et choses à ne pas oublier.',
+      text: 'Le matériel obligatoire vient du règlement, avec sa source. Tes sacs se remplissent depuis ton plan, et tes modèles se réutilisent d’une course à l’autre.',
+      insetLabel: 'Sac d’assistance · Les Granges',
+      insetValue: 'Chaussettes sèches · 3 gels · veste',
+      insetNote: 'À déposer avant 05:30',
+    },
+    {
+      label: 'Assistance',
+      icon: 'UsersThree',
+      title: 'Où ton accompagnant doit être, à quelle heure et avec quoi.',
+      text: `Un lien privé suffit${NB}: pas de compte à créer. Il voit ta fenêtre de passage, l’accès, ce qu’il doit te donner, et ton contact d’urgence.`,
+      insetLabel: 'Alice · Les Granges',
+      insetValue: 'passage prévu 11:42 ± 22 min',
+      insetNote: 'Parking du stade, 5 min à pied',
+    },
+  ],
+} as const;
 
 export const conditions = {
-  label: 'Conditions de course',
+  eyebrow: 'Conditions de course',
   title: 'Même la météo suit ton plan.',
-  lede: 'À partir de J-14, PLUKA croise les prévisions avec ton parcours, l’altitude et tes horaires de passage pour te montrer les conditions que tu devrais rencontrer — là où tu seras, au moment où tu devrais y passer.',
-  note: `Si tu modifies ton objectif ou ton heure de départ, les conditions se recalent sur tes nouveaux horaires. Aucune prévision avant J-14${NB}: à cette échéance, personne ne peut rien promettre sur un col précis.`,
-  chips: ['Inclus dans Race Pass', 'Toutes tes courses avec PLUKA+'],
-  point: 'Col du Rawil',
-  pointMeta: 'km 62,8 · 2 429 m',
-  pointEta: 'passage prévu par ton plan · 17:20',
+  lede: 'À partir de J-14, PLUKA croise les prévisions avec ton parcours, l’altitude et tes horaires de passage : les conditions que tu devrais rencontrer, là où tu seras, au moment où tu devrais y passer.',
+  note: `Tu changes d’objectif ou d’heure de départ${NB}? Les conditions se recalent. Aucune prévision avant J-14${NB}: à cette échéance, personne ne peut rien promettre sur un col précis.`,
+  official:
+    'Les décisions de l’organisation — kit froid, parcours de repli — restent visibles par tous, gratuitement, au-dessus de la prévision.',
+  point: 'Col de Bise',
+  pointMeta: 'km 46,0 · 2 429 m',
+  pointEta: 'passage prévu par ton plan · 14:35',
   rows: [
-    { mark: 'triangle', label: 'Froid + vent', value: '4 ° · ressenti 1 °' },
-    { mark: 'dot', label: 'Rafales', value: '38 km/h' },
+    { alert: true, label: 'Froid et vent', value: '4° · ressenti 1°' },
+    { alert: false, label: 'Rafales', value: '38 km/h' },
   ],
   prep: '2 éléments à vérifier dans ta préparation',
 } as const;
 
-export const statuses = [
-  {
-    label: 'Officielle',
-    icon: 'SealCheck',
-    tone: 'glacier',
-    text: 'Information fournie ou validée par l’organisation de l’épreuve, avec sa référence exacte dans le règlement ou le guide coureur.',
-  },
-  {
-    label: 'Validée PLUKA',
-    icon: 'ShieldCheck',
-    tone: 'success',
-    text: 'Information contrôlée par PLUKA à partir des sources disponibles, quand l’organisation ne l’a pas encore confirmée.',
-  },
-  {
-    label: 'Communauté',
-    icon: 'ChatsCircle',
-    tone: 'community',
-    text: 'Retour d’un participant : utile sur le terrain, jamais présenté comme une règle officielle.',
-  },
-] as const;
-
-export const reliability = {
-  title: `Une information importante${NB}? Vérifie toujours sa source.`,
-  lede: 'Plus besoin de se demander si une règle vient du règlement de l’édition en cours, d’un post oublié ou d’un commentaire de l’an dernier. Chaque information affichée dans PLUKA porte son origine.',
-  source: {
-    kicker: 'Source officielle',
-    title: 'Règlement Wildstrubel 2026',
-    meta: 'Page 14 · Article 9.1 — Assistance personnelle',
-    quote: `«${NB}L’assistance personnelle est autorisée uniquement dans les zones d’assistance prévues d’Adelboden (km 31,2) et de Lenk (km 46,0).${NB}»`,
-    cta: 'Voir la source',
+export const trust = {
+  eyebrow: 'Informations officielles',
+  title: `Une information importante${NB}? Elle a toujours sa source.`,
+  lede: 'Chaque règle affichée dans PLUKA dit d’où elle vient : le règlement de l’édition en cours, page et article compris — pas un post oublié ni un commentaire de l’an dernier.',
+  statuses: [
+    {
+      label: 'Officielle',
+      icon: 'SealCheck',
+      tone: 'official',
+      text: 'Fournie ou validée par l’organisation, avec sa référence exacte dans le règlement ou le guide coureur.',
+    },
+    {
+      label: 'Validée PLUKA',
+      icon: 'ShieldCheck',
+      tone: 'validated',
+      text: 'Contrôlée par PLUKA à partir des sources disponibles, en attendant la confirmation de l’organisation.',
+    },
+    {
+      label: 'Communauté',
+      icon: 'ChatsCircle',
+      tone: 'community',
+      text: 'Retour d’un participant : utile sur le terrain, jamais présenté comme une règle.',
+    },
+  ],
+  change: {
+    eyebrow: 'Changement officiel',
+    title: 'L’organisation corrige une information ? Tu le sais.',
+    text: `Distance, barrière, matériel${NB}: PLUKA te prévient par e-mail, te montre l’avant et l’après dans ta course, et le signale en tête de ton plan — sans jamais le modifier à ta place.`,
+    item: 'Barrière du Refuge du Lac',
+    before: '16:31',
+    after: '16:15',
+    source: 'Règlement 2027 · article 8.1',
   },
   ask: {
+    eyebrow: 'Demander à PLUKA',
     title: 'Pose ta question. PLUKA cherche dans ta course.',
-    text: `Ce n’est pas une IA qui sait tout${NB}: c’est une façon plus simple d’interroger les informations disponibles pour ton épreuve.`,
-    question: `«${NB}Est-ce qu’Alice peut m’assister à Adelboden${NB}?${NB}»`,
+    text: 'Pas une IA qui sait tout : une façon simple d’interroger les informations officielles de ton épreuve, avec la source de chaque réponse.',
+    question: `«${NB}Est-ce qu’Alice peut m’assister aux Granges${NB}?${NB}»`,
     answer:
-      'Oui. L’assistance est autorisée dans la zone prévue, à la sortie du ravitaillement d’Adelboden.',
-    answerSource: 'Source officielle · Règlement 2026, page 14 · article 9.1',
+      'Oui. L’assistance est autorisée dans la zone prévue, à la sortie du ravitaillement des Granges.',
+    answerSource: 'Officielle · Règlement 2027, page 14 · article 9.1',
   },
 } as const;
 
 export const season = {
   eyebrow: 'PLUKA+',
   title: 'Toute ta saison, pas seulement la semaine avant ton ultra.',
-  lede: `Entre deux courses, PLUKA reste utile${NB}: tes sorties longues se préparent comme des courses, tes stratégies se testent avant le jour J, et ce qui fonctionne pour toi reste enregistré d’une saison à l’autre.`,
+  lede: 'Entre deux courses, PLUKA reste utile : tes sorties longues se préparent comme des courses, tes stratégies se testent avant le jour J, et ce qui fonctionne pour toi reste d’une saison à l’autre.',
   cards: [
     {
       icon: 'Mountains',
       title: 'Tes sorties longues aussi',
-      text: `Importe une trace GPX${NB}: PLUKA en déduit le profil, une durée estimée, tes jalons nutrition et ta checklist — comme pour une course.`,
+      text: 'Importe une trace GPX : profil, durée estimée, jalons nutrition, matériel et conditions, comme pour une course.',
     },
     {
       icon: 'Flask',
-      title: 'Teste ta stratégie avant le jour J',
-      text: 'Rejoue la stratégie nutrition de ta prochaine course sur une sortie longue, puis ajuste-la avec ton retour. Deux sorties de préparation sont même incluses avec un Race Pass.',
+      title: 'Teste ta stratégie',
+      text: 'Rejoue la nutrition de ta prochaine course sur une sortie longue, note ce qui a marché, puis ajuste-la.',
     },
     {
       icon: 'Books',
       title: 'Garde ce qui fonctionne',
-      text: `Stratégies, produits, modèles de matériel et de sacs${NB}: ta préparation ne repart pas de zéro à chaque course.`,
+      text: 'Stratégies, produits, modèles de matériel et de sacs : ta préparation ne repart jamais de zéro.',
+    },
+    {
+      icon: 'ChartLine',
+      title: 'Après la course',
+      text: 'Un bilan privé de ta course, ta saison d’un coup d’œil, et un retour à partager avec les coureurs de l’édition suivante.',
     },
   ],
-  beta: {
-    label: 'Beta PLUKA',
-    text: 'Pendant la phase de test, toutes les fonctionnalités sont ouvertes gratuitement aux testeurs. Les tarifs ci-dessous sont ceux prévus après cette phase.',
-  },
-  footnote: `Race Pass, c’est «${NB}je prépare cette course${NB}» — deux sorties de préparation comprises. PLUKA+, c’est «${NB}PLUKA m’accompagne toute ma saison${NB}». Si l’organisation de ta course est partenaire PLUKA, la préparation complète de cette course est incluse avec ton inscription.`,
 } as const;
 
-export const pricing = [
-  {
-    name: 'Free',
-    price: '0 €',
-    unit: '',
-    sub: 'Découvrir PLUKA',
-    cta: 'Commencer',
-    featured: false,
-    tag: null,
-    lines: [
-      'Informations officielles et sources',
-      'Alertes météo de l’organisation',
-      'Matériel obligatoire',
-      'Plan estimé de ta course',
-    ],
-  },
-  {
-    name: 'Race Pass',
-    price: '14,90 €',
-    unit: 'par course',
-    sub: 'Préparer cette course à fond',
-    cta: 'Préparer une course',
-    featured: false,
-    tag: null,
-    lines: [
-      'Plan complet et éditable',
-      'Nutrition et conditions de course',
-      'Météo point par point dès J-14',
-      'Préparation, sacs et assistance',
-      '2 sorties de préparation liées',
-    ],
-  },
-  {
-    name: 'PLUKA+',
-    price: '44,90 €',
-    unit: 'par an',
-    sub: 'Toute ta saison avec toi',
-    cta: 'Découvrir PLUKA+',
-    featured: true,
-    tag: 'Recommandé',
-    lines: [
-      'Toutes tes courses',
-      'Tout Race Pass inclus',
-      'Météo sur toutes tes courses et sorties',
-      'Sorties personnelles illimitées',
-      'Stratégies et modèles réutilisables',
-      'Mémoire de saison',
-    ],
-  },
-] as const;
+export const pricing = {
+  eyebrow: 'Tarifs',
+  title: 'Gratuit pour commencer. Complet quand tu en as besoin.',
+  beta: `Pendant la bêta, toutes les fonctionnalités sont ouvertes gratuitement aux testeurs. Les prix ci-dessous s’appliqueront après cette phase.`,
+  plans: [
+    {
+      name: 'Free',
+      price: '0 €',
+      unit: '',
+      sub: 'Comprendre et commencer',
+      cta: 'Commencer',
+      featured: false,
+      tag: null,
+      lines: [
+        'Informations officielles et sources',
+        'Alertes et décisions de l’organisation',
+        'Matériel obligatoire',
+        'Plan initial et marges aux barrières',
+      ],
+    },
+    {
+      name: 'Race Pass',
+      price: '14,90 €',
+      unit: 'par course',
+      sub: 'Préparer cette course jusqu’au bout',
+      cta: 'Préparer une course',
+      featured: false,
+      tag: null,
+      lines: [
+        'Plan complet, éditable, et PaceNotes',
+        'Nutrition, préparation et sacs',
+        'Assistance avec lien privé',
+        'Conditions point par point dès J-14',
+        'Race Pack et après-course',
+        '2 sorties de préparation liées',
+      ],
+    },
+    {
+      name: 'PLUKA+',
+      price: '44,90 €',
+      unit: 'par an',
+      sub: 'Toute ta saison',
+      cta: 'Découvrir PLUKA+',
+      featured: true,
+      tag: 'Recommandé',
+      lines: [
+        'Toutes tes courses, tout Race Pass inclus',
+        'Sorties personnelles illimitées',
+        'Conditions sur tes courses et sorties',
+        'Stratégies et bibliothèque réutilisables',
+        'Mémoire de saison',
+      ],
+    },
+  ],
+  footnote: `Si l’organisation de ta course est partenaire PLUKA, la préparation complète de cette course est incluse avec ton inscription. Les informations officielles et les alertes de sécurité ne sont jamais payantes.`,
+} as const;
 
 export const organisers = {
   eyebrow: 'Organisateurs',
   title: `Et si vos participants arrivaient mieux préparés au départ${NB}?`,
-  lede: `PLUKA transforme les informations officielles de votre événement en espaces de préparation personnalisés. Vous fournissez vos données une fois${NB}; chaque participant les transforme en plan de course, matériel, nutrition et assistance.`,
-  benefits: [
-    {
-      title: 'Des informations mieux utilisées',
-      text: 'Vos règles importantes ne restent plus enfouies dans un PDF : elles apparaissent au moment où le participant en a besoin.',
-    },
-    {
-      title: 'Des participants mieux préparés',
-      text: 'Chaque coureur transforme vos données officielles en préparation personnelle, matériel et assistance compris.',
-    },
-    {
-      title: 'Moins de questions répétitives',
-      text: 'Les participants retrouvent et interrogent directement les informations officielles de votre épreuve.',
-    },
-    {
-      title: 'Une meilleure lecture des besoins',
-      text: 'Vous suivez l’activation de vos participants et les thématiques les plus consultées.',
-    },
+  lede: 'Vous fournissez vos informations officielles une fois. PLUKA les vérifie, les transforme en préparation pour chaque participant, et vous remonte ce qui mérite votre attention.',
+  points: [
+    'Vos documents vérifiés et publiés avec leur source',
+    'Un brief avant-course généré pour votre équipe',
+    'Les questions de vos coureurs, agrégées',
+    'Aucun plan individuel visible : la préparation reste au coureur',
   ],
-  card: {
-    title: 'Wildstrubel by UTMB',
-    meta: 'Édition 2026 · back-office',
-    rows: [
-      {
-        icon: 'FilePdf',
-        label: 'Règlement 2026 · 24 pages',
-        status: '23 informations',
-        tone: 'glacier',
-      },
-      {
-        icon: 'Globe',
-        label: 'Site officiel de l’événement',
-        status: 'Relevé le 2 juillet',
-        tone: 'community',
-      },
-      {
-        icon: 'SealCheck',
-        label: 'Barrières horaires Wild 70',
-        status: 'Officielle',
-        tone: 'official',
-      },
-      { icon: 'Warning', label: 'Zone d’assistance Lenk', status: 'À vérifier', tone: 'check' },
-    ],
-    flowLabel: 'Côté participant',
-    flow: [
-      'Invitation personnalisée envoyée par l’organisation',
-      `«${NB}Ton espace Wild 70 est presque prêt${NB}»`,
-      'Le participant fixe son objectif',
-      'Son premier plan de course est généré',
-    ],
-  },
-  primary: 'Découvrir PLUKA pour mon événement',
-  secondary: 'Nous contacter',
+  primary: 'PLUKA pour les organisateurs',
 } as const;
 
+/** Repris par la page À propos, en attendant le texte de Clément. */
 export const earlyAccess = {
   title: 'PLUKA se construit avec ceux qui courent.',
   lede: 'Nous ouvrons progressivement PLUKA à de premiers trailers et organisateurs, pour construire un outil réellement utile sur le terrain. Vos retours orientent directement le produit.',
-  primary: 'Tester PLUKA',
-  secondary: 'Je suis organisateur',
 } as const;
 
 export const faq: readonly FaqEntry[] = [
   {
-    q: 'Qu’est-ce qu’un plan de course en trail ?',
-    a: 'C’est la projection de ta course : les temps de passage estimés à chaque ravitaillement et point clé, la durée de tes arrêts, les marges qu’il te reste avant chaque barrière horaire et l’heure d’arrivée qui en découle. Un plan de course sert à décider avant le départ, puis à savoir en course si tu es dans ton rythme.',
+    q: 'Qu’est-ce qu’un plan de course en trail ?',
+    a: 'C’est la projection de ta course : les temps de passage estimés à chaque ravitaillement et point clé, la durée de tes arrêts, la marge qu’il te reste avant chaque barrière horaire et l’heure d’arrivée qui en découle. Il sert à décider avant le départ, puis à savoir en course si tu es dans ton rythme.',
   },
   {
-    q: 'Comment calculer ses temps de passage sur un trail ?',
-    a: 'À partir du parcours plutôt que d’une vitesse moyenne : distance et dénivelé de chaque section, nature du terrain, durée réaliste des arrêts, puis répartition de ton objectif final sur ces sections. PLUKA construit cette répartition automatiquement et la recalcule dès que tu modifies une section, un arrêt ou que tu verrouilles un horaire de passage.',
+    q: 'Comment PLUKA calcule-t-il mes temps de passage ?',
+    a: 'À partir du parcours plutôt que d’une vitesse moyenne : distance et dénivelé de chaque section, durée de tes arrêts, puis répartition de ton objectif sur ces sections. Le calcul est déterministe et se refait dès que tu modifies une section, un arrêt ou que tu verrouilles un horaire. PLUKA ne prédit pas ta performance : c’est toi qui choisis l’objectif.',
   },
   {
-    q: 'PLUKA est-il un plan d’entraînement ?',
-    a: 'Non. PLUKA n’écrit pas tes séances et ne remplace pas un coach. PLUKA intervient une fois ta course choisie, pour préparer et organiser cette course précise : plan de course, nutrition, matériel, sacs, logistique et assistance.',
+    q: 'PLUKA est-il un plan d’entraînement ?',
+    a: 'Non. PLUKA n’écrit pas tes séances et ne remplace pas un coach. Il intervient une fois ta course choisie, pour préparer cette course précise : plan, nutrition, matériel, sacs, logistique et assistance.',
   },
   {
-    q: 'Peut-on préparer sa nutrition avec PLUKA ?',
-    a: 'Oui. Tu définis tes cibles horaires — glucides, hydratation, sodium, caféine — et PLUKA les répartit le long de ton plan en tenant compte de ton allure, des ravitaillements et des conditions prévues (chaud, froid, nuit). Tu obtiens des jalons nutrition sur ta timeline et la liste de ce qu’il faut préparer avant le départ.',
+    q: 'Peut-on préparer sa nutrition avec PLUKA ?',
+    a: 'Oui. Tu fixes tes cibles horaires — glucides, hydratation, sodium, caféine — et PLUKA les répartit le long de ton plan avec tes produits et les ravitaillements. PLUKA ne change jamais tes cibles à ta place : s’il fait chaud ou froid, il te le propose, tu décides.',
   },
   {
-    q: 'PLUKA fonctionne-t-il pour un ultra-trail ?',
-    a: 'C’est même son terrain principal : plusieurs barrières horaires, bases vie, sacs, assistance sur plusieurs points, nuit et ravitaillements espacés. PLUKA reste utile sur un format plus court, en restant plus simple.',
+    q: 'Que se passe-t-il si l’organisation modifie une information ?',
+    a: 'Tu es prévenu par e-mail, et ta course affiche ce qui a changé, avant et après, avec la source. Ton plan le signale en tête, mais rien n’y est modifié sans toi. Après le départ, PLUKA n’envoie plus d’alerte.',
   },
   {
-    q: 'Comment partager mon plan avec mon assistance ?',
-    a: 'Tu choisis tes points d’assistance et tu envoies un lien privé à ton accompagnant. Il y trouve le lieu, le passage estimé, la fenêtre probable, ce qu’il doit apporter et récupérer, les consignes et l’accès — sans créer de compte, et sans accéder au reste de ton espace.',
+    q: 'Comment partager mon plan avec mon assistance ?',
+    a: 'Tu choisis tes points d’assistance et tu envoies un lien privé à ton accompagnant. Il y trouve le lieu, ta fenêtre de passage, ce qu’il doit apporter, l’accès et ton contact d’urgence — sans créer de compte, et sans voir le reste de ta préparation.',
   },
   {
-    q: 'D’où viennent les informations sur les courses ?',
-    a: 'Des documents officiels de l’épreuve : règlement, guide coureur, site de l’organisation, trace GPX. Chaque information affichée indique son statut — officielle, validée PLUKA ou communautaire — et renvoie vers la source exacte, page et article compris.',
+    q: 'Et si je n’ai pas de réseau le jour de la course ?',
+    a: 'Le Race Pack rassemble ton plan point par point, ton matériel, tes sacs et tes rendez-vous d’assistance sur un document à imprimer ou à enregistrer en PDF avant le départ.',
   },
   {
-    q: 'Que se passe-t-il si ma course n’est pas encore dans PLUKA ?',
-    a: 'Tu peux l’ajouter à partir de son site ou de ses documents. PLUKA en extrait les éléments utiles — parcours, ravitaillements, barrières, matériel — que tu valides avant de générer ton plan. La course devient alors disponible pour les autres participants.',
+    q: 'D’où viennent les informations sur les courses ?',
+    a: 'Des documents officiels de l’épreuve : règlement, guide coureur, site de l’organisation, trace GPX. Chaque information indique son statut — officielle, validée PLUKA ou communauté — et renvoie vers sa source, page et article compris.',
+  },
+  {
+    q: 'Ma course n’est pas dans PLUKA : que faire ?',
+    a: 'Les courses sont ajoutées par PLUKA ou par leur organisation, à partir des documents officiels. Si la tienne manque, dis-le nous depuis la page Contact : c’est ce qui nous aide à choisir les prochaines.',
   },
 ];
 
 export const finalCta = {
   title: 'Ta prochaine course mérite mieux qu’un tableur.',
-  lede: 'Trouve ton épreuve, fixe ton objectif et construis ton premier plan avec PLUKA.',
+  lede: 'Trouve ton épreuve, fixe ton objectif et construis ton premier plan.',
   primary: 'Préparer ma course',
   secondary: 'Je suis organisateur',
 } as const;
@@ -439,10 +410,10 @@ export const footerColumns: readonly FooterColumn[] = [
   {
     title: 'Produit',
     links: [
-      { label: 'Plan de course', href: '#produit' },
-      { label: 'Nutrition', href: '#autour' },
-      { label: 'Préparation et matériel', href: '#autour' },
-      { label: 'Assistance', href: '#autour' },
+      { label: 'Plan de course', href: '/#produit' },
+      { label: 'Nutrition, matériel, assistance', href: '/#autour' },
+      { label: 'Conditions', href: '/#conditions' },
+      { label: 'Tarifs', href: '/#tarifs' },
     ],
   },
   {
@@ -458,7 +429,7 @@ export const footerColumns: readonly FooterColumn[] = [
     title: 'Organisateurs',
     links: [
       { label: 'PLUKA pour les organisateurs', href: '/organisateurs' },
-      { label: 'Contact', href: '/organisateurs#contact' },
+      { label: 'Parler de mon événement', href: '/organisateurs#contact' },
     ],
   },
   {

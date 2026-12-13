@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
+import { RunnerHeader } from '@/components/page-headers';
 import { SiteFooter } from '@/components/site-footer';
 import * as home from '@/content/homepage';
 import { LEGAL, legalComplete } from '@/content/legal';
@@ -30,11 +31,9 @@ export default function LegalNoticePage() {
 
   return (
     <div className="lp-shell">
-      <main className="lp-main lp-legal">
-        <p>
-          <Link href="/">PLUKA</Link>
-        </p>
+      <RunnerHeader />
 
+      <main className="lp-main lp-legal">
         <h1>Mentions légales</h1>
 
         <h2>Éditeur</h2>
@@ -92,7 +91,6 @@ export default function LegalNoticePage() {
       </main>
 
       <SiteFooter
-        layout="grid"
         tagline={home.footerTagline}
         columns={home.footerColumns}
         domain="pluka.run"

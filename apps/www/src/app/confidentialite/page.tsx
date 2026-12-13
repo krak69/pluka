@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 
+import { RunnerHeader } from '@/components/page-headers';
 import { SiteFooter } from '@/components/site-footer';
 import * as home from '@/content/homepage';
 import { LEGAL, legalComplete } from '@/content/legal';
@@ -43,11 +43,9 @@ export default function PrivacyPage() {
 
   return (
     <div className="lp-shell">
-      <main className="lp-main lp-legal">
-        <p>
-          <Link href="/">PLUKA</Link>
-        </p>
+      <RunnerHeader />
 
+      <main className="lp-main lp-legal">
         <h1>Politique de confidentialité</h1>
         <p className="lp-legal-meta">Mise à jour le {day(LEGAL.updatedOn)} · service en bêta</p>
 
@@ -302,7 +300,6 @@ export default function PrivacyPage() {
       </main>
 
       <SiteFooter
-        layout="grid"
         tagline={home.footerTagline}
         columns={home.footerColumns}
         domain="pluka.run"

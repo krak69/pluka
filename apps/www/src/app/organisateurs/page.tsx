@@ -1,33 +1,32 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 
 import { ContactForm } from '@/app/organisateurs/contact-form';
 import { FaqList } from '@/components/faq-list';
 import { Icon } from '@/components/icon';
+import { OrganizerHeader } from '@/components/page-headers';
+import { SectionHead } from '@/components/section-head';
 import { SiteFooter } from '@/components/site-footer';
-import { SiteHeader } from '@/components/site-header';
 import * as c from '@/content/organisateurs';
 import { publicEnv } from '@/lib/env';
 
 /**
- * Page Organisateurs — `reference/prototype/PLUKA Organisateurs.dc.html`.
+ * Page Organisateurs.
  *
- * Server Component, aucune donnée privée, aucun client Supabase
- * (01_ARCHITECTURE.md §4.1, §6.1). Quatorze sections de contenu statique.
+ * Server Component statique (01_ARCHITECTURE §4.1). Le visuel du hero est un
+ * Brief, pas un cockpit (06 §80). Ordre : le constat, le fonctionnement, les
+ * quatre conclusions, l'espace organisateur et ses changements officiels, le
+ * Brief, les Conditions, les participants, le site de l'événement, la
+ * confidentialité, le périmètre, la FAQ, le contact.
  *
- * La section `#confidentialite` est reprise mot pour mot : c'est l'engagement
- * public que 03_PRIVACY_RLS.md §5 impose côté produit — Plan, Préparation,
- * Nutrition et Assistance ne sont jamais visibles de l'organisation. Ce texte
- * n'est pas du marketing à reformuler.
- *
- * Deux états seulement, isolés en Client Components : le menu replié et
- * l'entrée de FAQ ouverte, plus la sortie du formulaire de contact.
+ * La section Confidentialité est un engagement public (03_PRIVACY_RLS §5) :
+ * l'organisation ne voit jamais la préparation personnelle d'un participant.
  */
 
 export const metadata: Metadata = {
-  title: 'PLUKA pour les organisateurs de trail — préparation participants et analyse avant-course',
+  title:
+    'PLUKA pour les organisateurs de trail — préparation des participants et brief avant-course',
   description:
-    'PLUKA analyse vos informations de course et votre liste d’inscrits, détecte les incohérences, anticipe les principaux flux et transforme vos données officielles en préparation personnalisée pour chaque participant.',
+    'Vous fournissez vos documents et votre liste d’inscrits. PLUKA vérifie la cohérence de la course, prépare chaque participant, prévient de chaque changement officiel et vous remonte un brief avant-course.',
   alternates: { canonical: '/organisateurs' },
   openGraph: {
     type: 'website',
@@ -35,11 +34,10 @@ export const metadata: Metadata = {
     url: '/organisateurs',
     title: 'PLUKA pour les organisateurs de trail',
     description:
-      'Vous fournissez vos documents et votre liste d’inscrits. PLUKA vérifie la cohérence de la course, analyse le peloton et prépare chaque participant.',
+      'Vos informations officielles, vérifiées et transformées en préparation personnelle pour chaque participant.',
   },
 };
 
-/** Données structurées reprises du prototype, URL issues de la configuration. */
 function StructuredData({ site }: { readonly site: string }) {
   const graph = {
     '@context': 'https://schema.org',
@@ -65,12 +63,120 @@ function StructuredData({ site }: { readonly site: string }) {
   );
 }
 
-/* `as const` : total sur ses clés, donc pas de `string | undefined` à l'index. */
 const PILL_TONE = {
   official: 'lp-pill lp-pill-official',
   check: 'lp-pill lp-pill-check',
   community: 'lp-pill lp-pill-community',
 } as const;
+
+/** Le Brief du hero : la preuve produit côté organisation (06 §80). */
+function HeroBrief() {
+  const b = c.hero.brief;
+
+  return (
+    <figure className="lp-mock">
+      <div className="lp-mock-head lp-mock-head-forest lp-topo-glacier">
+        <p className="pk-label lp-label-lichen">{b.label}</p>
+        <p className="lp-mock-place lp-on-dark">{b.event}</p>
+        <p className="lp-mono-meta">{b.when}</p>
+      </div>
+
+      <div className="lp-mock-body">
+        <p className="pk-label">{b.pointsLabel}</p>
+        <ol className="lp-brief-points">
+          {b.points.map((point, index) => (
+            <li key={point}>
+              <span className="lp-brief-num">{String(index + 1).padStart(2, '0')}</span>
+              {point}
+            </li>
+          ))}
+        </ol>
+
+        <div className="lp-brief-alert">
+          <Icon name="Warning" size={18} className="lp-ico-dawn" />
+          <div>
+            <p className="pk-label">{b.conditionsLabel}</p>
+            <p className="lp-row-label">{b.conditionsTitle}</p>
+            <p className="lp-row-meta">{b.conditionsText}</p>
+          </div>
+        </div>
+      </div>
+
+      <figcaption className="lp-mock-caption">{c.demoNote}</figcaption>
+    </figure>
+  );
+}
+
+/** Le petit visuel propre à chacun des quatre piliers. */
+function PillarVisual({ kind }: { readonly kind: (typeof c.pillars.cards)[number]['kind'] }) {
+  const p = c.pillars;
+
+  if (kind === 'control') {
+    return (
+      <div className="lp-inset">
+        <p className="pk-label">{p.control.label}</p>
+        {p.control.rows.map((row) => (
+          <p key={row.k} className="lp-kv">
+            <span>{row.k}</span>
+            <span className="lp-mono-value">{row.v}</span>
+          </p>
+        ))}
+        <p className="lp-inset-flag">
+          <Icon name="Warning" size={15} className="lp-ico-dawn" />
+          {p.control.verdict}
+        </p>
+      </div>
+    );
+  }
+
+  if (kind === 'analysis') {
+    return (
+      <div className="lp-inset">
+        <p className="pk-label">{p.analysis.label}</p>
+        {p.analysis.lines.map((line) => (
+          <p key={line} className="lp-inset-line">
+            {line}
+          </p>
+        ))}
+      </div>
+    );
+  }
+
+  if (kind === 'flow') {
+    return (
+      <div className="lp-inset">
+        <p className="pk-label">{p.flow.label}</p>
+        <div
+          className="lp-bars"
+          role="img"
+          aria-label={`Passages attendus par demi-heure, ${p.flow.peak}`}
+        >
+          {p.flow.bars.map((bar) => (
+            <span key={bar.t} className="lp-bar-col">
+              <span
+                className={bar.v === 100 ? 'lp-bar-fill lp-bar-peak' : 'lp-bar-fill'}
+                style={{ height: `${String(bar.v)}%` }}
+              />
+              <span className="lp-bar-time">{bar.t}</span>
+            </span>
+          ))}
+        </div>
+        <p className="lp-inset-note">{p.flow.peak}</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="lp-inset">
+      <p className="pk-label">{p.listen.askedBy}</p>
+      <p className="lp-inset-quote">{p.listen.question}</p>
+      <p className="lp-inset-flag">
+        <Icon name="Warning" size={15} className="lp-ico-dawn" />
+        {p.listen.missing}
+      </p>
+    </div>
+  );
+}
 
 export default function OrganisateursPage() {
   const env = publicEnv();
@@ -79,1076 +185,444 @@ export default function OrganisateursPage() {
   return (
     <div className="lp-shell">
       <StructuredData site={site} />
+      <OrganizerHeader />
 
-      <div aria-hidden="true" className="lp-backdrop" />
-
-      <SiteHeader
-        audience="organisateur"
-        claim={c.claim}
-        links={c.navLinks}
-        homeHref="/"
-        action={{ label: 'Demander une présentation', href: '#contact' }}
-        login={{ label: 'Espace organisateur', href: `${publicEnv().NEXT_PUBLIC_APP_URL}/org` }}
-        cross={{
-          href: '/',
-          title: `Vous préparez une course ?`,
-          text: 'Voir PLUKA côté coureur',
-          audience: 'coureur',
-        }}
-      />
-
-      <main className="lp-main">
-        {/* ═══ HERO ═══ */}
-        <section
-          className="lp-section-hero"
-          style={{
-            padding:
-              'clamp(var(--space-10), 7vw, var(--space-20)) var(--space-5) clamp(46px, 6vw, var(--space-20))',
-          }}
-        >
-          <div className="lp-wrap lp-hero-grid lp-hero-grid-org">
-            <div className="lp-enter">
-              <p className="pk-label lp-label-forest" style={{ marginBottom: 'var(--space-4)' }}>
-                {c.hero.label}
-              </p>
-
-              <h1 className="lp-h1 lp-h1-org" style={{ marginBottom: 'var(--space-5)' }}>
+      <main id="top">
+        {/* ═══ Hero ═══ */}
+        <section className="lp-hero" aria-labelledby="hero-title">
+          <div className="lp-wrap lp-hero-grid">
+            <div className="lp-hero-copy lp-enter">
+              <p className="pk-label lp-label-forest">{c.hero.eyebrow}</p>
+              <h1 id="hero-title" className="lp-display lp-display-org">
                 {c.hero.title}
               </h1>
-
-              <p className="lp-lede lp-measure-58" style={{ marginBottom: 'var(--space-8)' }}>
-                {c.hero.lede}
-              </p>
-
-              <div className="lp-actions" style={{ marginBottom: 'var(--space-4)' }}>
+              <p className="lp-lede lp-lede-lg">{c.hero.lede}</p>
+              <div className="lp-actions">
                 <a className="pk-btn pk-button-primary" href="#contact">
                   {c.hero.primary}
                   <Icon name="ArrowRight" size={20} />
                 </a>
-                <a className="pk-btn pk-button-secondary" href="#brief">
+                <a className="pk-btn pk-button-secondary" href="#fonctionnement">
                   {c.hero.secondary}
                 </a>
               </div>
-
-              <p className="lp-note">{c.hero.note}</p>
+              <p className="lp-beta">
+                <span className="lp-beta-dot" aria-hidden="true" />
+                {c.hero.note}
+              </p>
             </div>
 
-            <div className="lp-device lp-topo lp-enter-delayed">
-              <div className="lp-device-head-sm">
-                <p className="pk-label lp-label-lichen" style={{ marginBottom: '11px' }}>
-                  {c.hero.briefLabel}
-                </p>
-
-                <p
-                  className="lp-hd"
-                  style={{ fontSize: '26px', fontWeight: 700, fontVariationSettings: "'wdth' 119" }}
-                >
-                  {c.hero.event}
-                </p>
-
-                <p
-                  className="lp-data"
-                  style={{ fontSize: '11px', color: 'var(--pk-lichen)', marginTop: '7px' }}
-                >
-                  {c.hero.when}
-                </p>
-
-                <p
-                  className="lp-data"
-                  style={{
-                    fontSize: '10.5px',
-                    color: 'var(--lp-on-dark-62)',
-                    marginTop: 'var(--space-2)',
-                  }}
-                >
-                  {c.hero.simulated}
-                </p>
-
-                <div
-                  style={{
-                    marginTop: '22px',
-                    padding: '18px 0 var(--space-5)',
-                    borderTop: '1px solid var(--lp-on-dark-16)',
-                  }}
-                >
-                  <p className="pk-label lp-label-on-dark" style={{ marginBottom: '14px' }}>
-                    {c.hero.pointsLabel}
-                  </p>
-
-                  {c.hero.points.map((point) => (
-                    <div
-                      key={point.n}
-                      style={{
-                        display: 'flex',
-                        gap: '14px',
-                        alignItems: 'flex-start',
-                        padding: '9px 0',
-                      }}
-                    >
-                      <span
-                        className="lp-data"
-                        style={{
-                          flex: 'none',
-                          fontSize: '12px',
-                          color: 'var(--pk-lichen)',
-                          paddingTop: '2px',
-                        }}
-                      >
-                        {point.n}
-                      </span>
-                      <span className="lp-grow" style={{ fontSize: '15px', lineHeight: 1.45 }}>
-                        {point.v}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="lp-device-foot" style={{ padding: 'var(--space-4) 22px 18px' }}>
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'baseline',
-                    gap: 'var(--space-3)',
-                    marginBottom: 'var(--space-3)',
-                  }}
-                >
-                  <span className="pk-label lp-label-dawn">{c.hero.conditionsLabel}</span>
-                  <span
-                    className="lp-data lp-push"
-                    style={{ fontSize: '11px', color: 'var(--pk-text-muted)' }}
-                  >
-                    {c.hero.conditionsWhen}
-                  </span>
-                </div>
-
-                <p className="lp-hd lp-h3-17">{c.hero.conditionsTitle}</p>
-
-                <p
-                  style={{
-                    fontSize: '13.5px',
-                    color: 'var(--pk-text-muted)',
-                    marginTop: 'var(--space-2)',
-                  }}
-                >
-                  {c.hero.conditionsText}
-                </p>
-              </div>
+            <div className="lp-enter lp-enter-late">
+              <HeroBrief />
             </div>
           </div>
         </section>
 
-        {/* ═══ RACE INTELLIGENCE ═══ */}
-        <section id="intelligence" className="lp-section lp-section-surface">
-          <div className="lp-wrap">
-            <p className="pk-label lp-label-forest" style={{ marginBottom: '14px' }}>
-              {c.intelligence.label}
-            </p>
-
-            <h2 className="lp-h2 lp-measure-26" style={{ marginBottom: '18px', lineHeight: 1.1 }}>
-              {c.intelligence.title}
-            </h2>
-
-            <p
-              className="lp-p-18 lp-measure-66"
-              style={{ color: 'var(--pk-text-secondary)', marginBottom: '14px' }}
-            >
-              {c.intelligence.lede}
-            </p>
-
-            <p
-              className="lp-measure-66"
-              style={{
-                fontSize: '15.5px',
-                lineHeight: 1.6,
-                color: 'var(--pk-text-muted)',
-                margin: '0 0 36px',
-              }}
-            >
-              {c.intelligence.note}
-            </p>
-
-            <div className="lp-duo" style={{ marginBottom: '2px' }}>
-              {/* PLUKA contrôle */}
-              <div className="lp-tile lp-tile-limestone">
-                <p className="pk-label" style={{ marginBottom: '14px' }}>
-                  {c.controls.label}
-                </p>
-                <p className="lp-hd lp-h3" style={{ marginBottom: 'var(--space-3)' }}>
-                  {c.controls.title}
-                </p>
-                <p className="lp-tile-body" style={{ marginBottom: '18px' }}>
-                  {c.controls.text}
-                </p>
-
-                <div className="lp-inset lp-inset-surface">
-                  <p className="pk-label" style={{ marginBottom: 'var(--space-3)' }}>
-                    {c.controls.insetLabel}
-                  </p>
-
-                  {c.controls.rows.map((row) => (
-                    <div key={row.k} className="lp-inset-row">
-                      <span>{row.k}</span>
-                      <span className="lp-data" style={{ color: 'var(--pk-text-muted)' }}>
-                        {row.v}
-                      </span>
-                    </div>
-                  ))}
-
-                  <p
-                    className="lp-data lp-inset-rule"
-                    style={{ fontSize: '11px', color: 'var(--pk-dawn-ink)' }}
-                  >
-                    {c.controls.verdict}
-                  </p>
-                </div>
-              </div>
-
-              {/* PLUKA analyse */}
-              <div className="lp-tile lp-tile-limestone">
-                <p className="pk-label" style={{ marginBottom: '14px' }}>
-                  {c.analyses.label}
-                </p>
-                <p className="lp-hd lp-h3" style={{ marginBottom: 'var(--space-3)' }}>
-                  {c.analyses.title}
-                </p>
-                <p className="lp-tile-body" style={{ marginBottom: '18px' }}>
-                  {c.analyses.text}
-                </p>
-
-                <div className="lp-inset lp-inset-surface">
-                  <p className="pk-label" style={{ marginBottom: 'var(--space-3)' }}>
-                    {c.analyses.insetLabel}
-                  </p>
-
-                  {c.analyses.lines.map((line) => (
-                    <p
-                      key={line}
-                      style={{
-                        fontSize: '13.5px',
-                        color: 'var(--pk-ink)',
-                        padding: 'var(--space-1) 0',
-                      }}
-                    >
-                      {line}
-                    </p>
-                  ))}
-
-                  <p className="lp-note-12 lp-inset-rule">{c.analyses.note}</p>
-                </div>
-              </div>
-
-              {/* PLUKA anticipe */}
-              <div className="lp-tile lp-tile-limestone">
-                <p className="pk-label" style={{ marginBottom: '14px' }}>
-                  {c.anticipates.label}
-                </p>
-                <p className="lp-hd lp-h3" style={{ marginBottom: 'var(--space-3)' }}>
-                  {c.anticipates.title}
-                </p>
-                <p className="lp-tile-body" style={{ marginBottom: '18px' }}>
-                  {c.anticipates.text}
-                </p>
-
-                <div className="lp-inset lp-inset-surface">
-                  {c.anticipates.rows.map((row) => (
-                    <div key={row.k} className="lp-inset-row lp-inset-row-7">
-                      <span>{row.k}</span>
-                      <span
-                        className="lp-data"
-                        style={{
-                          color:
-                            row.tone === 'dawn' ? 'var(--pk-dawn-ink)' : 'var(--pk-text-muted)',
-                        }}
-                      >
-                        {row.v}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* PLUKA écoute */}
-              <div className="lp-tile lp-tile-limestone lp-tile-dawn">
-                <p className="pk-label" style={{ marginBottom: '14px' }}>
-                  {c.listens.label}
-                </p>
-                <p className="lp-hd lp-h3" style={{ marginBottom: 'var(--space-3)' }}>
-                  {c.listens.title}
-                </p>
-
-                <div
-                  className="lp-inset lp-inset-surface"
-                  style={{ marginBottom: 'var(--space-4)' }}
-                >
-                  <p className="pk-label" style={{ marginBottom: 'var(--space-3)' }}>
-                    {c.listens.askedBy}
-                  </p>
-                  <p style={{ fontSize: '14.5px', lineHeight: 1.45, color: 'var(--pk-ink)' }}>
-                    {c.listens.question}
-                  </p>
-                  <p
-                    className="lp-data"
-                    style={{
-                      fontSize: '11px',
-                      color: 'var(--pk-dawn-ink)',
-                      marginTop: 'var(--space-3)',
-                    }}
-                  >
-                    {c.listens.missing}
-                  </p>
-                </div>
-
-                <p className="lp-tile-body">{c.listens.text}</p>
-              </div>
-            </div>
-
-            <div style={{ background: 'var(--pk-ink)', padding: 'var(--space-5) var(--space-6)' }}>
-              <p className="lp-note-14 lp-on-dark-quiet lp-measure-80">{c.intelligence.footer}</p>
-            </div>
-          </div>
-        </section>
-
-        {/* ═══ CONSTAT ═══ */}
-        <section
-          className="lp-section-surface-both"
-          style={{ padding: 'clamp(46px, 6vw, 78px) var(--space-5)' }}
-        >
-          <div className="lp-wrap-1100">
-            <h2 className="lp-h2-40 lp-measure-30" style={{ marginBottom: '18px' }}>
+        {/* ═══ Constat ═══ */}
+        <section className="lp-band" aria-labelledby="constat-title">
+          <div className="lp-wrap lp-problem">
+            <h2 id="constat-title" className="lp-h3 lp-problem-title">
               {c.observation.title}
             </h2>
-
-            <div className="lp-auto-250">
-              <div className="lp-stack lp-gap-3">
-                {c.observation.pains.map((pain) => (
-                  <p key={pain.label} className="lp-scatter-line lp-scatter-line-top">
-                    <Icon name={pain.icon} size={18} className="lp-scatter-icon" />
-                    {pain.label}
-                  </p>
-                ))}
-              </div>
-
-              <p className="lp-p" style={{ color: 'var(--pk-forest)' }}>
-                {c.observation.text}
-              </p>
-            </div>
+            <ul className="lp-scatter">
+              {c.observation.pains.map((pain) => (
+                <li key={pain.label} className="lp-scatter-item">
+                  <Icon name={pain.icon} size={18} className="lp-ico-muted" />
+                  {pain.label}
+                </li>
+              ))}
+            </ul>
+            <p className="lp-p lp-problem-text">{c.observation.text}</p>
           </div>
         </section>
 
-        {/* ═══ COMMENT ═══ */}
+        {/* ═══ Fonctionnement ═══ */}
+        <section id="fonctionnement" className="lp-section" aria-labelledby="fonctionnement-title">
+          <div className="lp-wrap">
+            <SectionHead
+              id="fonctionnement-title"
+              eyebrow={c.steps.eyebrow}
+              title={c.steps.title}
+            />
+            <ol className="lp-grid-3 lp-steps">
+              {c.steps.items.map((step) => (
+                <li key={step.num} className="lp-card lp-step">
+                  <span className="lp-step-num">{step.num}</span>
+                  <h3 className="lp-h3">{step.title}</h3>
+                  <p className="lp-p">{step.text}</p>
+                </li>
+              ))}
+            </ol>
+            <p className="lp-footnote">{c.steps.note}</p>
+          </div>
+        </section>
+
+        {/* ═══ Pourquoi PLUKA ═══ */}
         <section
-          id="fonctionnement"
-          className="lp-section"
-          style={{ padding: 'clamp(50px, 7vw, 88px) var(--space-5)' }}
+          id="pourquoi"
+          className="lp-section lp-tone-ink lp-topo-dark"
+          aria-labelledby="pourquoi-title"
         >
           <div className="lp-wrap">
-            <p className="lp-eyebrow" style={{ marginBottom: 'var(--space-3)' }}>
-              Fonctionnement
-            </p>
-
-            <h2 className="lp-h2 lp-measure-26" style={{ marginBottom: 'var(--space-8)' }}>
-              Trois étapes, côté organisation.
-            </h2>
-
-            <div className="lp-auto-266" style={{ marginBottom: '26px' }}>
-              {c.steps.map((step) => (
-                <div key={step.num} className="lp-card">
-                  <p className="lp-step-num">{step.num}</p>
-                  <h3 className="lp-h3-20" style={{ marginBottom: 'var(--space-2)' }}>
-                    {step.title}
-                  </h3>
-                  <p className="lp-tile-body" style={{ fontSize: '15.5px', lineHeight: 1.55 }}>
-                    {step.text}
-                  </p>
-                </div>
+            <SectionHead
+              id="pourquoi-title"
+              eyebrow={c.pillars.eyebrow}
+              title={c.pillars.title}
+              onDark
+            />
+            <div className="lp-grid-2">
+              {c.pillars.cards.map((card) => (
+                <article key={card.kind} className="lp-card lp-pillar">
+                  <div>
+                    <p className="pk-label lp-label-forest">{card.label}</p>
+                    <h3 className="lp-h3">{card.title}</h3>
+                    <p className="lp-p">{card.text}</p>
+                  </div>
+                  <PillarVisual kind={card.kind} />
+                </article>
               ))}
             </div>
-
-            <p className="lp-note-14 lp-measure-70">{c.stepsNote}</p>
+            <p className="lp-footnote lp-footnote-dark">{c.pillars.betaNote}</p>
           </div>
         </section>
 
-        {/* ═══ BACK-OFFICE ═══ */}
-        <section
-          id="backoffice"
-          className="lp-section lp-section-surface"
-          style={{ padding: 'clamp(50px, 7vw, 88px) var(--space-5)' }}
-        >
-          <div className="lp-wrap lp-split lp-split-52">
+        {/* ═══ Espace organisateur ═══ */}
+        <section id="espace" className="lp-section lp-tone-surface" aria-labelledby="espace-title">
+          <div className="lp-wrap lp-split">
             <div>
-              <h2 className="lp-h2-40" style={{ marginBottom: '18px', lineHeight: 1.12 }}>
-                {c.backOffice.title}
-              </h2>
-
-              <p className="lp-p" style={{ marginBottom: '22px' }}>
-                {c.backOffice.text}
-              </p>
-
-              <ul className="lp-ticks" style={{ marginBottom: 'var(--space-6)' }}>
+              <SectionHead
+                id="espace-title"
+                eyebrow={c.backOffice.eyebrow}
+                title={c.backOffice.title}
+                lede={c.backOffice.text}
+              />
+              <ul className="lp-checks">
                 {c.backOffice.points.map((point) => (
-                  <li key={point} className="lp-tick">
-                    <Icon name="Check" size={17} className="lp-tick-icon" />
-                    <span>{point}</span>
+                  <li key={point}>
+                    <Icon name="Check" size={17} className="lp-ico-forest" />
+                    {point}
                   </li>
                 ))}
               </ul>
-
-              <a className="pk-btn pk-button-secondary" href="#contact">
-                {c.backOffice.cta}
-              </a>
             </div>
 
-            <div className="lp-planbox">
-              <div className="lp-actions" style={{ gap: '6px', marginBottom: 'var(--space-4)' }}>
-                {c.backOffice.tabs.map((tab) => (
+            <figure className="lp-mock">
+              <div className="lp-mock-tabs" aria-hidden="true">
+                {c.backOffice.tabs.map((tab, index) => (
                   <span
-                    key={tab.label}
-                    className={tab.active ? 'lp-bo-tab lp-bo-tab-on' : 'lp-bo-tab'}
+                    key={tab}
+                    className={index === 0 ? 'lp-mock-tab lp-mock-tab-on' : 'lp-mock-tab'}
                   >
-                    {tab.label}
+                    {tab}
                   </span>
                 ))}
               </div>
-
-              <div className="lp-stack lp-gap-seam">
+              <ul className="lp-mock-rows">
                 {c.backOffice.rows.map((row) => (
-                  <div key={row.label} className="lp-bo-row">
-                    <div
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 'var(--space-3)',
-                        flexWrap: 'wrap',
-                      }}
-                    >
-                      <span
-                        style={{ flex: 1, minWidth: '150px', fontSize: '15px', fontWeight: 500 }}
-                      >
-                        {row.label}
-                      </span>
-                      <span className={PILL_TONE[row.tone]}>{row.status}</span>
-                    </div>
-                    <p
-                      style={{
-                        fontSize: '12.5px',
-                        color: 'var(--pk-text-muted)',
-                        marginTop: 'var(--space-1)',
-                      }}
-                    >
-                      {row.src}
-                    </p>
-                  </div>
+                  <li key={row.label} className="lp-mock-row lp-mock-row-stack">
+                    <span className="lp-row-main">
+                      <span className="lp-row-label">{row.label}</span>
+                      <span className="lp-row-meta">{row.src}</span>
+                    </span>
+                    <span className={PILL_TONE[row.tone]}>{row.status}</span>
+                  </li>
                 ))}
+              </ul>
+              <figcaption className="lp-mock-caption">{c.demoNote}</figcaption>
+            </figure>
+          </div>
+
+          <div className="lp-wrap">
+            <article className="lp-card lp-change-band">
+              <div>
+                <p className="pk-label lp-label-dawn">{c.changes.eyebrow}</p>
+                <h3 className="lp-h3">{c.changes.title}</h3>
+                <p className="lp-p">{c.changes.text}</p>
+                <p className="lp-p lp-muted">{c.changes.note}</p>
               </div>
-            </div>
+              <div className="lp-change">
+                <p className="lp-row-label">{c.changes.item}</p>
+                <p className="lp-change-values">
+                  <s className="lp-change-before">{c.changes.before}</s>
+                  <Icon name="ArrowRight" size={16} className="lp-ico-muted" />
+                  <strong className="lp-change-after">{c.changes.after}</strong>
+                </p>
+                <p className="lp-inset-note">
+                  <Icon name="BellRinging" size={14} className="lp-ico-forest" />
+                  {c.changes.impact}
+                </p>
+              </div>
+            </article>
           </div>
         </section>
 
-        {/* ═══ BRIEF ORGANISATEUR ═══ */}
-        <section id="brief" className="lp-section">
-          <div className="lp-wrap lp-split lp-split-start lp-split-52">
+        {/* ═══ Brief ═══ */}
+        <section id="brief" className="lp-section" aria-labelledby="brief-title">
+          <div className="lp-wrap lp-split">
             <div>
-              <p className="pk-label lp-label-forest" style={{ marginBottom: '14px' }}>
-                {c.brief.label}
-              </p>
-
-              <h2 className="lp-h2 lp-measure-20" style={{ marginBottom: '18px', lineHeight: 1.1 }}>
-                {c.brief.title}
-              </h2>
-
-              <p
-                className="lp-p-18 lp-measure-56"
-                style={{ color: 'var(--pk-text-secondary)', marginBottom: 'var(--space-4)' }}
-              >
-                {c.brief.lede}
-              </p>
-
-              <p
-                className="lp-measure-56"
-                style={{
-                  fontSize: '15.5px',
-                  lineHeight: 1.6,
-                  color: 'var(--pk-text-muted)',
-                  margin: '0 0 22px',
-                }}
-              >
+              <SectionHead
+                id="brief-title"
+                eyebrow={c.brief.eyebrow}
+                title={c.brief.title}
+                lede={c.brief.lede}
+              />
+              <p className="lp-official">
+                <Icon name="LockSimple" size={18} className="lp-ico-forest" />
                 {c.brief.note}
               </p>
-
-              <a className="pk-btn pk-button-secondary" href="#contact">
-                {c.brief.cta}
-              </a>
             </div>
 
-            <div className="lp-form-card">
-              <div className="lp-form-head lp-topo">
-                <p className="pk-label lp-label-lichen" style={{ marginBottom: 'var(--space-2)' }}>
-                  {c.brief.cardLabel}
-                </p>
-                <p className="lp-hd lp-h3-20">{c.brief.cardTitle}</p>
-                <p
-                  className="lp-data"
-                  style={{ fontSize: '11px', color: 'var(--lp-on-dark-66)', marginTop: '7px' }}
-                >
-                  {c.brief.cardUpdated}
-                </p>
+            <figure className="lp-mock">
+              <div className="lp-mock-bar">
+                <span className="pk-label">Brief</span>
+                <span className="lp-mock-bar-value">{c.brief.cardTitle}</span>
+                <span className="lp-mock-bar-meta">{c.brief.cardUpdated}</span>
               </div>
-
-              <div style={{ padding: 'var(--space-1) 22px 18px' }}>
+              <dl className="lp-brief-sections">
                 {c.brief.sections.map((section) => (
                   <div key={section.title} className="lp-brief-section">
-                    <p className="pk-label" style={{ marginBottom: '9px' }}>
-                      {section.title}
-                    </p>
-                    {section.lines.map((line) => (
-                      <p key={line} className="lp-brief-line">
-                        {line}
-                      </p>
-                    ))}
+                    <dt className="pk-label">{section.title}</dt>
+                    <dd>
+                      {section.lines.map((line) => (
+                        <p key={line}>{line}</p>
+                      ))}
+                    </dd>
                   </div>
                 ))}
-
-                <p className="lp-note-12" style={{ paddingTop: 'var(--space-3)' }}>
-                  {c.brief.cardFootnote}
-                </p>
-              </div>
-            </div>
+              </dl>
+              <figcaption className="lp-mock-caption">{c.demoNote}</figcaption>
+            </figure>
           </div>
         </section>
 
-        {/* ═══ CONDITIONS J-14 ═══ */}
-        <section
-          id="conditions"
-          className="lp-section lp-section-ink lp-topo-glacier"
-          style={{ padding: 'clamp(50px, 7vw, 90px) var(--space-5)' }}
-        >
-          <div className="lp-wrap">
-            <p className="pk-label lp-label-lichen" style={{ marginBottom: '14px' }}>
-              {c.conditions.label}
-            </p>
-
-            <h2
-              className="lp-h2-40 lp-measure-24"
-              style={{ marginBottom: '18px', lineHeight: 1.12 }}
-            >
-              {c.conditions.title}
-            </h2>
-
-            <p className="lp-p-18 lp-on-dark-body lp-measure-60" style={{ marginBottom: '34px' }}>
-              {c.conditions.lede}
-            </p>
-
-            <div className="lp-split lp-split-48">
-              <div
-                style={{
-                  background: 'var(--pk-surface)',
-                  color: 'var(--pk-ink)',
-                  padding: 'var(--space-5) 22px',
-                }}
-              >
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'baseline',
-                    gap: 'var(--space-3)',
-                    marginBottom: 'var(--space-3)',
-                  }}
-                >
-                  <span className="lp-hd lp-h3-19">{c.conditions.point}</span>
-                  <span
-                    className="lp-data lp-push"
-                    style={{ fontSize: '11.5px', color: 'var(--pk-dawn-ink)' }}
-                  >
-                    {c.conditions.risk}
-                  </span>
-                </div>
-
-                <p
-                  className="lp-data"
-                  style={{
-                    fontSize: '13.5px',
-                    color: 'var(--pk-text-muted)',
-                    marginBottom: '18px',
-                  }}
-                >
-                  {c.conditions.window}
-                </p>
-
-                <p className="lp-condition-figure">{c.conditions.figure}</p>
-
-                <p
-                  className="lp-measure-38"
-                  style={{
-                    fontSize: '14.5px',
-                    lineHeight: 1.5,
-                    color: 'var(--pk-text-secondary)',
-                    marginTop: 'var(--space-2)',
-                  }}
-                >
-                  {c.conditions.figureText}
-                </p>
-              </div>
-
-              <div>
-                <p
-                  className="lp-p lp-on-dark-body lp-measure-48"
-                  style={{ marginBottom: 'var(--space-4)' }}
-                >
-                  {c.conditions.decision}
-                </p>
-                <p className="lp-p-15 lp-on-dark-soft lp-measure-48">{c.conditions.published}</p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* ═══ CÔTÉ PARTICIPANT ═══ */}
-        <section
-          id="participant"
-          className="lp-section lp-section-ink lp-topo"
-          style={{ padding: 'clamp(50px, 7vw, 90px) var(--space-5)' }}
-        >
-          <div className="lp-wrap">
-            <p className="lp-eyebrow lp-eyebrow-lichen" style={{ marginBottom: 'var(--space-3)' }}>
-              {c.participant.eyebrow}
-            </p>
-
-            <h2
-              className="lp-h2-40 lp-measure-28"
-              style={{ marginBottom: '18px', lineHeight: 1.12 }}
-            >
-              {c.participant.title}
-            </h2>
-
-            <p className="lp-p lp-on-dark-body lp-measure-62" style={{ marginBottom: '34px' }}>
-              {c.participant.lede}
-            </p>
-
-            <div className="lp-split lp-split-start lp-split-52">
-              <div className="lp-stack lp-gap-3">
-                {c.participant.flow.map((step) => (
-                  <div key={step.n} className="lp-flow-row">
-                    <span className="lp-flow-num">{step.n}</span>
-                    <span className="lp-grow">
-                      <span className="lp-flow-title">{step.title}</span>
-                      <span className="lp-flow-text">{step.text}</span>
-                    </span>
-                  </div>
-                ))}
-              </div>
-
-              <div className="lp-org-card lp-org-card-20">
-                <p
-                  style={{
-                    fontSize: '12px',
-                    fontWeight: 500,
-                    color: 'var(--pk-text-muted)',
-                    marginBottom: 'var(--space-3)',
-                  }}
-                >
-                  {c.participant.cardLabel}
-                </p>
-
-                <p
-                  style={{
-                    fontFamily: 'var(--font-heading)',
-                    fontWeight: 700,
-                    fontSize: '24px',
-                    marginBottom: 'var(--space-1)',
-                  }}
-                >
-                  {c.participant.cardTitle}
-                </p>
-
-                <p
-                  style={{
-                    fontSize: '13.5px',
-                    color: 'var(--pk-text-muted)',
-                    marginBottom: 'var(--space-4)',
-                  }}
-                >
-                  {c.participant.cardMeta}
-                </p>
-
-                <div className="lp-stack lp-gap-seam" style={{ marginBottom: 'var(--space-4)' }}>
-                  {c.participant.rows.map((row) => (
-                    <div
-                      key={row.label}
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '11px',
-                        padding: '11px 0',
-                        boxShadow: 'inset 0 -1px 0 var(--lp-rule)',
-                      }}
-                    >
-                      <Icon name={row.icon} size={17} className="lp-icon-forest" />
-                      <span className="lp-grow" style={{ fontSize: '15px' }}>
-                        {row.label}
-                      </span>
-                      <span
-                        style={{
-                          fontFamily: 'var(--font-heading)',
-                          fontWeight: 600,
-                          fontSize: '15px',
-                        }}
-                      >
-                        {row.v}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-
-                <div
-                  style={{
-                    padding: '13px 15px',
-                    borderRadius: 'var(--radius-sm)',
-                    background: 'var(--pk-glacier-bg)',
-                  }}
-                >
-                  <p
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '5px',
-                      fontSize: 'var(--space-3)',
-                      fontWeight: 500,
-                      color: 'var(--pk-ink)',
-                      marginBottom: 'var(--space-1)',
-                    }}
-                  >
-                    <Icon name="SealCheck" size={14} />
-                    {c.participant.officialLabel}
-                  </p>
-                  <p style={{ fontSize: '14px', color: 'var(--pk-forest)' }}>
-                    {c.participant.officialText}
-                  </p>
-                  <p
-                    style={{
-                      fontSize: '12.5px',
-                      color: 'var(--pk-text-muted)',
-                      marginTop: '6px',
-                    }}
-                  >
-                    {c.participant.officialSource}
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* ═══ CONFIDENTIALITÉ ═══ */}
-        <section
-          id="confidentialite"
-          className="lp-section-surface-both"
-          style={{ padding: 'clamp(46px, 6vw, var(--space-20)) var(--space-5)' }}
-        >
-          <div className="lp-wrap-1100">
-            <p className="pk-label lp-label-forest" style={{ marginBottom: '14px' }}>
-              {c.privacy.label}
-            </p>
-
-            <h2
-              className="lp-h2-38 lp-measure-24"
-              style={{ marginBottom: '18px', lineHeight: 1.12 }}
-            >
-              {c.privacy.title}
-            </h2>
-
-            <div className="lp-auto-260">
-              <div>
-                <p
-                  className="lp-p-15"
-                  style={{ color: 'var(--pk-text-secondary)', marginBottom: 'var(--space-3)' }}
-                >
-                  {c.privacy.neverLabel}
-                </p>
-
-                <div className="lp-actions" style={{ gap: 'var(--space-2)' }}>
-                  {c.privacy.never.map((item) => (
-                    <span key={item} className="lp-chip-privacy">
-                      {item}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              <p className="lp-p-16" style={{ color: 'var(--pk-forest)' }}>
-                {c.privacy.text}
-              </p>
-            </div>
-          </div>
-        </section>
-
-        {/* ═══ UNE MÊME DONNÉE, PLUSIEURS MÉTIERS ═══ */}
-        <section
-          id="metiers"
-          className="lp-section lp-section-ink lp-topo"
-          style={{ padding: 'clamp(50px, 7vw, 90px) var(--space-5)' }}
-        >
-          <div className="lp-wrap">
-            <p className="pk-label lp-label-lichen" style={{ marginBottom: '14px' }}>
-              {c.trades.label}
-            </p>
-
-            <h2
-              className="lp-h2-40 lp-measure-24"
-              style={{ marginBottom: '18px', lineHeight: 1.12 }}
-            >
-              {c.trades.title}
-            </h2>
-
-            <div
-              className="lp-split lp-split-48"
-              style={{ marginTop: '34px', alignItems: 'stretch' }}
-            >
-              <div className="lp-stack lp-gap-seam">
-                {c.trades.roles.map((role) => (
-                  <div key={role.who} className="lp-role">
-                    <p className="pk-label lp-label-lichen" style={{ marginBottom: '9px' }}>
-                      {role.who}
-                    </p>
-                    <p className="lp-p-15 lp-on-dark-body lp-measure-52">{role.what}</p>
-                  </div>
-                ))}
-              </div>
-
-              <div
-                style={{
-                  alignSelf: 'start',
-                  background: 'var(--pk-surface)',
-                  color: 'var(--pk-ink)',
-                  boxShadow: 'var(--lp-lift)',
-                }}
-              >
-                <div style={{ padding: 'var(--space-5) 22px 0' }}>
-                  <p className="pk-label" style={{ marginBottom: 'var(--space-3)' }}>
-                    {c.trades.cardLabel}
-                  </p>
-                  <p
-                    className="lp-data"
-                    style={{
-                      fontSize: '12px',
-                      color: 'var(--pk-text-muted)',
-                      marginBottom: 'var(--space-4)',
-                    }}
-                  >
-                    {c.trades.cardMeta}
-                  </p>
-                </div>
-
-                <div style={{ padding: '0 22px var(--space-2)' }}>
-                  <div className="lp-bars">
-                    {c.trades.bars.map((bar) => (
-                      <div key={bar.t} className="lp-bar">
-                        <span
-                          className={bar.v === 100 ? 'lp-bar-fill lp-bar-fill-peak' : 'lp-bar-fill'}
-                          style={{ height: `${String(Math.max(3, Math.round(bar.v * 0.9)))}px` }}
-                        />
-                        <span className="lp-bar-time">{bar.t}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                <div
-                  style={{
-                    padding: '14px 22px 18px',
-                    boxShadow: 'inset 0 1px 0 var(--lp-rule-inner)',
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'baseline', gap: 'var(--space-3)' }}>
-                    <span className="pk-label lp-label-dawn">{c.trades.peakLabel}</span>
-                    <span
-                      className="lp-data lp-push"
-                      style={{ fontSize: '15px', color: 'var(--pk-ink)' }}
-                    >
-                      {c.trades.peakWindow}
-                    </span>
-                  </div>
-
-                  <p className="lp-note-12" style={{ marginTop: 'var(--space-3)' }}>
-                    {c.trades.coverage}
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* ═══ BÉNÉFICES ═══ */}
-        <section
-          id="benefices"
-          className="lp-section"
-          style={{ padding: 'clamp(50px, 7vw, 88px) var(--space-5)' }}
-        >
-          <div className="lp-wrap">
-            <h2 className="lp-h2 lp-measure-26" style={{ marginBottom: '30px' }}>
-              {c.benefits.title}
-            </h2>
-
-            <div className="lp-auto-258" style={{ marginBottom: 'var(--space-8)' }}>
-              {c.benefits.cards.map((card) => (
-                <div key={card.title} className="lp-card">
-                  <Icon name={card.icon} size={24} className="lp-icon-forest" />
-                  <h3 className="lp-h3-18" style={{ margin: 'var(--space-3) 0 var(--space-2)' }}>
-                    {card.title}
-                  </h3>
-                  <p className="lp-tile-body" style={{ lineHeight: 1.55 }}>
-                    {card.text}
-                  </p>
-                </div>
-              ))}
-            </div>
-
-            {/*
-              Emplacement d'image du prototype (`<image-slot id="pluka-org-photo">`).
-              Le gabarit y porte déjà son propre texte d'attente : la photo est à
-              fournir par l'organisation, ce n'est pas un asset manquant du dépôt.
-            */}
-            <div className="lp-photo-slot">
-              <p className="lp-note-12 lp-measure-38">{c.benefits.photoPlaceholder}</p>
-            </div>
-          </div>
-        </section>
-
-        {/* ═══ PÉRIMÈTRE ═══ */}
-        <section
-          className="lp-section-surface-both"
-          style={{ padding: 'clamp(46px, 6vw, var(--space-20)) var(--space-5)' }}
-        >
-          <div className="lp-wrap-1100">
-            <h2 className="lp-h2-36" style={{ marginBottom: 'var(--space-6)' }}>
-              {c.scope.title}
-            </h2>
-
-            <div className="lp-auto-280">
-              <div>
-                <p
-                  className="lp-eyebrow lp-eyebrow-success"
-                  style={{ marginBottom: 'var(--space-3)' }}
-                >
-                  {c.scope.doLabel}
-                </p>
-
-                <ul className="lp-ticks" style={{ gap: '9px' }}>
-                  {c.scope.doList.map((item) => (
-                    <li key={item} className="lp-tick">
-                      <Icon name="CheckCircle" size={18} className="lp-icon-success" />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div>
-                <p
-                  className="lp-eyebrow lp-eyebrow-muted"
-                  style={{ marginBottom: 'var(--space-3)' }}
-                >
-                  {c.scope.dontLabel}
-                </p>
-
-                <ul className="lp-ticks" style={{ gap: '9px' }}>
-                  {c.scope.dontList.map((item) => (
-                    <li key={item} className="lp-tick lp-tick-muted">
-                      <Icon name="MinusCircle" size={18} className="lp-icon-faint" />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* ═══ CONTACT ═══ */}
-        <section
-          id="contact"
-          className="lp-section"
-          style={{ padding: 'clamp(50px, 7vw, 88px) var(--space-5)' }}
-        >
-          <div className="lp-wrap-1000 lp-split lp-split-start lp-split-48">
+        {/* ═══ Conditions ═══ */}
+        <section className="lp-section lp-tone-forest lp-topo-glacier" aria-labelledby="cond-title">
+          <div className="lp-wrap lp-split lp-split-center">
             <div>
-              <h2 className="lp-h2-38" style={{ marginBottom: 'var(--space-3)', lineHeight: 1.12 }}>
-                {c.contact.title}
-              </h2>
+              <SectionHead
+                id="cond-title"
+                eyebrow={c.conditions.eyebrow}
+                title={c.conditions.title}
+                lede={c.conditions.lede}
+                onDark
+              />
+              <p className="lp-p lp-on-dark-soft">{c.conditions.decision}</p>
+            </div>
 
-              <p className="lp-p" style={{ fontSize: '16.5px', marginBottom: 'var(--space-5)' }}>
-                {c.contact.lede}
+            <div className="lp-panel-dark lp-cond">
+              <p className="pk-label lp-label-lichen">
+                {c.conditions.point} · {c.conditions.risk}
               </p>
+              <p className="lp-cond-window">{c.conditions.window}</p>
+              <p className="lp-cond-figure">
+                <span className="lp-cond-number">{c.conditions.figure}</span>
+                <span>{c.conditions.figureText}</span>
+              </p>
+              <p className="lp-mock-caption lp-mock-caption-dark">{c.demoNote}</p>
+            </div>
+          </div>
+        </section>
 
-              <ul className="lp-ticks" style={{ gap: '9px' }}>
-                {c.contact.points.map((point) => (
-                  <li key={point} className="lp-tick lp-tick-muted" style={{ fontSize: '15px' }}>
-                    <Icon name="Check" size={16} className="lp-tick-icon" />
-                    <span>{point}</span>
+        {/* ═══ Participants ═══ */}
+        <section
+          id="participants"
+          className="lp-section lp-tone-surface"
+          aria-labelledby="participants-title"
+        >
+          <div className="lp-wrap lp-split">
+            <div>
+              <SectionHead
+                id="participants-title"
+                eyebrow={c.participant.eyebrow}
+                title={c.participant.title}
+                lede={c.participant.lede}
+              />
+              <ol className="lp-flow">
+                {c.participant.flow.map((step, index) => (
+                  <li key={step.title} className="lp-flow-step">
+                    <span className="lp-flow-num">{index + 1}</span>
+                    <span>
+                      <span className="lp-row-label">{step.title}</span>
+                      <span className="lp-row-meta">{step.text}</span>
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+
+            <figure className="lp-mock">
+              <div className="lp-mock-bar">
+                <span className="pk-label">Côté participant</span>
+                <span className="lp-mock-bar-value">{c.participant.cardTitle}</span>
+                <span className="lp-mock-bar-meta">{c.participant.cardMeta}</span>
+              </div>
+              <ul className="lp-mock-rows">
+                {c.participant.rows.map((row) => (
+                  <li key={row.label} className="lp-mock-row">
+                    <Icon name={row.icon} size={17} className="lp-ico-forest" />
+                    <span className="lp-row-main">
+                      <span className="lp-row-label">{row.label}</span>
+                    </span>
+                    <span className="lp-mono-value">{row.v}</span>
+                  </li>
+                ))}
+              </ul>
+              <div className="lp-mock-official">
+                <span className="lp-pill lp-pill-official">
+                  <Icon name="SealCheck" size={14} />
+                  Officielle
+                </span>
+                <p className="lp-p">{c.participant.officialText}</p>
+                <p className="lp-inset-note">{c.participant.officialSource}</p>
+              </div>
+              <figcaption className="lp-mock-caption">{c.demoNote}</figcaption>
+            </figure>
+          </div>
+        </section>
+
+        {/* ═══ Site de l'événement ═══ */}
+        <section className="lp-section" aria-labelledby="site-title">
+          <div className="lp-wrap lp-split lp-split-center">
+            <SectionHead
+              id="site-title"
+              eyebrow={c.site.eyebrow}
+              title={c.site.title}
+              lede={c.site.text}
+            />
+            <figure className="lp-mock lp-site-mock" aria-hidden="true">
+              <div className="lp-site-bar">
+                <span className="lp-site-dot" />
+                <span className="lp-site-dot" />
+                <span className="lp-site-dot" />
+                <span className="lp-site-url">grandtraildescretes.fr</span>
+              </div>
+              <div className="lp-site-hero lp-topo-dark">
+                <span className="lp-site-title">Grand Trail des Crêtes</span>
+                <span className="lp-mono-meta">Édition 2027 · 3 épreuves</span>
+              </div>
+              <ul className="lp-site-nav">
+                {c.site.pages.map((page, index) => (
+                  <li
+                    key={page}
+                    className={index === 0 ? 'lp-site-page lp-site-page-on' : 'lp-site-page'}
+                  >
+                    {page}
+                  </li>
+                ))}
+              </ul>
+            </figure>
+          </div>
+        </section>
+
+        {/* ═══ Confidentialité ═══ */}
+        <section className="lp-section lp-tone-ink lp-topo-dark" aria-labelledby="privacy-title">
+          <div className="lp-wrap lp-split lp-split-center">
+            <div>
+              <SectionHead
+                id="privacy-title"
+                eyebrow={c.privacy.eyebrow}
+                title={c.privacy.title}
+                onDark
+              />
+              <p className="lp-p lp-on-dark-soft">{c.privacy.text}</p>
+            </div>
+            <div className="lp-panel-dark">
+              <p className="pk-label lp-label-lichen">{c.privacy.neverLabel}</p>
+              <ul className="lp-never">
+                {c.privacy.never.map((item) => (
+                  <li key={item}>
+                    <Icon name="EyeSlash" size={17} className="lp-ico-lichen" />
+                    {item}
                   </li>
                 ))}
               </ul>
             </div>
+          </div>
+        </section>
 
-            <ContactForm />
+        {/* ═══ Périmètre ═══ */}
+        <section className="lp-section" aria-labelledby="scope-title">
+          <div className="lp-wrap">
+            <h2 id="scope-title" className="lp-h2 lp-scope-title">
+              {c.scope.title}
+            </h2>
+            <div className="lp-grid-2">
+              <div className="lp-card">
+                <p className="pk-label lp-label-forest">{c.scope.doLabel}</p>
+                <ul className="lp-checks lp-checks-tight">
+                  {c.scope.doList.map((item) => (
+                    <li key={item}>
+                      <Icon name="CheckCircle" size={17} className="lp-ico-forest" />
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className="lp-card lp-card-quiet">
+                <p className="pk-label">{c.scope.dontLabel}</p>
+                <ul className="lp-checks lp-checks-tight">
+                  {c.scope.dontList.map((item) => (
+                    <li key={item}>
+                      <Icon name="MinusCircle" size={17} className="lp-ico-muted" />
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
           </div>
         </section>
 
         {/* ═══ FAQ ═══ */}
         <section
-          id="faq"
-          className="lp-section-surface"
-          style={{ padding: 'clamp(46px, 6vw, var(--space-20)) var(--space-5)' }}
+          id="questions"
+          className="lp-section lp-tone-surface"
+          aria-labelledby="questions-title"
         >
-          <div className="lp-wrap-860">
-            <h2 className="lp-h2-36" style={{ marginBottom: 'var(--space-6)' }}>
-              Questions des organisateurs
+          <div className="lp-wrap lp-narrow">
+            <h2 id="questions-title" className="lp-h2 lp-faq-title">
+              Questions fréquentes
             </h2>
-
-            <FaqList entries={c.faq} compact />
+            <FaqList entries={c.faq} />
           </div>
         </section>
 
-        {/* ═══ CTA FINAL ═══ */}
+        {/* ═══ Contact ═══ */}
         <section
-          className="lp-section-ink lp-topo-glacier"
-          style={{ padding: 'clamp(52px, 7vw, 96px) var(--space-5)' }}
+          id="contact"
+          className="lp-section lp-tone-forest lp-topo-glacier"
+          aria-labelledby="contact-title"
         >
-          <div className="lp-wrap-900">
-            <h2 className="lp-h2-46" style={{ marginBottom: 'var(--space-4)' }}>
-              {c.finalCta.title}
-            </h2>
-
-            <p
-              className="lp-on-dark-body lp-measure-56"
-              style={{
-                fontSize: 'clamp(16.5px, 2vw, 19px)',
-                lineHeight: 1.55,
-                margin: '0 0 30px',
-              }}
-            >
-              {c.finalCta.lede}
-            </p>
-
-            <div className="lp-actions">
-              <a className="pk-btn pk-button-primary" href="#contact">
-                {c.finalCta.primary}
-                <Icon name="ArrowRight" size={20} />
-              </a>
-              <Link className="pk-btn pk-button-ghost-dark" href="/">
-                {c.finalCta.secondary}
-              </Link>
+          <div className="lp-wrap lp-split">
+            <div>
+              <SectionHead
+                id="contact-title"
+                eyebrow={c.contact.eyebrow}
+                title={c.contact.title}
+                lede={c.contact.lede}
+                onDark
+              />
+              <ul className="lp-checks lp-checks-dark">
+                {c.contact.points.map((point) => (
+                  <li key={point}>
+                    <Icon name="Check" size={17} className="lp-ico-lichen" />
+                    {point}
+                  </li>
+                ))}
+              </ul>
+              <p className="lp-final-cross">
+                {c.finalCta.title}{' '}
+                <a className="pk-link-on-dark" href="/">
+                  {c.finalCta.secondary}
+                </a>
+              </p>
             </div>
+            <ContactForm />
           </div>
         </section>
       </main>
 
-      <SiteFooter
-        layout="inline"
-        tagline={c.footerTagline}
-        columns={c.footerColumns}
-        domain="pluka.run/organisateurs"
-      />
+      <SiteFooter tagline={c.footerTagline} columns={c.footerColumns} domain="pluka.run" />
     </div>
   );
 }

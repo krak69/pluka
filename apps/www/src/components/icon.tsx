@@ -4,6 +4,7 @@ import {
   ArrowRightIcon,
   ArrowUpRightIcon,
   BackpackIcon,
+  BellRingingIcon,
   BookOpenTextIcon,
   BooksIcon,
   ChartLineIcon,
@@ -14,6 +15,7 @@ import {
   CheckIcon,
   ClockCountdownIcon,
   EnvelopeIcon,
+  EyeSlashIcon,
   FilePdfIcon,
   FlagCheckeredIcon,
   FlagIcon,
@@ -57,6 +59,7 @@ const ICONS = {
   ArrowRight: ArrowRightIcon,
   ArrowUpRight: ArrowUpRightIcon,
   Backpack: BackpackIcon,
+  BellRinging: BellRingingIcon,
   BookOpenText: BookOpenTextIcon,
   Books: BooksIcon,
   ChartLine: ChartLineIcon,
@@ -67,6 +70,7 @@ const ICONS = {
   CheckCircle: CheckCircleIcon,
   ClockCountdown: ClockCountdownIcon,
   Envelope: EnvelopeIcon,
+  EyeSlash: EyeSlashIcon,
   FilePdf: FilePdfIcon,
   Flag: FlagIcon,
   FlagCheckered: FlagCheckeredIcon,
@@ -109,8 +113,8 @@ export function Icon({
   const Component = ICONS[name];
 
   return className === undefined ? (
-    <Component size={size} />
+    <Component size={size} aria-hidden="true" />
   ) : (
-    <Component size={size} className={className} />
+    <Component size={size} className={className} aria-hidden="true" />
   );
 }

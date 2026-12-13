@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
+import { RunnerHeader } from '@/components/page-headers';
 import { SiteFooter } from '@/components/site-footer';
 import * as home from '@/content/homepage';
 
@@ -12,15 +13,11 @@ import * as home from '@/content/homepage';
 export function SimplePage({ children }: { readonly children: ReactNode }) {
   return (
     <div className="lp-shell">
-      <main className="lp-main lp-legal">
-        <p>
-          <Link href="/">PLUKA</Link>
-        </p>
-        {children}
-      </main>
+      <RunnerHeader />
+
+      <main className="lp-main lp-legal">{children}</main>
 
       <SiteFooter
-        layout="grid"
         tagline={home.footerTagline}
         columns={home.footerColumns}
         domain="pluka.run"
