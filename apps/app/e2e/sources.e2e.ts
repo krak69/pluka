@@ -204,6 +204,19 @@ test('E2E-S01/S02 côté coureur — l’Accueil et la course disent ce qui a ch
 
   await signInExisting(context, runnerEmail);
 
+  // Le Plan le dit aussi, sans rien avoir changé (§46).
+  await page.goto(`/courses/${participantRaceId}/plan`);
+  const notice = page
+    .getByRole('status')
+    .filter({ hasText: 'informations officielles ont changé' });
+  await expect(notice).toContainText('2 informations officielles ont changé');
+  await expect(notice).toContainText('Parcours : 31 km → 33 km');
+  await expect(notice).toContainText('Rien n’a été modifié dans ton Plan');
+  await expect(notice.getByRole('link', { name: 'Voir les changements' })).toHaveAttribute(
+    'href',
+    `/courses/${participantRaceId}/course#changements`,
+  );
+
   // L'Accueil : une ligne, en tête de « À faire maintenant ».
   await page.goto('/');
   const todo = page.getByRole('region', { name: 'À faire maintenant' });
@@ -242,6 +255,9 @@ test('E2E-S01/S02 côté coureur — l’Accueil et la course disent ce qui a ch
 
   await page.goto('/');
   await expect(page.getByText('Consulter une modification officielle')).toHaveCount(0);
+  await page.goto(`/courses/${participantRaceId}/plan`);
+  await expect(page.getByText('informations officielles ont changé')).toHaveCount(0);
+  await page.goto('/');
   await expect(page.getByText('33,0 km', { exact: true }).first()).toBeVisible();
 
   // Son Plan n'a pas bougé (§46) : même ligne, même version.

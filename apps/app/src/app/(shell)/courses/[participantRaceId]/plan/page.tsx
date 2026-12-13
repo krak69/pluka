@@ -7,6 +7,7 @@ import {
   getPlanPaceNotes,
   getPlanStartDrift,
   getRaceConditions,
+  listOfficialChanges,
   listStartChanges,
 } from '@pluka/domain';
 import { MicroLabel } from '@pluka/ui';
@@ -27,6 +28,7 @@ import {
 } from '@/app/(shell)/courses/[participantRaceId]/plan/plan-points';
 import { CourseChangeAlert } from '@/components/course-change-alert';
 import { Icon } from '@/components/icon';
+import { OfficialChangeNotice } from '@/components/official-change-notice';
 import { PaceNotesCard, PaceNotesCourseChanged } from '@/components/pace-notes';
 import { StartChangeAlert } from '@/components/start-change-alert';
 import { communityContext, communityEnabled } from '@/lib/community';
@@ -34,6 +36,11 @@ import { pointCommunities } from '@/lib/community-format';
 import { conditionsContext, conditionsEnabled } from '@/lib/conditions';
 import { conditionsTeaser, profileWeather } from '@/lib/conditions-format';
 import { nutritionContext } from '@/lib/nutrition';
+import {
+  officialChangeContext,
+  officialChangeLines,
+  unseenPlanChanges,
+} from '@/lib/official-changes';
 import {
   aidLines,
   editableProducts,
@@ -97,6 +104,13 @@ export default async function PlanPage({
   // L'organisation a pu déplacer le départ sans changer de vague (l'heure de
   // l'épreuve) : l'écart entre le Plan et l'heure actuelle suffit à le dire.
   const drift = await getPlanStartDrift(context, { participantRaceId }).catch(() => null);
+  // 00 §17.4 : une information officielle qui touche le Plan a changé, et le
+  // coureur ne l'a pas encore consultée. Le Plan, lui, n'a pas bougé (§46).
+  const planChanges = unseenPlanChanges(
+    await listOfficialChanges(officialChangeContext(session), { participantRaceId }).catch(
+      () => [],
+    ),
+  );
   // PLAN_ENGINE §39 : un point ajouté, retiré ou déplacé depuis le calcul du Plan.
   const courseChange = await getPlanCourseChange(context, { participantRaceId }).catch(() => null);
   // La Nutrition, sous le Plan ; une lecture en échec n'empêche pas le Plan de s'afficher.
@@ -239,6 +253,13 @@ export default async function PlanPage({
           }}
         />
       ) : null}
+
+      {planChanges.length === 0 || overview === null ? null : (
+        <OfficialChangeNotice
+          participantRaceId={participantRaceId}
+          lines={officialChangeLines(planChanges, overview.timezone)}
+        />
+      )}
 
       {courseChange === null ? null : (
         <CourseChangeAlert participantRaceId={participantRaceId} change={courseChange} />

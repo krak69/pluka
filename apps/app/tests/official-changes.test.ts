@@ -1,7 +1,12 @@
 import type { OfficialChangeRecord } from '@pluka/db';
 import { describe, expect, it } from 'vitest';
 
-import { officialChangeLines, officialValue } from '@/lib/official-changes';
+import {
+  officialChangeLines,
+  officialChangeSentence,
+  officialValue,
+  unseenPlanChanges,
+} from '@/lib/official-changes';
 
 /**
  * « Changements officiels », côté coureur — migration 0149.
@@ -82,5 +87,37 @@ describe('officialValue', () => {
         'rules',
       ),
     ).toBe('valeur détaillée dans la course');
+  });
+});
+
+describe('unseenPlanChanges', () => {
+  it('ne garde que les changements non consultés qui touchent le Plan', () => {
+    const kept = change({ changeEventId: 'a' });
+    const seen = change({ changeEventId: 'b', seen: true });
+    const notPlan = change({ changeEventId: 'c', modules: ['course', 'preparation'] });
+
+    expect(unseenPlanChanges([kept, seen, notPlan]).map((c) => c.changeEventId)).toEqual(['a']);
+  });
+});
+
+describe('officialChangeSentence', () => {
+  const line = { id: 'x', label: 'Parcours', day: '12 décembre', seen: false };
+
+  it('avant → après', () => {
+    expect(officialChangeSentence({ ...line, before: '31 km', after: '33 km' })).toBe(
+      'Parcours : 31 km → 33 km',
+    );
+  });
+
+  it('une nouvelle information n’invente pas d’avant', () => {
+    expect(officialChangeSentence({ ...line, before: null, after: '31 km' })).toBe(
+      'Parcours : nouvelle information, 31 km',
+    );
+  });
+
+  it('une information retirée le dit', () => {
+    expect(officialChangeSentence({ ...line, before: '31 km', after: null })).toBe(
+      'Parcours : information retirée par l’organisation',
+    );
   });
 });

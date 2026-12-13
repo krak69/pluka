@@ -86,3 +86,17 @@ export function officialChangeLines(
     seen: change.seen,
   }));
 }
+
+/** Les changements à signaler sur le Plan : pas encore consultés, et qui le touchent. */
+export function unseenPlanChanges(
+  changes: readonly OfficialChangeRecord[],
+): readonly OfficialChangeRecord[] {
+  return changes.filter((change) => !change.seen && change.modules.includes('plan'));
+}
+
+/** La même ligne, en une phrase : « Parcours : 31 km → 33 km ». */
+export function officialChangeSentence(line: OfficialChangeLine): string {
+  if (line.after === null) return `${line.label} : information retirée par l’organisation`;
+  if (line.before === null) return `${line.label} : nouvelle information, ${line.after}`;
+  return `${line.label} : ${line.before} → ${line.after}`;
+}
