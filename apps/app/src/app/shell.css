@@ -16537,3 +16537,42 @@ a.cm-tag-point:hover {
     display: none;
   }
 }
+
+/* Précision sous une valeur de cellule (Participants) : toujours à la ligne. */
+.pa-cell-note {
+  display: block;
+}
+
+/* Participants : chercher et filtrer, au-dessus de la liste. */
+.pa-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+  margin-block: var(--space-4) var(--space-2);
+}
+
+.pa-filter {
+  display: grid;
+  gap: var(--space-1);
+  flex: 1 1 220px;
+  max-width: 360px;
+}
+
+.pa-filters .pk-btn {
+  min-height: 44px;
+}
+
+.pa-filters .pk-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.pa-pages {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}

@@ -33,6 +33,14 @@ import { organizerEmergencyContext } from '@/lib/emergency-contacts';
 import { sessionEventSiteContext } from '@/lib/event-site-editing';
 import { QuestionInsights } from '@/components/question-insights';
 import { courseHref, participantImportContext } from '@/lib/organizer-course';
+import {
+  PARTICIPANT_STATUS_LABELS,
+  matchesParticipantSearch,
+  pageOf,
+  parseParticipantStatus,
+  participantStatus,
+  statusCounts,
+} from '@/lib/participant-filters';
 import { questionInsightsContext } from '@/lib/question-insights';
 import {
   participantInvitationsEnabled,
@@ -194,8 +202,9 @@ function RegistrationCell({
     <span className="pa-cell">
       <span className="pa-cell-label">Inscrit le </span>
       {registration === null ? '—' : civilDay(registration.day)}
+      {/* Sans date dans le fichier, c'est son jour d'arrivée dans PLUKA : on le dit. */}
       {registration?.origin === 'declared' ? (
-        <span className="or-row-meta">non transmise</span>
+        <span className="or-row-meta pa-cell-note">arrivée PLUKA</span>
       ) : null}
     </span>
   );
@@ -319,6 +328,45 @@ export default async function ParticipantsPage({
   ];
   const panel = panels.find((item) => item.panel === query.volet)?.panel ?? 'tous';
   const shown = panel === 'a-verifier' ? flagged : rows;
+
+  // Recherche et filtre : dans l'adresse, sur la liste déjà lue (participant-filters).
+  const search = typeof query.q === 'string' ? query.q.slice(0, 100) : '';
+  const statusOf = (participant: (typeof rows)[number]) =>
+    participantStatus(
+      {
+        activated: participant.activated,
+        email: participant.email,
+        declined: declined.has(participant.id),
+        invitation: invitationOf.get(participant.id) ?? null,
+      },
+      canImport,
+    );
+  const statuses = statusCounts(shown.map(statusOf));
+  const requestedStatus = parseParticipantStatus(query.statut);
+  const status = statuses.some((entry) => entry.status === requestedStatus)
+    ? requestedStatus
+    : null;
+  const filtered = shown.filter(
+    (participant) =>
+      matchesParticipantSearch(participant, search) &&
+      (status === null || statusOf(participant) === status),
+  );
+  const filtering = search.trim() !== '' || status !== null;
+  const paged = pageOf(filtered, query.page);
+  const listHref = ({ filters, page }: { readonly filters: boolean; readonly page: number }) => {
+    const params = new URLSearchParams({
+      ...(event === null ? {} : { evenement: event.slug }),
+      ...(edition === null ? {} : { edition: String(edition.year) }),
+      ...(race === null ? {} : { epreuve: race.slug }),
+      ...(panel === 'tous' ? {} : { volet: panel }),
+      ...(!filters || search.trim() === '' ? {} : { q: search.trim() }),
+      ...(!filters || status === null ? {} : { statut: status }),
+      ...(page <= 1 ? {} : { page: String(page) }),
+    });
+    const encoded = params.toString();
+    return `/org/${organizationId}/participants${encoded === '' ? '' : `?${encoded}`}#participants-list`;
+  };
+  const pageHref = (page: number) => listHref({ filters: true, page });
   const pendingWaves = rows.filter((participant) => participant.declaredWaveName !== null).length;
   const href = (selected: { readonly race?: string | undefined; readonly panel?: string }) =>
     courseHref(
@@ -893,15 +941,88 @@ export default async function ParticipantsPage({
                 </p>
               ) : (
                 <>
-                  <div className="pa-head" aria-hidden="true">
-                    <span>Participant</span>
-                    <span>Épreuve</span>
-                    <span>Dossard</span>
-                    <span>Vague</span>
-                    <span>Inscrit le</span>
-                    <span>Statut</span>
-                    <span />
-                  </div>
+                  {panel === 'retires' ? null : (
+                    <form
+                      method="get"
+                      action={`/org/${organizationId}/participants`}
+                      className="pa-filters"
+                      role="search"
+                      aria-label="Chercher un participant"
+                    >
+                      {event === null ? null : (
+                        <input type="hidden" name="evenement" value={event.slug} />
+                      )}
+                      <input type="hidden" name="edition" value={String(edition.year)} />
+                      {race === null ? null : (
+                        <input type="hidden" name="epreuve" value={race.slug} />
+                      )}
+                      {panel === 'tous' ? null : <input type="hidden" name="volet" value={panel} />}
+                      <span className="pa-filter">
+                        <label className="pk-field-label" htmlFor="participants-q">
+                          Chercher
+                        </label>
+                        <input
+                          id="participants-q"
+                          className="pk-input"
+                          type="search"
+                          name="q"
+                          defaultValue={search}
+                          placeholder={canImport ? 'Nom, e-mail ou dossard' : 'Nom ou dossard'}
+                          maxLength={100}
+                        />
+                      </span>
+                      {statuses.length <= 1 ? null : (
+                        <span className="pa-filter">
+                          <label className="pk-field-label" htmlFor="participants-statut">
+                            Statut
+                          </label>
+                          <select
+                            id="participants-statut"
+                            className="pk-input"
+                            name="statut"
+                            defaultValue={status ?? ''}
+                          >
+                            <option value="">Tous les statuts</option>
+                            {statuses.map((entry) => (
+                              <option key={entry.status} value={entry.status}>
+                                {`${PARTICIPANT_STATUS_LABELS[entry.status]} (${String(entry.count)})`}
+                              </option>
+                            ))}
+                          </select>
+                        </span>
+                      )}
+                      <button type="submit" className="pk-btn pk-button-secondary">
+                        Filtrer
+                      </button>
+                      {filtering ? (
+                        <Link href={listHref({ filters: false, page: 1 })} className="pk-link">
+                          Effacer
+                        </Link>
+                      ) : null}
+                    </form>
+                  )}
+                  {panel === 'retires' ? null : (
+                    <p className="pk-field-hint" role="status">
+                      {filtering
+                        ? filtered.length === 0
+                          ? 'Aucun participant ne correspond.'
+                          : `${plural(filtered.length, 'participant correspond', 'participants correspondent')} sur ${String(shown.length)}.`
+                        : paged.pages > 1
+                          ? `${String(shown.length)} participants, par pages de 50.`
+                          : null}
+                    </p>
+                  )}
+                  {panel !== 'retires' && paged.items.length === 0 ? null : (
+                    <div className="pa-head" aria-hidden="true">
+                      <span>Participant</span>
+                      <span>Épreuve</span>
+                      <span>Dossard</span>
+                      <span>Vague</span>
+                      <span>Inscrit le</span>
+                      <span>Statut</span>
+                      <span />
+                    </div>
+                  )}
                   <ul className="pa-rows">
                     {panel === 'retires'
                       ? withdrawn.map((participant) => (
@@ -925,7 +1046,7 @@ export default async function ParticipantsPage({
                             ) : null}
                           </li>
                         ))
-                      : shown.map((participant) => {
+                      : paged.items.map((participant) => {
                           const wave = participant.waveName ?? participant.declaredWaveName;
 
                           return (
@@ -1034,6 +1155,27 @@ export default async function ParticipantsPage({
                           );
                         })}
                   </ul>
+                  {panel === 'retires' || paged.pages <= 1 ? null : (
+                    <nav className="pa-pages" aria-label="Pages de la liste">
+                      {paged.page > 1 ? (
+                        <Link href={pageHref(paged.page - 1)} className="pk-link">
+                          ← Précédents
+                        </Link>
+                      ) : (
+                        <span />
+                      )}
+                      <span className="pk-field-hint">
+                        {`Page ${String(paged.page)} sur ${String(paged.pages)}`}
+                      </span>
+                      {paged.page < paged.pages ? (
+                        <Link href={pageHref(paged.page + 1)} className="pk-link">
+                          Suivants →
+                        </Link>
+                      ) : (
+                        <span />
+                      )}
+                    </nav>
+                  )}
                   {panel === 'retires' || list.total <= list.participants.length ? null : (
                     <p className="pk-field-hint">
                       Les {list.participants.length} premiers sur {list.total}.

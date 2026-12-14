@@ -34,7 +34,7 @@ export function NotWired({ area, purpose, detail }: NotWiredProps) {
       <p className="nw-purpose">{purpose}</p>
       <p className="nw-detail">{detail}</p>
       <p className="nw-note">
-        Cet espace s’ouvrira avec tes vraies données : PLUKA n’affiche jamais de valeurs de
+        Cet espace s’ouvrira avec les vraies données : PLUKA n’affiche jamais de valeurs de
         démonstration.
       </p>
     </section>

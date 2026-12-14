@@ -287,3 +287,99 @@ describe('organizerAttention — questions sans réponse (0141)', () => {
     ).toBe(false);
   });
 });
+
+describe('organizerAttention — course à compléter', () => {
+  const course = {
+    races: [
+      { slug: 'court', name: 'Le court', missing: [] },
+      { slug: 'long', name: 'Le long', missing: ['cutoffs', 'equipment'] as const },
+      { slug: 'ultra', name: 'L’ultra', missing: ['equipment'] as const },
+    ],
+  };
+
+  it('un seul sujet pour l’édition, compté par épreuve, qui ouvre la première concernée', () => {
+    const item = organizerAttention(editor(), null, '2026-06-01', null, null, null, course).find(
+      (candidate) => candidate.key === 'course',
+    );
+    expect(item).toMatchObject({
+      kind: 'todo',
+      title: 'Complétez votre course',
+      text: 'Il manque : barrières horaires (1 épreuve) et matériel obligatoire (2 épreuves). Vos coureurs ne les retrouvent pas dans leur Plan.',
+      action: {
+        label: 'Compléter Le long',
+        target: { screen: 'race', raceSlug: 'long', panel: 'parcours' },
+      },
+    });
+  });
+
+  it('seul le matériel manque : le geste ouvre le matériel', () => {
+    const item = organizerAttention(editor(), null, '2026-06-01', null, null, null, {
+      races: [{ slug: 'solo', name: 'Solo', missing: ['equipment'] }],
+    }).find((candidate) => candidate.key === 'course');
+    expect(item).toMatchObject({
+      text: 'Il manque : matériel obligatoire. Vos coureurs ne les retrouvent pas dans leur Plan.',
+      action: {
+        label: 'Compléter la course',
+        target: { screen: 'race', raceSlug: 'solo', panel: 'materiel' },
+      },
+    });
+  });
+
+  it('une course complète, ou un lecteur : pas de sujet', () => {
+    const complete = { races: [{ slug: 'solo', name: 'Solo', missing: [] }] };
+    expect(
+      organizerAttention(editor(), null, '2026-06-01', null, null, null, complete).some(
+        (item) => item.key === 'course',
+      ),
+    ).toBe(false);
+    const reader = editor({ permissions: { role: 'viewer', canEdit: false, canPublish: false } });
+    expect(
+      organizerAttention(reader, null, '2026-06-01', null, null, null, course).some(
+        (item) => item.key === 'course',
+      ),
+    ).toBe(false);
+  });
+
+  it('passe avant les manques du site', () => {
+    const incomplete = editor({ site: { ...COMPLETE_SITE, logoPath: null } });
+    const keys = organizerAttention(incomplete, null, '2026-06-01', null, null, null, course).map(
+      (item) => item.key,
+    );
+    expect(keys.indexOf('course')).toBeLessThan(keys.indexOf('complete'));
+  });
+});
+
+describe('organizerAttention — participants à vérifier', () => {
+  it('un dossard en double est un sujet à vérifier, qui ouvre « À vérifier »', () => {
+    const item = organizerAttention(editor(), null, '2026-06-01', null, null, null, null, {
+      bibConflicts: 2,
+      failedInvitations: 3,
+    }).find((candidate) => candidate.key === 'participants-check');
+    expect(item).toMatchObject({
+      kind: 'check',
+      title: '2 participants à vérifier',
+      text: 'Leur dossard est attribué deux fois. Et 3 invitations ne sont pas parties.',
+      action: { label: 'Vérifier', target: { screen: 'participants', panel: 'a-verifier' } },
+    });
+  });
+
+  it('sans dossard en double, les invitations en échec suffisent', () => {
+    const item = organizerAttention(editor(), null, '2026-06-01', null, null, null, null, {
+      bibConflicts: 0,
+      failedInvitations: 1,
+    }).find((candidate) => candidate.key === 'participants-check');
+    expect(item).toMatchObject({
+      title: 'Une invitation de participant n’est pas partie',
+      action: { target: { screen: 'participants', panel: 'echec' } },
+    });
+  });
+
+  it('rien à reprendre : pas de sujet', () => {
+    expect(
+      organizerAttention(editor(), null, '2026-06-01', null, null, null, null, {
+        bibConflicts: 0,
+        failedInvitations: 0,
+      }).some((item) => item.key === 'participants-check'),
+    ).toBe(false);
+  });
+});

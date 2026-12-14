@@ -310,8 +310,24 @@ export default async function CourseInformationPage({
                 <h2 className="pk-h2">Rien de publié pour {race.name}</h2>
                 <p className="pk-body">
                   Les informations arrivent quand PLUKA analyse vos documents : règlement, guide
-                  coureur, site.
+                  coureur, site. Une nouvelle édition repart sans information officielle : celles de
+                  l’édition précédente se revalident à partir des documents de l’année. La distance,
+                  le dénivelé et le départ saisis dans la fiche de l’épreuve deviennent officiels à
+                  leur première modification.
                 </p>
+                {permissions.canEdit ? (
+                  <div className="cr-fact-actions">
+                    <Link
+                      href={courseHref(organizationId, 'sources', {
+                        event: event?.slug,
+                        year: edition?.year,
+                      })}
+                      className="pk-btn pk-button-secondary"
+                    >
+                      Ajouter un document
+                    </Link>
+                  </div>
+                ) : null}
               </section>
             ) : (
               categories.map((category) => (

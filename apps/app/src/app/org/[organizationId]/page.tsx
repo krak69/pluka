@@ -4,15 +4,23 @@ import {
   getEventSiteEditor,
   getQuestionInsights,
   getRaceAdoption,
+  getRaceWaypoints,
   hasOrganizationRole,
   listCandidatesForReview,
+  listEditionParticipants,
   listOrganizationTeam,
+  listParticipantInvitations,
+  listRaceEquipment,
+  listRaceFactsForEditing,
   organizerAttention,
   siteUrl,
   type AttentionKind,
   type AttentionTarget,
   type CommunityModerationSummary,
+  type CourseGapsSummary,
+  type CourseInfoKey,
   type InformationReviewSummary,
+  type ParticipantChecksSummary,
   type TeamInvitationsSummary,
   type UnansweredQuestionsSummary,
 } from '@pluka/domain';
@@ -24,9 +32,19 @@ import { communityContext, communityEnabled } from '@/lib/community';
 import { publicEnv } from '@/lib/env';
 import { sessionEventSiteContext } from '@/lib/event-site-editing';
 import { briefPath } from '@/lib/organizer-brief';
-import { courseHref, factCategoryLabel, factReviewContext } from '@/lib/organizer-course';
+import {
+  courseContext,
+  courseHref,
+  factCategoryLabel,
+  factEditingContext,
+  factReviewContext,
+  participantImportContext,
+} from '@/lib/organizer-course';
 import { questionInsightsContext } from '@/lib/question-insights';
-import { sessionParticipantInvitationContext } from '@/lib/participant-invitations';
+import {
+  participantInvitationsEnabled,
+  sessionParticipantInvitationContext,
+} from '@/lib/participant-invitations';
 import { requireSession } from '@/lib/session';
 import { sessionTeamContext } from '@/lib/team';
 
@@ -158,7 +176,65 @@ export default async function OrganizerHomePage({
           others: unanswered.length - 1,
         };
 
-  const items = organizerAttention(editor, invitations, today(), review, community, questions);
+  // Ce que le coureur retrouvera dans son Plan : la règle du Brief (0131).
+  // Une lecture en échec n'empêche pas l'Accueil de s'afficher.
+  const course: CourseGapsSummary | null = editor.permissions.canEdit
+    ? await Promise.all(
+        editor.races.map(async (race) => {
+          const [waypoints, equipment, facts] = await Promise.all([
+            getRaceWaypoints(courseContext(session), { raceId: race.id }),
+            listRaceEquipment(factEditingContext(session), { raceId: race.id }),
+            listRaceFactsForEditing(factEditingContext(session), { raceId: race.id }),
+          ]);
+          const published = facts.filter((fact) => fact.archivedAt === null);
+          const has: Record<CourseInfoKey, boolean> = {
+            cutoffs:
+              waypoints.some(
+                (point) => point.cutoffAt !== null || point.waypointType === 'cutoff',
+              ) || published.some((fact) => fact.category === 'cutoff'),
+            aidStations: waypoints.some(
+              (point) => point.waypointType === 'aid_station' || point.waypointType === 'water',
+            ),
+            equipment: equipment.some((item) => !item.retired),
+          };
+          const missing = (Object.keys(has) as CourseInfoKey[]).filter((key) => !has[key]);
+          return { slug: race.slug, name: race.name, missing };
+        }),
+      ).then(
+        (races) => ({ races }),
+        () => null,
+      )
+    : null;
+
+  // Les dossards en double et les invitations parties en échec, de l'édition affichée.
+  const participantChecks: ParticipantChecksSummary | null =
+    edition === null
+      ? null
+      : await Promise.all([
+          listEditionParticipants(participantImportContext(session), { editionId: edition.id }),
+          participantInvitationsEnabled()
+            ? listParticipantInvitations(sessionParticipantInvitationContext(session), {
+                editionId: edition.id,
+              })
+            : [],
+        ]).then(
+          ([list, sent]) => ({
+            bibConflicts: list.toCheck.bibs,
+            failedInvitations: sent.filter((invitation) => invitation.sendFailed).length,
+          }),
+          () => null,
+        );
+
+  const items = organizerAttention(
+    editor,
+    invitations,
+    today(),
+    review,
+    community,
+    questions,
+    course,
+    participantChecks,
+  );
 
   if (event === null) {
     return (
@@ -187,6 +263,30 @@ export default async function OrganizerHomePage({
     }
     if (target.screen === 'questions') {
       return `${courseHref(organizationId, 'participants', { event: event.slug, year: edition?.year }, 'participants')}#participants-questions`;
+    }
+    if (target.screen === 'race') {
+      return courseHref(organizationId, 'epreuves', {
+        event: event.slug,
+        year: edition?.year,
+        race: target.raceSlug,
+        panel: target.panel,
+      });
+    }
+    if (target.screen === 'participants') {
+      const list = courseHref(
+        organizationId,
+        'participants',
+        {
+          event: event.slug,
+          year: edition?.year,
+          ...(target.panel === 'a-verifier' ? { panel: target.panel } : {}),
+        },
+        'participants',
+      );
+      // Les invitations en échec : la liste, déjà filtrée sur ce statut.
+      return target.panel === 'echec'
+        ? `${list}${list.includes('?') ? '&' : '?'}statut=echec#participants-list`
+        : list;
     }
     if (target.screen === 'informations') {
       return courseHref(organizationId, 'informations', {

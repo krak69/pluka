@@ -46,7 +46,9 @@ export type AttentionTarget =
   | { readonly screen: 'live' }
   | { readonly screen: 'informations'; readonly raceSlug: string }
   | { readonly screen: 'community' }
-  | { readonly screen: 'questions' };
+  | { readonly screen: 'questions' }
+  | { readonly screen: 'race'; readonly raceSlug: string; readonly panel: 'parcours' | 'materiel' }
+  | { readonly screen: 'participants'; readonly panel: 'a-verifier' | 'echec' };
 
 export interface AttentionItem {
   readonly key: string;
@@ -86,6 +88,26 @@ export interface UnansweredQuestionsSummary {
   readonly participantCount: number;
   /** Les autres thèmes dans le même cas. */
   readonly others: number;
+}
+
+/** Ce que le coureur retrouve dans son Plan : la même règle que le Brief (0131). */
+export type CourseInfoKey = 'cutoffs' | 'aidStations' | 'equipment';
+
+export interface CourseGapsSummary {
+  /** Les épreuves de l'édition affichée, dans leur ordre ; sans manque, `missing` est vide. */
+  readonly races: readonly {
+    readonly slug: string;
+    readonly name: string;
+    readonly missing: readonly CourseInfoKey[];
+  }[];
+}
+
+/** Ce qui coince dans la liste des participants de l'édition affichée. */
+export interface ParticipantChecksSummary {
+  /** Les dossards en double, à corriger. */
+  readonly bibConflicts: number;
+  /** Les invitations de participants dont l'e-mail n'est pas parti. */
+  readonly failedInvitations: number;
 }
 
 export const MAX_ATTENTION_ITEMS = 4;
@@ -178,6 +200,88 @@ function questionsItem(questions: UnansweredQuestionsSummary): AttentionItem | n
   };
 }
 
+const COURSE_INFO_LABELS: Readonly<Record<CourseInfoKey, string>> = {
+  cutoffs: 'barrières horaires',
+  aidStations: 'ravitaillements',
+  equipment: 'matériel obligatoire',
+};
+const COURSE_INFO_KEYS = Object.keys(COURSE_INFO_LABELS) as CourseInfoKey[];
+
+function joinList(items: readonly string[]): string {
+  if (items.length <= 1) return items.join('');
+  return `${items.slice(0, -1).join(', ')} et ${items[items.length - 1] ?? ''}`;
+}
+
+/**
+ * Ce que le coureur ne trouvera pas dans son Plan. Un seul sujet pour toute
+ * l'édition ; le geste ouvre la première épreuve concernée, là où ça se saisit.
+ */
+function courseItem(course: CourseGapsSummary): AttentionItem | null {
+  const first = course.races.find((race) => race.missing.length > 0);
+  if (first === undefined) return null;
+  const several = course.races.length > 1;
+  const parts = COURSE_INFO_KEYS.flatMap((key) => {
+    const count = course.races.filter((race) => race.missing.includes(key)).length;
+    if (count === 0) return [];
+    return [
+      several
+        ? `${COURSE_INFO_LABELS[key]} (${String(count)} ${count > 1 ? 'épreuves' : 'épreuve'})`
+        : COURSE_INFO_LABELS[key],
+    ];
+  });
+  const text = `Il manque : ${joinList(parts)}. Vos coureurs ne les retrouvent pas dans leur Plan.`;
+  const panel = first.missing.every((key) => key === 'equipment') ? 'materiel' : 'parcours';
+
+  return {
+    key: 'course',
+    kind: 'todo',
+    title: 'Complétez votre course',
+    text,
+    action: {
+      label: several ? `Compléter ${first.name}` : 'Compléter la course',
+      target: { screen: 'race', raceSlug: first.slug, panel },
+    },
+  };
+}
+
+/** Un dossard en double se corrige ; une invitation en échec se renvoie. */
+function participantsItem(checks: ParticipantChecksSummary): AttentionItem | null {
+  if (checks.bibConflicts > 0) {
+    const one = checks.bibConflicts === 1;
+    return {
+      key: 'participants-check',
+      kind: 'check',
+      title: one
+        ? 'Un participant à vérifier'
+        : `${String(checks.bibConflicts)} participants à vérifier`,
+      text:
+        (one
+          ? 'Son dossard est aussi attribué à un autre participant.'
+          : 'Leur dossard est attribué deux fois.') +
+        (checks.failedInvitations > 0
+          ? ` Et ${checks.failedInvitations === 1 ? 'une invitation n’est pas partie' : `${String(checks.failedInvitations)} invitations ne sont pas parties`}.`
+          : ''),
+      action: { label: 'Vérifier', target: { screen: 'participants', panel: 'a-verifier' } },
+    };
+  }
+  if (checks.failedInvitations > 0) {
+    const one = checks.failedInvitations === 1;
+    return {
+      key: 'participants-check',
+      kind: 'check',
+      title: one
+        ? 'Une invitation de participant n’est pas partie'
+        : `${String(checks.failedInvitations)} invitations de participants ne sont pas parties`,
+      text: 'L’adresse a pu être refusée. Corrigez-la, puis renvoyez l’invitation.',
+      action: {
+        label: 'Voir les participants',
+        target: { screen: 'participants', panel: 'echec' },
+      },
+    };
+  }
+  return null;
+}
+
 function daysBetween(from: string, to: string): number {
   return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
 }
@@ -218,6 +322,8 @@ export function organizerAttention(
   review: InformationReviewSummary | null = null,
   community: CommunityModerationSummary | null = null,
   questions: UnansweredQuestionsSummary | null = null,
+  course: CourseGapsSummary | null = null,
+  participants: ParticipantChecksSummary | null = null,
 ): readonly AttentionItem[] {
   const { event, site, permissions, edition, blockers } = editor;
   if (event === null) return [];
@@ -255,6 +361,13 @@ export function organizerAttention(
   const unanswered = questions === null ? null : questionsItem(questions);
   if (unanswered !== null) items.push(unanswered);
 
+  // Ce qui manque au Plan des coureurs passe avant l'habillage du site.
+  const gaps = course === null || !permissions.canEdit ? null : courseItem(course);
+  if (gaps !== null) items.push(gaps);
+
+  const checks = participants === null ? null : participantsItem(participants);
+  if (checks !== null) items.push(checks);
+
   const missing = eventSiteChecklist(editor).filter((item) => !item.done);
   if (permissions.canEdit && missing[0] !== undefined) {
     items.push({
@@ -262,7 +375,7 @@ export function organizerAttention(
       kind: 'todo',
       title: 'Complétez votre site',
       text: `Il manque : ${missing.map((item) => item.label.toLowerCase()).join(', ')}.`,
-      action: { label: 'Compléter', target: { screen: 'site', tab: missing[0].tab } },
+      action: { label: 'Compléter le site', target: { screen: 'site', tab: missing[0].tab } },
     });
   }
 

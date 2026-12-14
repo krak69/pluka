@@ -703,6 +703,9 @@ export {
   type SiteEditorTab,
   type UnansweredQuestionsSummary,
   type TeamInvitationsSummary,
+  type CourseGapsSummary,
+  type CourseInfoKey,
+  type ParticipantChecksSummary,
 } from './site/attention.js';
 export {
   parseSiteVideoUrl,
