@@ -16,7 +16,7 @@ type SearchParams = Record<string, string | string[] | undefined>;
  */
 const MESSAGES: Readonly<Record<string, string>> = {
   'lien-envoye':
-    'Si un compte correspond à cette adresse, un lien de connexion vient d’être envoyé.',
+    'Si un compte ou une invitation correspond à cette adresse, un lien de connexion vient d’être envoyé.',
   'email-invalide': 'Cette adresse email n’est pas valide.',
   'envoi-impossible': 'L’envoi a échoué. Réessayez dans un instant.',
   'lien-invalide': 'Ce lien de connexion est expiré ou déjà utilisé.',
@@ -24,6 +24,13 @@ const MESSAGES: Readonly<Record<string, string>> = {
   'compte-ferme':
     'Votre compte est fermé. Vos données seront effacées dans 30 jours ; vous reconnecter d’ici là annule la suppression.',
 };
+
+/**
+ * Bêta privée jusqu'en janvier 2027 (0154) : seules les adresses réservées ou
+ * invitées créent un compte. Les autres candidatent sur le formulaire Tally.
+ */
+const BETA_FORM_URL =
+  'https://tally.so/r/OQXroa?utm_source=app.pluka.run&utm_medium=app&utm_campaign=beta_janvier_2027&utm_content=connexion';
 
 function firstValue(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
@@ -94,6 +101,14 @@ export default async function SignInPage({
           {message}
         </p>
       )}
+
+      <p className="pk-body" style={{ marginTop: 'var(--space-8)', color: 'var(--pk-text-muted)' }}>
+        PLUKA est en bêta privée jusqu’à son ouverture en janvier 2027 : seules les adresses
+        invitées peuvent créer un compte. Pas encore invité ?{' '}
+        <a className="pk-link" href={BETA_FORM_URL}>
+          Candidater à la bêta
+        </a>
+      </p>
     </main>
   );
 }

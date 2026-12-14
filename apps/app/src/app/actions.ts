@@ -57,6 +57,13 @@ export async function requestSignInLink(formData: FormData): Promise<void> {
     },
   });
 
+  // Bêta privée (0154) : une adresse ni réservée ni invitée ne crée pas de
+  // compte. La réponse reste celle d'un envoi réussi, pour ne pas dire qui a un
+  // compte ; l'écran rappelle que la bêta est sur invitation.
+  if (error !== null && error.status === 403 && error.message === 'pluka_private_beta') {
+    redirect(`/connexion?etat=lien-envoye&returnTo=${encodeURIComponent(returnTo)}`);
+  }
+
   if (error !== null) {
     // Le détail provider reste dans les logs serveur, pas dans l'URL : une
     // URL finit dans un historique et un log d'accès (03_PRIVACY_RLS §130).
