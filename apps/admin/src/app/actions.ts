@@ -18,6 +18,7 @@ import {
   setEditionReferralCodeActive,
   setRaceVisibility,
   updateRace,
+  remindParticipantInvitations,
 } from '@pluka/domain';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
@@ -249,6 +250,28 @@ export async function setEditionParticipantsIncludedAction(
   }
 
   revalidatePath(`/evenements/${text(form, 'eventId')}`);
+  return {};
+}
+
+/**
+ * Relancer les invités sans réponse d'une édition (0156) — l'organisation le
+ * peut, l'équipe PLUKA aussi. La base choisit qui et l'inscrit au journal.
+ */
+export async function remindParticipantInvitationsAction(
+  _previous: ActionState,
+  form: FormData,
+): Promise<ActionState> {
+  const session = await requireSession('/');
+
+  try {
+    await remindParticipantInvitations(participantInvitationContext(session), {
+      editionId: text(form, 'editionId'),
+    });
+  } catch (error) {
+    return actionFailure(error);
+  }
+
+  revalidatePath(`/evenements/${text(form, 'eventId')}/participants`);
   return {};
 }
 

@@ -57,6 +57,10 @@ export interface ParticipantInvitationPreviewRecord {
 export interface ParticipantInvitationRepository {
   /** Rend le nombre d'invitations créées. Sans liste : toutes celles à faire. */
   send(editionId: string, participantRaceIds: readonly string[] | null): Promise<number>;
+  /** Les invités sans réponse depuis 7 jours, moins de 3 relances (0156). */
+  countReminders(editionId: string): Promise<number>;
+  /** Rend le nombre de relances parties. */
+  remind(editionId: string): Promise<number>;
   list(editionId: string): Promise<readonly ParticipantInvitationRecord[]>;
   /** Nul quand l'édition n'est pas lisible par l'acteur. */
   editionIncluded(editionId: string): Promise<boolean | null>;
@@ -145,6 +149,22 @@ export const participantInvitationRepository = defineRepository<ParticipantInvit
         p_participant_race_ids: participantRaceIds,
       });
 
+      if (typeof data !== 'number')
+        throw unexpected(operation, 'la fonction devait rendre un nombre');
+      return data;
+    },
+
+    async countReminders(editionId) {
+      const operation = 'org_count_participant_reminders';
+      const data = await invoke(context.client, operation, { p_edition_id: editionId });
+      if (typeof data !== 'number')
+        throw unexpected(operation, 'la fonction devait rendre un nombre');
+      return data;
+    },
+
+    async remind(editionId) {
+      const operation = 'org_remind_participant_invitations';
+      const data = await invoke(context.client, operation, { p_edition_id: editionId });
       if (typeof data !== 'number')
         throw unexpected(operation, 'la fonction devait rendre un nombre');
       return data;

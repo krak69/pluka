@@ -252,6 +252,10 @@ Les trois étapes du prototype (`invStep` 0 à 2) sont des étapes de formulaire
 
 **État livré (0069).** Sans session, la page montre l'événement, l'épreuve, la date de départ, l'adresse masquée et si l'accès est offert, puis propose la connexion avec retour. Connecté, un bouton active l'invitation ; une autre adresse est refusée sans citer celle attendue. Activée, la page renvoie vers `/courses/[participantRaceId]/objectif`. Elle n'est pas indexée, n'envoie pas de referrer, et répond 404 tant que le flag `participant_invitations` est coupé. Côté organisation, l'écran Participants porte « Inviter les participants » à côté de l'import, l'état d'invitation de chaque ligne, et le renvoi dans le panneau Corriger.
 
+**Relance, tranché le 2026-12-14 (0156).** La relance est manuelle : « Relancer N participants » dans Participants, ou dans la console PLUKA. Elle ne vise qu'un invité dont la dernière invitation est partie depuis au moins 7 jours, sans erreur d'envoi et non expirée, qui n'a pas activé son compte, n'a pas refusé d'être contacté et n'a pas moins de 15 ans. Elle s'arrête au départ de son épreuve, et après trois relances. Elle remplace l'invitation par une nouvelle, avec un e-mail qui commence par « Rappel ». Le geste est réservé à l'owner, à l'admin et à l'équipe PLUKA, et il est inscrit au journal avec le nombre de relances.
+
+**Export CSV, tranché le 2026-12-14 (0157).** « Exporter la liste (CSV) » donne, pour l'owner, l'admin et l'équipe PLUKA, la liste complète de l'édition. Le fichier contient le nom, le prénom, l'adresse, l'épreuve, le dossard, la vague, la date d'inscription et son origine, et le statut PLUKA. Rien de la préparation n'y figure (03_PRIVACY_RLS §88). Le fichier naît dans la réponse (`no-store`, `noindex`) et n'est jamais stocké. Chaque export est inscrit au journal avec son nombre de lignes, sans adresse. Une cellule qui commence par `=`, `+`, `-` ou `@` est neutralisée pour le tableur.
+
 ## 4.3 `/epreuves/[eventSlug]/[editionSlug]/[raceSlug]`
 
 La fiche épreuve, unique et publique (§1.8). C'est à la fois la page indexable de la course et la première étape de l'entonnoir : c'est ici que le coureur valide la course qu'il prépare, et c'est cette validation qui crée la participation (§1.7).
@@ -412,6 +416,8 @@ La correspondance avec `ORG_GROUPS` (§1.4) est directe :
 | `orgTeam` (sous `settings`) | `/org/[organizationId]/parametres/equipe` |
 
 L'équipe est un sous-onglet de Paramètres : le prototype pose « Équipe » dans l'écran Paramètres (`orgSettings`). Elle devient une route parce qu'on veut pouvoir y renvoyer un propriétaire (§1.2).
+
+**Une seule organisation, pas de choix (décision du 2026-12-14).** `/org` n'affiche « Mes organisations » qu'à un compte membre de plusieurs organisations : avec une seule, il ouvre directement son Accueil, et le lien « Mes organisations » disparaît de la colonne. Sans organisation, `/org` explique comment y accéder.
 
 **Le choix de l'édition à l'intérieur de l'organisation est tranché — voir §12.1.**
 
@@ -733,6 +739,8 @@ Trois cas de la première version ont été tranchés depuis, et sont devenus le
 **Tranché le 2026-10-06 : `[organizationId]`** (§6.1). L'appartenance, les rôles et l'équipe sont ceux de l'organisation, et une organisation sans édition doit avoir un espace.
 
 **Tranché le 2026-11-05 : l'édition courante, avec un sélecteur.** Ma course prend la prochaine édition à venir, sinon la dernière, comme le site de l'événement. Un sélecteur d'année n'apparaît que s'il y a plusieurs éditions, et le choix tient dans l'adresse (`?edition=2027`, avec `?evenement=` et `?epreuve=`) pour se partager par lien. Une nouvelle édition se crée en dupliquant la plus récente (`duplicate_edition`, 0059) : mêmes épreuves et distances, horaires décalés en heure locale, tout en brouillon. Les informations publiées, les traces, les points de passage et les liens d'inscription ne suivent pas : ils sont à revalider ou à redonner.
+
+**Précisé le 2026-12-14 : le parcours se reprend, épreuve par épreuve.** Tant qu'une épreuve n'a aucun point de passage, l'écran Épreuves propose « Reprendre le parcours {année} » quand une édition précédente du même événement a une épreuve de même nom court (`slug`) avec des points (`copy_previous_race_course`, 0158). Suivent les points (nom, type, kilomètre, position, altitude), les drop bags et l'assistance autorisés, les barrières décalées comme les horaires de 0059 et le contenu des ravitaillements. La trace GPX et les informations officielles, matériel compris, ne suivent pas : elles se redonnent ou se revalident à partir des documents de l'année, sans jamais être publiées d'office (AGENTS §13, §14). Une épreuve qui a déjà ses points refuse la reprise. Le geste est réservé à l'éditeur, à l'admin, au propriétaire et à l'équipe PLUKA, et il est inscrit au journal.
 
 **Précisé le 2026-12-08 : le choix suit l'organisateur.** Le même sélecteur d'année se trouve dans Ma course, Participants, Communauté, Analyse et Brief, et le menu de l'organisation garde l'événement et l'année choisis d'un écran à l'autre. L'Accueil et le Site gardent l'événement mais restent sur l'édition courante : l'Accueil dit ce qui compte maintenant, le Site porte l'inscription de l'édition à venir. Le « Voir le brief » de l'Accueil ouvre donc le Brief de l'édition courante ; celui de l'Analyse ouvre le Brief de l'année affichée.
 

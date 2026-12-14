@@ -12,6 +12,7 @@ import {
   deleteStartWave,
   discardParticipantImport,
   getOrganizerCourse,
+  remindParticipantInvitations,
   sendParticipantInvitations,
   setParticipantWithdrawn,
   updateStartWave,
@@ -320,6 +321,35 @@ export async function sendParticipantInvitationsAction(
   redirect(
     `${pagePath(form)}?${selection === '' ? '' : `${selection}&`}invitations=${String(sent)}`,
   );
+}
+
+/**
+ * Relancer les invités sans réponse — migration 0156. Un geste, jamais une
+ * cadence : la base choisit qui (7 jours au moins, 3 relances au plus).
+ */
+export async function remindParticipantInvitationsAction(
+  _previous: ParticipantActionState,
+  form: FormData,
+): Promise<ParticipantActionState> {
+  if (!participantInvitationsEnabled())
+    return { error: 'Les invitations ne sont pas encore ouvertes.' };
+
+  let sent: number;
+  try {
+    sent = await remindParticipantInvitations(
+      sessionParticipantInvitationContext(await requireSession(pagePath(form))),
+      { editionId: text(form, 'editionId') },
+    );
+  } catch (error) {
+    if (error instanceof DomainError && error.code === 'forbidden') {
+      return { error: 'Seuls un propriétaire ou un administrateur relancent les participants.' };
+    }
+    return failure(error);
+  }
+
+  revalidatePath(pagePath(form));
+  const selection = selectionOf(form);
+  redirect(`${pagePath(form)}?${selection === '' ? '' : `${selection}&`}relances=${String(sent)}`);
 }
 
 const TOKEN = /^[A-Za-z0-9_-]{43}$/u;

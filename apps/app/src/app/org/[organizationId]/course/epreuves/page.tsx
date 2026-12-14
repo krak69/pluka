@@ -3,6 +3,7 @@ import {
   getOrganizerCourse,
   getRaceGpxImport,
   getRaceWaypoints,
+  getPreviousRaceCourse,
   listAidStationItems,
   listRaceEquipment,
   type OrganizerCourse,
@@ -30,6 +31,7 @@ import {
   ImportGpxForm,
   ReviseEquipmentForm,
   WaypointsForm,
+  CopyPreviousCourseForm,
 } from '@/components/race-course-forms';
 import { sessionEventSiteContext } from '@/lib/event-site-editing';
 import {
@@ -76,6 +78,8 @@ const NOTICES: Readonly<Record<string, string>> = {
   'edition-creee': 'Édition créée en brouillon. Vérifiez ses dates, puis publiez-la.',
   'trace-ajoutee': 'Trace déposée : PLUKA l’analyse.',
   'points-enregistres': 'Points de passage enregistrés. PLUKA recalcule le parcours.',
+  'parcours-repris':
+    'Parcours repris de l’édition précédente. Vérifiez les points et les barrières, puis déposez la trace de cette année.',
   'ravito-enregistre': 'Contenu du ravitaillement enregistré.',
   'materiel-ajoute': 'Matériel ajouté.',
   'materiel-corrige': 'Matériel corrigé.',
@@ -168,9 +172,9 @@ export default async function CourseRacesPage({
   const editionScope = { organizationId, selection };
   const next = nextEdition(editions);
 
-  const [trace, waypoints, equipment, aidItems] =
+  const [trace, waypoints, equipment, aidItems, previousCourse] =
     race === null
-      ? [null, [], [], []]
+      ? [null, [], [], [], null]
       : await Promise.all([
           permissions.canEdit
             ? getRaceGpxImport(gpxImportContext(session), { raceId: race.id })
@@ -180,6 +184,10 @@ export default async function CourseRacesPage({
           permissions.canEdit
             ? listAidStationItems(aidStationContext(session), { raceId: race.id })
             : [],
+          // Une aide, jamais un blocage : sans elle, l'écran reste entier.
+          permissions.canEdit
+            ? getPreviousRaceCourse(courseContext(session), { raceId: race.id }).catch(() => null)
+            : null,
         ]);
   const raceScope =
     race === null ? null : { organizationId, selection: raceSelection, raceId: race.id };
@@ -405,6 +413,13 @@ export default async function CourseRacesPage({
                   <h3 id="race-points" className="pk-h2">
                     Points de passage et barrières
                   </h3>
+                  {previousCourse === null || waypoints.length > 0 ? null : (
+                    <CopyPreviousCourseForm
+                      scope={raceScope}
+                      sourceYear={previousCourse.sourceYear}
+                      waypointCount={previousCourse.waypointCount}
+                    />
+                  )}
                   <WaypointsForm
                     key={waypoints.map((waypoint) => waypoint.id).join('|')}
                     scope={raceScope}

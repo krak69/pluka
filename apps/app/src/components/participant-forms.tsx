@@ -12,6 +12,7 @@ import {
   updateStartWaveAction,
   discardImportAction,
   sendParticipantInvitationsAction,
+  remindParticipantInvitationsAction,
   setParticipantWithdrawnAction,
   validateImportAction,
   type ParticipantActionState,
@@ -313,6 +314,30 @@ export function SendInvitationsForm({
         }
         disabled={pending}
       >
+        {pending ? 'Envoi…' : label}
+      </button>
+      <ActionError state={state} />
+    </form>
+  );
+}
+
+/** Relancer d'un geste les invités sans réponse (0156). */
+export function RemindInvitationsForm({
+  scope,
+  editionId,
+  label,
+}: {
+  readonly scope: Scope;
+  readonly editionId: string;
+  readonly label: string;
+}) {
+  const [state, action, pending] = useActionState(remindParticipantInvitationsAction, INITIAL);
+
+  return (
+    <form action={action} className="or-inline-form">
+      <ScopeFields {...scope} />
+      <input type="hidden" name="editionId" value={editionId} />
+      <button type="submit" className="pk-btn pk-button-secondary" disabled={pending}>
         {pending ? 'Envoi…' : label}
       </button>
       <ActionError state={state} />

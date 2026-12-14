@@ -105,6 +105,7 @@ const NOT_SENDABLE: ParticipantInvitationSendClaim = {
   included: false,
   prepaid: false,
   attempt: 0,
+  reminder: false,
 };
 
 /** Invitations des participants — migration 0069. */
@@ -136,6 +137,7 @@ export function createParticipantInvitationStore(client: PlukaClient): Participa
         included: row['included'] === true,
         prepaid: row['prepaid'] === true,
         attempt: typeof row['attempt'] === 'number' ? row['attempt'] : 1,
+        reminder: row['reminder'] === true,
       };
     },
 

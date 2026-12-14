@@ -78,6 +78,7 @@ export async function handleParticipantInvitationMessage(
         acceptUrl: `${ports.appUrl}/invitation/${token}`,
         declineUrl: `${ports.appUrl}/invitation/${token}?refus=1`,
         privacyUrl: `${ports.siteUrl}/confidentialite`,
+        reminder: claim.reminder,
       },
     });
 

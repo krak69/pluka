@@ -376,6 +376,8 @@ export function createFakeRepositories(state: FakeState): CourseRepositories {
           .sort((left, right) => left.sortOrder - right.sortOrder),
       listCutoffsByRace: async (raceId) =>
         state.cutoffs.filter((cutoff) => cutoff.raceId === raceId),
+      previousCourse: async () => null,
+      copyPreviousCourse: async () => 0,
       replace: async (raceId, wanted) => {
         // `set_race_waypoints` réécrit la chaîne entière : le fake fait de
         // même, sans quoi les tests d'ordre ne prouveraient rien. Les segments

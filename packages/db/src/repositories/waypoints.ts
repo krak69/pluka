@@ -120,10 +120,20 @@ export interface SetRaceWaypointsResult {
   readonly preprocessingRequested: boolean;
 }
 
+/** Le parcours de l'édition précédente, quand l'épreuve n'en a pas encore (0158). */
+export interface PreviousRaceCourse {
+  readonly sourceYear: number;
+  readonly waypointCount: number;
+}
+
 export interface RaceWaypointRepository {
   listByRace(raceId: string): Promise<readonly CourseWaypointRecord[]>;
   listCutoffsByRace(raceId: string): Promise<readonly RaceCutoffRecord[]>;
   replace(raceId: string, waypoints: readonly RaceWaypointInput[]): Promise<SetRaceWaypointsResult>;
+  /** `null` : l'épreuve a déjà ses points, ou aucune édition précédente n'en a. */
+  previousCourse(raceId: string): Promise<PreviousRaceCourse | null>;
+  /** Reprend points, barrières décalées et ravitaillements ; rend le nombre de points. */
+  copyPreviousCourse(raceId: string): Promise<number>;
 }
 
 export const raceWaypointRepository = defineRepository<RaceWaypointRepository>((context) => ({
@@ -172,5 +182,23 @@ export const raceWaypointRepository = defineRepository<RaceWaypointRepository>((
     );
 
     return payload as unknown as SetRaceWaypointsResult;
+  },
+
+  async previousCourse(raceId) {
+    const rows = unwrap(
+      await context.client.rpc('previous_race_course', { p_race_id: raceId }),
+      'previous_race_course',
+    );
+    const row = rows[0];
+    return row === undefined
+      ? null
+      : { sourceYear: row.source_year, waypointCount: row.waypoint_count };
+  },
+
+  async copyPreviousCourse(raceId) {
+    return unwrap(
+      await context.client.rpc('copy_previous_race_course', { p_race_id: raceId }),
+      'copy_previous_race_course',
+    );
   },
 }));

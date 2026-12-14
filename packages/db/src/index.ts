@@ -44,6 +44,7 @@ export {
   type CourseWaypointRecord,
   type RaceWaypointInput,
   type RaceWaypointRepository,
+  type PreviousRaceCourse,
   type SetRaceWaypointsResult,
 } from './repositories/waypoints.js';
 export {
@@ -307,6 +308,8 @@ export {
   type RegistrationDayRecord,
   type EditionParticipants,
   type ParticipantImportRepository,
+  type ParticipantExportRow,
+  type ParticipantExportStatus,
   type ParticipantImportResult,
   type ParticipantImportView,
   type ParticipantWaveOption,

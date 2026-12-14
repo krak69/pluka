@@ -6,7 +6,13 @@ import {
 } from '@pluka/db';
 import { z } from 'zod';
 
-import { invalidStateError, forbiddenError, notFoundError, parseCommand, validationError } from '../errors.js';
+import {
+  invalidStateError,
+  forbiddenError,
+  notFoundError,
+  parseCommand,
+  validationError,
+} from '../errors.js';
 import {
   MAX_IMPORT_ROWS,
   PARTICIPANT_FIELDS,
@@ -216,10 +222,19 @@ export async function setParticipantWithdrawn(
   }
 }
 
-export async function listEditionParticipants(
-  context: ParticipantImportContext,
-  input: unknown,
-) {
+/** L'export CSV d'une édition (0157) : la base vérifie le rôle et inscrit le geste au journal. */
+export async function exportEditionParticipants(context: ParticipantImportContext, input: unknown) {
+  const useCase = 'exportEditionParticipants';
+  const { editionId } = parseCommand(z.object({ editionId: uuid }), input, useCase);
+
+  try {
+    return await context.repositories.participantImports.exportParticipants(editionId);
+  } catch (error) {
+    throw translate(error, useCase);
+  }
+}
+
+export async function listEditionParticipants(context: ParticipantImportContext, input: unknown) {
   const useCase = 'listEditionParticipants';
   const { editionId } = parseCommand(z.object({ editionId: uuid }), input, useCase);
 

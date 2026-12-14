@@ -49,10 +49,21 @@ describe('l’invitation d’un participant', () => {
     expect(textBody).toContain('(camille@example.com)');
   });
 
+  it('une relance le dit, dans l’objet et en tête du message (0156)', () => {
+    const { subject, textBody } = renderParticipantInvitation({ ...NOTICE, reminder: true });
+    expect(subject).toBe('Rappel — Les 9 clochers : prépare Les 5 clochers avec PLUKA');
+    expect(textBody.split('\n')[2]).toBe(
+      'Petit rappel : ton espace PLUKA t’attend toujours, et le départ approche.'.replace('’', "'"),
+    );
+    expect(renderParticipantInvitation(NOTICE).textBody).not.toContain('Petit rappel');
+  });
+
   it('dit d’où vient l’adresse et comment ne plus être contacté', () => {
     const { textBody } = renderParticipantInvitation(NOTICE);
 
-    expect(textBody).toContain("Trail Club t'a inscrit à Les 5 clochers et a transmis ton adresse à PLUKA");
+    expect(textBody).toContain(
+      "Trail Club t'a inscrit à Les 5 clochers et a transmis ton adresse à PLUKA",
+    );
     expect(textBody).toContain(`Tu ne souhaites pas être contacté : ${NOTICE.declineUrl}`);
     expect(textBody).toContain(`Tes données et tes droits : ${NOTICE.privacyUrl}`);
   });

@@ -3198,6 +3198,7 @@ export type Database = {
           last_send_error: string | null
           opened_at: string | null
           participant_race_id: string
+          reminder: boolean
           revoked_at: string | null
           send_attempts: number
           sent_at: string | null
@@ -3216,6 +3217,7 @@ export type Database = {
           last_send_error?: string | null
           opened_at?: string | null
           participant_race_id: string
+          reminder?: boolean
           revoked_at?: string | null
           send_attempts?: number
           sent_at?: string | null
@@ -3234,6 +3236,7 @@ export type Database = {
           last_send_error?: string | null
           opened_at?: string | null
           participant_race_id?: string
+          reminder?: boolean
           revoked_at?: string | null
           send_attempts?: number
           sent_at?: string | null
@@ -7156,6 +7159,10 @@ export type Database = {
           waypoint_name: string
         }[]
       }
+      copy_previous_race_course: {
+        Args: { p_race_id: string }
+        Returns: number
+      }
       correct_participant_registration: {
         Args: { p_bib: string; p_participant_race_id: string; p_wave: string }
         Returns: undefined
@@ -7477,11 +7484,29 @@ export type Database = {
         }
         Returns: boolean
       }
+      org_count_participant_reminders: {
+        Args: { p_edition_id: string }
+        Returns: number
+      }
       org_declare_start_wave: {
         Args: { p_name: string; p_race_id: string; p_start_datetime: string }
         Returns: string
       }
       org_delete_start_wave: { Args: { p_wave_id: string }; Returns: undefined }
+      org_export_edition_participants: {
+        Args: { p_edition_id: string }
+        Returns: {
+          bib: string
+          email: string
+          first_name: string
+          last_name: string
+          pluka_status: string
+          race_name: string
+          registered_on: string
+          registration_origin: string
+          wave: string
+        }[]
+      }
       org_get_referral_code: {
         Args: { p_edition_id: string }
         Returns: {
@@ -7564,6 +7589,10 @@ export type Database = {
           with_nutrition: number
           with_plan: number
         }[]
+      }
+      org_remind_participant_invitations: {
+        Args: { p_edition_id: string }
+        Returns: number
       }
       org_remove_member: {
         Args: { p_organization_id: string; p_user_id: string }
@@ -7660,6 +7689,13 @@ export type Database = {
         Returns: {
           staff_role: Database["public"]["Enums"]["staff_role"]
           state: string
+        }[]
+      }
+      previous_race_course: {
+        Args: { p_race_id: string }
+        Returns: {
+          source_year: number
+          waypoint_count: number
         }[]
       }
       publish_fact_candidate: {
@@ -8248,6 +8284,7 @@ export type Database = {
           race_name: string
           race_start: string
           race_timezone: string
+          reminder: boolean
           sendable: boolean
         }[]
       }

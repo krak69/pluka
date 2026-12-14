@@ -83,6 +83,39 @@ export async function sendParticipantInvitations(
   }
 }
 
+/**
+ * Combien de participants une relance toucherait (0156) : invités depuis 7 jours
+ * au moins, sans réponse, relancés moins de 3 fois.
+ */
+export async function countParticipantReminders(
+  context: ParticipantInvitationContext,
+  input: unknown,
+): Promise<number> {
+  const useCase = 'countParticipantReminders';
+  const query = parseCommand(participantInvitationEditionQuerySchema, input, useCase);
+
+  try {
+    return await context.repositories.participantInvitations.countReminders(query.editionId);
+  } catch (error) {
+    throw translate(error, useCase, 'relances illisibles');
+  }
+}
+
+/** Relance un geste de l'organisation ou de PLUKA, jamais une cadence (0156). */
+export async function remindParticipantInvitations(
+  context: ParticipantInvitationContext,
+  input: unknown,
+): Promise<number> {
+  const useCase = 'remindParticipantInvitations';
+  const command = parseCommand(participantInvitationEditionQuerySchema, input, useCase);
+
+  try {
+    return await context.repositories.participantInvitations.remind(command.editionId);
+  } catch (error) {
+    throw translate(error, useCase, 'ces participants ne peuvent pas être relancés');
+  }
+}
+
 export async function listParticipantInvitations(
   context: ParticipantInvitationContext,
   input: unknown,

@@ -5,8 +5,10 @@ import {
   DomainError,
   OTHER_EMAIL_REASON,
   acceptParticipantInvitation,
+  countParticipantReminders,
   hashInvitationToken,
   previewParticipantInvitation,
+  remindParticipantInvitations,
   sendParticipantInvitations,
   setEditionPartnerSales,
   type ParticipantInvitationContext,
@@ -33,6 +35,11 @@ function contextWith(overrides: Partial<ParticipantInvitationRepository>) {
 
   const repository: ParticipantInvitationRepository = {
     send: record('send', 3) as ParticipantInvitationRepository['send'],
+    countReminders: record(
+      'countReminders',
+      5,
+    ) as ParticipantInvitationRepository['countReminders'],
+    remind: record('remind', 5) as ParticipantInvitationRepository['remind'],
     list: record('list', []) as ParticipantInvitationRepository['list'],
     editionIncluded: record(
       'editionIncluded',
@@ -95,6 +102,36 @@ describe('envoyer', () => {
         code: 'forbidden',
       },
     );
+  });
+});
+
+describe('relancer (0156)', () => {
+  it('compte puis relance l’édition, sans liste : la base choisit qui', async () => {
+    const { context, calls } = contextWith({});
+
+    await expect(countParticipantReminders(context, { editionId: EDITION })).resolves.toBe(5);
+    await expect(remindParticipantInvitations(context, { editionId: EDITION })).resolves.toBe(5);
+    expect(calls).toEqual([
+      { method: 'countReminders', args: [EDITION] },
+      { method: 'remind', args: [EDITION] },
+    ]);
+  });
+
+  it('refuse une édition mal formée, et traduit le refus de la base', async () => {
+    const { context, calls } = contextWith({
+      remind: () =>
+        Promise.reject(
+          new DbError({ code: 'permission_denied', operation: 'remind', message: 'refus' }),
+        ),
+    });
+
+    await expect(remindParticipantInvitations(context, { editionId: 'x' })).rejects.toMatchObject({
+      code: 'validation',
+    });
+    expect(calls).toHaveLength(0);
+    await expect(
+      remindParticipantInvitations(context, { editionId: EDITION }),
+    ).rejects.toMatchObject({ code: 'forbidden' });
   });
 });
 
@@ -162,9 +199,7 @@ describe('canal B : la vente de l’option à l’inscription', () => {
   it('dit pourquoi la base refuse : l’accès est déjà inclus', async () => {
     const { context } = contextWith({
       setEditionPartnerSales: () =>
-        Promise.reject(
-          new DbError({ code: 'invalid_state', operation: 'set', message: 'inclus' }),
-        ),
+        Promise.reject(new DbError({ code: 'invalid_state', operation: 'set', message: 'inclus' })),
     });
 
     await expect(

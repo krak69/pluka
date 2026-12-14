@@ -226,6 +226,49 @@ export async function setRaceWaypoints(
   return context.repositories.waypoints.replace(command.raceId, command.waypoints);
 }
 
+const raceOnlySchema = z.object({ raceId: z.string().uuid() });
+
+/**
+ * Le parcours de l'édition précédente, s'il y en a un à reprendre (0158).
+ * La base revérifie le rôle ; on le vérifie d'abord pour répondre « interdit »
+ * avant toute lecture.
+ */
+export async function getPreviousRaceCourse(context: CourseContext, input: unknown) {
+  const useCase = 'getPreviousRaceCourse';
+  const { raceId } = parseCommand(raceOnlySchema, input, useCase);
+  const scope = await loadRaceScope(context.repositories, raceId, useCase);
+  await assertOrganizationRole(
+    context.repositories,
+    context.actor,
+    scope.event.organizationId,
+    MIN_WAYPOINT_ROLE,
+    useCase,
+  );
+  return context.repositories.waypoints.previousCourse(raceId);
+}
+
+/**
+ * Reprend le parcours de l'édition précédente : points, barrières décalées à
+ * la nouvelle date, drop bags, assistance et ravitaillements. Ni trace, ni
+ * information officielle. Une épreuve qui a déjà ses points la refuse (0158).
+ */
+export async function copyPreviousRaceCourse(
+  context: CourseContext,
+  input: unknown,
+): Promise<number> {
+  const useCase = 'copyPreviousRaceCourse';
+  const { raceId } = parseCommand(raceOnlySchema, input, useCase);
+  const scope = await loadRaceScope(context.repositories, raceId, useCase);
+  await assertOrganizationRole(
+    context.repositories,
+    context.actor,
+    scope.event.organizationId,
+    MIN_WAYPOINT_ROLE,
+    useCase,
+  );
+  return context.repositories.waypoints.copyPreviousCourse(raceId);
+}
+
 const DROP_BAG_ENDPOINT_MESSAGE = 'un drop bag se dépose à un point intermédiaire';
 const ASSISTANCE_ENDPOINT_MESSAGE = 'l’assistance s’autorise à un point intermédiaire';
 

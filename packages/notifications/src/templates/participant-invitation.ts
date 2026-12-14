@@ -31,6 +31,8 @@ export interface ParticipantInvitationNotice {
   readonly declineUrl: string;
   /** La politique de confidentialité du site public. */
   readonly privacyUrl: string;
+  /** Une relance déclenchée par l'organisation (0156) : le message le dit. */
+  readonly reminder?: boolean;
 }
 
 export interface RenderedParticipantInvitation {
@@ -58,13 +60,19 @@ export function renderParticipantInvitation(
   const textBody = [
     greeting,
     '',
+    ...(notice.reminder === true
+      ? ["Petit rappel : ton espace PLUKA t'attend toujours, et le départ approche.", '']
+      : []),
     `${host} t'invite à préparer ${notice.raceName} (${notice.eventName}) avec PLUKA.`,
     '',
     'Ton espace est déjà prêt avec les informations officielles de ta course : il te reste à choisir ton objectif pour obtenir ton Plan.',
     ...(notice.included
       ? ['', "L'accès complet à la préparation de cette course t'est offert par l'organisation."]
       : notice.prepaid
-        ? ['', "Ta Prépa PLUKA, prise avec ton inscription, est déjà réglée : l'accès complet s'ouvre dès que tu actives ton espace."]
+        ? [
+            '',
+            "Ta Prépa PLUKA, prise avec ton inscription, est déjà réglée : l'accès complet s'ouvre dès que tu actives ton espace.",
+          ]
         : []),
     '',
     `Activer mon espace : ${notice.acceptUrl}`,
@@ -83,7 +91,7 @@ export function renderParticipantInvitation(
   ].join('\n');
 
   return {
-    subject: `${notice.eventName} : prépare ${notice.raceName} avec PLUKA`,
+    subject: `${notice.reminder === true ? 'Rappel — ' : ''}${notice.eventName} : prépare ${notice.raceName} avec PLUKA`,
     textBody,
   };
 }

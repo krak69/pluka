@@ -28,6 +28,7 @@ const CLAIM: ParticipantInvitationSendClaim = {
   included: false,
   prepaid: false,
   attempt: 2,
+  reminder: false,
 };
 
 function setup(claim: ParticipantInvitationSendClaim, options: { failSend?: boolean } = {}) {

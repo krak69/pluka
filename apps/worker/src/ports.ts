@@ -450,6 +450,8 @@ export interface ParticipantInvitationSendClaim {
   /** L'option PLUKA achetée à l'inscription (canal B, 0086). */
   readonly prepaid: boolean;
   readonly attempt: number;
+  /** Une relance (0156) : l'e-mail le dit. */
+  readonly reminder: boolean;
 }
 
 export interface ParticipantInvitationStore {

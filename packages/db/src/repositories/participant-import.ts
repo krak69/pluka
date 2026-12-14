@@ -142,6 +142,30 @@ export interface StartWaveRecord {
   readonly participants: number;
 }
 
+/** Où en est un participant avec PLUKA, dans l'export (0157). */
+export type ParticipantExportStatus =
+  | 'sur_pluka'
+  | 'refus_contact'
+  | 'sans_adresse'
+  | 'a_inviter'
+  | 'envoi_en_echec'
+  | 'invitation_expiree'
+  | 'invite';
+
+/** Une ligne de l'export CSV : ce que l'organisation a transmis, et rien de la préparation. */
+export interface ParticipantExportRow {
+  readonly lastName: string | null;
+  readonly firstName: string | null;
+  readonly email: string | null;
+  readonly raceName: string;
+  readonly bib: string | null;
+  readonly wave: string | null;
+  /** Date civile ISO. */
+  readonly registeredOn: string | null;
+  readonly registrationOrigin: 'verified' | 'declared' | null;
+  readonly status: ParticipantExportStatus;
+}
+
 export interface ParticipantImportRepository {
   create(
     editionId: string,
@@ -158,6 +182,8 @@ export interface ParticipantImportRepository {
   commit(importId: string): Promise<ParticipantImportResult>;
   discard(importId: string): Promise<void>;
   listParticipants(editionId: string): Promise<EditionParticipants>;
+  /** L'export complet, inscrit au journal (0157). Owner, admin ou PLUKA. */
+  exportParticipants(editionId: string): Promise<readonly ParticipantExportRow[]>;
   correct(participantRaceId: string, bib: string, wave: string): Promise<void>;
   setWithdrawn(participantRaceId: string, withdrawn: boolean): Promise<void>;
   listStartWaves(editionId: string): Promise<readonly StartWaveRecord[]>;
@@ -220,6 +246,28 @@ export const participantImportRepository = defineRepository<ParticipantImportRep
       return (await call(context.client, 'list_edition_participants', {
         p_edition_id: editionId,
       })) as EditionParticipants;
+    },
+
+    async exportParticipants(editionId) {
+      const data = await call(context.client, 'org_export_edition_participants', {
+        p_edition_id: editionId,
+      });
+      if (!Array.isArray(data)) return [];
+      return (data as readonly Record<string, unknown>[]).map((row) => {
+        const textOf = (key: string) => (typeof row[key] === 'string' ? row[key] : null);
+        const origin = textOf('registration_origin');
+        return {
+          lastName: textOf('last_name'),
+          firstName: textOf('first_name'),
+          email: textOf('email'),
+          raceName: textOf('race_name') ?? '',
+          bib: textOf('bib'),
+          wave: textOf('wave'),
+          registeredOn: textOf('registered_on'),
+          registrationOrigin: origin === 'verified' || origin === 'declared' ? origin : null,
+          status: (textOf('pluka_status') ?? 'a_inviter') as ParticipantExportStatus,
+        };
+      });
     },
 
     async correct(participantRaceId, bib, wave) {

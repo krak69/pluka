@@ -7,6 +7,7 @@ import {
   getRaceAdoption,
   isEditionParticipantsIncluded,
   listContactOptouts,
+  countParticipantReminders,
   listEditionParticipants,
   listSharedEmergencyContacts,
   listParticipantInvitations,
@@ -24,6 +25,7 @@ import {
   DiscardImportForm,
   ImportFileForm,
   ParticipantCorrection,
+  RemindInvitationsForm,
   SendInvitationsForm,
   StartWaveForm,
   WithdrawForm,
@@ -294,6 +296,12 @@ export default async function ParticipantsPage({
     return invitation.status !== 'pending' && invitation.status !== 'sent';
   }).length;
   const sentCount = typeof query.invitations === 'string' ? count(query.invitations) : null;
+  const remindedCount = typeof query.relances === 'string' ? count(query.relances) : null;
+  // 0156 : invités depuis 7 jours au moins, sans réponse, relancés moins de 3 fois.
+  const remindable =
+    inviting && edition !== null && canImport
+      ? await countParticipantReminders(invitationContext, { editionId: edition.id }).catch(() => 0)
+      : 0;
 
   const race = races.find((candidate) => candidate.slug === query.epreuve) ?? null;
   // 0139 : ce que les participants demandent à PLUKA, agrégé. Un échec ne cache pas la page.
@@ -426,6 +434,17 @@ export default async function ParticipantsPage({
           {sentCount === 0
             ? 'Aucune invitation à envoyer : chaque participant avec une adresse est déjà invité ou sur PLUKA.'
             : `${plural(sentCount, 'invitation envoyée', 'invitations envoyées')} : les e-mails partent dans quelques minutes.`}{' '}
+          <Link href={`/org/${organizationId}/participants?${selection}`} className="pk-link">
+            Fermer
+          </Link>
+        </p>
+      )}
+
+      {remindedCount === null ? null : (
+        <p className="pk-body st-notice" role="status">
+          {remindedCount === 0
+            ? 'Personne à relancer pour l’instant : une relance attend 7 jours après l’invitation précédente.'
+            : `${plural(remindedCount, 'relance envoyée', 'relances envoyées')} : les e-mails partent dans quelques minutes.`}{' '}
           <Link href={`/org/${organizationId}/participants?${selection}`} className="pk-link">
             Fermer
           </Link>
@@ -878,6 +897,20 @@ export default async function ParticipantsPage({
                         pas invités : un participant retiré, déjà sur PLUKA, qui a refusé d’être
                         contacté, ou de moins de 15 ans d’après sa date de naissance.
                       </p>
+                      {remindable === 0 ? null : (
+                        <>
+                          <p className="pk-field-hint">
+                            Relancer : un rappel aux invités qui n’ont pas activé PLUKA depuis 7
+                            jours au moins. Trois relances au plus par participant, jamais après le
+                            départ de son épreuve.
+                          </p>
+                          <RemindInvitationsForm
+                            scope={scope}
+                            editionId={edition.id}
+                            label={`Relancer ${plural(remindable, 'participant', 'participants')}`}
+                          />
+                        </>
+                      )}
                       {invitable === 0 ? (
                         <p className="pk-field-hint">
                           Tous les participants avec une adresse sont déjà invités ou sur PLUKA.
@@ -891,6 +924,19 @@ export default async function ParticipantsPage({
                       )}
                     </details>
                   ) : null}
+                  {list.total === 0 ? null : (
+                    // Un lien simple, jamais préchargé : chaque export est inscrit au journal (0157).
+                    <a
+                      href={`/org/${organizationId}/participants/export?${new URLSearchParams({
+                        ...(event === null ? {} : { evenement: event.slug }),
+                        edition: String(edition.year),
+                      }).toString()}`}
+                      className="pk-btn pk-button-secondary"
+                      download
+                    >
+                      Exporter la liste (CSV)
+                    </a>
+                  )}
                 </div>
               ) : null}
 

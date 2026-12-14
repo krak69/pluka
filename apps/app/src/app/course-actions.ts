@@ -17,6 +17,7 @@ import {
   restoreRaceFact,
   reviseRaceEquipment,
   setRaceWaypoints,
+  copyPreviousRaceCourse,
   setAidStationItems,
   retireRaceFact,
   reviseRaceFact,
@@ -452,6 +453,26 @@ export async function saveWaypointsAction(
   }
 
   done(form, 'points-enregistres', 'epreuves');
+}
+
+/**
+ * Reprendre le parcours de l'édition précédente (0158) : points, barrières
+ * décalées, drop bags, assistance et ravitaillements. La base refuse si
+ * l'épreuve a déjà ses points.
+ */
+export async function copyPreviousCourseAction(
+  _previous: CourseActionState,
+  form: FormData,
+): Promise<CourseActionState> {
+  try {
+    await copyPreviousRaceCourse(courseContext(await requireSession(pagePath(form, 'epreuves'))), {
+      raceId: text(form, 'raceId'),
+    });
+  } catch (error) {
+    return failure(error);
+  }
+
+  done(form, 'parcours-repris', 'epreuves');
 }
 
 function equipmentFields(form: FormData) {

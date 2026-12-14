@@ -1,9 +1,16 @@
-import { getEventAdministration, listEditionParticipants } from '@pluka/domain';
+import {
+  countParticipantReminders,
+  getEventAdministration,
+  listEditionParticipants,
+} from '@pluka/domain';
 import { Table } from '@pluka/ui';
 import Link from 'next/link';
 
+import { remindParticipantInvitationsAction } from '@/app/actions';
 import { AdminEmpty, AdminPageHeader } from '@/components/admin-page';
+import { ConsoleAction } from '@/components/console-action';
 import {
+  participantInvitationContext,
   participantListContext,
   redirectOnDomainError,
   redirectOnReadError,
@@ -68,10 +75,14 @@ export default async function EventParticipantsPage({
     );
   }
 
-  const list = await listEditionParticipants(
-    participantListContext(await requireSession(returnTo)),
-    { editionId: edition.id },
-  ).catch(redirectOnReadError);
+  const session = await requireSession(returnTo);
+  const list = await listEditionParticipants(participantListContext(session), {
+    editionId: edition.id,
+  }).catch(redirectOnReadError);
+  // 0156 : invités depuis 7 jours au moins, sans réponse, relancés moins de 3 fois.
+  const remindable = await countParticipantReminders(participantInvitationContext(session), {
+    editionId: edition.id,
+  }).catch(() => 0);
 
   const verified = list.participants.filter(
     (participant) => participant.registration.origin === 'verified',
@@ -124,10 +135,32 @@ export default async function EventParticipantsPage({
         </nav>
       ) : null}
 
+      {remindable === 0 ? null : (
+        <section className="ad-measure" aria-label="Relancer les invités">
+          <p className="pk-body">
+            {remindable > 1
+              ? `${String(remindable)} invités n’ont pas activé PLUKA`
+              : 'Un invité n’a pas activé PLUKA'}{' '}
+            depuis 7 jours au moins. Une relance leur renvoie un lien, marqué « Rappel ». Trois
+            relances au plus par participant ; l’organisation peut le faire aussi.
+          </p>
+          <ConsoleAction
+            action={remindParticipantInvitationsAction}
+            fields={{ editionId: edition.id, eventId }}
+            label={
+              remindable > 1
+                ? `Relancer ${String(remindable)} participants`
+                : 'Relancer 1 participant'
+            }
+            confirm="Les e-mails partent au nom de l’organisation de la course, dans quelques minutes. Le geste est inscrit au journal."
+          />
+        </section>
+      )}
+
       <p className="pk-body ad-measure">
         La date d’inscription fonde le tarif early bird (00_PRODUCT_SPEC §6.5.3) : « vérifiée »
-        quand l’organisation l’a transmise par son fichier, « déclarée » sinon — c’est alors le
-        jour d’arrivée du participant sur PLUKA.
+        quand l’organisation l’a transmise par son fichier, « déclarée » sinon — c’est alors le jour
+        d’arrivée du participant sur PLUKA.
       </p>
 
       {list.participants.length === 0 ? (

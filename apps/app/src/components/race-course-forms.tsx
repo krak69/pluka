@@ -12,6 +12,7 @@ import { useActionState, useId, useRef, useState } from 'react';
 import {
   addEquipmentAction,
   cancelRaceAction,
+  copyPreviousCourseAction,
   reinstateRaceAction,
   importGpxAction,
   reviseEquipmentAction,
@@ -585,6 +586,34 @@ export function CancelRaceForm({
           aria-label={`Confirmer l’annulation de ${raceName}`}
         >
           {pending ? 'Annulation…' : `Annuler ${raceName} et avertir les participants`}
+        </button>
+      </div>
+      <ActionError state={state} />
+    </form>
+  );
+}
+
+/** Reprendre le parcours de l'édition précédente : proposé tant que l'épreuve n'a aucun point. */
+export function CopyPreviousCourseForm({
+  scope,
+  sourceYear,
+  waypointCount,
+}: {
+  readonly scope: RaceScope;
+  readonly sourceYear: number;
+  readonly waypointCount: number;
+}) {
+  const [state, action, pending] = useActionState(copyPreviousCourseAction, INITIAL);
+
+  return (
+    <form action={action} className="cr-revise">
+      <ScopeFields scope={scope} />
+      <p className="pk-field-hint">
+        {`L’édition ${String(sourceYear)} avait ${String(waypointCount)} points de passage. Reprenez-les avec leurs barrières, décalées à la nouvelle date, leurs drop bags, l’assistance et le contenu des ravitaillements. La trace et le matériel ne suivent pas : ils se redonnent pour cette année.`}
+      </p>
+      <div className="or-inline-form">
+        <button type="submit" className="pk-btn pk-button-secondary" disabled={pending}>
+          {pending ? 'Reprise…' : `Reprendre le parcours ${String(sourceYear)}`}
         </button>
       </div>
       <ActionError state={state} />
