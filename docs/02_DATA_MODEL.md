@@ -454,6 +454,19 @@ Spécification : `docs/features/EVENT_SITE.md`.
   (0055). Les départs n'y sont pas : ils viennent des épreuves publiques, à la lecture.
 - `editions.registration_url`, `races.registration_url` — inscription externe ; celle de
   l'épreuve prime. Enregistrées avec le reste du site par `save_event_site` (0050).
+- `editions.registration_opens_at`, `registration_closes_at`, `bib_pickup_starts_at` —
+  échéances affichées sur le site, des instants facultatifs ; la clôture doit suivre
+  l'ouverture (0159). L'éditeur les saisit à l'heure du lieu, le domaine les convertit.
+  Elles font suivre au site le moment des inscriptions, sans rien décider à la place de
+  la plateforme d'inscription.
+- `races.bib_count` (1 à 100 000) et `races.price_label` (texte libre, 40 caractères) —
+  nombre de dossards et tarif tels que l'organisation les annonce, facultatifs (0159).
+  Aucun calcul ne les lit : ce sont des informations d'affichage.
+- `event_sites.volunteers_text`, `volunteers_contact_name`, `volunteers_email`,
+  `volunteers_phone`, `volunteers_photo_path` — bloc bénévoles du site (0159). Sans texte,
+  pas de bloc. Ces coordonnées sont **publiques** par choix de l'organisation,
+  contrairement à `contact_email`. La photo se dépose par `set_event_site_image`
+  (`volunteers`), comme le logo.
 - `sources.public_download_at` — diffusion publique d'un document, posée par owner ou admin.
   L'éditeur lit la liste par `event_site_documents(edition)` (0053), réservée aux membres :
   elle dit qu'un fichier existe, jamais où il se trouve.
