@@ -228,6 +228,28 @@ export default async function CourseRacesPage({
         </section>
       ) : null}
 
+      {/* L'édition suivante se prépare depuis l'édition, pas depuis une de ses épreuves. */}
+      {!permissions.canEdit || next === null || event === null ? null : (
+        <div className="or-adds">
+          <details className="st-details or-add">
+            <summary id="next-edition" className="pk-btn pk-button-secondary">
+              Préparer l’édition {next.year}
+            </summary>
+            <p className="pk-body">
+              PLUKA reprend les épreuves de {next.sourceYear} avec leurs distances, en brouillon.
+              Les informations publiées, les traces et les liens d’inscription ne suivent pas : ils
+              sont à redonner pour la nouvelle édition.
+            </p>
+            <DuplicateEditionForm
+              scope={editionScope}
+              eventSlug={event.slug}
+              eventId={event.id}
+              next={next}
+            />
+          </details>
+        </div>
+      )}
+
       <AutoRefresh active={analysing} />
 
       {race === null || raceScope === null || raceStart === null ? (
@@ -511,25 +533,6 @@ export default async function CourseRacesPage({
             )}
           </div>
         </>
-      )}
-
-      {!permissions.canEdit || next === null || event === null ? null : (
-        <section aria-labelledby="next-edition" className="or-card">
-          <details className="st-details">
-            <summary id="next-edition">Préparer l’édition {next.year}</summary>
-            <p className="pk-body">
-              PLUKA reprend les épreuves de {next.sourceYear} avec leurs distances, en brouillon.
-              Les informations publiées, les traces et les liens d’inscription ne suivent pas : ils
-              sont à redonner pour la nouvelle édition.
-            </p>
-            <DuplicateEditionForm
-              scope={editionScope}
-              eventSlug={event.slug}
-              eventId={event.id}
-              next={next}
-            />
-          </details>
-        </section>
       )}
     </CourseFrame>
   );

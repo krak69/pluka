@@ -152,11 +152,13 @@ export default async function AnalysisPage({
         </nav>
       ) : null}
 
-      <EditionPicker
-        editions={editor.editions}
-        currentId={edition?.id}
-        hrefOf={(candidate) => analysisPath(organizationId, event?.slug, candidate)}
-      />
+      <div className="or-toolbar">
+        <EditionPicker
+          editions={editor.editions}
+          currentId={edition?.id}
+          hrefOf={(candidate) => analysisPath(organizationId, event?.slug, candidate)}
+        />
+      </div>
 
       {analyses.length === 0 ? (
         <p className="ri-empty">

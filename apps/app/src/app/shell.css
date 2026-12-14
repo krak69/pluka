@@ -1582,6 +1582,11 @@ select.pk-input {
   flex: 1 1 auto;
 }
 
+/* Le choix de l'édition : toujours au même endroit, à droite sous le bandeau. */
+.or-toolbar > .st-events {
+  margin-left: auto;
+}
+
 /* Un niveau sous la navigation : un filet, pas une seconde rangée de boutons. */
 .or-subnav {
   gap: var(--space-1);

@@ -96,7 +96,7 @@ export default async function OrganizerBriefPage({
   };
 
   return (
-    <div className="ob-page or-frame">
+    <div className="ob-page st-editor or-frame">
       <Link href={back} className="so-back ob-noprint">
         ← Accueil
       </Link>
@@ -129,12 +129,13 @@ export default async function OrganizerBriefPage({
         </nav>
       ) : null}
 
-      <EditionPicker
-        editions={editor.editions}
-        currentId={edition.id}
-        hrefOf={(candidate) => briefPath(organizationId, event.slug, candidate)}
-        className="st-events ob-noprint"
-      />
+      <div className="or-toolbar ob-noprint">
+        <EditionPicker
+          editions={editor.editions}
+          currentId={edition.id}
+          hrefOf={(candidate) => briefPath(organizationId, event.slug, candidate)}
+        />
+      </div>
 
       {brief === null ? (
         <p className="ob-unreadable">
