@@ -23,36 +23,51 @@ export default async function SiteProgramPage({
   if (days.length === 0) notFound();
 
   return (
-    <div className="es-section-white">
-      <header className="es-page-band">
-        <div className="es-wrap es-page-head">
-          <h1 className="es-page-title">Programme</h1>
+    <>
+      <section className="es-rp-hd">
+        <div className="es-wrap">
+          <p className="es-lbl es-rp-k">
+            {site.edition === null
+              ? site.event.name
+              : `${site.event.name} · édition ${String(site.edition.year)}`}
+          </p>
+          <h1 className="es-rp-t">Programme</h1>
         </div>
-      </header>
-      {days.map((day) => (
-        <section key={day.key} className="es-wrap es-program-day">
-          <h2>{day.label}</h2>
-          <ol className="es-program-list">
-            {day.entries.map((entry) => (
-              <li key={entry.key} className="es-program-entry">
-                <span className="es-program-time">{entry.time}</span>
-                <div>
-                  <span className="es-program-title">
-                    {entry.href === null ? (
-                      entry.title
-                    ) : (
-                      <Link href={entry.href}>{entry.title}</Link>
-                    )}
-                  </span>
-                  {entry.location === null ? null : (
-                    <span className="es-program-location">{entry.location}</span>
-                  )}
-                </div>
-              </li>
+      </section>
+      <section className="es-sec">
+        <div className="es-wrap">
+          <div className="es-pg is-page">
+            {days.map((day) => (
+              <div key={day.key} className="es-pg-d">
+                <h2 className="es-pg-dt">{day.label}</h2>
+                <ol className="es-pg-l">
+                  {day.entries.map((entry) => (
+                    <li
+                      key={entry.key}
+                      className={`es-pg-it${entry.href === null ? '' : ' is-start'}`}
+                    >
+                      <span className="es-pg-tm">{entry.time}</span>
+                      <span className="es-pg-dot" aria-hidden="true" />
+                      <span>
+                        <span className="es-pg-tt">
+                          {entry.href === null ? (
+                            entry.title
+                          ) : (
+                            <Link href={entry.href}>{entry.title}</Link>
+                          )}
+                        </span>
+                        {entry.location === null ? null : (
+                          <span className="es-pg-sb">{entry.location}</span>
+                        )}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
             ))}
-          </ol>
-        </section>
-      ))}
-    </div>
+          </div>
+        </div>
+      </section>
+    </>
   );
 }

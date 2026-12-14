@@ -1,175 +1,234 @@
-import { registrationUrlOf } from '@pluka/domain';
-import { TrustBadge } from '@pluka/ui';
+import { TRUST_LEVEL_LABELS } from '@pluka/ui';
 import Link from 'next/link';
 
+import { durationLabel, kmLabel, metersLabel, sparkPaths } from '@/app/site/course-view';
+import { editionDateRange, raceDayLabel, raceTimeLabel, safeHttpUrl } from '@/app/site/format';
+import { SITE_PROGRAM_VISIBLE, siteProgram } from '@/app/site/program';
+import { SiteActionLink } from '@/app/site/site-action';
+import { momentOf } from '@/app/site/site-moment';
+import { Icon } from '@/components/icon';
 import { SiteContactForm } from '@/components/site-contact-form';
 import { loadEventSite, siteAssetUrl } from '@/lib/event-site';
+import { loadSiteRaceCards, type SiteRaceCard } from '@/lib/event-site-course';
 import { loadPracticalGuide } from '@/lib/event-site-practical';
-import { SITE_PROGRAM_VISIBLE } from '@/app/site/program';
-import {
-  editionCountdown,
-  editionDateRange,
-  raceDayLabel,
-  raceTimeLabel,
-  safeHttpUrl,
-} from '@/app/site/format';
-
-/** La date civile du visiteur, en France : le site parle d'une course française. */
-function today(): string {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(new Date());
-}
-
-/** « 7 à 27 km », ou « 27 km » pour une seule distance. */
-function distanceRange(distances: readonly number[]): string | null {
-  if (distances.length === 0) return null;
-  const round = (km: number) => Math.round(km).toLocaleString('fr-FR');
-  const min = round(Math.min(...distances));
-  const max = round(Math.max(...distances));
-  return min === max ? `${max} km` : `${min} à ${max} km`;
-}
 
 /**
- * L'accueil d'un site d'événement — EVENT_SITE §3.1 à §3.6.
+ * L'accueil d'un site d'événement — EVENT_SITE §3.1 à §3.11 ; gabarit « Site
+ * de course » du 2026-12-14.
  *
- * Une page longue, en sections : épreuves, infos pratiques, documents,
- * partenaires. Tout ce qui s'y lit vient de la charge publique ou des faits
- * publiés des épreuves publiques ; une section sans contenu disparaît plutôt
- * que d'afficher un vide habillé.
- *
- * Le contact n'apparaît que si l'organisation a donné une adresse ; les
- * fichiers se téléchargent par la route `/documents/[sourceId]` (§3.4, §6).
+ * Une page longue, en rubriques bord à bord : couverture, échéances, épreuves,
+ * programme, avis, infos pratiques, images, bénévoles, partenaires, contact.
+ * Tout ce qui s'y lit vient de la charge publique ou des épreuves publiques ;
+ * une rubrique sans contenu disparaît plutôt que d'afficher un vide habillé.
  */
 
 type Params = { readonly siteSlug: string };
+
+const NOTICE_LABELS: Readonly<Record<string, string>> = {
+  information: 'Information',
+  safety: 'Sécurité',
+  equipment: 'Matériel',
+  weather: 'Météo',
+  route_change: 'Modification de parcours',
+  start_change: 'Changement de départ',
+  transport: 'Transport',
+  cancellation: 'Annulation',
+};
+
+function noticeDate(instant: string): string {
+  return `Publié le ${new Intl.DateTimeFormat('fr-FR', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'Europe/Paris',
+  }).format(new Date(instant))}`;
+}
+
+function RaceCard({ card }: { readonly card: SiteRaceCard }) {
+  const { race, profile, cutoffDatetime } = card;
+  const spark = profile.samples.length > 1 ? sparkPaths(profile.samples) : null;
+  const limit =
+    cutoffDatetime === null
+      ? null
+      : (Date.parse(cutoffDatetime) - Date.parse(race.startDatetime)) / 1000;
+  const facts = [
+    { k: 'Distance', v: kmLabel(race.distanceKm) },
+    { k: 'D+', v: race.elevationGainM === null ? null : metersLabel(race.elevationGainM) },
+    { k: 'Temps limite', v: limit === null || limit <= 0 ? null : durationLabel(limit) },
+    ...(race.bibCount === null
+      ? []
+      : [{ k: 'Dossards', v: race.bibCount.toLocaleString('fr-FR') }]),
+    ...(race.priceLabel === null ? [] : [{ k: 'Tarif', v: race.priceLabel }]),
+  ];
+  const ownRegistration = safeHttpUrl(race.registrationUrl);
+
+  return (
+    <article className="es-rc">
+      <div className="es-rc-id">
+        <h3 className="es-rc-nm">{race.name}</h3>
+        <p className="es-rc-wh">
+          {raceDayLabel(race.startDatetime, race.timezone)} · départ{' '}
+          {raceTimeLabel(race.startDatetime, race.timezone)}
+        </p>
+      </div>
+      <div className="es-rc-pf">
+        {spark === null ? (
+          <span className="es-rc-np">Profil : à venir</span>
+        ) : (
+          <svg viewBox={`0 0 200 52`} preserveAspectRatio="none" aria-hidden="true">
+            <path d={spark.fill} className="es-pf-area" />
+            <path
+              d={spark.line}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinejoin="round"
+              vectorEffect="non-scaling-stroke"
+            />
+          </svg>
+        )}
+      </div>
+      <dl className="es-facts">
+        {facts.map((fact) => (
+          <div key={fact.k} className="es-fact">
+            <dt>{fact.k}</dt>
+            <dd className={fact.v === null ? 'es-tbd' : undefined}>{fact.v ?? 'À venir'}</dd>
+          </div>
+        ))}
+      </dl>
+      <div className="es-rc-act">
+        <Link
+          href={`/epreuves/${race.slug}`}
+          className="es-btn es-btn-sec"
+          aria-label={`Voir le parcours : ${race.name}`}
+        >
+          Voir le parcours
+          <Icon name="ArrowRight" size={18} />
+        </Link>
+        {ownRegistration === null ? null : (
+          <a href={ownRegistration} className="es-lnk" rel="noopener" target="_blank">
+            S’inscrire à cette épreuve
+            <span className="es-visually-hidden"> (plateforme d’inscription, nouvel onglet)</span>
+            <Icon name="ArrowUpRight" size={17} />
+          </a>
+        )}
+      </div>
+    </article>
+  );
+}
 
 export default async function SiteHome({ params }: { readonly params: Promise<Params> }) {
   const { siteSlug } = await params;
   const site = await loadEventSite(siteSlug);
   const guide = await loadPracticalGuide(siteSlug);
-  const links = [
-    { href: safeHttpUrl(site.links.results), label: 'Résultats' },
-    { href: safeHttpUrl(site.links.live), label: 'Suivi en direct' },
-    { href: safeHttpUrl(site.links.volunteers), label: 'Devenir bénévole' },
-    { href: safeHttpUrl(site.links.newsletter), label: 'Newsletter' },
-  ].flatMap(({ href, label }) => (href === null ? [] : [{ href, label }]));
+  const cards = await loadSiteRaceCards(site);
+  const timing = momentOf(site, guide.length > 0);
+  const moment = timing?.moment ?? null;
+  const steps = timing?.steps ?? [];
   const cover = siteAssetUrl(site.appearance.coverPath);
-  const registration = safeHttpUrl(site.edition?.registrationUrl ?? null);
-  const latestNotice = site.notices[0];
-  // Un fichier se télécharge par la route du site, qui signe l'adresse ; un
-  // lien externe s'ouvre tel quel, s'il est http(s).
-  const documents = site.documents.flatMap((document) => {
-    if (document.hasFile) {
-      return [
-        { ...document, href: `/documents/${document.id}`, external: false, action: 'Télécharger' },
-      ];
-    }
-    const url = safeHttpUrl(document.url);
-    return url === null ? [] : [{ ...document, href: url, external: true, action: 'Ouvrir' }];
-  });
-  const raceCount = site.races.length;
   const place = site.venue ?? site.event.city;
-  const countdown =
-    site.edition === null
-      ? null
-      : editionCountdown(site.edition.startDate, site.edition.endDate, today());
-  const distances = distanceRange(site.races.map((race) => race.distanceKm));
+  const raceCount = site.races.length;
+  const program = SITE_PROGRAM_VISIBLE ? siteProgram(site.program, site.races) : [];
   const teaser = site.gallery.slice(0, 5);
+  const volunteersLink = safeHttpUrl(site.links.volunteers);
+  const volunteers = site.volunteers;
+  const volunteersPhoto = siteAssetUrl(volunteers?.photoPath ?? null);
+  const days = new Set(
+    site.races.map((race) =>
+      new Intl.DateTimeFormat('en-CA', { timeZone: race.timezone }).format(
+        new Date(race.startDatetime),
+      ),
+    ),
+  ).size;
 
   return (
     <>
-      <section className="es-hero" data-cover={cover === null ? 'none' : 'image'}>
-        {cover === null ? (
-          <svg
-            className="es-hero-ridge"
-            viewBox="0 0 1440 520"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-          >
-            <path d="M0 380 L120 300 L210 340 L330 210 L420 260 L540 150 L640 230 L760 120 L880 200 L990 140 L1100 240 L1220 170 L1340 250 L1440 210 L1440 520 L0 520 Z" />
-            <path
-              d="M0 380 L120 300 L210 340 L330 210 L420 260 L540 150 L640 230 L760 120 L880 200 L990 140 L1100 240 L1220 170 L1340 250 L1440 210"
-              className="es-hero-ridge-line"
-            />
-          </svg>
-        ) : (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={cover} alt="" className="es-hero-cover" />
-        )}
-        <div className="es-wrap es-hero-inner">
+      <section className={`es-cv${cover === null ? '' : ' has-photo'}`}>
+        <div className="es-cv-text es-on-dark">
           {site.edition === null ? null : (
-            <p className="es-hero-eyebrow">Édition {String(site.edition.year)}</p>
+            <div className="es-cv-kick">
+              <span className="es-cv-ed">Édition {String(site.edition.year)}</span>
+            </div>
           )}
-          <h1 className="es-hero-title">{site.event.name}</h1>
+          <h1 className="es-cv-title">{site.event.name}</h1>
           {site.event.description === null ? null : (
-            <p className="es-hero-lede">{site.event.description}</p>
+            <p className="es-cv-lede">{site.event.description}</p>
           )}
-          <div className="es-hero-actions">
-            {registration === null ? null : (
-              <a href={registration} className="es-cta" rel="noopener" target="_blank">
-                S’inscrire<span aria-hidden="true"> ↗</span>
-                <span className="es-visually-hidden">
-                  {' '}
-                  (plateforme d’inscription, nouvel onglet)
-                </span>
-              </a>
-            )}
-            {raceCount === 0 ? null : (
-              <a href="#epreuves" className="es-ghost">
-                Voir {raceCount === 1 ? 'l’épreuve' : `les ${String(raceCount)} épreuves`}
-              </a>
-            )}
-          </div>
-        </div>
-        {site.edition === null ? null : (
-          <div className="es-hero-bar">
-            <dl className="es-wrap es-hero-facts">
-              <div>
-                <dt>Date</dt>
-                <dd>{editionDateRange(site.edition.startDate, site.edition.endDate)}</dd>
-              </div>
+          {site.edition === null ? null : (
+            <ul className="es-cv-meta">
+              <li>
+                <Icon name="CalendarDots" size={18} />
+                {editionDateRange(site.edition.startDate, site.edition.endDate)}
+              </li>
               {place === null ? null : (
-                <div>
-                  <dt>Lieu</dt>
-                  <dd>{place}</dd>
-                </div>
+                <li>
+                  <Icon name="MapPin" size={18} />
+                  {place}
+                </li>
               )}
-              {distances === null ? null : (
-                <div>
-                  <dt>{raceCount > 1 ? `${String(raceCount)} épreuves` : '1 épreuve'}</dt>
-                  <dd>{distances}</dd>
-                </div>
+            </ul>
+          )}
+          {moment?.state == null ? null : (
+            <div className="es-cv-state">
+              <Icon name={moment.state.icon} size={23} />
+              <p>
+                <strong className="es-cv-st-t">{moment.state.title}</strong>
+                {moment.state.text === null ? null : (
+                  <span className="es-cv-st-x">{moment.state.text}</span>
+                )}
+              </p>
+            </div>
+          )}
+          {moment === null || (moment.cta === null && moment.secondary === null) ? null : (
+            <div className="es-cv-act">
+              {moment.cta === null ? null : (
+                <SiteActionLink action={moment.cta} className="es-btn es-btn-pri es-m-cta" />
               )}
-              {countdown === null ? null : (
-                <div className="es-hero-countdown">
-                  <dt>Départ</dt>
-                  <dd>{countdown}</dd>
-                </div>
+              {moment.secondary === null ? null : (
+                <SiteActionLink action={moment.secondary} className="es-lnk" />
               )}
-            </dl>
+            </div>
+          )}
+        </div>
+        {cover === null ? null : (
+          <div className="es-cv-photo">
+            {/* Une image déposée par l'organisation : pas d'optimisation Next. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={cover} alt="" />
           </div>
         )}
       </section>
 
-      {latestNotice === undefined ? null : (
-        <section className="es-notice" aria-label="Dernier communiqué">
-          <div className="es-wrap es-notice-inner">
-            <span className="es-notice-tag">Communiqué</span>
-            <TrustBadge level={latestNotice.trustLevel} />
-            <p>
-              <strong>{latestNotice.title}</strong> {latestNotice.body}
-            </p>
+      {steps.length === 0 ? null : (
+        <section className="es-ec es-on-dark" aria-labelledby="echeances">
+          <div className="es-wrap es-ec-in">
+            <h2 id="echeances" className="es-lbl es-ec-h">
+              Échéances
+            </h2>
+            <ol className="es-ec-line">
+              {steps.map((step) => (
+                <li key={step.key} className={`es-ec-st is-${step.status}`}>
+                  <span className="es-ec-mk" aria-hidden="true" />
+                  <span className="es-ec-tag">{step.tag}</span>
+                  <span className="es-ec-nm">{step.name}</span>
+                  <span className={`es-ec-dt${step.date === null ? ' es-tbd' : ''}`}>
+                    {step.date ?? 'À venir'}
+                  </span>
+                </li>
+              ))}
+            </ol>
           </div>
         </section>
       )}
 
       {site.presentation === null && site.figures.length === 0 ? null : (
-        <section id="presentation" className="es-section es-section-white">
-          <div className="es-wrap es-presentation">
+        <section id="presentation" className="es-sec">
+          <div className="es-wrap es-pres">
             {site.presentation === null ? null : (
-              <p className="es-presentation-text">{site.presentation}</p>
+              <p className="es-pres-text">{site.presentation}</p>
             )}
             {site.figures.length === 0 ? null : (
-              <dl className="es-figures">
+              <dl className="es-figs">
                 {site.figures.map((figure, index) => (
                   <div key={index}>
                     <dd>{figure.value}</dd>
@@ -182,120 +241,139 @@ export default async function SiteHome({ params }: { readonly params: Promise<Pa
         </section>
       )}
 
-      <section id="epreuves" className="es-section">
+      <section id="epreuves" className="es-sec">
         <div className="es-wrap">
-          <header className="es-section-head">
-            {site.edition === null ? null : (
-              <p className="es-eyebrow">
-                Édition {String(site.edition.year)} · {raceCount}{' '}
-                {raceCount > 1 ? 'épreuves' : 'épreuve'}
-              </p>
+          <div className="es-sec-h">
+            <h2 className="es-sec-t">{raceCount === 1 ? 'L’épreuve' : 'Les épreuves'}</h2>
+            {raceCount < 2 ? null : (
+              <span className="es-sec-m">
+                {raceCount} épreuves · {days} {days > 1 ? 'jours' : 'jour'}
+              </span>
             )}
-            <h2 className="es-h2">Les épreuves</h2>
-          </header>
+          </div>
           {raceCount === 0 ? (
             <p className="es-empty">Les épreuves de cette édition ne sont pas encore publiées.</p>
           ) : (
-            <ul className="es-races">
-              {site.races.map((race) => {
-                const raceRegistration = safeHttpUrl(registrationUrlOf(race, site.edition));
-                return (
-                  <li key={race.id} className="es-race">
-                    <div className="es-race-head">
-                      <span className="es-race-day">
-                        {raceDayLabel(race.startDatetime, race.timezone)}
-                      </span>
-                      <h3 className="es-race-name">{race.name}</h3>
-                    </div>
-                    <p className="es-race-distance">
-                      {race.distanceKm.toLocaleString('fr-FR')}
-                      <span> km</span>
-                    </p>
-                    <dl className="es-race-facts">
-                      <div>
-                        <dt>D+</dt>
-                        <dd>
-                          {race.elevationGainM === null
-                            ? 'non renseigné'
-                            : `${race.elevationGainM.toLocaleString('fr-FR')} m`}
-                        </dd>
-                      </div>
-                      <div>
-                        <dt>Départ</dt>
-                        <dd>{raceTimeLabel(race.startDatetime, race.timezone)}</dd>
-                      </div>
-                    </dl>
-                    {race.startLocationName === null ? null : (
-                      <p className="es-race-place">{race.startLocationName}</p>
-                    )}
-                    <div className="es-race-actions">
-                      <Link href={`/epreuves/${race.slug}`} className="es-outline">
-                        Voir l’épreuve
-                      </Link>
-                      {raceRegistration === null ? null : (
-                        <a
-                          href={raceRegistration}
-                          className="es-link"
-                          rel="noopener"
-                          target="_blank"
-                        >
-                          S’inscrire
-                          <span aria-hidden="true"> ↗</span>
-                        </a>
-                      )}
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-          {!SITE_PROGRAM_VISIBLE || site.program.length === 0 ? null : (
-            <Link href="/programme" className="es-ghost-dark es-program-link">
-              Voir le programme
-            </Link>
+            <div className="es-rc-list">
+              {cards.map((card) => (
+                <RaceCard key={card.race.id} card={card} />
+              ))}
+            </div>
           )}
         </div>
       </section>
 
-      {guide.length === 0 ? null : (
-        <section id="infos" className="es-section es-section-white">
+      {program.length === 0 ? null : (
+        <section id="programme" className="es-sec">
           <div className="es-wrap">
-            <h2 className="es-h2">Infos pratiques</h2>
-            <div className="es-moments">
-              {guide.map((moment, index) => (
-                <div key={moment.moment} className="es-moment">
-                  <h3>
-                    <span className="es-moment-index" aria-hidden="true">
-                      {String(index + 1).padStart(2, '0')}
-                    </span>
-                    {moment.title}
-                  </h3>
-                  <ul>
-                    {moment.rubrics.map((rubric) => (
-                      <li key={rubric.key}>
-                        <Link href={`/infos-pratiques#${rubric.key}`}>
-                          {rubric.title}
-                          <span aria-hidden="true">→</span>
-                        </Link>
+            <div className="es-sec-h">
+              <h2 className="es-sec-t">Programme</h2>
+            </div>
+            <div className="es-pg">
+              {program.map((day) => (
+                <div key={day.key} className="es-pg-d">
+                  <h3 className="es-pg-dt">{day.label}</h3>
+                  <ol className="es-pg-l">
+                    {day.entries.map((entry) => (
+                      <li
+                        key={entry.key}
+                        className={`es-pg-it${entry.href === null ? '' : ' is-start'}`}
+                      >
+                        <span className="es-pg-tm">{entry.time}</span>
+                        <span className="es-pg-dot" aria-hidden="true" />
+                        <span>
+                          <span className="es-pg-tt">
+                            {entry.href === null ? (
+                              entry.title
+                            ) : (
+                              <Link href={entry.href}>{entry.title}</Link>
+                            )}
+                          </span>
+                          {entry.location === null ? null : (
+                            <span className="es-pg-sb">{entry.location}</span>
+                          )}
+                        </span>
                       </li>
                     ))}
-                  </ul>
+                  </ol>
                 </div>
               ))}
             </div>
-            <Link href="/infos-pratiques" className="es-ghost-dark">
-              Toutes les infos pratiques
-            </Link>
+          </div>
+        </section>
+      )}
+
+      {site.notices.length === 0 ? null : (
+        <section id="avis" className="es-sec es-sec-sand">
+          <div className="es-wrap">
+            <div className="es-sec-h">
+              <h2 className="es-sec-t">Avis de l’organisation</h2>
+            </div>
+            <div>
+              {site.notices.map((notice) => {
+                const race = site.races.find((entry) => entry.id === notice.raceId);
+                return (
+                  <article key={notice.id} className="es-av">
+                    <div className="es-av-mt">
+                      <Icon name={notice.severity === 'info' ? 'Megaphone' : 'Warning'} size={20} />
+                      <span className="es-av-ty">
+                        {NOTICE_LABELS[notice.noticeType] ?? 'Communiqué'} ·{' '}
+                        {TRUST_LEVEL_LABELS[notice.trustLevel]}
+                      </span>
+                      <span className="es-av-dt">{noticeDate(notice.publishedAt)}</span>
+                    </div>
+                    <div>
+                      <h3 className="es-av-tt">{notice.title}</h3>
+                      <p className="es-av-tx">{notice.body}</p>
+                      {race === undefined || raceCount < 2 ? null : (
+                        <Link href={`/epreuves/${race.slug}`} className="es-lnk">
+                          {race.name}
+                          <Icon name="ArrowRight" size={17} />
+                        </Link>
+                      )}
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {guide.length === 0 ? null : (
+        <section id="infos" className="es-sec">
+          <div className="es-wrap">
+            <div className="es-sec-h">
+              <h2 className="es-sec-t">Infos pratiques</h2>
+              <Link href="/infos-pratiques" className="es-lnk">
+                Toutes les infos pratiques
+                <Icon name="ArrowRight" size={17} />
+              </Link>
+            </div>
+            {guide.map((moment) => (
+              <div key={moment.moment} className="es-toc-group">
+                <span className="es-lbl">{moment.title}</span>
+                <nav className="es-toc" aria-label={moment.title}>
+                  {moment.rubrics.map((rubric) => (
+                    <Link key={rubric.key} href={`/infos-pratiques#${rubric.key}`}>
+                      {rubric.title}
+                    </Link>
+                  ))}
+                </nav>
+              </div>
+            ))}
           </div>
         </section>
       )}
 
       {site.gallery.length === 0 && site.video === null ? null : (
-        <section id="galerie" className="es-section">
+        <section id="galerie" className="es-sec">
           <div className="es-wrap">
-            <h2 className="es-h2">En images</h2>
-            {site.gallery.length === 0 ? null : (
-              <ul className="es-mosaic" data-count={String(teaser.length)}>
+            <div className="es-sec-h">
+              <h2 className="es-sec-t">En images</h2>
+            </div>
+            {teaser.length === 0 ? null : (
+              <ul className="es-mosaic">
                 {teaser.map((photo, index) => (
                   <li key={photo.path}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -308,77 +386,109 @@ export default async function SiteHome({ params }: { readonly params: Promise<Pa
                 ))}
               </ul>
             )}
-            <Link href="/galerie" className="es-ghost-dark">
-              Voir la galerie
+            <Link href="/galerie" className="es-lnk">
+              {site.video === null ? 'Voir la galerie' : 'Voir la galerie et la vidéo'}
+              <Icon name="ArrowRight" size={17} />
             </Link>
           </div>
         </section>
       )}
 
-      {links.length === 0 ? null : (
-        <section aria-label="Liens utiles" className="es-section es-section-sand es-links-band">
-          <div className="es-wrap">
-            <ul className="es-links">
-              {links.map((link) => (
-                <li key={link.label}>
-                  <a href={link.href} rel="noopener" target="_blank">
-                    {link.label}
-                    <span aria-hidden="true"> ↗</span>
-                    <span className="es-visually-hidden"> (nouvel onglet)</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-      )}
-
-      {documents.length === 0 ? null : (
-        <section id="documents" className="es-section">
-          <div className="es-wrap">
-            <h2 className="es-h2">Documents</h2>
-            <ul className="es-docs">
-              {documents.map((document) => (
-                <li key={document.id} className="es-doc">
-                  <span className="es-doc-title">{document.title}</span>
-                  {document.external ? (
-                    <a href={document.href} className="es-link" rel="noopener" target="_blank">
-                      {document.action}
-                      <span aria-hidden="true"> ↗</span>
-                    </a>
-                  ) : (
-                    <a href={document.href} className="es-link">
-                      {document.action}
-                    </a>
+      {volunteers === null && volunteersLink === null ? null : (
+        <section id="benevoles" className="es-sec">
+          <div className="es-wrap es-bn">
+            <div>
+              <h2 className="es-sec-t">Bénévoles</h2>
+              {volunteers === null ? null : <p className="es-bn-p">{volunteers.text}</p>}
+              {volunteers === null ||
+              (volunteers.contactName === null &&
+                volunteers.email === null &&
+                volunteers.phone === null) ? null : (
+                <dl className="es-bn-ct">
+                  {volunteers.contactName === null ? null : (
+                    <div className="es-row">
+                      <dt>Contact</dt>
+                      <dd>{volunteers.contactName}</dd>
+                    </div>
                   )}
-                </li>
-              ))}
-            </ul>
+                  {volunteers.email === null ? null : (
+                    <div className="es-row">
+                      <dt>E-mail</dt>
+                      <dd>
+                        <a href={`mailto:${volunteers.email}`}>{volunteers.email}</a>
+                      </dd>
+                    </div>
+                  )}
+                  {volunteers.phone === null ? null : (
+                    <div className="es-row">
+                      <dt>Téléphone</dt>
+                      <dd className="es-data">
+                        <a href={`tel:${volunteers.phone.replace(/[^\d+]/gu, '')}`}>
+                          {volunteers.phone}
+                        </a>
+                      </dd>
+                    </div>
+                  )}
+                </dl>
+              )}
+              {volunteersLink === null ? (
+                volunteers?.email == null ? null : (
+                  <a href={`mailto:${volunteers.email}`} className="es-btn es-btn-sec">
+                    <Icon name="EnvelopeSimple" size={18} />
+                    Écrire à l’équipe bénévoles
+                  </a>
+                )
+              ) : (
+                <a
+                  href={volunteersLink}
+                  className="es-btn es-btn-sec"
+                  rel="noopener"
+                  target="_blank"
+                >
+                  Devenir bénévole
+                  <span className="es-visually-hidden"> (nouvel onglet)</span>
+                  <Icon name="ArrowUpRight" size={18} />
+                </a>
+              )}
+            </div>
+            {volunteersPhoto === null ? null : (
+              <div className="es-bn-photo">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={volunteersPhoto} alt="" loading="lazy" />
+              </div>
+            )}
           </div>
         </section>
       )}
 
       {site.partners.length === 0 ? null : (
-        <section id="partenaires" className="es-section es-section-sand">
+        <section id="partenaires" className="es-sec">
           <div className="es-wrap">
-            <h2 className="es-h2 es-h2-small">Partenaires</h2>
-            <ul className="es-partners">
+            <div className="es-sec-h">
+              <h2 className="es-sec-t">Partenaires</h2>
+            </div>
+            <ul className="es-pt">
               {site.partners.map((partner, index) => {
                 const logoUrl = safeHttpUrl(partner.logoUrl);
                 const websiteUrl = safeHttpUrl(partner.websiteUrl);
-                const body =
-                  logoUrl === null ? (
-                    <span>{partner.name}</span>
-                  ) : (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={logoUrl} alt={partner.name} loading="lazy" />
-                  );
+                const body = (
+                  <>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    {logoUrl === null ? null : <img src={logoUrl} alt="" loading="lazy" />}
+                    <span className="es-pt-nm">{partner.name}</span>
+                  </>
+                );
                 return (
-                  <li key={index} className="es-partner">
+                  <li key={index}>
                     {websiteUrl === null ? (
-                      body
+                      <div className="es-pt-i">{body}</div>
                     ) : (
-                      <a href={websiteUrl} rel="noopener sponsored" target="_blank">
+                      <a
+                        href={websiteUrl}
+                        className="es-pt-i"
+                        rel="noopener sponsored"
+                        target="_blank"
+                      >
                         {body}
                       </a>
                     )}
@@ -391,10 +501,10 @@ export default async function SiteHome({ params }: { readonly params: Promise<Pa
       )}
 
       {site.hasContact ? (
-        <section id="contact" className="es-section es-contact-band">
+        <section id="contact" className="es-sec es-contact-band es-on-dark">
           <div className="es-wrap es-contact">
             <div className="es-contact-intro">
-              <h2 className="es-h2">Une question ?</h2>
+              <h2 className="es-sec-t">Une question ?</h2>
               <p>
                 Votre message part directement à l’équipe de {site.event.name}, qui vous répond à
                 votre adresse.

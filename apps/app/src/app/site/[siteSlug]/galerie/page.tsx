@@ -22,12 +22,17 @@ export default async function SiteGalleryPage({
   if (site.gallery.length === 0 && site.video === null) notFound();
 
   return (
-    <div className="es-section-white">
-      <header className="es-page-band">
-        <div className="es-wrap es-page-head">
-          <h1 className="es-page-title">Galerie</h1>
+    <>
+      <section className="es-rp-hd">
+        <div className="es-wrap">
+          <p className="es-lbl es-rp-k">
+            {site.edition === null
+              ? site.event.name
+              : `${site.event.name} · édition ${String(site.edition.year)}`}
+          </p>
+          <h1 className="es-rp-t">Galerie</h1>
         </div>
-      </header>
+      </section>
       <div className="es-wrap es-gallery-page">
         {site.video === null ? null : (
           <SiteVideoPlayer
@@ -51,6 +56,6 @@ export default async function SiteGalleryPage({
           </ul>
         )}
       </div>
-    </div>
+    </>
   );
 }

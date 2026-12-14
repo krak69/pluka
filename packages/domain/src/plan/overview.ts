@@ -1,6 +1,7 @@
 import type { RaceWaypointRecord } from '@pluka/db';
 import type { CutoffMarginStatus } from '@pluka/plan-engine';
 
+import { buildCourseProfile } from '../course/profile.js';
 import { notFoundError, parseCommand } from '../errors.js';
 import { getActivePlanQuerySchema } from './commands.js';
 import { loadPlanScope } from './snapshot.js';
@@ -291,42 +292,11 @@ function reliefBySegment(
   return totals;
 }
 
-/**
- * Profil altimétrique — Design System §47, §48.
- *
- * Construit par accumulation des deltas des micro-segments, ancré sur
- * l'altitude officielle du départ quand elle existe. Sans elle, la courbe
- * garde exactement la même forme mais ses valeurs sont relatives : c'est ce
- * que `profileIsAnchored` dit à l'écran, plutôt que d'afficher des mètres
- * inventés (§54, « ne pas fabriquer de précision »).
- */
+/** Profil altimétrique : la même courbe que celle du site de l'événement (`course/profile`). */
 function buildProfile(
-  micro: readonly {
-    readonly sortOrder: number;
-    readonly distanceMeters: number;
-    readonly elevationDeltaMeters: number;
-  }[],
-  waypoints: readonly { readonly sortOrder: number; readonly altitudeM: number | null }[],
+  micro: Parameters<typeof buildCourseProfile>[0],
+  waypoints: Parameters<typeof buildCourseProfile>[1],
 ): { profile: readonly PlanProfileSample[]; profileIsAnchored: boolean } {
-  if (micro.length === 0) return { profile: [], profileIsAnchored: false };
-
-  const start = [...waypoints].sort((left, right) => left.sortOrder - right.sortOrder)[0];
-  const anchor = start?.altitudeM ?? null;
-
-  const samples: PlanProfileSample[] = [{ distanceKm: 0, elevationMeters: anchor ?? 0 }];
-
-  let distanceMeters = 0;
-  let elevation = anchor ?? 0;
-
-  for (const segment of [...micro].sort((left, right) => left.sortOrder - right.sortOrder)) {
-    distanceMeters += segment.distanceMeters;
-    elevation += segment.elevationDeltaMeters;
-
-    samples.push({
-      distanceKm: Number((distanceMeters / 1000).toFixed(3)),
-      elevationMeters: Number(elevation.toFixed(1)),
-    });
-  }
-
-  return { profile: samples, profileIsAnchored: anchor !== null };
+  const { samples, anchored } = buildCourseProfile(micro, waypoints);
+  return { profile: samples, profileIsAnchored: anchored };
 }

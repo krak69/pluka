@@ -77,11 +77,48 @@ Chaque page ne lit que des données **publiées** et des épreuves **`public`**.
 - le dernier communiqué officiel, s'il existe ;
 - les partenaires.
 
+**Gabarit « Site de course » (2026-12-14).** Couverture sur Ardoise, avec l'édition dans la
+couleur de l'organisation. L'état de la couverture et l'unique bouton Lichen de l'en-tête suivent
+le moment de l'édition :
+
+- avant l'ouverture : pas d'appel, la date d'ouverture ;
+- inscriptions ouvertes : « S'inscrire », lien externe ;
+- inscriptions closes : « Préparer ma course » ;
+- après l'édition : « Voir les résultats » si l'organisation a donné le lien.
+
+Viennent ensuite, dans l'ordre :
+
+- les échéances : ouverture, clôture, retrait des dossards, premier départ, avec la prochaine
+  marquée en Aube ;
+- les épreuves avec leur mini-profil ;
+- le programme ;
+- les communiqués ;
+- le sommaire des infos pratiques ;
+- les images ;
+- les bénévoles ;
+- les partenaires ;
+- le contact.
+
+Le premier communiqué non informatif est épinglé sous l'en-tête, sur toutes les pages.
+
+La couleur de l'organisation ne sert qu'à la barre du haut, au pavé d'édition et au carré du
+pied de page : jamais à un bouton.
+
 ## 3.2 Épreuves
 
 La fiche épreuve publique existante, sous l'habillage de l'événement. Elle garde son
 contenu, sa grammaire PLUKA et son appel « Préparer ma course » ; elle gagne l'en-tête, la
 navigation du site et le lien d'inscription de l'épreuve.
+
+Depuis le gabarit du 2026-12-14, la fiche se lit dans cet ordre :
+
+- les chiffres clés ;
+- le profil, tiré des micro-segments du parcours : les altitudes ne sont écrites que si le
+  départ a une altitude officielle (AGENTS §38) ;
+- le tableau des points : km, altitude, ravitaillement, barrière, assistance ;
+- le matériel et l'assistance ;
+- le détail sourcé, replié, avec niveau de confiance et provenance ;
+- un bloc PLUKA dont l'aperçu ne montre que les vraies barrières, sans temps ni marge inventés.
 
 ## 3.3 Infos pratiques
 

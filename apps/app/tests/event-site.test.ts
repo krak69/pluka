@@ -20,7 +20,9 @@ import { siteProgram } from '@/app/site/program';
 
 describe('les liens venus d’ailleurs', () => {
   it('garde http et https', () => {
-    expect(safeHttpUrl('https://inscriptions.example/80k')).toBe('https://inscriptions.example/80k');
+    expect(safeHttpUrl('https://inscriptions.example/80k')).toBe(
+      'https://inscriptions.example/80k',
+    );
     expect(safeHttpUrl('http://partenaire.example')).toBe('http://partenaire.example/');
   });
 
@@ -60,7 +62,14 @@ describe('infos pratiques du site', () => {
         { raceName: '10 km', facts: [fact('bib', 'La veille, 16 h')] },
         { raceName: '30 km', facts: [fact('bib', 'La veille, 16 h')] },
       ],
-      [{ title: 'Retrait des dossards', body: 'À la salle.', moment: 'before', topicKey: 'bib_pickup' }],
+      [
+        {
+          title: 'Retrait des dossards',
+          body: 'À la salle.',
+          moment: 'before',
+          topicKey: 'bib_pickup',
+        },
+      ],
     );
 
     expect(guide).toEqual([
@@ -122,6 +131,8 @@ describe('programme du site', () => {
     timezone: 'Europe/Paris',
     startLocationName: 'Place de l’église',
     registrationUrl: null,
+    bibCount: null,
+    priceLabel: null,
   };
   const item = (startsAt: string, title: string) => ({
     startsAt,

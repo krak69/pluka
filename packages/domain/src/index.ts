@@ -179,6 +179,15 @@ export {
   type RaceInformationContext,
   type RaceSearchResult,
 } from './course/race-information.js';
+export {
+  buildCourseProfile,
+  getRaceCourseProfile,
+  getRaceCourseProfileQuerySchema,
+  simplifyCourseProfile,
+  type CourseProfile,
+  type CourseProfileContext,
+  type CourseProfileSample,
+} from './course/profile.js';
 
 export {
   currentEditionOf,

@@ -31,7 +31,10 @@ const publicSiteSchema = z.object({
     countryCode: nullableText,
   }),
   appearance: z.object({
-    accentColor: z.string().regex(/^#[0-9a-f]{6}$/u).nullable(),
+    accentColor: z
+      .string()
+      .regex(/^#[0-9a-f]{6}$/u)
+      .nullable(),
     headingFont: z.enum(SITE_HEADING_FONTS).nullable(),
     logoPath: nullableText,
     coverPath: nullableText,
@@ -59,6 +62,17 @@ const publicSiteSchema = z.object({
     }),
   ),
   hasContact: z.boolean(),
+  // L'appel aux bénévoles, facultatif (2026-12-14) ; absent d'une charge antérieure.
+  volunteers: z
+    .object({
+      text: z.string(),
+      contactName: nullableText,
+      email: nullableText,
+      phone: nullableText,
+      photoPath: nullableText,
+    })
+    .nullable()
+    .default(null),
   sections: z.array(
     z.object({
       title: z.string(),
@@ -76,6 +90,11 @@ const publicSiteSchema = z.object({
       endDate: isoDate.nullable(),
       status: z.string(),
       registrationUrl: nullableText,
+      // Les échéances données par l'organisation (maquette du 2026-12-14). Une
+      // charge antérieure ne les porte pas : elles valent alors `null`.
+      registrationOpensAt: nullableText.default(null),
+      registrationClosesAt: nullableText.default(null),
+      bibPickupStartsAt: nullableText.default(null),
     })
     .nullable(),
   races: z.array(
@@ -89,6 +108,9 @@ const publicSiteSchema = z.object({
       timezone: z.string(),
       startLocationName: nullableText,
       registrationUrl: nullableText,
+      // Nombre de dossards et tarif, facultatifs (2026-12-14).
+      bibCount: z.number().int().nullable().default(null),
+      priceLabel: nullableText.default(null),
     }),
   ),
   notices: z.array(
@@ -182,7 +204,10 @@ export function registrationUrlOf(
 }
 
 const optionalText = (schema: z.ZodString) =>
-  z.preprocess((value) => (typeof value === 'string' && value.trim() === '' ? null : value), schema.nullable());
+  z.preprocess(
+    (value) => (typeof value === 'string' && value.trim() === '' ? null : value),
+    schema.nullable(),
+  );
 
 export const submitEventSiteContactCommandSchema = z.object({
   slug: findPublicEventSiteQuerySchema.shape.slug,
@@ -209,7 +234,8 @@ export async function submitEventSiteContact(
   try {
     return await context.repositories.eventSites.submitContact(command);
   } catch (error) {
-    if (error instanceof DbError && error.code === 'not_found') throw notFoundError(useCase, 'site');
+    if (error instanceof DbError && error.code === 'not_found')
+      throw notFoundError(useCase, 'site');
     if (error instanceof DbError && error.code === 'constraint_violation') {
       throw validationError(useCase, 'message invalide');
     }
