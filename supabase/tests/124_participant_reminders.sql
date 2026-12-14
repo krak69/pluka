@@ -110,7 +110,7 @@ select is(
 reset role;
 
 select is(
-  (select array_agg(status::text order by created_at) from public.participant_invitations
+  (select array_agg(status::text order by reminder) from public.participant_invitations
    where participant_race_id = 'dddddddd-0000-4000-8000-000000000001'),
   array['revoked', 'pending'],
   'REMIND-08 — l''ancien lien est révoqué, un nouveau part');
