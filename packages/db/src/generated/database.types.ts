@@ -7339,6 +7339,7 @@ export type Database = {
         }
         Returns: number
       }
+      hook_before_user_created: { Args: { event: Json }; Returns: Json }
       keep_community_content: {
         Args: { p_post_id?: string; p_thread_id?: string }
         Returns: number
@@ -8056,6 +8057,10 @@ export type Database = {
           purchase_id: string
           reused: boolean
         }[]
+      }
+      submit_app_feedback: {
+        Args: { p_body: string; p_kind: string; p_page: string }
+        Returns: string
       }
       submit_contact_message: {
         Args: {

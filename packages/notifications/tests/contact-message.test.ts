@@ -42,6 +42,11 @@ describe('le message de contact', () => {
     expect(rendered.subject).toBe('[Contact · Problème dans l’application] alex@coureur.test');
   });
 
+  it('annonce un retour bêta venu de l’app', () => {
+    const rendered = renderContactMessage({ ...NOTICE, topic: 'app_feedback' });
+    expect(rendered.subject).toContain('[Contact · Retour bêta]');
+  });
+
   it('garde l’objet sur une ligne', () => {
     const rendered = renderContactMessage({ ...NOTICE, senderName: 'Alex\r\nBcc: x@y' });
     expect(rendered.subject).not.toMatch(/[\r\n]/u);

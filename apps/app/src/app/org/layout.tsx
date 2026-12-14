@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 
 import { requireSession } from '@/lib/session';
+import { FeedbackLauncher } from '@/components/feedback-launcher';
 
 /**
  * Espace organisateur — 05_ROUTES_FLOWS §1.1, §6.1.
@@ -19,5 +20,11 @@ export const metadata = { title: { default: 'Organisateur', template: '%s · Org
 export default async function OrganizerLayout({ children }: { readonly children: ReactNode }) {
   await requireSession('/org');
 
-  return children;
+  return (
+    <>
+      {children}
+      {/* Retour bêta, toujours à portée (0155). */}
+      <FeedbackLauncher />
+    </>
+  );
 }

@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { getPlusOffer, getRacePassOffer } from '@pluka/domain';
 
 import { AppShell, type ShellPlan } from '@/components/app-shell';
+import { FeedbackLauncher } from '@/components/feedback-launcher';
 import { OfflineRegistrar } from '@/components/offline-registrar';
 import { activeBetaAccess } from '@/lib/beta';
 import { billingContext } from '@/lib/billing';
@@ -46,6 +47,8 @@ export default async function ShellLayout({
       {children}
       {drawer}
       <OfflineRegistrar enabled={offlineEnabled()} owner={offlineOwner(session.userId)} />
+      {/* Retour bêta, toujours à portée (0155). */}
+      <FeedbackLauncher />
     </AppShell>
   );
 }

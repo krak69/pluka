@@ -14259,7 +14259,7 @@ a.cm-tag-point:hover {
 
 .ri-race-title {
   margin: 0;
-  font-family: var(--font-display);
+  font-family: var(--font-heading);
   font-size: 24px;
   font-weight: 700;
 }
@@ -16338,5 +16338,202 @@ a.cm-tag-point:hover {
 
   .pc-dialog .pc-create-values {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ── Retour bêta : bouton flottant et panneau (0155) ─────────────────────
+ * Au-dessus de la barre du bas sur mobile, en bas à droite sur ordinateur.
+ * Pas d'ombre portée : un filet, comme le reste de l'app (AGENTS §42). */
+
+.fb-root {
+  position: fixed;
+  z-index: var(--layer-overlay);
+  right: var(--space-4);
+  bottom: calc(var(--space-16) + var(--space-3) + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-3);
+  max-width: calc(100vw - 2 * var(--space-4));
+}
+
+@media (width >= 1000px) {
+  .fb-root {
+    right: var(--space-6);
+    bottom: var(--space-6);
+  }
+}
+
+.fb-launcher {
+  display: flex;
+  align-items: stretch;
+  border: 1px solid var(--pk-forest);
+  border-radius: var(--radius-sm);
+  background: var(--pk-forest);
+  color: var(--pk-text-on-dark);
+}
+
+.fb-launcher-main,
+.fb-launcher-hide {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.fb-launcher-main {
+  padding: 0 var(--space-4);
+}
+
+.fb-launcher-hide {
+  justify-content: center;
+  min-width: 36px;
+  border-left: 1px solid color-mix(in srgb, var(--pk-text-on-dark) 25%, transparent);
+  opacity: 0.8;
+}
+
+.fb-launcher-main:hover,
+.fb-launcher-hide:hover {
+  background: color-mix(in srgb, var(--pk-text-on-dark) 10%, transparent);
+  opacity: 1;
+}
+
+.fb-launcher-main:focus-visible,
+.fb-launcher-hide:focus-visible {
+  outline: 2px solid var(--pk-focus-dark);
+  outline-offset: 2px;
+}
+
+.fb-panel {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: 360px;
+  max-width: 100%;
+  max-height: calc(100vh - var(--space-20) - var(--space-16));
+  overflow-y: auto;
+  padding: var(--space-5);
+  border: 1px solid var(--pk-hairline);
+  border-top: 3px solid var(--pk-forest);
+  border-radius: var(--radius-sm);
+  background: var(--pk-surface);
+  color: var(--pk-text);
+}
+
+.fb-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.fb-title {
+  margin: var(--space-1) 0 0;
+  font-family: var(--font-heading);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.fb-icon-btn {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border: 1px solid var(--pk-hairline);
+  border-radius: var(--radius-sm);
+  background: var(--pk-surface);
+  color: var(--pk-ink);
+  cursor: pointer;
+}
+
+.fb-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.fb-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.fb-kind {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--pk-hairline);
+  border-radius: var(--radius-sm);
+  background: var(--pk-surface);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.fb-kind input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.fb-kind[data-checked='true'] {
+  border-color: var(--pk-forest);
+  background: var(--pk-glacier-bg);
+}
+
+.fb-kind:has(input:focus-visible) {
+  outline: 2px solid var(--pk-focus-light);
+  outline-offset: 2px;
+}
+
+.fb-textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.fb-note {
+  margin: 0;
+  font-size: 13px;
+  color: var(--pk-text-muted);
+}
+
+.fb-sent {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  color: var(--pk-success);
+}
+
+.fb-sent .pk-body {
+  margin: 0;
+  color: var(--pk-text);
+}
+
+.fb-sent-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--pk-text);
+}
+
+@media print {
+  .fb-root {
+    display: none;
   }
 }

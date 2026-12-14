@@ -230,6 +230,12 @@ export {
   type SubmitContactMessageInput,
 } from './repositories/contact-message.js';
 export {
+  appFeedbackRepository,
+  type AppFeedbackKind,
+  type AppFeedbackRepository,
+  type SubmitAppFeedbackInput,
+} from './repositories/app-feedback.js';
+export {
   EVENT_SITE_ASSETS_BUCKET,
   eventSiteAssetStore,
   eventSiteEditingRepository,

@@ -207,7 +207,7 @@ export default function PrivacyPage() {
           <li>
             Resend : envoi des e-mails (connexion, invitations, avis sur une course, avis de
             modération, demandes de présentation des organisateurs, messages du formulaire de
-            contact) ;
+            contact, retours bêta envoyés depuis l’app) ;
           </li>
           <li>Tally : formulaire de candidature à la bêta ;</li>
           <li>
@@ -247,7 +247,8 @@ export default function PrivacyPage() {
           <li>Un message envoyé à une organisation : effacé dès qu’il lui est transmis.</li>
           <li>
             Une demande de présentation ou un message envoyé depuis le site (page organisateurs,
-            page Contact) : effacé de PLUKA dès qu’il nous est transmis par e-mail.
+            page Contact), ou un retour bêta envoyé depuis l’app : effacé de PLUKA dès qu’il nous
+            est transmis par e-mail.
           </li>
           <li>
             Une candidature à la bêta : jusqu’à la fin de la bêta, et au plus 12 mois après son

@@ -685,6 +685,12 @@ export {
   type ContactTopic,
 } from './contact/contact-message.js';
 export {
+  APP_FEEDBACK_KINDS,
+  submitAppFeedback,
+  submitAppFeedbackCommandSchema,
+  type AppFeedbackContext,
+} from './contact/app-feedback.js';
+export {
   MAX_ATTENTION_ITEMS,
   eventSiteChecklist,
   organizerAttention,

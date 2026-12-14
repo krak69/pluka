@@ -1,5 +1,6 @@
 /**
- * Message reçu par le formulaire de pluka.run/contact (migration 0153).
+ * Message reçu par le formulaire de pluka.run/contact (migration 0153), ou
+ * retour bêta envoyé depuis l'app (sujet `app_feedback`, 0155).
  *
  * Il part à la boîte PLUKA, le sujet en tête de l'objet pour trier. Répondre
  * répond à l'expéditeur : son adresse est en `Reply-To`. Le texte est rendu
@@ -25,6 +26,7 @@ const TOPIC_LABELS: Readonly<Record<string, string>> = {
   report: 'Signalement d’un contenu',
   press: 'Presse ou partenariat',
   other: 'Autre',
+  app_feedback: 'Retour bêta',
 };
 
 export function contactTopicLabel(topic: string): string {
