@@ -1,4 +1,9 @@
-import { DomainError, getMyOrganization, hasOrganizationRole } from '@pluka/domain';
+import {
+  DomainError,
+  getMyOrganization,
+  hasOrganizationRole,
+  listMyOrganizations,
+} from '@pluka/domain';
 import { Logo } from '@pluka/ui';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -44,15 +49,22 @@ export default async function OrganizationLayout({
     throw error;
   });
 
+  // « Mes organisations » ne sert qu'à qui en a plusieurs : avec une seule, /org ramène ici.
+  const organizationCount = await listMyOrganizations(sessionTeamContext(session)).then(
+    (list) => list.length,
+    () => 2,
+  );
   const base = `/org/${organizationId}`;
 
   return (
     <div className="os-shell">
       <aside className="os-side">
         <div className="os-org">
-          <Link href="/org" className="os-org-back">
-            Mes organisations
-          </Link>
+          {organizationCount > 1 ? (
+            <Link href="/org" className="os-org-back">
+              Mes organisations
+            </Link>
+          ) : null}
           <p className="os-org-name">{organization.organizationName}</p>
           <p className="os-org-sub">Espace organisateur</p>
           <p className="os-powered">

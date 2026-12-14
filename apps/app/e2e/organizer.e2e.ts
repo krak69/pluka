@@ -86,10 +86,10 @@ test('E2E-O01 — l’organisateur se connecte et parcourt Accueil, Ma course, S
 }) => {
   await signInExisting(context, organizerEmail);
 
+  // Une seule organisation : /org ouvre directement son Accueil (2026-12-14).
   await page.goto('/org');
-  await expect(page.getByRole('heading', { name: 'Mes organisations' })).toBeVisible();
-  await page.getByRole('link', { name: new RegExp(`Lacs Organisation ${suffix}`) }).click();
   await page.waitForURL(new RegExp(`/org/${organizationId}$`));
+  await expect(page.getByRole('link', { name: 'Mes organisations' })).toHaveCount(0);
   await expect(page.getByRole('heading', { level: 1, name: EVENT })).toBeVisible();
 
   await page.getByRole('link', { name: 'Ma course' }).first().click();

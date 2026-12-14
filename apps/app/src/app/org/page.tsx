@@ -1,6 +1,7 @@
 import { listMyOrganizations } from '@pluka/domain';
 import { Logo, TerrainBand } from '@pluka/ui';
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
 
 import { publicEnv } from '@/lib/env';
 import { requireSession } from '@/lib/session';
@@ -12,12 +13,18 @@ import { teamRoleLabel } from '@/lib/team-roles';
  *
  * Une ligne par organisation dont le compte est membre, avec son rôle. Lue
  * sous RLS : la liste ne peut contenir que ses propres appartenances.
+ *
+ * Avec une seule organisation, il n'y a rien à choisir : on ouvre son Accueil
+ * (décision du 2026-12-14).
  */
 export const metadata = { title: 'Mes organisations' };
 
 export default async function MyOrganizationsPage() {
   const session = await requireSession('/org');
   const organizations = await listMyOrganizations(sessionTeamContext(session));
+  if (organizations.length === 1 && organizations[0] !== undefined) {
+    redirect(`/org/${organizations[0].organizationId}`);
+  }
 
   return (
     <>
