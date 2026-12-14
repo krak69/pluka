@@ -34,6 +34,7 @@ const COMPLETE_SITE = {
     strava: null,
   },
   video: null,
+  volunteers: { text: null, contactName: null, email: null, phone: null, photoPath: null },
 } satisfies NonNullable<EventSiteEditor['site']>;
 
 function editor(overrides: Partial<EventSiteEditor> = {}): EventSiteEditor {
@@ -55,6 +56,9 @@ function editor(overrides: Partial<EventSiteEditor> = {}): EventSiteEditor {
       endDate: null,
       status: 'published',
       registrationUrl: 'https://inscriptions.example',
+      registrationOpensAt: null,
+      registrationClosesAt: null,
+      bibPickupStartsAt: null,
     },
     races: [],
     documents: [],

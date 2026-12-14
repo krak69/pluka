@@ -5,7 +5,7 @@ import { unwrap, unwrapMaybe } from '../results.js';
 import type { Enum, PlukaClient } from '../types.js';
 
 /*
- * Édition du site d'un événement — migrations 0049, 0050.
+ * Édition du site d'un événement — migrations 0049, 0050, 0159.
  *
  * Les lectures passent sous la session du membre : la RLS ouvre aux membres
  * de l'organisation ses événements, ses éditions, ses épreuves et son site,
@@ -37,6 +37,16 @@ export interface EventSiteRecord {
   readonly venue: string | null;
   readonly links: EventSiteLinks;
   readonly video: EventSiteVideo | null;
+  readonly volunteers: EventSiteVolunteers;
+}
+
+/** Le bloc bénévoles (0159) : sans texte, il n'apparaît pas. Tout y est public. */
+export interface EventSiteVolunteers {
+  readonly text: string | null;
+  readonly contactName: string | null;
+  readonly email: string | null;
+  readonly phone: string | null;
+  readonly photoPath: string | null;
 }
 
 export interface EventSiteVideo {
@@ -96,6 +106,10 @@ export interface EventSiteEditionRecord {
   readonly endDate: string | null;
   readonly status: Enum<'edition_status'>;
   readonly registrationUrl: string | null;
+  /** Les échéances affichées sur le site (0159) : des instants, facultatifs. */
+  readonly registrationOpensAt: string | null;
+  readonly registrationClosesAt: string | null;
+  readonly bibPickupStartsAt: string | null;
 }
 
 export interface EventSiteRaceRecord {
@@ -108,6 +122,8 @@ export interface EventSiteRaceRecord {
   readonly elevationGainM: number | null;
   readonly startLocationName: string | null;
   readonly registrationUrl: string | null;
+  readonly bibCount: number | null;
+  readonly priceLabel: string | null;
   readonly publicVisibility: Enum<'race_visibility'>;
   readonly status: Enum<'race_status'>;
 }
@@ -134,6 +150,7 @@ export interface SaveEventSiteInput {
     readonly figures: readonly EventSiteFigureRecord[];
     readonly links: EventSiteLinks;
     readonly video: EventSiteVideo | null;
+    readonly volunteers: Omit<EventSiteVolunteers, 'photoPath'>;
   } | null;
   /** Nul : le programme n'est pas touché (0055). Exige `registration`, qui porte l'édition. */
   readonly program: readonly EventSiteProgramItemInput[] | null;
@@ -141,7 +158,18 @@ export interface SaveEventSiteInput {
   readonly registration: {
     readonly editionId: string;
     readonly editionUrl: string | null;
-    readonly races: readonly { readonly raceId: string; readonly url: string | null }[];
+    readonly races: readonly {
+      readonly raceId: string;
+      readonly url: string | null;
+      readonly bibCount: number | null;
+      readonly priceLabel: string | null;
+    }[];
+    /** Des instants ISO ; tous nuls effacent les échéances. */
+    readonly calendar: {
+      readonly registrationOpensAt: string | null;
+      readonly registrationClosesAt: string | null;
+      readonly bibPickupStartsAt: string | null;
+    };
   } | null;
 }
 
@@ -166,7 +194,11 @@ export interface EventSiteEditingRepository {
   ): Promise<void>;
   /** `invalid_state` : le site est déjà dans cet état. */
   setStatus(eventId: string, status: 'published' | 'draft'): Promise<void>;
-  setImage(eventId: string, kind: 'logo' | 'cover', path: string | null): Promise<void>;
+  setImage(
+    eventId: string,
+    kind: 'logo' | 'cover' | 'volunteers',
+    path: string | null,
+  ): Promise<void>;
   /** Les documents de l'édition, hors archivés et hors traces GPX. */
   listDocuments(editionId: string): Promise<readonly EventSiteDocumentRecord[]>;
   /** `invalid_state` : le document est déjà dans cet état (0049). */
@@ -210,6 +242,11 @@ const SITE_COLUMNS = [
   'strava_url',
   'video_provider',
   'video_id',
+  'volunteers_text',
+  'volunteers_contact_name',
+  'volunteers_email',
+  'volunteers_phone',
+  'volunteers_photo_path',
 ] as const;
 const SECTION_COLUMNS = ['title', 'body', 'moment', 'topic_key', 'sort_order'] as const;
 const FIGURE_COLUMNS = ['value', 'label', 'sort_order'] as const;
@@ -223,6 +260,9 @@ const EDITION_COLUMNS = [
   'end_date',
   'status',
   'registration_url',
+  'registration_opens_at',
+  'registration_closes_at',
+  'bib_pickup_starts_at',
 ] as const;
 const RACE_COLUMNS = [
   'id',
@@ -234,6 +274,8 @@ const RACE_COLUMNS = [
   'elevation_gain_m',
   'start_location_name',
   'registration_url',
+  'bib_count',
+  'price_label',
   'public_visibility',
   'status',
 ] as const;
@@ -249,7 +291,12 @@ export const eventSiteEditingRepository = defineRepository<EventSiteEditingRepos
           .order('name', { ascending: true }),
         'events.listForSite',
       );
-      return rows.map((row) => ({ id: row.id, name: row.name, slug: row.slug, status: row.status }));
+      return rows.map((row) => ({
+        id: row.id,
+        name: row.name,
+        slug: row.slug,
+        status: row.status,
+      }));
     },
 
     async findSite(eventId) {
@@ -288,6 +335,13 @@ export const eventSiteEditingRepository = defineRepository<EventSiteEditingRepos
           row.video_id !== null
             ? { provider: row.video_provider, id: row.video_id }
             : null,
+        volunteers: {
+          text: row.volunteers_text,
+          contactName: row.volunteers_contact_name,
+          email: row.volunteers_email,
+          phone: row.volunteers_phone,
+          photoPath: row.volunteers_photo_path,
+        },
       };
     },
 
@@ -379,6 +433,9 @@ export const eventSiteEditingRepository = defineRepository<EventSiteEditingRepos
         endDate: row.end_date,
         status: row.status,
         registrationUrl: row.registration_url,
+        registrationOpensAt: row.registration_opens_at,
+        registrationClosesAt: row.registration_closes_at,
+        bibPickupStartsAt: row.bib_pickup_starts_at,
       }));
     },
 
@@ -401,6 +458,8 @@ export const eventSiteEditingRepository = defineRepository<EventSiteEditingRepos
         elevationGainM: row.elevation_gain_m,
         startLocationName: row.start_location_name,
         registrationUrl: row.registration_url,
+        bibCount: row.bib_count,
+        priceLabel: row.price_label,
         publicVisibility: row.public_visibility,
         status: row.status,
       }));
@@ -418,7 +477,12 @@ export const eventSiteEditingRepository = defineRepository<EventSiteEditingRepos
         p_race_registration_urls:
           input.registration === null
             ? null
-            : input.registration.races.map((race) => ({ raceId: race.raceId, url: race.url })),
+            : input.registration.races.map((race) => ({
+                raceId: race.raceId,
+                url: race.url,
+                bibCount: race.bibCount,
+                priceLabel: race.priceLabel,
+              })),
         p_content:
           input.content === null
             ? null
@@ -429,8 +493,10 @@ export const eventSiteEditingRepository = defineRepository<EventSiteEditingRepos
                 links: input.content.links,
                 videoProvider: input.content.video?.provider ?? null,
                 videoId: input.content.video?.id ?? null,
+                volunteers: input.content.volunteers,
               },
         p_program: input.program,
+        p_edition_calendar: input.registration?.calendar ?? null,
       });
     },
 

@@ -108,6 +108,8 @@ export async function saveSiteAction(
   const programLocations = texts(form, 'programLocation');
   const raceIds = texts(form, 'raceId');
   const raceUrls = texts(form, 'raceRegistrationUrl');
+  const raceBibCounts = texts(form, 'raceBibCount');
+  const racePrices = texts(form, 'racePriceLabel');
   const editionId = text(form, 'editionId');
 
   try {
@@ -147,6 +149,12 @@ export async function saveSiteAction(
           instagram: text(form, 'linkInstagram'),
           strava: text(form, 'linkStrava'),
         },
+        volunteers: {
+          text: text(form, 'volunteersText'),
+          contactName: text(form, 'volunteersContactName'),
+          email: text(form, 'volunteersEmail'),
+          phone: text(form, 'volunteersPhone'),
+        },
       },
       // Nul : masqué, le formulaire n'envoie aucune ligne, et le programme ne doit pas être vidé.
       program:
@@ -167,7 +175,15 @@ export async function saveSiteAction(
           : {
               editionId,
               editionUrl: text(form, 'editionRegistrationUrl'),
-              races: raceIds.map((raceId, index) => ({ raceId, url: raceUrls[index] ?? '' })),
+              races: raceIds.map((raceId, index) => ({
+                raceId,
+                url: raceUrls[index] ?? '',
+                bibCount: raceBibCounts[index] ?? '',
+                priceLabel: racePrices[index] ?? '',
+              })),
+              opensAt: text(form, 'registrationOpensAt'),
+              closesAt: text(form, 'registrationClosesAt'),
+              bibPickupAt: text(form, 'bibPickupStartsAt'),
             },
     });
   } catch (error) {
@@ -237,7 +253,8 @@ export async function uploadSiteImageAction(
     return failure(error);
   }
 
-  done(form, text(form, 'kind') === 'cover' ? 'couverture' : 'logo');
+  const kind = text(form, 'kind');
+  done(form, kind === 'cover' ? 'couverture' : kind === 'volunteers' ? 'photo-benevoles' : 'logo');
 }
 
 export async function removeSiteImageAction(

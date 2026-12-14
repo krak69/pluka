@@ -2116,6 +2116,19 @@ a.st-tab {
   font-weight: 700;
 }
 
+.st-subhead {
+  margin: var(--space-4) 0 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.st-race-fields {
+  display: grid;
+  gap: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--pk-hairline);
+}
+
 .st-details summary {
   min-height: 44px;
   display: flex;

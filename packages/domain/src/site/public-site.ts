@@ -198,7 +198,7 @@ export async function findPublicEventSite(
 /** Le lien d'inscription d'une épreuve : le sien s'il existe, sinon celui de l'édition (EVENT_SITE §5). */
 export function registrationUrlOf(
   race: Pick<PublicSiteRace, 'registrationUrl'>,
-  edition: PublicEventSite['edition'],
+  edition: Pick<NonNullable<PublicEventSite['edition']>, 'registrationUrl'> | null,
 ): string | null {
   return race.registrationUrl ?? edition?.registrationUrl ?? null;
 }

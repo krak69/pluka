@@ -48,7 +48,11 @@ export interface EventSiteImageProcessor {
   process(
     kind: EventSiteImageKind | 'gallery',
     bytes: Uint8Array,
-  ): Promise<{ readonly bytes: Uint8Array; readonly contentType: string; readonly extension: string }>;
+  ): Promise<{
+    readonly bytes: Uint8Array;
+    readonly contentType: string;
+    readonly extension: string;
+  }>;
 }
 
 export class EventSiteImageRejected extends Error {
@@ -58,7 +62,10 @@ export class EventSiteImageRejected extends Error {
   }
 }
 
-export type EventSiteImageKind = 'logo' | 'cover';
+/** `volunteers` : la photo du bloc bénévoles (0159), traitée comme une photo de galerie. */
+export type EventSiteImageKind = 'logo' | 'cover' | 'volunteers';
+
+const EVENT_SITE_IMAGE_KINDS = ['logo', 'cover', 'volunteers'] as const;
 
 export interface EventSiteEditingContext {
   readonly repositories: {
@@ -166,7 +173,9 @@ export function currentSiteEdition(
     .sort((left, right) => left.startDate.localeCompare(right.startDate));
   if (upcoming[0] !== undefined) return upcoming[0];
 
-  return [...candidates].sort((left, right) => right.startDate.localeCompare(left.startDate))[0] ?? null;
+  return (
+    [...candidates].sort((left, right) => right.startDate.localeCompare(left.startDate))[0] ?? null
+  );
 }
 
 async function permissionsOf(
@@ -226,7 +235,9 @@ export async function getEventSiteEditor(
   const event =
     (query.eventSlug === undefined
       ? undefined
-      : events.find((candidate) => candidate.slug === query.eventSlug)) ?? events[0] ?? null;
+      : events.find((candidate) => candidate.slug === query.eventSlug)) ??
+    events[0] ??
+    null;
 
   if (event === null) {
     return {
@@ -330,7 +341,9 @@ export async function getOrganizerCourse(
   const event =
     (query.eventSlug === undefined
       ? undefined
-      : events.find((candidate) => candidate.slug === query.eventSlug)) ?? events[0] ?? null;
+      : events.find((candidate) => candidate.slug === query.eventSlug)) ??
+    events[0] ??
+    null;
 
   if (event === null) {
     return {
@@ -427,7 +440,18 @@ const httpsUrl = z
   .refine((value) => value.startsWith('https://'), 'l’adresse doit commencer par https://');
 
 const optional = <T extends z.ZodType>(schema: T) =>
-  z.preprocess((value) => (typeof value === 'string' && value.trim() === '' ? null : value), schema.nullable());
+  z.preprocess(
+    (value) => (typeof value === 'string' && value.trim() === '' ? null : value),
+    schema.nullable(),
+  );
+
+/** Un jour et une heure civils, tels qu'un champ `datetime-local` les rend. */
+const civilDateTime = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d$/u, 'date et heure attendues')
+  .refine((value) => isCalendarDay(value.slice(0, 10)), 'date invalide');
+
+const NO_VOLUNTEERS = { text: null, contactName: null, email: null, phone: null } as const;
 
 export const saveEventSiteCommandSchema = z.object({
   organizationId: uuid,
@@ -503,6 +527,31 @@ export const saveEventSiteCommandSchema = z.object({
         instagram: optional(httpsUrl),
         strava: optional(httpsUrl),
       }),
+      volunteers: z
+        .object({
+          text: optional(z.string().trim().max(1000, '1 000 caractères au plus')).default(null),
+          contactName: optional(z.string().trim().max(120)).default(null),
+          email: optional(z.string().trim().max(254).email('adresse e-mail invalide')).default(
+            null,
+          ),
+          phone: optional(
+            z
+              .string()
+              .trim()
+              .regex(/^\+?[0-9][0-9 .()-]{5,24}$/u, 'numéro de téléphone invalide'),
+          ).default(null),
+        })
+        .default(NO_VOLUNTEERS)
+        .superRefine((volunteers, context) => {
+          const contact = [volunteers.contactName, volunteers.email, volunteers.phone];
+          if (volunteers.text === null && contact.some((value) => value !== null)) {
+            context.addIssue({
+              code: 'custom',
+              path: ['text'],
+              message: 'présentez la mission en quelques mots : sans texte, le bloc n’apparaît pas',
+            });
+          }
+        }),
     })
     .nullable()
     .default(null),
@@ -522,14 +571,51 @@ export const saveEventSiteCommandSchema = z.object({
     .object({
       editionId: uuid,
       editionUrl: optional(httpsUrl),
-      races: z.array(z.object({ raceId: uuid, url: optional(httpsUrl) })),
+      races: z.array(
+        z.object({
+          raceId: uuid,
+          url: optional(httpsUrl),
+          bibCount: optional(
+            z.coerce
+              .number('nombre attendu')
+              .int('nombre entier attendu')
+              .min(1, 'au moins 1')
+              .max(100000, '100 000 au plus'),
+          ).default(null),
+          priceLabel: optional(z.string().trim().max(40, '40 caractères au plus')).default(null),
+        }),
+      ),
+      /** Saisis en heure locale de l'épreuve ; convertis en instants à l'enregistrement. */
+      opensAt: optional(civilDateTime).default(null),
+      closesAt: optional(civilDateTime).default(null),
+      bibPickupAt: optional(civilDateTime).default(null),
     })
+    .refine(
+      (registration) =>
+        registration.opensAt === null ||
+        registration.closesAt === null ||
+        registration.closesAt > registration.opensAt,
+      { path: ['closesAt'], error: 'la clôture doit suivre l’ouverture' },
+    )
     .nullable(),
 });
 
 export type SaveEventSiteCommand = z.input<typeof saveEventSiteCommandSchema>;
 
-export async function saveEventSite(context: EventSiteEditingContext, input: unknown): Promise<void> {
+/** Le fuseau où l'organisation lit ses heures : celui de la première épreuve de l'édition. */
+export function siteTimeZone(
+  races: readonly Pick<EventSiteRaceRecord, 'startDatetime' | 'timezone'>[],
+): string {
+  const first = [...races].sort((left, right) =>
+    left.startDatetime.localeCompare(right.startDatetime),
+  )[0];
+  return first?.timezone ?? 'Europe/Paris';
+}
+
+export async function saveEventSite(
+  context: EventSiteEditingContext,
+  input: unknown,
+): Promise<void> {
   const useCase = 'saveEventSite';
   const command = parseCommand(saveEventSiteCommandSchema, input, useCase);
 
@@ -554,6 +640,7 @@ export async function saveEventSite(context: EventSiteEditingContext, input: unk
     throw validationError(useCase, 'le programme se rattache à une édition');
   }
 
+  let registration = null;
   if (command.registration !== null) {
     const repository = context.repositories.eventSiteEditing;
     const editions = await repository.listEditions(command.eventId);
@@ -565,6 +652,20 @@ export async function saveEventSite(context: EventSiteEditingContext, input: unk
     if (command.registration.races.some((race) => !known.has(race.raceId))) {
       throw notFoundError(useCase, 'épreuve');
     }
+
+    // L'heure saisie est celle du lieu : le fuseau de la première épreuve (0055).
+    const timeZone = siteTimeZone(races);
+    const instant = (value: string | null) =>
+      value === null ? null : civilToInstant(value.slice(0, 10), value.slice(11, 16), timeZone);
+    const { opensAt, closesAt, bibPickupAt, ...rest } = command.registration;
+    registration = {
+      ...rest,
+      calendar: {
+        registrationOpensAt: instant(opensAt),
+        registrationClosesAt: instant(closesAt),
+        bibPickupStartsAt: instant(bibPickupAt),
+      },
+    };
   }
 
   try {
@@ -576,7 +677,7 @@ export async function saveEventSite(context: EventSiteEditingContext, input: unk
       sections: command.sections,
       content: command.content,
       program: command.program,
-      registration: command.registration,
+      registration,
     });
   } catch (error) {
     throw translate(error, useCase);
@@ -627,7 +728,7 @@ const ACCEPTED_IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp'] as const;
 export const uploadEventSiteImageCommandSchema = z.object({
   organizationId: uuid,
   eventId: uuid,
-  kind: z.enum(['logo', 'cover']),
+  kind: z.enum(EVENT_SITE_IMAGE_KINDS),
   contentType: z.enum(ACCEPTED_IMAGE_TYPES, 'image PNG, JPEG ou WebP attendue'),
   bytes: z
     .instanceof(Uint8Array)
@@ -637,6 +738,7 @@ export const uploadEventSiteImageCommandSchema = z.object({
 
 function previousPath(site: EventSiteRecord | null, kind: EventSiteImageKind): string | null {
   if (site === null) return null;
+  if (kind === 'volunteers') return site.volunteers.photoPath;
   return kind === 'logo' ? site.logoPath : site.coverPath;
 }
 
@@ -686,7 +788,7 @@ export async function uploadEventSiteImage(
 export const removeEventSiteImageCommandSchema = z.object({
   organizationId: uuid,
   eventId: uuid,
-  kind: z.enum(['logo', 'cover']),
+  kind: z.enum(EVENT_SITE_IMAGE_KINDS),
 });
 
 export async function removeEventSiteImage(
@@ -711,7 +813,6 @@ export async function removeEventSiteImage(
   }
   await context.assets.remove([old]).catch(() => undefined);
 }
-
 
 /** Le nombre de photos d'une galerie (EVENT_SITE §3.10). La base revérifie. */
 export const EVENT_SITE_GALLERY_MAX_PHOTOS = 12;

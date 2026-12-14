@@ -876,12 +876,15 @@ export type Database = {
       }
       editions: {
         Row: {
+          bib_pickup_starts_at: string | null
           created_at: string
           end_date: string | null
           event_id: string
           id: string
           participants_included: boolean
           partner_sales_enabled: boolean
+          registration_closes_at: string | null
+          registration_opens_at: string | null
           registration_url: string | null
           slug: string
           start_date: string
@@ -890,12 +893,15 @@ export type Database = {
           year: number
         }
         Insert: {
+          bib_pickup_starts_at?: string | null
           created_at?: string
           end_date?: string | null
           event_id: string
           id?: string
           participants_included?: boolean
           partner_sales_enabled?: boolean
+          registration_closes_at?: string | null
+          registration_opens_at?: string | null
           registration_url?: string | null
           slug: string
           start_date: string
@@ -904,12 +910,15 @@ export type Database = {
           year: number
         }
         Update: {
+          bib_pickup_starts_at?: string | null
           created_at?: string
           end_date?: string | null
           event_id?: string
           id?: string
           participants_included?: boolean
           partner_sales_enabled?: boolean
+          registration_closes_at?: string | null
+          registration_opens_at?: string | null
           registration_url?: string | null
           slug?: string
           start_date?: string
@@ -1495,6 +1504,11 @@ export type Database = {
           venue: string | null
           video_id: string | null
           video_provider: string | null
+          volunteers_contact_name: string | null
+          volunteers_email: string | null
+          volunteers_phone: string | null
+          volunteers_photo_path: string | null
+          volunteers_text: string | null
           volunteers_url: string | null
         }
         Insert: {
@@ -1521,6 +1535,11 @@ export type Database = {
           venue?: string | null
           video_id?: string | null
           video_provider?: string | null
+          volunteers_contact_name?: string | null
+          volunteers_email?: string | null
+          volunteers_phone?: string | null
+          volunteers_photo_path?: string | null
+          volunteers_text?: string | null
           volunteers_url?: string | null
         }
         Update: {
@@ -1547,6 +1566,11 @@ export type Database = {
           venue?: string | null
           video_id?: string | null
           video_provider?: string | null
+          volunteers_contact_name?: string | null
+          volunteers_email?: string | null
+          volunteers_phone?: string | null
+          volunteers_photo_path?: string | null
+          volunteers_text?: string | null
           volunteers_url?: string | null
         }
         Relationships: [
@@ -5678,6 +5702,7 @@ export type Database = {
       }
       races: {
         Row: {
+          bib_count: number | null
           created_at: string
           current_course_geometry_id: string | null
           cutoff_datetime: string | null
@@ -5690,6 +5715,7 @@ export type Database = {
           gpx_source_id: string | null
           id: string
           name: string
+          price_label: string | null
           public_visibility: Database["public"]["Enums"]["race_visibility"]
           registration_url: string | null
           slug: string
@@ -5700,6 +5726,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          bib_count?: number | null
           created_at?: string
           current_course_geometry_id?: string | null
           cutoff_datetime?: string | null
@@ -5712,6 +5739,7 @@ export type Database = {
           gpx_source_id?: string | null
           id?: string
           name: string
+          price_label?: string | null
           public_visibility?: Database["public"]["Enums"]["race_visibility"]
           registration_url?: string | null
           slug: string
@@ -5722,6 +5750,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          bib_count?: number | null
           created_at?: string
           current_course_geometry_id?: string | null
           cutoff_datetime?: string | null
@@ -5734,6 +5763,7 @@ export type Database = {
           gpx_source_id?: string | null
           id?: string
           name?: string
+          price_label?: string | null
           public_visibility?: Database["public"]["Enums"]["race_visibility"]
           registration_url?: string | null
           slug?: string
@@ -7845,6 +7875,7 @@ export type Database = {
           p_accent_color: string
           p_contact_email: string
           p_content?: Json
+          p_edition_calendar?: Json
           p_edition_id?: string
           p_edition_registration_url?: string
           p_event_id: string

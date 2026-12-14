@@ -76,6 +76,9 @@ const edition: EventSiteEditionRecord = {
   endDate: null,
   status: 'published',
   registrationUrl: null,
+  registrationOpensAt: null,
+  registrationClosesAt: null,
+  bibPickupStartsAt: null,
 };
 
 const race: EventSiteRaceRecord = {
@@ -88,6 +91,8 @@ const race: EventSiteRaceRecord = {
   elevationGainM: null,
   startLocationName: null,
   registrationUrl: null,
+  bibCount: null,
+  priceLabel: null,
   publicVisibility: 'public',
   status: 'published',
 };
@@ -238,6 +243,7 @@ function site(overrides: Partial<EventSiteRecord> = {}): EventSiteRecord {
       strava: null,
     },
     video: null,
+    volunteers: { text: null, contactName: null, email: null, phone: null, photoPath: null },
     ...overrides,
   };
 }
@@ -718,7 +724,12 @@ describe('enregistrer', () => {
           editionId: EDITION,
           editionUrl: 'https://inscriptions.example/2026',
           // Un champ vidé retire le lien propre de l'épreuve.
-          races: [{ raceId: RACE, url: null }],
+          races: [{ raceId: RACE, url: null, bibCount: null, priceLabel: null }],
+          calendar: {
+            registrationOpensAt: null,
+            registrationClosesAt: null,
+            bibPickupStartsAt: null,
+          },
         },
       },
     ]);
@@ -760,6 +771,124 @@ describe('enregistrer', () => {
       }),
     ).rejects.toMatchObject({ code: 'not_found' });
     expect(world.saved).toEqual([]);
+  });
+});
+
+describe('échéances, dossards, tarif et bénévoles', () => {
+  const links = {
+    results: '',
+    live: '',
+    volunteers: '',
+    newsletter: '',
+    facebook: '',
+    instagram: '',
+    strava: '',
+  };
+
+  it('lit les échéances à l’heure du lieu, et les garde en instants', async () => {
+    await saveEventSite(context(), {
+      ...SAVE,
+      registration: {
+        ...SAVE.registration,
+        races: [{ raceId: RACE, url: '', bibCount: '600', priceLabel: ' 45 € ' }],
+        // Europe/Paris : UTC+1 en hiver, UTC+2 en été.
+        opensAt: '2026-01-10T09:00',
+        closesAt: '2026-06-10T23:59',
+        bibPickupAt: '',
+      },
+    });
+
+    expect(world.saved[0]?.registration).toMatchObject({
+      races: [{ raceId: RACE, url: null, bibCount: 600, priceLabel: '45 €' }],
+      calendar: {
+        registrationOpensAt: '2026-01-10T08:00:00.000Z',
+        registrationClosesAt: '2026-06-10T21:59:00.000Z',
+        bibPickupStartsAt: null,
+      },
+    });
+  });
+
+  it('refuse une clôture avant l’ouverture, et un nombre de dossards qui n’en est pas un', async () => {
+    await expect(
+      saveEventSite(context(), {
+        ...SAVE,
+        registration: {
+          ...SAVE.registration,
+          opensAt: '2026-06-10T09:00',
+          closesAt: '2026-01-10T09:00',
+        },
+      }),
+    ).rejects.toMatchObject({
+      code: 'validation',
+      details: { 'registration.closesAt': expect.any(String) },
+    });
+    await expect(
+      saveEventSite(context(), {
+        ...SAVE,
+        registration: {
+          ...SAVE.registration,
+          races: [{ raceId: RACE, url: '', bibCount: '2,5' }],
+        },
+      }),
+    ).rejects.toMatchObject({ code: 'validation' });
+    expect(world.saved).toEqual([]);
+  });
+
+  it('un bloc bénévoles demande un texte ; ses coordonnées sont nettoyées', async () => {
+    await expect(
+      saveEventSite(context(), {
+        ...SAVE,
+        content: {
+          presentation: '',
+          venue: '',
+          figures: [],
+          links,
+          volunteers: { text: '', email: 'b@trail.test' },
+        },
+      }),
+    ).rejects.toMatchObject({
+      code: 'validation',
+      details: { 'content.volunteers.text': expect.any(String) },
+    });
+
+    await saveEventSite(context(), {
+      ...SAVE,
+      content: {
+        presentation: '',
+        venue: '',
+        figures: [],
+        links,
+        volunteers: {
+          text: ' Venez ! ',
+          contactName: '',
+          email: ' b@trail.test ',
+          phone: '06 12 34 56 78',
+        },
+      },
+    });
+    expect(world.saved[0]?.content?.volunteers).toEqual({
+      text: 'Venez !',
+      contactName: null,
+      email: 'b@trail.test',
+      phone: '06 12 34 56 78',
+    });
+  });
+
+  it('sans bloc transmis, aucun bénévole', async () => {
+    await saveEventSite(context(), { ...SAVE, content: { presentation: '', venue: '', figures: [], links } });
+    expect(world.saved[0]?.content?.volunteers).toEqual({
+      text: null,
+      contactName: null,
+      email: null,
+      phone: null,
+    });
+  });
+
+  it('la photo des bénévoles se dépose comme une image du site', async () => {
+    await uploadEventSiteImage(context(), { ...IMAGE, kind: 'volunteers' });
+    expect(world.images).toEqual([
+      { kind: 'volunteers', path: expect.stringMatching(new RegExp(`^${EVENT}/volunteers-`)) },
+    ]);
   });
 });
 

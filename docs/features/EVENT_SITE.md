@@ -402,6 +402,20 @@ Contenu complet (0054 pour les rubriques, la présentation et les liens ; 0055 p
 - `event_site_gallery` — les photos, dans `event-site-assets` ;
 - `event_sites` gagne le fournisseur et l'identifiant de la vidéo.
 
+En 0159, pour le gabarit « Site de course » :
+
+- `editions` gagne `registration_opens_at`, `registration_closes_at` et
+  `bib_pickup_starts_at` : des instants, facultatifs, avec une clôture qui doit suivre
+  l'ouverture ;
+- `races` gagne `bib_count` (1 à 100 000) et `price_label` (40 caractères, écrit par
+  l'organisation) ;
+- `event_sites` gagne le bloc bénévoles : `volunteers_text`, `volunteers_contact_name`,
+  `volunteers_email`, `volunteers_phone` et `volunteers_photo_path`. Sans texte, pas de
+  bloc. Ces coordonnées sont publiques, contrairement à `contact_email`.
+
+L'éditeur saisit ces dates à l'heure du lieu, dans le fuseau de la première épreuve ;
+le domaine les convertit en instants.
+
 ---
 
 # 12. Questions ouvertes

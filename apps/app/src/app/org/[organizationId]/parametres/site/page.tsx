@@ -8,6 +8,7 @@ import {
   eventSiteChecklist,
   getEventSiteEditor,
   siteUrl,
+  siteTimeZone,
   siteVideoUrl,
   type EventSiteBlocker,
 } from '@pluka/domain';
@@ -39,6 +40,13 @@ import { teamRoleLabel } from '@/lib/team-roles';
  */
 export const metadata = { title: 'Site' };
 
+/** Un instant redit pour un champ `datetime-local`, à l'heure du lieu. */
+function civilInput(instant: string | null, timeZone: string): string | null {
+  if (instant === null) return null;
+  const moment = civilMoment(instant, timeZone);
+  return `${moment.day}T${moment.time}`;
+}
+
 type SearchParams = Record<string, string | string[] | undefined>;
 
 const STATUS: Readonly<Record<string, { label: string; tone: StatusTone }>> = {
@@ -53,6 +61,7 @@ const NOTICES: Readonly<Record<string, string>> = {
   'hors-ligne': 'Le site est retiré : son adresse ne répond plus.',
   logo: 'Logo mis à jour.',
   couverture: 'Image de couverture mise à jour.',
+  'photo-benevoles': 'Photo des bénévoles mise à jour.',
   'image-retiree': 'Image retirée.',
   photo: 'Photo ajoutée à la galerie.',
   'photo-retiree': 'Photo retirée de la galerie.',
@@ -103,6 +112,7 @@ export default async function SitePage({
     ...(eventSlug === undefined ? {} : { eventSlug }),
   });
   const { permissions, event, site } = editor;
+  const timeZone = siteTimeZone(editor.races);
 
   const fonts = SITE_HEADING_FONTS.map((value) => ({
     value,
@@ -280,13 +290,33 @@ export default async function SitePage({
                     year: editor.edition.year,
                     startDate: editor.edition.startDate,
                     registrationUrl: editor.edition.registrationUrl,
+                    // En heure du lieu, comme l'organisation les saisit.
+                    registrationOpensAt: civilInput(editor.edition.registrationOpensAt, timeZone),
+                    registrationClosesAt: civilInput(editor.edition.registrationClosesAt, timeZone),
+                    bibPickupStartsAt: civilInput(editor.edition.bibPickupStartsAt, timeZone),
+                    timeZone,
                   }
             }
             races={editor.races.map((race) => ({
               id: race.id,
               name: race.name,
               registrationUrl: race.registrationUrl,
+              bibCount: race.bibCount,
+              priceLabel: race.priceLabel,
             }))}
+            volunteers={site?.volunteers ?? null}
+            volunteersPhotoPanel={
+              <SiteImageForm
+                organizationId={organizationId}
+                eventId={event.id}
+                eventSlug={event.slug}
+                kind="volunteers"
+                label="Photo des bénévoles"
+                hint="Facultative, 8 Mo au plus. Elle accompagne le bloc ; sa position GPS est retirée."
+                currentUrl={siteAssetUrl(site?.volunteers.photoPath ?? null)}
+                canEdit={permissions.canEdit}
+              />
+            }
             checklist={eventSiteChecklist(editor)}
             initialTab={typeof query.onglet === 'string' ? query.onglet : undefined}
             imagesPanel={

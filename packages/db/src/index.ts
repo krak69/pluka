@@ -250,6 +250,7 @@ export {
   type EventSiteFigureRecord,
   type EventSiteGalleryPhotoRecord,
   type EventSiteVideo,
+  type EventSiteVolunteers,
   type EventSiteProgramItemInput,
   type EventSiteProgramItemRecord,
   type EventSiteLinks,

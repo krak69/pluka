@@ -46,7 +46,7 @@ const TABS = [
   { key: 'galerie', label: 'Galerie et vidéo' },
   { key: 'documents', label: 'Documents' },
   { key: 'liens', label: 'Inscription et liens' },
-  { key: 'contact', label: 'Contact' },
+  { key: 'contact', label: 'Contact et bénévoles' },
 ] as const;
 
 type SiteTab = (typeof TABS)[number]['key'];
@@ -54,7 +54,7 @@ type SiteTab = (typeof TABS)[number]['key'];
 /** L'onglet qui porte un champ refusé : l'erreur ne reste pas cachée. */
 function tabOfField(field: string): SiteTab {
   if (field === 'accentColor' || field === 'headingFont') return 'identite';
-  if (field === 'contactEmail') return 'contact';
+  if (field === 'contactEmail' || field.startsWith('content.volunteers')) return 'contact';
   if (field.startsWith('sections')) return 'infos';
   if (field.startsWith('registration') || field.startsWith('content.links')) return 'liens';
   if (field === 'content.video') return 'galerie';
@@ -134,6 +134,8 @@ export function SiteEditorForm({
   video,
   edition,
   races,
+  volunteers,
+  volunteersPhotoPanel,
   checklist,
   initialTab,
   imagesPanel,
@@ -177,12 +179,27 @@ export function SiteEditorForm({
     readonly year: number;
     readonly startDate: string;
     readonly registrationUrl: string | null;
+    /** En jour et heure civils du lieu, prêts pour un champ `datetime-local`. */
+    readonly registrationOpensAt: string | null;
+    readonly registrationClosesAt: string | null;
+    readonly bibPickupStartsAt: string | null;
+    readonly timeZone: string;
   } | null;
   readonly races: readonly {
     readonly id: string;
     readonly name: string;
     readonly registrationUrl: string | null;
+    readonly bibCount: number | null;
+    readonly priceLabel: string | null;
   }[];
+  readonly volunteers: {
+    readonly text: string | null;
+    readonly contactName: string | null;
+    readonly email: string | null;
+    readonly phone: string | null;
+  } | null;
+  /* La photo porte son propre formulaire, comme le logo. */
+  readonly volunteersPhotoPanel: ReactNode;
   readonly checklist: readonly {
     readonly tab: SiteTab;
     readonly label: string;
@@ -503,27 +520,89 @@ export function SiteEditorForm({
                   defaultValue={edition.registrationUrl ?? ''}
                   error={errors['registration.editionUrl']}
                 />
+                <h3 className="st-subhead">Échéances</h3>
+                <p className="pk-field-hint">
+                  Facultatives, à l’heure du lieu ({edition.timeZone.replace('_', ' ')}). Elles
+                  s’affichent sur l’accueil du site, et le bouton principal suit le moment : rien
+                  avant l’ouverture, « S’inscrire » pendant, « Préparer ma course » après la
+                  clôture.
+                </p>
+                <div className="st-links">
+                  <Input
+                    id={`${id}-opens`}
+                    name="registrationOpensAt"
+                    type="datetime-local"
+                    label="Ouverture des inscriptions"
+                    defaultValue={edition.registrationOpensAt ?? ''}
+                    error={errors['registration.opensAt']}
+                  />
+                  <Input
+                    id={`${id}-closes`}
+                    name="registrationClosesAt"
+                    type="datetime-local"
+                    label="Clôture des inscriptions"
+                    defaultValue={edition.registrationClosesAt ?? ''}
+                    error={errors['registration.closesAt']}
+                  />
+                  <Input
+                    id={`${id}-bibs`}
+                    name="bibPickupStartsAt"
+                    type="datetime-local"
+                    label="Début du retrait des dossards"
+                    defaultValue={edition.bibPickupStartsAt ?? ''}
+                    error={errors['registration.bibPickupAt']}
+                  />
+                </div>
                 {races.length === 0 ? null : (
                   <details
                     className="st-details"
-                    open={races.some((race) => race.registrationUrl !== null)}
+                    open={races.some(
+                      (race) =>
+                        race.registrationUrl !== null ||
+                        race.bibCount !== null ||
+                        race.priceLabel !== null,
+                    )}
                   >
-                    <summary>Un lien propre à une épreuve</summary>
+                    <summary>Par épreuve : lien propre, dossards, tarif</summary>
                     <p className="pk-field-hint">
-                      Laissé vide, l’épreuve prend le lien de l’édition.
+                      Tout est facultatif. Sans lien, l’épreuve prend celui de l’édition ; sans
+                      dossards ni tarif, la carte de l’épreuve ne les montre pas.
                     </p>
                     {races.map((race, index) => (
-                      <div key={race.id}>
+                      <div key={race.id} className="st-race-fields">
                         <input type="hidden" name="raceId" value={race.id} />
-                        <Input
-                          id={`${id}-race-${race.id}`}
-                          name="raceRegistrationUrl"
-                          type="url"
-                          label={race.name}
-                          placeholder="Comme l’édition"
-                          defaultValue={race.registrationUrl ?? ''}
-                          error={errors[`registration.races.${String(index)}.url`]}
-                        />
+                        <p className="pk-field-label">{race.name}</p>
+                        <div className="st-links">
+                          <Input
+                            id={`${id}-race-${race.id}`}
+                            name="raceRegistrationUrl"
+                            type="url"
+                            label="Lien d’inscription"
+                            placeholder="Comme l’édition"
+                            defaultValue={race.registrationUrl ?? ''}
+                            error={errors[`registration.races.${String(index)}.url`]}
+                          />
+                          <Input
+                            id={`${id}-race-bibs-${race.id}`}
+                            name="raceBibCount"
+                            type="number"
+                            inputMode="numeric"
+                            min={1}
+                            max={100000}
+                            label="Nombre de dossards"
+                            defaultValue={race.bibCount ?? ''}
+                            error={errors[`registration.races.${String(index)}.bibCount`]}
+                          />
+                          <Input
+                            id={`${id}-race-price-${race.id}`}
+                            name="racePriceLabel"
+                            label="Tarif"
+                            placeholder="ex. 45 €"
+                            maxLength={40}
+                            defaultValue={race.priceLabel ?? ''}
+                            error={errors[`registration.races.${String(index)}.priceLabel`]}
+                          />
+                        </div>
                       </div>
                     ))}
                   </details>
@@ -937,6 +1016,67 @@ export function SiteEditorForm({
             />
           </fieldset>
 
+          <fieldset
+            className="st-fieldset"
+            disabled={!canEdit || pending}
+            hidden={tab !== 'contact'}
+          >
+            <legend className="pk-h2">Bénévoles</legend>
+            <p className="pk-body">
+              Un bloc sur l’accueil du site pour recruter vos bénévoles. Sans texte, il n’apparaît
+              pas. Le nom, l’e-mail et le téléphone saisis ici sont affichés à tous.
+            </p>
+            <div className="pk-field">
+              <label className="pk-field-label" htmlFor={`${id}-volunteers-text`}>
+                La mission en quelques mots
+              </label>
+              <textarea
+                id={`${id}-volunteers-text`}
+                name="volunteersText"
+                className="pk-input st-textarea"
+                rows={4}
+                maxLength={1000}
+                defaultValue={volunteers?.text ?? ''}
+                aria-invalid={errors['content.volunteers.text'] === undefined ? undefined : true}
+                aria-describedby={`${id}-volunteers-text-hint`}
+              />
+              <p id={`${id}-volunteers-text-hint`} className="pk-field-hint">
+                {errors['content.volunteers.text'] ??
+                  'Postes, horaires, ce que les bénévoles reçoivent en retour.'}
+              </p>
+            </div>
+            <div className="st-links">
+              <Input
+                id={`${id}-volunteers-name`}
+                name="volunteersContactName"
+                label="Contact"
+                maxLength={120}
+                placeholder="Prénom Nom"
+                defaultValue={volunteers?.contactName ?? ''}
+                error={errors['content.volunteers.contactName']}
+              />
+              <Input
+                id={`${id}-volunteers-email`}
+                name="volunteersEmail"
+                type="email"
+                label="E-mail affiché"
+                defaultValue={volunteers?.email ?? ''}
+                error={errors['content.volunteers.email']}
+              />
+              <Input
+                id={`${id}-volunteers-phone`}
+                name="volunteersPhone"
+                type="tel"
+                label="Téléphone affiché"
+                defaultValue={volunteers?.phone ?? ''}
+                error={errors['content.volunteers.phone']}
+              />
+            </div>
+            <p className="pk-field-hint">
+              Le lien « Devenir bénévole » se règle dans Inscription et liens ; il s’ajoute au bloc.
+            </p>
+          </fieldset>
+
           {canEdit ? (
             <div className="st-save">
               <button type="submit" className="pk-btn pk-button-primary" disabled={pending}>
@@ -946,6 +1086,7 @@ export function SiteEditorForm({
             </div>
           ) : null}
         </form>
+        <div hidden={tab !== 'contact'}>{volunteersPhotoPanel}</div>
       </div>
     </div>
   );
@@ -1052,7 +1193,7 @@ export function SiteImageForm({
   readonly organizationId: string;
   readonly eventId: string;
   readonly eventSlug: string;
-  readonly kind: 'logo' | 'cover';
+  readonly kind: 'logo' | 'cover' | 'volunteers';
   readonly label: string;
   readonly hint: string;
   readonly currentUrl: string | null;
@@ -1076,7 +1217,7 @@ export function SiteImageForm({
         <input type="hidden" name="organizationId" value={organizationId} />
         <input type="hidden" name="eventId" value={eventId} />
         <input type="hidden" name="eventSlug" value={eventSlug} />
-        <input type="hidden" name="onglet" value="identite" />
+        <input type="hidden" name="onglet" value={kind === 'volunteers' ? 'contact' : 'identite'} />
         <input type="hidden" name="kind" value={kind} />
         <div className="pk-field">
           <label className="pk-field-label" htmlFor={`${id}-file`}>
@@ -1105,7 +1246,11 @@ export function SiteImageForm({
           <input type="hidden" name="organizationId" value={organizationId} />
           <input type="hidden" name="eventId" value={eventId} />
           <input type="hidden" name="eventSlug" value={eventSlug} />
-          <input type="hidden" name="onglet" value="identite" />
+          <input
+            type="hidden"
+            name="onglet"
+            value={kind === 'volunteers' ? 'contact' : 'identite'}
+          />
           <input type="hidden" name="kind" value={kind} />
           <button type="submit" className="pk-btn pk-button-ghost" disabled={removing}>
             Retirer l’image
