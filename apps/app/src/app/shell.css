@@ -1131,6 +1131,22 @@ select.pk-input {
   overflow-wrap: anywhere;
 }
 
+/* Le matériel de l'édition précédente, à côté de la revue : une liste à filets. */
+.cr-previous-gear {
+  list-style: none;
+  margin: var(--space-3) 0 0;
+  padding: 0;
+}
+
+.cr-previous-gear li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--space-4);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--pk-hairline);
+}
+
 .cr-fact-actions {
   display: flex;
   flex-wrap: wrap;

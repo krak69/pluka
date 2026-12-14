@@ -2,7 +2,9 @@ import type { EditableFactRecord, FactCandidateReviewRecord } from '@pluka/db';
 import {
   getOrganizerCourse,
   listCandidatesForReview,
+  listRaceEquipment,
   listRaceFactsForEditing,
+  type RaceEquipmentItem,
 } from '@pluka/domain';
 import { NavTabs, TrustBadge } from '@pluka/ui';
 import Link from 'next/link';
@@ -22,7 +24,78 @@ import {
   factReviewContext,
   factValue,
 } from '@/lib/organizer-course';
+import {
+  comparePreviousEquipment,
+  PREVIOUS_EQUIPMENT_STATE_LABELS,
+  type PreviousEquipmentRow,
+} from '@/lib/equipment-comparison';
 import { requireSession } from '@/lib/session';
+
+const REQUIREMENT_LABELS: Readonly<Record<string, string>> = {
+  mandatory: 'Obligatoire',
+  conditional: 'Conditionnel',
+  recommended: 'Recommandé',
+};
+
+/**
+ * Le matériel de la même épreuve, l'édition d'avant, pour comparer pendant la
+ * revue (décision du 2026-12-14). Une aide : une erreur la fait disparaître,
+ * jamais l'écran.
+ */
+async function previousEquipment(
+  session: Awaited<ReturnType<typeof requireSession>>,
+  organizationId: string,
+  eventSlug: string,
+  previousYear: number,
+  raceSlug: string,
+): Promise<readonly RaceEquipmentItem[]> {
+  try {
+    const previous = await getOrganizerCourse(sessionEventSiteContext(session), {
+      organizationId,
+      today: today(),
+      eventSlug,
+      year: previousYear,
+    });
+    if (previous.edition?.year !== previousYear) return [];
+    const race = previous.races.find((candidate) => candidate.slug === raceSlug);
+    return race === undefined
+      ? []
+      : await listRaceEquipment(factEditingContext(session), { raceId: race.id });
+  } catch {
+    return [];
+  }
+}
+
+function PreviousEquipment({
+  year,
+  rows,
+}: {
+  readonly year: number;
+  readonly rows: readonly PreviousEquipmentRow[];
+}) {
+  return (
+    <section aria-labelledby="previous-equipment" className="or-card">
+      <h2 id="previous-equipment" className="pk-h2">
+        {`Matériel de l’édition ${String(year)}, pour comparer`}
+      </h2>
+      <p className="pk-field-hint">
+        Une aide à la revue : rien n’est repris. Le matériel de cette année se publie à partir de
+        ses propres documents.
+      </p>
+      <ul className="cr-previous-gear">
+        {rows.map((row) => (
+          <li key={row.factKey}>
+            <span className="pk-body">
+              {row.label}
+              {row.requirement === null ? '' : ` · ${REQUIREMENT_LABELS[row.requirement] ?? ''}`}
+            </span>
+            <span className="pk-field-hint">{PREVIOUS_EQUIPMENT_STATE_LABELS[row.state]}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
 
 /**
  * Ma course · Informations — 00_PRODUCT_SPEC §28.1.
@@ -174,7 +247,7 @@ export default async function CourseInformationPage({
     ...(eventSlug === undefined ? {} : { eventSlug }),
     ...(year === undefined ? {} : { year }),
   });
-  const { event, edition, races, permissions } = course;
+  const { event, edition, editions, races, permissions } = course;
   const race = races.find((candidate) => candidate.slug === raceSlug) ?? races[0] ?? null;
 
   const [facts, candidates] =
@@ -188,6 +261,20 @@ export default async function CourseInformationPage({
   const toDecide = candidates.filter((candidate) =>
     ['detected', 'needs_review', 'conflict'].includes(candidate.status),
   );
+  const previousYear =
+    edition === null ? undefined : editions.find((item) => item.year < edition.year)?.year;
+  const previousGear =
+    race === null || event === null || previousYear === undefined
+      ? []
+      : comparePreviousEquipment(
+          await previousEquipment(session, organizationId, event.slug, previousYear, race.slug),
+          toDecide
+            .filter((candidate) => candidate.category === 'equipment')
+            .map((candidate) => candidate.factKey),
+          facts
+            .filter((fact) => fact.category === 'equipment' && fact.archivedAt === null)
+            .map((fact) => fact.factKey),
+        );
   const published = facts.filter((fact) => fact.archivedAt === null);
   const retired = facts.filter((fact) => fact.archivedAt !== null);
   const categories = [...new Set(published.map((fact) => fact.category))];
@@ -303,6 +390,12 @@ export default async function CourseInformationPage({
                   ))}
                 </ol>
               </section>
+            )}
+
+            {panel !== 'a-verifier' ||
+            previousYear === undefined ||
+            previousGear.length === 0 ? null : (
+              <PreviousEquipment year={previousYear} rows={previousGear} />
             )}
 
             {panel !== 'publiees' ? null : published.length === 0 ? (
