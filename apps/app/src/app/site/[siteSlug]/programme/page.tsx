@@ -24,8 +24,10 @@ export default async function SiteProgramPage({
 
   return (
     <div className="es-section-white">
-      <header className="es-wrap es-page-head">
-        <h1 className="es-page-title">Programme</h1>
+      <header className="es-page-band">
+        <div className="es-wrap es-page-head">
+          <h1 className="es-page-title">Programme</h1>
+        </div>
       </header>
       {days.map((day) => (
         <section key={day.key} className="es-wrap es-program-day">

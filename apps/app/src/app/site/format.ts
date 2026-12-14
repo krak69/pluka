@@ -5,7 +5,11 @@
  * de départ est un instant, lu dans le fuseau de l'épreuve (AGENTS §34).
  */
 
-const DAY_MONTH = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+const DAY_MONTH = new Intl.DateTimeFormat('fr-FR', {
+  day: 'numeric',
+  month: 'long',
+  timeZone: 'UTC',
+});
 const DAY_MONTH_YEAR = new Intl.DateTimeFormat('fr-FR', {
   day: 'numeric',
   month: 'long',
@@ -86,4 +90,21 @@ export function safeHttpUrl(value: string | null): string | null {
   } catch {
     return null;
   }
+}
+
+/**
+ * Le compte à rebours de l'accueil, en jours civils : « J-12 », « C'est
+ * aujourd'hui », « En cours » pendant une édition de plusieurs jours, et rien
+ * une fois l'édition passée. `today` est la date civile du visiteur, passée
+ * explicitement (AGENTS §35).
+ */
+export function editionCountdown(
+  startDate: string,
+  endDate: string | null,
+  today: string,
+): string | null {
+  const days = Math.round((civil(startDate).getTime() - civil(today).getTime()) / 86_400_000);
+  if (days > 0) return `J-${String(days)}`;
+  if (days === 0) return 'C’est aujourd’hui';
+  return endDate !== null && today <= endDate ? 'En cours' : null;
 }

@@ -6,7 +6,27 @@ import { SiteContactForm } from '@/components/site-contact-form';
 import { loadEventSite, siteAssetUrl } from '@/lib/event-site';
 import { loadPracticalGuide } from '@/lib/event-site-practical';
 import { SITE_PROGRAM_VISIBLE } from '@/app/site/program';
-import { editionDateRange, raceDayLabel, raceTimeLabel, safeHttpUrl } from '@/app/site/format';
+import {
+  editionCountdown,
+  editionDateRange,
+  raceDayLabel,
+  raceTimeLabel,
+  safeHttpUrl,
+} from '@/app/site/format';
+
+/** La date civile du visiteur, en France : le site parle d'une course française. */
+function today(): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(new Date());
+}
+
+/** « 7 à 27 km », ou « 27 km » pour une seule distance. */
+function distanceRange(distances: readonly number[]): string | null {
+  if (distances.length === 0) return null;
+  const round = (km: number) => Math.round(km).toLocaleString('fr-FR');
+  const min = round(Math.min(...distances));
+  const max = round(Math.max(...distances));
+  return min === max ? `${max} km` : `${min} à ${max} km`;
+}
 
 /**
  * L'accueil d'un site d'événement — EVENT_SITE §3.1 à §3.6.
@@ -39,35 +59,47 @@ export default async function SiteHome({ params }: { readonly params: Promise<Pa
   // lien externe s'ouvre tel quel, s'il est http(s).
   const documents = site.documents.flatMap((document) => {
     if (document.hasFile) {
-      return [{ ...document, href: `/documents/${document.id}`, external: false, action: 'Télécharger' }];
+      return [
+        { ...document, href: `/documents/${document.id}`, external: false, action: 'Télécharger' },
+      ];
     }
     const url = safeHttpUrl(document.url);
     return url === null ? [] : [{ ...document, href: url, external: true, action: 'Ouvrir' }];
   });
   const raceCount = site.races.length;
+  const place = site.venue ?? site.event.city;
+  const countdown =
+    site.edition === null
+      ? null
+      : editionCountdown(site.edition.startDate, site.edition.endDate, today());
+  const distances = distanceRange(site.races.map((race) => race.distanceKm));
+  const teaser = site.gallery.slice(0, 5);
 
   return (
     <>
       <section className="es-hero" data-cover={cover === null ? 'none' : 'image'}>
         {cover === null ? (
-          <svg className="es-hero-ridge" viewBox="0 0 1440 520" preserveAspectRatio="none" aria-hidden="true">
+          <svg
+            className="es-hero-ridge"
+            viewBox="0 0 1440 520"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
             <path d="M0 380 L120 300 L210 340 L330 210 L420 260 L540 150 L640 230 L760 120 L880 200 L990 140 L1100 240 L1220 170 L1340 250 L1440 210 L1440 520 L0 520 Z" />
-            <path d="M0 380 L120 300 L210 340 L330 210 L420 260 L540 150 L640 230 L760 120 L880 200 L990 140 L1100 240 L1220 170 L1340 250 L1440 210" className="es-hero-ridge-line" />
+            <path
+              d="M0 380 L120 300 L210 340 L330 210 L420 260 L540 150 L640 230 L760 120 L880 200 L990 140 L1100 240 L1220 170 L1340 250 L1440 210"
+              className="es-hero-ridge-line"
+            />
           </svg>
         ) : (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={cover} alt="" className="es-hero-cover" />
         )}
         <div className="es-wrap es-hero-inner">
+          {site.edition === null ? null : (
+            <p className="es-hero-eyebrow">Édition {String(site.edition.year)}</p>
+          )}
           <h1 className="es-hero-title">{site.event.name}</h1>
-          <p className="es-hero-meta">
-            {site.edition === null ? null : (
-              <span>{editionDateRange(site.edition.startDate, site.edition.endDate)}</span>
-            )}
-            {(site.venue ?? site.event.city) === null ? null : (
-              <span>{site.venue ?? site.event.city}</span>
-            )}
-          </p>
           {site.event.description === null ? null : (
             <p className="es-hero-lede">{site.event.description}</p>
           )}
@@ -75,7 +107,10 @@ export default async function SiteHome({ params }: { readonly params: Promise<Pa
             {registration === null ? null : (
               <a href={registration} className="es-cta" rel="noopener" target="_blank">
                 S’inscrire<span aria-hidden="true"> ↗</span>
-                <span className="es-visually-hidden"> (plateforme d’inscription, nouvel onglet)</span>
+                <span className="es-visually-hidden">
+                  {' '}
+                  (plateforme d’inscription, nouvel onglet)
+                </span>
               </a>
             )}
             {raceCount === 0 ? null : (
@@ -85,6 +120,34 @@ export default async function SiteHome({ params }: { readonly params: Promise<Pa
             )}
           </div>
         </div>
+        {site.edition === null ? null : (
+          <div className="es-hero-bar">
+            <dl className="es-wrap es-hero-facts">
+              <div>
+                <dt>Date</dt>
+                <dd>{editionDateRange(site.edition.startDate, site.edition.endDate)}</dd>
+              </div>
+              {place === null ? null : (
+                <div>
+                  <dt>Lieu</dt>
+                  <dd>{place}</dd>
+                </div>
+              )}
+              {distances === null ? null : (
+                <div>
+                  <dt>{raceCount > 1 ? `${String(raceCount)} épreuves` : '1 épreuve'}</dt>
+                  <dd>{distances}</dd>
+                </div>
+              )}
+              {countdown === null ? null : (
+                <div className="es-hero-countdown">
+                  <dt>Départ</dt>
+                  <dd>{countdown}</dd>
+                </div>
+              )}
+            </dl>
+          </div>
+        )}
       </section>
 
       {latestNotice === undefined ? null : (
@@ -139,16 +202,16 @@ export default async function SiteHome({ params }: { readonly params: Promise<Pa
                 return (
                   <li key={race.id} className="es-race">
                     <div className="es-race-head">
-                      <h3 className="es-race-name">{race.name}</h3>
                       <span className="es-race-day">
                         {raceDayLabel(race.startDatetime, race.timezone)}
                       </span>
+                      <h3 className="es-race-name">{race.name}</h3>
                     </div>
+                    <p className="es-race-distance">
+                      {race.distanceKm.toLocaleString('fr-FR')}
+                      <span> km</span>
+                    </p>
                     <dl className="es-race-facts">
-                      <div>
-                        <dt>Distance</dt>
-                        <dd>{race.distanceKm.toLocaleString('fr-FR')} km</dd>
-                      </div>
                       <div>
                         <dt>D+</dt>
                         <dd>
@@ -170,7 +233,12 @@ export default async function SiteHome({ params }: { readonly params: Promise<Pa
                         Voir l’épreuve
                       </Link>
                       {raceRegistration === null ? null : (
-                        <a href={raceRegistration} className="es-link" rel="noopener" target="_blank">
+                        <a
+                          href={raceRegistration}
+                          className="es-link"
+                          rel="noopener"
+                          target="_blank"
+                        >
                           S’inscrire
                           <span aria-hidden="true"> ↗</span>
                         </a>
@@ -194,13 +262,21 @@ export default async function SiteHome({ params }: { readonly params: Promise<Pa
           <div className="es-wrap">
             <h2 className="es-h2">Infos pratiques</h2>
             <div className="es-moments">
-              {guide.map((moment) => (
+              {guide.map((moment, index) => (
                 <div key={moment.moment} className="es-moment">
-                  <h3>{moment.title}</h3>
+                  <h3>
+                    <span className="es-moment-index" aria-hidden="true">
+                      {String(index + 1).padStart(2, '0')}
+                    </span>
+                    {moment.title}
+                  </h3>
                   <ul>
                     {moment.rubrics.map((rubric) => (
                       <li key={rubric.key}>
-                        <Link href={`/infos-pratiques#${rubric.key}`}>{rubric.title}</Link>
+                        <Link href={`/infos-pratiques#${rubric.key}`}>
+                          {rubric.title}
+                          <span aria-hidden="true">→</span>
+                        </Link>
                       </li>
                     ))}
                   </ul>
@@ -219,8 +295,8 @@ export default async function SiteHome({ params }: { readonly params: Promise<Pa
           <div className="es-wrap">
             <h2 className="es-h2">En images</h2>
             {site.gallery.length === 0 ? null : (
-              <ul className="es-gallery es-gallery-teaser">
-                {site.gallery.slice(0, 3).map((photo, index) => (
+              <ul className="es-mosaic" data-count={String(teaser.length)}>
+                {teaser.map((photo, index) => (
                   <li key={photo.path}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
@@ -315,7 +391,7 @@ export default async function SiteHome({ params }: { readonly params: Promise<Pa
       )}
 
       {site.hasContact ? (
-        <section id="contact" className="es-section">
+        <section id="contact" className="es-section es-contact-band">
           <div className="es-wrap es-contact">
             <div className="es-contact-intro">
               <h2 className="es-h2">Une question ?</h2>

@@ -19,8 +19,10 @@ export default async function SitePracticalPage({
 
   return (
     <div className="es-section-white">
-      <header className="es-wrap es-page-head">
-        <h1 className="es-page-title">Infos pratiques</h1>
+      <header className="es-page-band">
+        <div className="es-wrap es-page-head">
+          <h1 className="es-page-title">Infos pratiques</h1>
+        </div>
       </header>
       {guide.map((moment) => (
         <section key={moment.moment} className="es-wrap es-moment-section">

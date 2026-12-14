@@ -23,8 +23,10 @@ export default async function SiteGalleryPage({
 
   return (
     <div className="es-section-white">
-      <header className="es-wrap es-page-head">
-        <h1 className="es-page-title">Galerie</h1>
+      <header className="es-page-band">
+        <div className="es-wrap es-page-head">
+          <h1 className="es-page-title">Galerie</h1>
+        </div>
       </header>
       <div className="es-wrap es-gallery-page">
         {site.video === null ? null : (

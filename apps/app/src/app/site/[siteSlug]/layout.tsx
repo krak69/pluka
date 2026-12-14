@@ -3,7 +3,7 @@ import Link from 'next/link';
 import type { CSSProperties, ReactNode } from 'react';
 
 import { HEADING_STYLE, siteFontVariables } from '@/app/site/fonts';
-import { safeHttpUrl } from '@/app/site/format';
+import { editionDateRange, safeHttpUrl } from '@/app/site/format';
 import { SITE_PROGRAM_VISIBLE } from '@/app/site/program';
 import { loadEventSite, siteAssetUrl, siteTheme } from '@/lib/event-site';
 import { loadPracticalGuide } from '@/lib/event-site-practical';
@@ -111,7 +111,17 @@ export default async function SiteLayout({
 
       <footer className="es-footer">
         <div className="es-wrap es-footer-inner">
-          <span className="es-footer-name">{site.event.name}</span>
+          <div className="es-footer-id">
+            <span className="es-footer-name">{site.event.name}</span>
+            {site.edition === null ? null : (
+              <span className="es-footer-meta">
+                {editionDateRange(site.edition.startDate, site.edition.endDate)}
+                {(site.venue ?? site.event.city) === null
+                  ? ''
+                  : ` · ${site.venue ?? site.event.city ?? ''}`}
+              </span>
+            )}
+          </div>
           {socials.length === 0 ? null : (
             <ul className="es-socials" aria-label="Réseaux sociaux">
               {socials.map((social) => (
