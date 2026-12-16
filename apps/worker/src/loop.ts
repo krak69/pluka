@@ -5,6 +5,10 @@ import {
   isCommunityNoticeMessage,
 } from './jobs/community-notice-send.js';
 import { handleStartChangeMessage, isStartChangeMessage } from './jobs/start-change-send.js';
+import {
+  handleRaceRequestNoticeMessage,
+  isRaceRequestNoticeMessage,
+} from './jobs/race-request-notice-send.js';
 import { handleCourseWaypointsMessage, isCourseWaypointsMessage } from './jobs/course-waypoints.js';
 import {
   handleEventSiteContactMessage,
@@ -171,6 +175,9 @@ const CONSUMERS: readonly {
       if (isAccountNoticeMessage(message)) return handleAccountNoticeMessage(ports, message);
       if (isCommunityNoticeMessage(message)) return handleCommunityNoticeMessage(ports, message);
       if (isStartChangeMessage(message)) return handleStartChangeMessage(ports, message);
+      if (isRaceRequestNoticeMessage(message)) {
+        return handleRaceRequestNoticeMessage(ports, message);
+      }
 
       return Promise.resolve({ kind: 'abandoned' as const });
     },

@@ -34,6 +34,10 @@ import {
   type PresentationRequestNotice,
 } from './templates/presentation-request.js';
 import { renderContactMessage, type ContactMessageNotice } from './templates/contact-message.js';
+import {
+  renderRaceRequestReadyNotice,
+  type RaceRequestReadyNotice,
+} from './templates/race-request-ready.js';
 
 /**
  * Orchestration d'envoi — `01_ARCHITECTURE.md` §4.5, §35.
@@ -70,6 +74,8 @@ export const ACCOUNT_INACTIVITY_TEMPLATE_VERSION = 'account-inactivity-1.0.0';
 export const START_CHANGED_TEMPLATE_VERSION = 'start-changed-1.0.0';
 /** Un contenu de la Communauté masqué par la modération (0119). */
 export const COMMUNITY_HIDDEN_TEMPLATE_VERSION = 'community-hidden-1.0.0';
+/** La fiche d'une course demandée est publiée (0167). */
+export const RACE_REQUEST_READY_TEMPLATE_VERSION = 'race-request-ready-1.0.0';
 
 /**
  * Échecs d'envoi, dans un vocabulaire stable.
@@ -700,5 +706,46 @@ export async function sendCommunityHiddenNotice(
     providerMessageId: result.providerMessageId,
     acceptedAt: result.acceptedAt,
     templateVersion: COMMUNITY_HIDDEN_TEMPLATE_VERSION,
+  };
+}
+
+export interface RaceRequestReadyDelivery {
+  readonly idempotencyKey: string;
+  readonly notice: RaceRequestReadyNotice;
+}
+
+/** Prévient le coureur que la course qu'il a demandée a sa fiche (0167). N'écrit qu'à lui. */
+export async function sendRaceRequestReadyNotice(
+  provider: EmailProvider,
+  delivery: RaceRequestReadyDelivery,
+): Promise<NotificationSent> {
+  const { notice } = delivery;
+
+  if (!isPlausibleAddress(notice.recipientEmail)) {
+    throw new NotificationError('RECIPIENT_INVALID', 'adresse destinataire inexploitable');
+  }
+
+  const rendered = renderRaceRequestReadyNotice(notice);
+  let result: EmailSendResult;
+  try {
+    result = await provider.send({
+      to: [
+        notice.recipientFirstName === null
+          ? { address: notice.recipientEmail }
+          : { address: notice.recipientEmail, name: notice.recipientFirstName },
+      ],
+      subject: rendered.subject,
+      textBody: rendered.textBody,
+      idempotencyKey: delivery.idempotencyKey,
+    });
+  } catch (error) {
+    throw providerFailure(error);
+  }
+
+  return {
+    provider: provider.name,
+    providerMessageId: result.providerMessageId,
+    acceptedAt: result.acceptedAt,
+    templateVersion: RACE_REQUEST_READY_TEMPLATE_VERSION,
   };
 }

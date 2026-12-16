@@ -712,12 +712,15 @@ export {
 } from './contact/app-feedback.js';
 export {
   RACE_CATALOGUE_IMPORT_MAX,
+  declineRaceRequests,
   importRaceCatalogue,
+  listAdminRaceRequests,
   listAdminRaceCatalogue,
   listMyRaceRequests,
   parseRaceCatalogueFile,
   requestCatalogueRace,
   requestUnlistedRace,
+  resolveRaceRequests,
   searchRaceCatalogue,
   unlistedRaceRequestSchema,
   type AdminRaceCatalogueContext,

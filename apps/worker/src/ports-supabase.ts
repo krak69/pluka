@@ -10,6 +10,7 @@ import { OPEN_METEO, createOpenMeteoProvider } from '@pluka/weather';
 
 import { createAccountNoticeStore } from './account-notices-store.js';
 import { createCommunityNoticeStore } from './community-notices-store.js';
+import { createRaceRequestNoticeStore } from './race-request-notices-store.js';
 import { createBilling } from './billing/index.js';
 import { createBillingInboxStore } from './billing-store.js';
 import { createStartChangeStore } from './start-changes-store.js';
@@ -116,6 +117,7 @@ export function createPorts(
     },
     accountNotices: createAccountNoticeStore(client),
     communityNotices: createCommunityNoticeStore(client),
+    raceRequestNotices: createRaceRequestNoticeStore(client),
     startChanges: createStartChangeStore(client),
     billing: {
       provider: createBilling(process.env),

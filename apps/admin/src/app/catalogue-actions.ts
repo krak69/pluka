@@ -1,6 +1,11 @@
 'use server';
 
-import { importRaceCatalogue, parseRaceCatalogueFile } from '@pluka/domain';
+import {
+  declineRaceRequests,
+  importRaceCatalogue,
+  parseRaceCatalogueFile,
+  resolveRaceRequests,
+} from '@pluka/domain';
 import { revalidatePath } from 'next/cache';
 
 import type { ActionState } from '@/app/actions';
@@ -73,6 +78,58 @@ export async function importRaceCatalogueAction(
           ]),
     ];
     return { done: `${parts.join(', ')}.` };
+  } catch (error) {
+    return actionFailure(error);
+  }
+}
+
+/*
+ * File des courses demandées — migration 0167. La base exige un événement
+ * publié, passe les demandes prêtes et met un avis par coureur dans l'outbox.
+ */
+
+const QUEUE = '/evenements/demandes';
+
+function field(form: FormData, name: string): string {
+  const value = form.get(name);
+  return typeof value === 'string' ? value : '';
+}
+
+export async function resolveRaceRequestsAction(
+  _previous: ActionState,
+  form: FormData,
+): Promise<ActionState> {
+  const context = adminRaceCatalogueContext(await requireSession(QUEUE));
+  const eventId = field(form, 'eventId');
+  if (eventId === '') {
+    return { error: 'Choisis la fiche publiée.', fieldErrors: { eventId: 'Choisis une fiche.' } };
+  }
+
+  try {
+    const count = await resolveRaceRequests(context, {
+      groupKey: field(form, 'groupKey'),
+      eventId,
+    });
+    revalidatePath(QUEUE);
+    revalidatePath(PAGE);
+    return {
+      done: `${plural(count, 'coureur prévenu', 'coureurs prévenus')} par e-mail.`,
+    };
+  } catch (error) {
+    return actionFailure(error);
+  }
+}
+
+export async function declineRaceRequestsAction(
+  _previous: ActionState,
+  form: FormData,
+): Promise<ActionState> {
+  const context = adminRaceCatalogueContext(await requireSession(QUEUE));
+
+  try {
+    const count = await declineRaceRequests(context, { groupKey: field(form, 'groupKey') });
+    revalidatePath(QUEUE);
+    return { done: `${plural(count, 'demande refusée', 'demandes refusées')}.` };
   } catch (error) {
     return actionFailure(error);
   }

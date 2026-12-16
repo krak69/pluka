@@ -1,6 +1,7 @@
 import type {
   AdminRaceCatalogueRecord,
   AdminRaceCatalogueRepository,
+  AdminRaceRequestGroupRecord,
   RaceCatalogueImportRow,
   RaceCatalogueRepository,
   RaceCatalogueSearchRecord,
@@ -338,4 +339,56 @@ export async function listAdminRaceCatalogue(
     'listAdminRaceCatalogue',
   );
   return context.repositories.adminRaceCatalogue.list(query.query, query.limit);
+}
+
+// ============================================================
+// Administration : la file des courses demandées (0167)
+// ============================================================
+
+const requestStatusSchema = z.enum(['pending', 'ready', 'declined']);
+
+/** `catalogue:<uuid>` ou `name:<clé repliée>` — la forme que rend la file. */
+const groupKeySchema = z
+  .string()
+  .regex(/^(catalogue:[0-9a-f-]{36}|name:[a-z0-9]{1,160})$/, 'groupe de demandes invalide');
+
+export async function listAdminRaceRequests(
+  context: AdminRaceCatalogueContext,
+  input: unknown,
+): Promise<readonly AdminRaceRequestGroupRecord[]> {
+  const query = parseCommand(
+    z.object({ status: requestStatusSchema.default('pending') }).strict(),
+    input,
+    'listAdminRaceRequests',
+  );
+  return context.repositories.adminRaceCatalogue.listRequests(query.status);
+}
+
+/**
+ * La fiche est publiée : les demandes en attente du groupe passent prêtes, et
+ * chaque coureur reçoit un avis. La base exige un événement publié.
+ */
+export async function resolveRaceRequests(
+  context: AdminRaceCatalogueContext,
+  input: unknown,
+): Promise<number> {
+  const command = parseCommand(
+    z.object({ groupKey: groupKeySchema, eventId: z.string().uuid() }).strict(),
+    input,
+    'resolveRaceRequests',
+  );
+  return context.repositories.adminRaceCatalogue.resolveRequests(command.groupKey, command.eventId);
+}
+
+/** PLUKA ne prépare pas cette course : pas d'e-mail, Ma saison le dit. */
+export async function declineRaceRequests(
+  context: AdminRaceCatalogueContext,
+  input: unknown,
+): Promise<number> {
+  const command = parseCommand(
+    z.object({ groupKey: groupKeySchema }).strict(),
+    input,
+    'declineRaceRequests',
+  );
+  return context.repositories.adminRaceCatalogue.declineRequests(command.groupKey);
 }

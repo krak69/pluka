@@ -567,6 +567,11 @@ nom de coureur. Le support ne lit pas le catalogue.
 `search_events` reste sous les droits de l'appelant : la RLS des événements décide seule de ce
 qui sort.
 
+La file des courses demandées (0167) est réservée au `pluka_admin` : un nom de course, un
+nombre de demandes, des dates — ni compte, ni e-mail, ni prénom. L'adresse du coureur n'est
+lue que par le worker (`service_role`), au moment d'envoyer l'avis, dans
+`private.race_request_notices`, hors de portée d'`anon` et d'`authenticated`.
+
 ---
 
 # 19. Sources

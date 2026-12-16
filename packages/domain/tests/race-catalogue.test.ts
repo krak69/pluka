@@ -3,8 +3,10 @@ import { describe, expect, it } from 'vitest';
 
 import {
   DomainError,
+  declineRaceRequests,
   parseRaceCatalogueFile,
   requestUnlistedRace,
+  resolveRaceRequests,
   searchRaceCatalogue,
 } from '../src/index.js';
 
@@ -98,5 +100,36 @@ describe('demandes des coureurs', () => {
     await expect(
       searchRaceCatalogue({ repositories: { raceCatalogue: fakeCatalogue() } }, { query: 's' }),
     ).rejects.toBeInstanceOf(DomainError);
+  });
+});
+
+describe('file des courses demandées', () => {
+  it('refuse un groupe qui n’a pas la forme rendue par la file', async () => {
+    const calls: unknown[] = [];
+    const context = {
+      repositories: {
+        adminRaceCatalogue: {
+          listRequests: async () => [],
+          resolveRequests: async (groupKey: string, eventId: string) => {
+            calls.push([groupKey, eventId]);
+            return 1;
+          },
+          declineRequests: async () => 1,
+          importEntries: async () => ({ inserted: 0, skipped: 0 }),
+          list: async () => [],
+        },
+      },
+    };
+
+    await expect(
+      resolveRaceRequests(context, { groupKey: "name:x' or 1=1", eventId: crypto.randomUUID() }),
+    ).rejects.toBeInstanceOf(DomainError);
+    await expect(
+      declineRaceRequests(context, { groupKey: 'catalogue:pas-un-uuid' }),
+    ).rejects.toBeInstanceOf(DomainError);
+
+    const eventId = '11111111-1111-4111-8111-111111111111';
+    await resolveRaceRequests(context, { groupKey: 'name:traildesgones', eventId });
+    expect(calls).toEqual([['name:traildesgones', eventId]]);
   });
 });

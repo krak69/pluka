@@ -517,6 +517,13 @@ et `request_unlisted_race` (security definer, rendent `requested` ou `limited`, 
 nouvelles par 24 h), `admin_import_race_catalogue` (journalisée, 2 000 lignes au plus) et
 `admin_list_race_catalogue`.
 
+File et avis (0167) : `admin_list_race_requests` regroupe par `catalogue:<id>` ou
+`name:<race_search_key>` ; `admin_resolve_race_requests` (événement publié exigé, demandes
+`ready`, entrée du catalogue reliée, un avis par demande) et `admin_decline_race_requests`,
+journalisées. `private.race_request_notices` (`pending | sent | failed | cancelled`,
+tentatives, une par demande) ; outbox `email.race_request_ready`, fonctions
+`worker_claim/complete/fail_race_request_notice`.
+
 ---
 
 # 7. Sources, snapshots et faits versionnés

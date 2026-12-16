@@ -6860,6 +6860,10 @@ export type Database = {
         }
         Returns: string
       }
+      admin_decline_race_requests: {
+        Args: { p_group_key: string }
+        Returns: number
+      }
       admin_delete_nutrition_product: {
         Args: { p_product_id: string }
         Returns: undefined
@@ -7129,6 +7133,23 @@ export type Database = {
           website_url: string
         }[]
       }
+      admin_list_race_requests: {
+        Args: { p_status?: string }
+        Returns: {
+          catalogue_entry_id: string
+          city: string
+          country_code: string
+          event_id: string
+          event_name: string
+          first_requested_at: string
+          group_key: string
+          last_requested_at: string
+          month: number
+          name: string
+          requests: number
+          website_url: string
+        }[]
+      }
       admin_list_reports: {
         Args: { p_limit?: number }
         Returns: {
@@ -7247,6 +7268,10 @@ export type Database = {
           reference_elevation_gain_m: number
           source: string
         }[]
+      }
+      admin_resolve_race_requests: {
+        Args: { p_event_id: string; p_group_key: string }
+        Returns: number
       }
       admin_retry_job: { Args: { p_job_id: string }; Returns: number }
       admin_revoke_beta_access: {
@@ -8612,6 +8637,17 @@ export type Database = {
           sendable: boolean
         }[]
       }
+      worker_claim_race_request_notice: {
+        Args: { p_notice_id: string }
+        Returns: {
+          attempt: number
+          event_name: string
+          first_name: string
+          race_name: string
+          recipient_email: string
+          sendable: boolean
+        }[]
+      }
       worker_claim_staff_invitation: {
         Args: { p_invitation_id: string; p_token_hash: string }
         Returns: {
@@ -8708,6 +8744,10 @@ export type Database = {
         Args: { p_request_id: string }
         Returns: undefined
       }
+      worker_complete_race_request_notice: {
+        Args: { p_notice_id: string }
+        Returns: undefined
+      }
       worker_complete_staff_invitation: {
         Args: { p_invitation_id: string }
         Returns: undefined
@@ -8768,6 +8808,10 @@ export type Database = {
       worker_fail_presentation_request: {
         Args: { p_abandon: boolean; p_error: string; p_request_id: string }
         Returns: number
+      }
+      worker_fail_race_request_notice: {
+        Args: { p_abandon: boolean; p_error: string; p_notice_id: string }
+        Returns: undefined
       }
       worker_fail_staff_invitation: {
         Args: { p_error: string; p_invitation_id: string }

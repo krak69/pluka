@@ -70,6 +70,11 @@ export {
 export { renderStartChangedNotice, type StartChangedNotice } from './templates/start-changed.js';
 
 export {
+  renderRaceRequestReadyNotice,
+  type RaceRequestReadyNotice,
+} from './templates/race-request-ready.js';
+
+export {
   renderAccountInactivityNotice,
   type AccountInactivityNotice,
 } from './templates/account-inactivity.js';
@@ -111,6 +116,9 @@ export {
   COMMUNITY_HIDDEN_TEMPLATE_VERSION,
   sendCommunityHiddenNotice,
   type CommunityHiddenDelivery,
+  RACE_REQUEST_READY_TEMPLATE_VERSION,
+  sendRaceRequestReadyNotice,
+  type RaceRequestReadyDelivery,
   START_CHANGED_TEMPLATE_VERSION,
   sendStartChangedNotice,
   type StartChangedDelivery,

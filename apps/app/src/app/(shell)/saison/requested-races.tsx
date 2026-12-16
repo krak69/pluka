@@ -155,7 +155,7 @@ function RequestedRace({ request }: { readonly request: RaceRequestRecord }) {
             </ol>
             <p className="ss-request-note">
               {request.status === 'ready'
-                ? 'La fiche est en ligne : ajoute la course à ta saison pour démarrer ton Plan.'
+                ? `La fiche${request.eventName === null ? '' : ` « ${request.eventName} »`} est en ligne : ajoute la course à ta saison pour démarrer ton Plan.`
                 : 'PLUKA rassemble les informations officielles, puis une personne de l’équipe les vérifie. Ton Plan s’ouvrira dès la fiche publiée ; en attendant, ton profil trailer reste à ta main.'}
             </p>
           </>
@@ -164,7 +164,7 @@ function RequestedRace({ request }: { readonly request: RaceRequestRecord }) {
         <div className="ss-actions">
           {request.status === 'ready' ? (
             <Link
-              href={`/recherche?q=${encodeURIComponent(request.name)}`}
+              href={`/recherche?q=${encodeURIComponent(request.eventName ?? request.name)}`}
               className="pk-btn pk-button-primary"
             >
               Ajouter à ma saison

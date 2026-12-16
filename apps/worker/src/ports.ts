@@ -618,6 +618,26 @@ export interface CommunityNoticeStore {
 }
 
 /**
+ * Avis « ta course est sur PLUKA » — migration 0167. La course demandée et
+ * le nom de la fiche se lisent à la réclamation ; une demande revenue en
+ * arrière rend `sendable: false`.
+ */
+export interface RaceRequestNoticeClaim {
+  readonly sendable: boolean;
+  readonly recipientEmail: string | null;
+  readonly firstName: string | null;
+  readonly raceName: string | null;
+  readonly eventName: string | null;
+  readonly attempt: number;
+}
+
+export interface RaceRequestNoticeStore {
+  claim(noticeId: string): Promise<RaceRequestNoticeClaim>;
+  complete(noticeId: string): Promise<void>;
+  fail(noticeId: string, error: string, abandon: boolean): Promise<void>;
+}
+
+/**
  * Inventaire d'un site officiel — migrations 0040, 0042, SOURCES_EXTRACTION §11.1.
  *
  * `begin` rend l'URL à lire, ou `null` si l'inventaire n'est plus à faire :
@@ -833,6 +853,7 @@ export interface WorkerPorts {
   readonly contactMessages: ContactMessageStore;
   readonly accountNotices: AccountNoticeStore;
   readonly communityNotices: CommunityNoticeStore;
+  readonly raceRequestNotices: RaceRequestNoticeStore;
   readonly startChanges: StartChangeStore;
   readonly billing: BillingPorts;
   readonly weather: WeatherPorts;

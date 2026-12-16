@@ -327,10 +327,15 @@ habituel, site officiel. Une course du catalogue n'est **pas** une fiche : elle 
   délai n'est promis pendant la bêta.
 - **Plafond.** Dix demandes nouvelles par compte et par 24 heures — décision provisoire à
   confirmer. Redemander une course déjà demandée ne compte pas.
-- **Hors de cette tranche.** La file « Courses demandées » de l'administration et le courriel
-  « ta fiche est prête », puis la découverte assistée de l'édition et des formats : cette
-  dernière exige de modifier d'abord `engines/SOURCES_EXTRACTION.md` §11.1, qui interdit
-  aujourd'hui à l'IA de proposer un événement ou une épreuve.
+- **File de l'administration (0167).** Événements › « Courses demandées » regroupe les demandes
+  par course (même entrée du catalogue, ou même nom saisi sans accents ni ponctuation) et
+  n'affiche qu'un nombre de demandes, jamais un coureur. L'équipe prépare la fiche par la
+  chaîne habituelle, la publie, puis rattache la course à cette fiche publiée : les demandes
+  passent « Fiche publiée » et chaque coureur reçoit un e-mail « Ta course est sur PLUKA »,
+  avec un lien vers la recherche. Un refus ne déclenche aucun e-mail ; Ma saison l'affiche.
+- **Hors de cette tranche.** La découverte assistée de l'édition et des formats exige de
+  modifier d'abord `engines/SOURCES_EXTRACTION.md` §11.1, qui interdit aujourd'hui à l'IA de
+  proposer un événement ou une épreuve.
 
 Voir `02_DATA_MODEL.md` §6.10 et `03_PRIVACY_RLS.md` §18.
 

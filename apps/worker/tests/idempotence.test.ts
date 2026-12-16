@@ -201,6 +201,13 @@ function createRecorder(): Recorder {
       complete: async (): Promise<void> => undefined,
       fail: async (): Promise<void> => undefined,
     },
+    raceRequestNotices: {
+      claim: async () => {
+        throw new Error('non employé dans ces tests');
+      },
+      complete: async (): Promise<void> => undefined,
+      fail: async (): Promise<void> => undefined,
+    },
     billing: {
       provider: null,
       inbox: {

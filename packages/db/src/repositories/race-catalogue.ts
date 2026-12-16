@@ -34,6 +34,8 @@ export interface RaceRequestRecord {
   readonly month: number | null;
   readonly websiteUrl: string | null;
   readonly status: RaceRequestStatus;
+  /** La fiche rattachée, une fois la demande prête (0167). */
+  readonly eventName: string | null;
   readonly createdAt: string;
 }
 
@@ -104,7 +106,7 @@ export const raceCatalogueRepository = defineRepository<RaceCatalogueRepository>
     const result = await context.client
       .from('race_requests')
       .select(
-        'id, status, created_at, requested_name, requested_website, requested_month, catalogue_entry_id, race_catalogue_entries(name, city, country_code, usual_month, website_url)',
+        'id, status, created_at, requested_name, requested_website, requested_month, catalogue_entry_id, race_catalogue_entries(name, city, country_code, usual_month, website_url), events(name)',
       )
       .order('created_at', { ascending: false })
       .limit(limit);
@@ -126,6 +128,7 @@ export const raceCatalogueRepository = defineRepository<RaceCatalogueRepository>
         month: requestedMonth ?? entry?.usual_month ?? null,
         websiteUrl: entry?.website_url ?? row.requested_website ?? null,
         status: row.status as RaceRequestStatus,
+        eventName: row.events?.name ?? null,
         createdAt: row.created_at,
       };
     });
@@ -160,7 +163,27 @@ export interface AdminRaceCatalogueRecord {
   readonly requests: number;
 }
 
+/** Un groupe de la file (0167) : une course, et combien de coureurs l'ont demandée. */
+export interface AdminRaceRequestGroupRecord {
+  readonly groupKey: string;
+  readonly catalogueEntryId: string | null;
+  readonly name: string;
+  readonly city: string | null;
+  readonly countryCode: string | null;
+  readonly month: number | null;
+  readonly websiteUrl: string | null;
+  readonly requests: number;
+  readonly firstRequestedAt: string;
+  readonly lastRequestedAt: string;
+  readonly eventId: string | null;
+  readonly eventName: string | null;
+}
+
 export interface AdminRaceCatalogueRepository {
+  listRequests(status: RaceRequestStatus): Promise<readonly AdminRaceRequestGroupRecord[]>;
+  /** Rattache les demandes en attente du groupe à une fiche publiée ; rend leur nombre. */
+  resolveRequests(groupKey: string, eventId: string): Promise<number>;
+  declineRequests(groupKey: string): Promise<number>;
   importEntries(
     rows: readonly RaceCatalogueImportRow[],
     label: string | null,
@@ -187,6 +210,50 @@ export const adminRaceCatalogueRepository = defineRepository<AdminRaceCatalogueR
       }
       const row = (result.data ?? [])[0];
       return { inserted: row?.inserted ?? 0, skipped: row?.skipped ?? 0 };
+    },
+
+    async listRequests(status) {
+      const operation = 'admin_list_race_requests';
+      const result = await context.client.rpc(operation, { p_status: status });
+      if (result.error !== null) {
+        throw mapPostgrestError(result.error as PostgrestLikeError, operation);
+      }
+
+      return (result.data ?? []).map((row) => ({
+        groupKey: row.group_key,
+        catalogueEntryId: row.catalogue_entry_id,
+        name: row.name,
+        city: row.city,
+        countryCode: row.country_code,
+        month: row.month,
+        websiteUrl: row.website_url,
+        requests: Number(row.requests ?? 0),
+        firstRequestedAt: row.first_requested_at,
+        lastRequestedAt: row.last_requested_at,
+        eventId: row.event_id,
+        eventName: row.event_name,
+      }));
+    },
+
+    async resolveRequests(groupKey, eventId) {
+      const operation = 'admin_resolve_race_requests';
+      const result = await context.client.rpc(operation, {
+        p_group_key: groupKey,
+        p_event_id: eventId,
+      });
+      if (result.error !== null) {
+        throw mapPostgrestError(result.error as PostgrestLikeError, operation);
+      }
+      return Number(result.data ?? 0);
+    },
+
+    async declineRequests(groupKey) {
+      const operation = 'admin_decline_race_requests';
+      const result = await context.client.rpc(operation, { p_group_key: groupKey });
+      if (result.error !== null) {
+        throw mapPostgrestError(result.error as PostgrestLikeError, operation);
+      }
+      return Number(result.data ?? 0);
     },
 
     async list(query, limit) {
