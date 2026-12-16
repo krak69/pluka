@@ -127,6 +127,7 @@ function createHarness(): Harness {
     },
     extraction: {
       readParseOutput: async () => ({ blocks: [], chunks: [] }),
+      readSourceRaceNames: async () => [],
       startRun: async () => ({ runId: 'r', alreadyCompleted: false }),
       recordCandidates: async () => 0,
       completeRun: async () => undefined,

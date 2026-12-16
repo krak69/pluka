@@ -8,7 +8,9 @@ import type {
 import { describe, expect, it } from 'vitest';
 
 import {
+  AI_CHUNKS_PER_CALL,
   AI_INSTRUCTIONS,
+  AI_MAX_CANDIDATES_PER_CALL,
   AI_PROMPT_HASH,
   AI_PROMPT_VERSION,
   CANDIDATE_REVIEW_STATES,
@@ -733,7 +735,9 @@ describe('matériel extrait', () => {
       })),
     });
 
-    const veste = outcome.candidates.find((c) => c.factKey === 'equipment.veste-impermeable-avec-capuche');
+    const veste = outcome.candidates.find(
+      (c) => c.factKey === 'equipment.veste-impermeable-avec-capuche',
+    );
     expect(veste?.valueJson).toEqual({
       requirement: 'mandatory',
       condition: null,
@@ -742,7 +746,9 @@ describe('matériel extrait', () => {
     expect(veste?.valueText).toBe('Veste imperméable avec capuche');
 
     // Le contexte « conditionnel » ne fait pas de la même pièce une autre information.
-    const gants = outcome.candidates.find((c) => c.factType === 'equipment' && c.valueText === 'Gants');
+    const gants = outcome.candidates.find(
+      (c) => c.factType === 'equipment' && c.valueText === 'Gants',
+    );
     expect(gants?.factKey).toBe('equipment.gants');
     expect(gants?.context).toBeNull();
     expect(gants?.valueJson?.['requirement']).toBe('conditional');
@@ -780,5 +786,234 @@ describe('matériel extrait', () => {
         })),
       }),
     ).rejects.toThrow(ExtractionError);
+  });
+});
+
+// ============================================================
+// Longs documents et épreuves — mesure SaintéLyon du 2026-12-16
+// ============================================================
+
+describe('long document soumis en plusieurs lots', () => {
+  // Vingt sections courtes : avec un découpage serré, bien plus de chunks
+  // qu'un seul appel n'en reçoit.
+  const LONG = `<html><body><main>${Array.from(
+    { length: 20 },
+    (_, index) =>
+      `<h2>Section ${index + 1}</h2><p>Article ${index + 1} : le coureur respecte le balisage et les consignes des signaleurs sur toute la portion ${index + 1} du parcours, de jour comme de nuit.</p>`,
+  ).join(
+    '',
+  )}<h2>Rappel</h2><p>${ASSISTANCE_QUOTE}, sur le parking indiqué.</p></main></body></html>`;
+
+  it('soumet au plus AI_CHUNKS_PER_CALL chunks par appel et additionne la consommation', async () => {
+    const { blocks, chunks } = documentOf(LONG, 200);
+    const calls: Recorded[] = [];
+
+    const outcome = await extractCandidates({
+      blocks,
+      chunks,
+      provider: fakeProvider(() => ({ candidates: [] }), { calls }),
+    });
+
+    const submitted = outcome.submittedChunkIndexes.length;
+    expect(submitted).toBeGreaterThan(AI_CHUNKS_PER_CALL);
+    expect(calls).toHaveLength(Math.ceil(submitted / AI_CHUNKS_PER_CALL));
+
+    // Chaque chunk soumis l'est exactement une fois.
+    const referenced = calls.flatMap((call) =>
+      [...call.input.matchAll(/\[(chunk-\d+)\]/g)].map((match) => match[1]),
+    );
+    expect(referenced).toHaveLength(submitted);
+    expect(new Set(referenced).size).toBe(submitted);
+    for (const call of calls) {
+      expect([...call.input.matchAll(/\[(chunk-\d+)\]/g)].length).toBeLessThanOrEqual(
+        AI_CHUNKS_PER_CALL,
+      );
+    }
+
+    expect(outcome.descriptor.usage).toEqual({
+      inputTokens: 120 * calls.length,
+      outputTokens: 40 * calls.length,
+    });
+  });
+
+  it('ne garde qu’une fois une proposition identique venue de deux lots', async () => {
+    const { blocks, chunks } = documentOf(LONG, 200);
+    const host = chunkIdContaining(chunks, ASSISTANCE_QUOTE);
+
+    // Le modèle répète la même proposition à chaque lot ; seule celle qui cite
+    // un chunk du lot passe la vérification de preuve, une fois par lot où il
+    // figure. Recouvrement compris, une seule doit rester.
+    const outcome = await extractCandidates({
+      blocks,
+      chunks,
+      provider: fakeProvider((request) =>
+        request.input.includes(`[${host}]`) ? assistanceResponse([host]) : { candidates: [] },
+      ),
+    });
+
+    expect(
+      outcome.candidates.filter((candidate) => candidate.factType === 'assistance'),
+    ).toHaveLength(1);
+  });
+
+  it('échoue entièrement si un seul lot est hors schéma', async () => {
+    const { blocks, chunks } = documentOf(LONG, 200);
+    let call = 0;
+
+    await expect(
+      extractCandidates({
+        blocks,
+        chunks,
+        provider: fakeProvider(() => {
+          call += 1;
+          return call === 2 ? { candidates: [{ factType: 'assistance' }] } : { candidates: [] };
+        }),
+      }),
+    ).rejects.toThrow(ExtractionError);
+  });
+
+  /** `count` règles distinctes, toutes citées dans le premier chunk du lot. */
+  function rulesCiting(input: string, count: number): unknown {
+    const first = /\[(chunk-\d+)\]/.exec(input)?.[1] ?? 'chunk-0';
+    return {
+      candidates: Array.from({ length: count }, (_, index) => ({
+        factType: 'rules',
+        subjectKey: `${first}-regle-${index}`,
+        context: null,
+        valueText: 'balisage',
+        valueNumber: null,
+        unit: null,
+        validFrom: null,
+        validTo: null,
+        confidence: 'medium',
+        notes: null,
+        evidenceIds: [first],
+        quote: 'le coureur respecte le balisage',
+      })),
+    };
+  }
+
+  it('relit en deux moitiés un lot dont la réponse remplit le plafond', async () => {
+    const { blocks, chunks } = documentOf(LONG, 200);
+    const calls: Recorded[] = [];
+
+    // Plein dès que le lot compte plus d'un chunk : le découpage doit
+    // descendre jusqu'au chunk seul, et ne garder que ces réponses-là.
+    const outcome = await extractCandidates({
+      blocks,
+      chunks,
+      provider: fakeProvider(
+        (request) => {
+          const size = [...request.input.matchAll(/\[(chunk-\d+)\]/g)].length;
+          return rulesCiting(request.input, size > 1 ? AI_MAX_CANDIDATES_PER_CALL : 1);
+        },
+        { calls },
+      ),
+    });
+
+    const submitted = outcome.submittedChunkIndexes.length;
+    const singles = calls.filter(
+      (call) => [...call.input.matchAll(/\[(chunk-\d+)\]/g)].length === 1,
+    );
+    expect(singles).toHaveLength(submitted);
+    expect(outcome.candidates.filter((candidate) => candidate.factType === 'rules')).toHaveLength(
+      submitted,
+    );
+    expect(outcome.rejected).toEqual([]);
+  });
+
+  it('signale un chunk seul qui remplit encore le plafond, sans perdre ses candidats', async () => {
+    const { blocks, chunks } = documentOf(LONG, 200);
+
+    const outcome = await extractCandidates({
+      blocks,
+      chunks,
+      provider: fakeProvider((request) => rulesCiting(request.input, AI_MAX_CANDIDATES_PER_CALL)),
+    });
+
+    const submitted = outcome.submittedChunkIndexes.length;
+    expect(outcome.rejected.filter((entry) => entry.reason === 'cap_reached')).toHaveLength(
+      submitted,
+    );
+    expect(outcome.candidates.filter((candidate) => candidate.factType === 'rules')).toHaveLength(
+      submitted * AI_MAX_CANDIDATES_PER_CALL,
+    );
+  });
+
+  it('accompagne chaque chunk de la section où il commence, hors de la preuve citée', async () => {
+    const { blocks, chunks } = documentOf(LONG, 200);
+    const calls: Recorded[] = [];
+
+    await extractCandidates({
+      blocks,
+      chunks,
+      provider: fakeProvider(() => ({ candidates: [] }), { calls }),
+    });
+
+    expect(calls.map((entry) => entry.input).join('\n')).toMatch(
+      /\[chunk-\d+\] \(commence dans : [^)]*Section 3\)/,
+    );
+  });
+});
+
+describe('rattachement à une épreuve', () => {
+  const { blocks, chunks } = documentOf(REGLEMENT);
+
+  it('soumet la liste des épreuves et garde le nom choisi dans cette liste', async () => {
+    const calls: Recorded[] = [];
+    const evidenceId = chunkIdContaining(chunks, ASSISTANCE_QUOTE);
+    const respond = (race: string | null): unknown => {
+      const response = assistanceResponse([evidenceId]) as { candidates: object[] };
+      return { candidates: response.candidates.map((candidate) => ({ ...candidate, race })) };
+    };
+
+    const chosen = await extractCandidates({
+      blocks,
+      chunks,
+      raceNames: ['LyonSaintéLyon', 'SaintéLyon'],
+      provider: fakeProvider(() => respond('LyonSaintéLyon'), { calls }),
+    });
+
+    expect(calls[0]?.input).toContain('<<<ÉPREUVES>>>');
+    expect(calls[0]?.input).toContain('- LyonSaintéLyon');
+    expect(chosen.candidates.find((c) => c.factType === 'assistance')?.raceName).toBe(
+      'LyonSaintéLyon',
+    );
+
+    // Un nom absent de la liste ne désigne aucune épreuve : l'information vaut
+    // pour toutes, plutôt que d'être rattachée à une course inventée.
+    const invented = await extractCandidates({
+      blocks,
+      chunks,
+      raceNames: ['LyonSaintéLyon', 'SaintéLyon'],
+      provider: fakeProvider(() => respond('Trail des Gones')),
+    });
+    expect(invented.candidates.find((c) => c.factType === 'assistance')?.raceName).toBeNull();
+  });
+
+  it('ne propose aucune liste quand la source ne couvre qu’une épreuve', async () => {
+    const calls: Recorded[] = [];
+    const evidenceId = chunkIdContaining(chunks, ASSISTANCE_QUOTE);
+
+    const outcome = await extractCandidates({
+      blocks,
+      chunks,
+      raceNames: ['SaintéLyon'],
+      provider: fakeProvider(
+        () => {
+          const response = assistanceResponse([evidenceId]) as { candidates: object[] };
+          return {
+            candidates: response.candidates.map((candidate) => ({
+              ...candidate,
+              race: 'SaintéLyon',
+            })),
+          };
+        },
+        { calls },
+      ),
+    });
+
+    expect(calls[0]?.input).not.toContain('<<<ÉPREUVES>>>');
+    expect(outcome.candidates.find((c) => c.factType === 'assistance')?.raceName).toBeNull();
   });
 });

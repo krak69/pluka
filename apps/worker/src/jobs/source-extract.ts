@@ -114,10 +114,16 @@ export async function handleExtractMessage(
       return { kind: 'already_done', runId: run.runId };
     }
 
+    // Lue seulement si un modèle interviendra : la passe déterministe ne
+    // rattache rien à une épreuve.
+    const raceNames =
+      ports.ai === null ? [] : await ports.extraction.readSourceRaceNames(payload.snapshotId);
+
     const outcome = await extractCandidates({
       blocks,
       chunks,
       provider: ports.ai?.provider ?? null,
+      raceNames,
     });
 
     const candidateCount = await ports.extraction.recordCandidates({

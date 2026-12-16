@@ -198,6 +198,11 @@ export interface ExtractionUsage {
 
 export interface ExtractionStore {
   readParseOutput(parseRunId: string): Promise<ParseOutput>;
+  /**
+   * Noms des épreuves couvertes par la source du snapshot (0165), pour que le
+   * modèle rattache une information à la sienne. Des noms publics, rien d'autre.
+   */
+  readSourceRaceNames(snapshotId: string): Promise<readonly string[]>;
   startRun(input: ExtractionRunStart): Promise<ExtractionRun>;
   /** Rend le nombre de candidats écrits, toutes courses confondues. */
   recordCandidates(input: ExtractionRecord): Promise<number>;

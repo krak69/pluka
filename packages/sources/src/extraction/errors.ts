@@ -69,7 +69,13 @@ export function isExtractionError(error: unknown): error is ExtractionError {
  * qu'un rejet massif se voie.
  */
 export interface RejectedCandidate {
-  readonly reason: 'unknown_evidence' | 'quote_not_found' | 'empty_value' | 'unusable_identity';
+  readonly reason:
+    | 'unknown_evidence'
+    | 'quote_not_found'
+    | 'empty_value'
+    | 'unusable_identity'
+    /** Un seul chunk a rempli le plafond de réponse : la suite a pu être coupée. */
+    | 'cap_reached';
   /** Identité proposée, pour le journal. Jamais le contenu du document. */
   readonly subjectKey: string;
 }

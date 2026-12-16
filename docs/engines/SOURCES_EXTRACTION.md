@@ -847,6 +847,41 @@ Si une réponse est invalide :
 - sinon extraction échouée ;
 - jamais publication.
 
+## 27.1 Lots, plafond et épreuve visée (décisions du 2026-12-16)
+
+Mesure de référence : le règlement de la SaintéLyon, 10 épreuves, ~31 000 caractères.
+
+**Lots.** Un document n'est plus soumis en un seul appel : les chunks partent par
+lots de 4 (`AI_CHUNKS_PER_CALL`). Une réponse est plafonnée à 50 candidats ; d'un
+seul tenant, le règlement atteignait ce plafond et ce qui dépassait disparaissait sans
+bruit. Un lot dont la réponse remplit le plafond est relu en deux moitiés, jusqu'au
+chunk seul ; un chunk seul qui le remplit encore garde ses candidats et le signale
+(`cap_reached`) dans le résumé du run. Un lot invalide fait échouer l'extraction
+entière : garder les autres serait un parse partiel. Deux lots qui proposent la même
+information à l'identique n'en gardent qu'une.
+
+Chaque chunk soumis est précédé de la section où il **commence** (son premier block),
+hors du texte cité : un lot peut arriver sans le titre de l'épreuve qui le précède.
+
+**Épreuve visée.** Jusqu'ici un candidat était écrit pour chaque course de la portée
+de sa source, sans rapprochement possible entre un nom d'épreuve et une course : le
+matériel du 160 km se retrouvait sur le 13 km. Désormais :
+
+```text
+le worker lit les noms des épreuves de la portée (worker_read_source_races, 0165)
+→ si la source en couvre au moins deux, la liste est soumise avec le document
+→ le modèle renvoie, par candidat, le nom EXACT d'une épreuve de la liste,
+  ou null si l'information vaut pour toutes ou si le document ne le dit pas
+→ un nom absent de la liste est ignoré (null)
+→ la base n'écrit le candidat que pour la course qui porte exactement ce nom ;
+  sans nom, ou si le nom ne désigne pas une seule course de la portée,
+  le candidat vaut pour toute la portée, comme avant
+```
+
+Un nom ne fait jamais sortir un candidat de la portée de sa source. Rattaché trop
+large, un candidat se rejette en revue ; perdu, il ne se retrouve pas. La passe
+déterministe ne rattache rien à une épreuve.
+
 ---
 
 # 28. Confiance IA

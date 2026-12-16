@@ -96,7 +96,9 @@ export {
   type FactCategory,
 } from './extraction/candidates.js';
 export {
+  AI_CHUNKS_PER_CALL,
   AI_INSTRUCTIONS,
+  AI_MAX_CANDIDATES_PER_CALL,
   AI_PROMPT_HASH,
   AI_PROMPT_VERSION,
   EXTRACTOR_SCHEMA_VERSION,

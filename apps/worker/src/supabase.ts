@@ -464,6 +464,15 @@ export function createExtractionStore(client: PlukaClient): ExtractionStore {
       };
     },
 
+    async readSourceRaceNames(snapshotId) {
+      const rows = unwrapRpc(
+        await rpc(client).rpc('worker_read_source_races', { p_snapshot_id: snapshotId }),
+        'worker_read_source_races',
+      );
+
+      return ((rows ?? []) as { race_name: string }[]).map((row) => row.race_name);
+    },
+
     async startRun(input) {
       const rows = unwrapRpc(
         await rpc(client).rpc('worker_start_extraction_run', {

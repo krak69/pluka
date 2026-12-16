@@ -131,6 +131,7 @@ function createRecorder(): Recorder {
     },
     extraction: {
       readParseOutput: async () => ({ blocks: [], chunks: [] }),
+      readSourceRaceNames: async () => [],
       startRun: async () => ({ runId: 'extract-1', alreadyCompleted: false }),
       recordCandidates: async () => 0,
       completeRun: async (): Promise<void> => undefined,

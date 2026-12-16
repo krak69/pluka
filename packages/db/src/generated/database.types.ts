@@ -8771,6 +8771,13 @@ export type Database = {
           status: string
         }[]
       }
+      worker_read_source_races: {
+        Args: { p_snapshot_id: string }
+        Returns: {
+          race_id: string
+          race_name: string
+        }[]
+      }
       worker_record_ask_answer: {
         Args: {
           p_ai_model: string

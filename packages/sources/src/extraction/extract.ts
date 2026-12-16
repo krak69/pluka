@@ -63,6 +63,8 @@ export interface ExtractionInput {
    * IA n'est configurée, et il garde la chaîne entière fonctionnelle.
    */
   readonly provider?: AIProvider | null;
+  /** Noms des épreuves couvertes par la source, pour rattacher une information à la sienne. */
+  readonly raceNames?: readonly string[];
   readonly maxOutputTokens?: number;
 }
 
@@ -113,6 +115,7 @@ export async function extractCandidates(input: ExtractionInput): Promise<Extract
   const ai: AIExtractionOutcome = await runAIExtraction(provider, {
     blocks: input.blocks,
     chunks: submittable,
+    ...(input.raceNames === undefined ? {} : { raceNames: input.raceNames }),
     ...(input.maxOutputTokens === undefined ? {} : { maxOutputTokens: input.maxOutputTokens }),
   });
 

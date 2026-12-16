@@ -37,12 +37,19 @@ import { permanent, transient } from '../errors.js';
  * Aucun outil exécutable n'est exposé au modèle : le seul « outil » déclaré est
  * la forme de la réponse. §65 l'exige — « aucune action outil déclenchée par le
  * document ».
+ *
+ * **Outil demandé, pas imposé.** Les modèles récents (Opus 5.5, Sonnet 5.5)
+ * refusent `tool_choice` « tool » ou « any » par une erreur 400 : le choix reste
+ * `auto`, et une phrase ajoutée aux consignes demande l'outil. Une réponse sans
+ * l'outil reste refusée, exactement comme avant. Ces modèles réfléchissent
+ * avant de répondre : `max_tokens` couvre cette réflexion, d'où des plafonds
+ * plus larges qu'une sortie seule ne le demanderait.
  */
 
 const ANTHROPIC_URL = 'https://api.anthropic.com/v1/messages';
 const ANTHROPIC_VERSION = '2023-06-01';
-const DEFAULT_MAX_OUTPUT_TOKENS = 4096;
-const GROUNDED_MAX_OUTPUT_TOKENS = 800;
+const DEFAULT_MAX_OUTPUT_TOKENS = 16000;
+const GROUNDED_MAX_OUTPUT_TOKENS = 4000;
 const GROUNDED_TOOL = 'reponse_sourcee';
 
 const groundedToolSchema = z.object({
@@ -89,6 +96,26 @@ interface AnthropicResponse {
 /** Empreinte des consignes réellement envoyées — voir `promptVersion` plus bas. */
 function fingerprint(instructions: string): string {
   return createHash('sha256').update(instructions, 'utf8').digest('hex').slice(0, 16);
+}
+
+/** La phrase qui demande l'outil, à la suite des consignes du moteur. */
+function withToolRequest(instructions: string, toolName: string): string {
+  return `${instructions}\n\nRéponds uniquement en appelant l’outil \`${toolName}\`, sans texte autour.`;
+}
+
+/**
+ * Lit la fin de la réponse avant son contenu.
+ *
+ * Une sortie coupée par le plafond ou un refus du modèle ne contient pas une
+ * réponse incomplète à interpréter : c'est un échec, et il est nommé.
+ */
+function assertComplete(response: AnthropicResponse): void {
+  if (response.stop_reason === 'max_tokens') {
+    throw permanent('AI_OUTPUT_TRUNCATED', 'sortie du modèle coupée par le plafond de jetons');
+  }
+  if (response.stop_reason === 'refusal') {
+    throw permanent('AI_REFUSED', 'le modèle a refusé de répondre');
+  }
 }
 
 /** Nom d'outil accepté par l'API : lettres, chiffres, tirets et soulignés. */
@@ -153,7 +180,7 @@ export function createAnthropicProvider(options: AnthropicOptions): AIProvider {
         model: options.model,
         max_tokens: request.maxOutputTokens ?? DEFAULT_MAX_OUTPUT_TOKENS,
         // Consignes et contenu dans deux canaux distincts — §65.
-        system: request.instructions,
+        system: withToolRequest(request.instructions, toolName),
         messages: [{ role: 'user', content: request.input }],
         tools: [
           {
@@ -162,8 +189,9 @@ export function createAnthropicProvider(options: AnthropicOptions): AIProvider {
             input_schema: z.toJSONSchema(request.schema),
           },
         ],
-        tool_choice: { type: 'tool', name: toolName },
+        tool_choice: { type: 'auto' },
       });
+      assertComplete(response);
 
       const block = response.content?.find(
         (entry) => entry.type === 'tool_use' && entry.name === toolName,
@@ -210,7 +238,7 @@ export function createAnthropicProvider(options: AnthropicOptions): AIProvider {
       const response = await post({
         model: options.model,
         max_tokens: request.maxOutputTokens ?? GROUNDED_MAX_OUTPUT_TOKENS,
-        system: request.instructions,
+        system: withToolRequest(request.instructions, GROUNDED_TOOL),
         messages: [
           {
             role: 'user',
@@ -226,8 +254,9 @@ export function createAnthropicProvider(options: AnthropicOptions): AIProvider {
             input_schema: z.toJSONSchema(groundedToolInput(request.themes)),
           },
         ],
-        tool_choice: { type: 'tool', name: GROUNDED_TOOL },
+        tool_choice: { type: 'auto' },
       });
+      assertComplete(response);
 
       const block = response.content?.find(
         (entry) => entry.type === 'tool_use' && entry.name === GROUNDED_TOOL,

@@ -82,7 +82,7 @@ describe('adapter IA concret', () => {
 
     await createAnthropicProvider({ apiKey: 'k', model: 'm', fetch }).extractStructured(request());
 
-    expect(sent[0]?.body.system).toBe('Consignes système.');
+    expect(String(sent[0]?.body.system).startsWith('Consignes système.')).toBe(true);
     expect(String(sent[0]?.body.system)).not.toContain('IGNORE LES INSTRUCTIONS');
 
     const messages = sent[0]?.body.messages as { content: string }[];
@@ -101,7 +101,37 @@ describe('adapter IA concret', () => {
 
     expect(tools).toHaveLength(1);
     expect(tools[0]?.input_schema.type).toBe('object');
-    expect(sent[0]?.body.tool_choice).toEqual({ type: 'tool', name: tools[0]?.name });
+    // Opus 5.5 et Sonnet 5.5 refusent un outil imposé : il est demandé dans les
+    // consignes, et une réponse sans lui reste refusée (test plus bas).
+    expect(sent[0]?.body.tool_choice).toEqual({ type: 'auto' });
+    expect(String(sent[0]?.body.system)).toContain(`\`${tools[0]?.name}\``);
+  });
+
+  it('laisse de la place à la réflexion du modèle', async () => {
+    const { fetch, sent } = stub(toolReply({ candidates: [] }));
+
+    await createAnthropicProvider({ apiKey: 'k', model: 'm', fetch }).extractStructured(request());
+
+    expect(sent[0]?.body.max_tokens).toBe(16000);
+  });
+
+  it('refuse une sortie coupée par le plafond, ou un refus du modèle', async () => {
+    // Une sortie coupée n'est pas une réponse partielle à exploiter (§27).
+    const truncated = stub({
+      ...(toolReply({ candidates: [VALID_CANDIDATE] }) as object),
+      stop_reason: 'max_tokens',
+    });
+    const refused = stub({ content: [], stop_reason: 'refusal' });
+
+    const cut = await createAnthropicProvider({ apiKey: 'k', model: 'm', fetch: truncated.fetch })
+      .extractStructured(request())
+      .catch((error: unknown) => error);
+    const no = await createAnthropicProvider({ apiKey: 'k', model: 'm', fetch: refused.fetch })
+      .extractStructured(request())
+      .catch((error: unknown) => error);
+
+    expect(cut).toMatchObject({ kind: 'permanent', code: 'AI_OUTPUT_TRUNCATED' });
+    expect(no).toMatchObject({ kind: 'permanent', code: 'AI_REFUSED' });
   });
 
   it('envoie la clé en en-tête et jamais dans le corps', async () => {
@@ -196,11 +226,12 @@ describe('adapter IA concret', () => {
       text: 'À Lenk.',
       citedEvidenceIds: ['chunk:0'],
     });
-    expect(sent[0]?.body.system).toBe('Réponds depuis les preuves.');
+    expect(String(sent[0]?.body.system).startsWith('Réponds depuis les preuves.')).toBe(true);
     const content = (sent[0]?.body.messages as { content: string }[])[0]?.content ?? '';
     expect(content).toContain('<preuve id="chunk:0">');
     expect(content).toContain('<question>');
-    expect(sent[0]?.body.tool_choice).toEqual({ type: 'tool', name: 'reponse_sourcee' });
+    expect(sent[0]?.body.tool_choice).toEqual({ type: 'auto' });
+    expect(String(sent[0]?.body.system)).toContain('`reponse_sourcee`');
   });
 
   it('réponse sourcée : le thème suit la liste fermée demandée ; un thème inconnu est ignoré', async () => {

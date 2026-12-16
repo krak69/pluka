@@ -121,6 +121,14 @@ export interface ExtractedCandidate {
   readonly notes: string | null;
   readonly origin: CandidateOrigin;
   readonly reviewState: CandidateReviewState;
+  /**
+   * Épreuve visée, recopiée de la liste fournie au modèle — §27.1.
+   *
+   * Absente ou nulle, l'information vaut pour toutes les épreuves couvertes par
+   * la source. Ce n'est qu'un nom : la base le rapproche d'une course, et un nom
+   * qui ne désigne pas exactement une course de la portée retombe sur toutes.
+   */
+  readonly raceName?: string | null;
 }
 
 /**
