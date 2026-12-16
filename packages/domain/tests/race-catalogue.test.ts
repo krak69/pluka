@@ -4,6 +4,8 @@ import { describe, expect, it } from 'vitest';
 import {
   DomainError,
   createRaceRequestDraftEvent,
+  getRaceRequestDiscovery,
+  launchRaceRequestDiscovery,
   declineRaceRequests,
   parseRaceCatalogueFile,
   requestUnlistedRace,
@@ -117,6 +119,8 @@ describe('file des courses demandées', () => {
           },
           declineRequests: async () => 1,
           createDraftEvent: async () => crypto.randomUUID(),
+          getDiscovery: async () => null,
+          launchDiscovery: async () => crypto.randomUUID(),
           importEntries: async () => ({ inserted: 0, skipped: 0 }),
           list: async () => [],
         },
@@ -167,6 +171,8 @@ describe('fiche à valider d’une course demandée', () => {
           resolveRequests: async () => 0,
           declineRequests: async () => 0,
           createDraftEvent,
+          getDiscovery: async () => null,
+          launchDiscovery: async () => crypto.randomUUID(),
           importEntries: async () => ({ inserted: 0, skipped: 0 }),
           list: async () => [],
         },
@@ -203,5 +209,84 @@ describe('fiche à valider d’une course demandée', () => {
     }).catch((error: unknown) => error);
     expect(refused).toBeInstanceOf(DomainError);
     expect(Object.keys((refused as DomainError).details)).toContain('event.name');
+  });
+});
+
+describe('proposition de l’IA (0169)', () => {
+  const proof = { url: 'https://trail.example/', quote: 'le 13 juin 2027' };
+  const proposal = {
+    version: 'race-proposal-1.0.0',
+    eventName: null,
+    edition: { startDate: { value: '2027-06-13', ...proof }, endDate: null },
+    races: [],
+    rejected: 0,
+  };
+
+  function contextWith(record: unknown, launched: unknown[] = []) {
+    return {
+      repositories: {
+        adminRaceCatalogue: {
+          listRequests: async () => [],
+          resolveRequests: async () => 0,
+          declineRequests: async () => 0,
+          createDraftEvent: async () => crypto.randomUUID(),
+          getDiscovery: async () => record as never,
+          launchDiscovery: async (groupKey: string, siteUrl: string | null) => {
+            launched.push([groupKey, siteUrl]);
+            return crypto.randomUUID();
+          },
+          importEntries: async () => ({ inserted: 0, skipped: 0 }),
+          list: async () => [],
+        },
+      },
+    };
+  }
+
+  const record = {
+    discoveryId: crypto.randomUUID(),
+    status: 'done',
+    siteUrl: 'https://trail.example/',
+    proposal,
+    model: 'modele',
+    promptVersion: 'race-proposal-1.0.0',
+    pagesRead: 2,
+    errorCode: null,
+    finishedAt: '2026-12-16T22:00:00Z',
+  };
+
+  it('relit la proposition rangée par le worker', async () => {
+    const view = await getRaceRequestDiscovery(contextWith(record), { groupKey: 'name:trail' });
+    expect(view?.proposal?.edition.startDate?.value).toBe('2027-06-13');
+  });
+
+  it('n’affiche pas une proposition qui ne se relit pas', async () => {
+    const view = await getRaceRequestDiscovery(
+      contextWith({ ...record, proposal: { ...proposal, confidence: 'x', races: 'non' } }),
+      { groupKey: 'name:trail' },
+    );
+    expect(view?.status).toBe('done');
+    expect(view?.proposal).toBeNull();
+  });
+
+  it('relance avec le site donné, ou celui déjà connu', async () => {
+    const launched: unknown[] = [];
+    const context = contextWith(null, launched);
+
+    await launchRaceRequestDiscovery(context, { groupKey: 'name:trail', siteUrl: '' });
+    await launchRaceRequestDiscovery(context, {
+      groupKey: 'name:trail',
+      siteUrl: 'https://trail.example/',
+    });
+    expect(launched).toEqual([
+      ['name:trail', null],
+      ['name:trail', 'https://trail.example/'],
+    ]);
+
+    await expect(
+      launchRaceRequestDiscovery(context, {
+        groupKey: 'name:trail',
+        siteUrl: 'javascript:alert(1)',
+      }),
+    ).rejects.toBeInstanceOf(DomainError);
   });
 });

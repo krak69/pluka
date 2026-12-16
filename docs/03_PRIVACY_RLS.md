@@ -573,6 +573,9 @@ lue que par le worker (`service_role`), au moment d'envoyer l'avis, dans
 `private.race_request_notices`, hors de portée d'`anon` et d'`authenticated`.
 La fiche liée à une course demandée (0168, `private.race_request_drafts`) ne porte que la
 course et l'événement, jamais un coureur ; seul le `pluka_admin` la crée et la lit.
+La découverte assistée (0169, `private.race_request_discoveries`) ne reçoit que le nom de la
+course et l'adresse de son site : aucun compte, aucun nom, aucune demande. Le worker la
+réclame en `service_role` ; seul le `pluka_admin` lit la proposition ou relance une lecture.
 
 ---
 

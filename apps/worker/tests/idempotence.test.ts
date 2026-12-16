@@ -244,6 +244,12 @@ function createRecorder(): Recorder {
       complete: async (): Promise<void> => undefined,
       fail: async (): Promise<void> => undefined,
     },
+    raceDiscoveries: {
+      begin: async () => null,
+      complete: async (): Promise<void> => undefined,
+      fail: async (): Promise<void> => undefined,
+      today: () => '2026-12-16',
+    },
     raceIntelligence: {
       store: {
         input: async () => null,

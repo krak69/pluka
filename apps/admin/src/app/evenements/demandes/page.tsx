@@ -18,6 +18,7 @@ import {
 import { requireSession } from '@/lib/session';
 
 import { EventsTabs } from '../tabs';
+import { DiscoveryForm } from './discovery-form';
 import { RequestForms } from './request-forms';
 
 /**
@@ -54,6 +55,25 @@ const MONTHS = [
   'novembre',
   'décembre',
 ] as const;
+
+/** Ce que dit la carte de la lecture du site par l'IA (0169). */
+function discoveryLabel(status: string | null, hasSite: boolean): string {
+  switch (status) {
+    case 'done':
+      return 'Proposition IA prête — à vérifier dans la fiche.';
+    case 'queued':
+    case 'running':
+      return 'Lecture du site par l’IA en cours…';
+    case 'deferred':
+      return 'Lecture prévue : le plafond de 20 lectures par jour est atteint.';
+    case 'failed':
+      return 'La lecture du site a échoué. La fiche reste préremplie avec le catalogue.';
+    default:
+      return hasSite
+        ? 'Site pas encore lu par l’IA.'
+        : 'Pas de site officiel : donne-le pour que l’IA propose l’édition.';
+  }
+}
 
 const day = new Intl.DateTimeFormat('fr-FR', {
   day: 'numeric',
@@ -170,6 +190,22 @@ export default async function RaceRequestsPage({
                   </span>
                 </div>
               </div>
+
+              {status === 'pending' && group.draftEventId === null ? (
+                <div className="ad-request-discovery">
+                  <p className="ad-row-meta">
+                    <Chip tone={group.discoveryStatus === 'done' ? 'glacier' : 'neutral'} plain>
+                      Lecture du site
+                    </Chip>{' '}
+                    {discoveryLabel(group.discoveryStatus, group.websiteUrl !== null)}
+                  </p>
+                  <DiscoveryForm
+                    groupKey={group.groupKey}
+                    status={group.discoveryStatus}
+                    hasSite={group.websiteUrl !== null}
+                  />
+                </div>
+              ) : null}
 
               {status === 'pending' ? (
                 <div className="ad-request-draft">

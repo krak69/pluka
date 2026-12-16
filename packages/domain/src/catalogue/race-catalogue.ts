@@ -2,6 +2,7 @@ import {
   DbError,
   type AdminRaceCatalogueRecord,
   type AdminRaceCatalogueRepository,
+  type AdminRaceDiscoveryRecord,
   type AdminRaceRequestGroupRecord,
   type RaceCatalogueImportRow,
   type RaceCatalogueRepository,
@@ -438,6 +439,133 @@ export async function createRaceRequestDraftEvent(
     if (error.code === 'not_found') {
       throw notFoundError(useCase, 'demande en attente');
     }
+    if (error.code === 'permission_denied') throw forbiddenError(useCase);
+    throw error;
+  }
+}
+
+// ============================================================
+// Administration : la proposition de l'IA (0169)
+// ============================================================
+
+/**
+ * Une valeur proposée, la page et la phrase qui la prouvent — la forme que
+ * rend le worker (`packages/sources`, `verifyRaceProposal`). Relue ici à la
+ * frontière : une proposition qui ne s'y conforme pas n'est pas affichée.
+ */
+const proven = <T extends z.ZodType>(value: T) =>
+  z.object({ value, url: z.string().url(), quote: z.string().min(1).max(600) }).nullable();
+
+const isoDay = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+
+export const raceProposalViewSchema = z.object({
+  version: z.string(),
+  eventName: proven(z.string().min(1).max(200)),
+  edition: z.object({ startDate: proven(isoDay), endDate: proven(isoDay) }),
+  races: z
+    .array(
+      z.object({
+        name: proven(z.string().min(1).max(200)).unwrap(),
+        distanceKm: proven(z.number().positive().max(2000)),
+        elevationGainM: proven(z.number().int().min(0).max(50000)),
+        startDate: proven(isoDay),
+        startTime: proven(z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/)),
+      }),
+    )
+    .max(20),
+  rejected: z.number().int().min(0),
+});
+
+export type RaceProposalView = z.infer<typeof raceProposalViewSchema>;
+export type ProposedRaceView = RaceProposalView['races'][number];
+export type ProvenValue<T> = { readonly value: T; readonly url: string; readonly quote: string };
+
+export interface RaceRequestDiscoveryView {
+  readonly status: 'deferred' | 'queued' | 'running' | 'done' | 'failed';
+  readonly siteUrl: string;
+  /** Nulle tant que la découverte n'a pas abouti, ou si elle ne se relit pas. */
+  readonly proposal: RaceProposalView | null;
+  readonly model: string | null;
+  readonly finishedAt: string | null;
+  readonly errorCode: string | null;
+}
+
+const DISCOVERY_STATUSES = ['deferred', 'queued', 'running', 'done', 'failed'] as const;
+
+function discoveryView(record: AdminRaceDiscoveryRecord): RaceRequestDiscoveryView | null {
+  const status = DISCOVERY_STATUSES.find((candidate) => candidate === record.status);
+  if (status === undefined) return null;
+  const proposal = raceProposalViewSchema.safeParse(record.proposal);
+  return {
+    status,
+    siteUrl: record.siteUrl,
+    proposal: proposal.success ? proposal.data : null,
+    model: record.model,
+    finishedAt: record.finishedAt,
+    errorCode: record.errorCode,
+  };
+}
+
+/** La dernière découverte d'une course demandée, pour sa fiche à valider. */
+export async function getRaceRequestDiscovery(
+  context: AdminRaceCatalogueContext,
+  input: unknown,
+): Promise<RaceRequestDiscoveryView | null> {
+  const { groupKey } = parseCommand(
+    z.object({ groupKey: groupKeySchema }).strict(),
+    input,
+    'getRaceRequestDiscovery',
+  );
+  const record = await context.repositories.adminRaceCatalogue.getDiscovery(groupKey);
+  return record === null ? null : discoveryView(record);
+}
+
+/**
+ * Relancer la lecture du site, ou la lancer avec l'adresse que l'équipe donne
+ * pour une course qui n'en avait pas. Hors plafond quotidien : un geste humain.
+ */
+export async function launchRaceRequestDiscovery(
+  context: AdminRaceCatalogueContext,
+  input: unknown,
+): Promise<{ readonly discoveryId: string }> {
+  const useCase = 'launchRaceRequestDiscovery';
+  const command = parseCommand(
+    z
+      .object({
+        groupKey: groupKeySchema,
+        siteUrl: z
+          .string()
+          .trim()
+          .max(500)
+          .transform((value) => (value === '' ? null : value))
+          .pipe(
+            z
+              .string()
+              .url({ error: 'adresse attendue, https://…' })
+              .regex(/^https?:\/\//i)
+              .nullable(),
+          )
+          .nullable()
+          .default(null),
+      })
+      .strict(),
+    input,
+    useCase,
+  );
+
+  try {
+    return {
+      discoveryId: await context.repositories.adminRaceCatalogue.launchDiscovery(
+        command.groupKey,
+        command.siteUrl,
+      ),
+    };
+  } catch (error) {
+    if (!(error instanceof DbError)) throw error;
+    if (error.code === 'invalid_state') {
+      throw invalidStateError(useCase, 'lecture déjà en cours, ou course sans site officiel');
+    }
+    if (error.code === 'not_found') throw notFoundError(useCase, 'demande en attente');
     if (error.code === 'permission_denied') throw forbiddenError(useCase);
     throw error;
   }

@@ -657,6 +657,33 @@ export interface DiscoveryStore {
   fail(discoveryId: string, errorCode: string): Promise<void>;
 }
 
+/**
+ * Découverte assistée d'une course demandée — migration 0169,
+ * SOURCES_EXTRACTION §11.2. `begin` rend le site et le nom de la course — rien
+ * d'autre, et jamais un coureur — ou `null` si la découverte n'est plus à faire.
+ */
+export interface RaceDiscoveryTarget {
+  readonly siteUrl: string;
+  readonly raceName: string;
+}
+
+export interface RaceDiscoveryCompletion {
+  readonly discoveryId: string;
+  readonly proposal: unknown;
+  readonly model: string;
+  readonly promptVersion: string;
+  readonly inputHash: string;
+  readonly pagesRead: number;
+}
+
+export interface RaceDiscoveryPorts {
+  begin(discoveryId: string): Promise<RaceDiscoveryTarget | null>;
+  complete(input: RaceDiscoveryCompletion): Promise<void>;
+  fail(discoveryId: string, errorCode: string): Promise<void>;
+  /** Jour de Paris, AAAA-MM-JJ : une date passée n'est pas celle de l'édition à venir. */
+  today(): string;
+}
+
 /** Une livraison brute du webhook de paiement, déposée par l'application (0089). */
 export interface BillingWebhookDeliveryRecord {
   readonly provider: string;
@@ -859,6 +886,7 @@ export interface WorkerPorts {
   readonly weather: WeatherPorts;
   readonly raceIntelligence: RaceIntelligencePorts;
   readonly discoveries: DiscoveryStore;
+  readonly raceDiscoveries: RaceDiscoveryPorts;
   readonly ask: AskPorts;
   /**
    * Fournisseur email, ou son absence.

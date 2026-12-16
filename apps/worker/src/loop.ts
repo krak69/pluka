@@ -32,6 +32,10 @@ import {
   isInvitationMessage,
 } from './jobs/organization-invitation-send.js';
 import { handleDiscoverMessage, isDiscoverMessage } from './jobs/source-discover.js';
+import {
+  handleRaceDiscoveryMessage,
+  isRaceDiscoveryMessage,
+} from './jobs/race-discovery-propose.js';
 import { handleExtractMessage, isExtractMessage } from './jobs/source-extract.js';
 import {
   handleStaffInvitationMessage,
@@ -139,6 +143,7 @@ const CONSUMERS: readonly {
       // L'ordre compte : un message d'extraction porte aussi un `snapshotId`,
       // et le tester en premier le ferait reparser indéfiniment. Le
       // discriminant le plus spécifique passe donc devant.
+      if (isRaceDiscoveryMessage(message)) return handleRaceDiscoveryMessage(ports, message);
       if (isDiscoverMessage(message)) return handleDiscoverMessage(ports, message);
       if (isExtractMessage(message)) return handleExtractMessage(ports, message);
       if (isParseMessage(message)) return handleParseMessage(ports, message);

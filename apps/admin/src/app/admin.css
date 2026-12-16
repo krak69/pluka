@@ -5172,6 +5172,59 @@ a.ad-card:hover {
   line-height: 1;
 }
 
+/* Lecture du site par l'IA (0169) : un état, et un geste secondaire. */
+.ad-request-discovery {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--pk-hairline);
+}
+
+.ad-request-discovery .ad-row-meta {
+  margin: 0;
+}
+
+.ad-discovery-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+
+.ad-discovery-form .ad-done,
+.ad-discovery-form .pk-field-error {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+/* Proposition IA dans la fiche à valider : chaque valeur sous sa phrase. */
+.ad-proposal-note {
+  margin: 0 0 var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-left: 3px solid var(--pk-glacier);
+  background: var(--pk-glacier-bg);
+}
+
+.ad-proved {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.ad-proof {
+  margin: 0;
+  color: var(--pk-text-muted);
+  font-size: 0.8125rem;
+}
+
+.ad-proof a {
+  color: inherit;
+}
+
 /* Fiche à valider (0168) : le geste qui précède le rattachement. */
 .ad-request-draft {
   display: flex;

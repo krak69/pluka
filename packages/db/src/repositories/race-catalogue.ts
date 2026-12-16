@@ -182,6 +182,24 @@ export interface AdminRaceRequestGroupRecord {
   readonly draftEventId: string | null;
   readonly draftEventName: string | null;
   readonly draftEventStatus: string | null;
+  /** État de la dernière découverte assistée (0169), ou `null` si aucune. */
+  readonly discoveryStatus: string | null;
+}
+
+/**
+ * La dernière découverte d'une course (0169). `proposal` est rendu tel que le
+ * worker l'a rangé : le domaine le relit contre son schéma avant de s'en servir.
+ */
+export interface AdminRaceDiscoveryRecord {
+  readonly discoveryId: string;
+  readonly status: string;
+  readonly siteUrl: string;
+  readonly proposal: unknown;
+  readonly model: string | null;
+  readonly promptVersion: string | null;
+  readonly pagesRead: number | null;
+  readonly errorCode: string | null;
+  readonly finishedAt: string | null;
 }
 
 export interface AdminRaceCatalogueRepository {
@@ -194,6 +212,10 @@ export interface AdminRaceCatalogueRepository {
    * `admin_create_event` — et la lie au groupe, en une transaction (0168).
    */
   createDraftEvent(groupKey: string, payload: unknown): Promise<string>;
+  /** La dernière découverte assistée de la course, ou `null`. */
+  getDiscovery(groupKey: string): Promise<AdminRaceDiscoveryRecord | null>;
+  /** Relance la lecture du site — avec l'adresse donnée, ou celle déjà connue. */
+  launchDiscovery(groupKey: string, siteUrl: string | null): Promise<string>;
   importEntries(
     rows: readonly RaceCatalogueImportRow[],
     label: string | null,
@@ -245,7 +267,47 @@ export const adminRaceCatalogueRepository = defineRepository<AdminRaceCatalogueR
         draftEventId: row.draft_event_id ?? null,
         draftEventName: row.draft_event_name ?? null,
         draftEventStatus: row.draft_event_status ?? null,
+        discoveryStatus: row.discovery_status ?? null,
       }));
+    },
+
+    async getDiscovery(groupKey) {
+      const operation = 'admin_get_race_discovery';
+      const result = await context.client.rpc(operation, { p_group_key: groupKey });
+      if (result.error !== null) {
+        throw mapPostgrestError(result.error as PostgrestLikeError, operation);
+      }
+      const row = result.data as Record<string, unknown> | null;
+      if (row === null || typeof row !== 'object') return null;
+
+      const text = (key: string): string | null =>
+        typeof row[key] === 'string' ? (row[key] as string) : null;
+      return {
+        discoveryId: text('discoveryId') ?? '',
+        status: text('status') ?? 'failed',
+        siteUrl: text('siteUrl') ?? '',
+        proposal: row.proposal ?? null,
+        model: text('model'),
+        promptVersion: text('promptVersion'),
+        pagesRead: typeof row.pagesRead === 'number' ? row.pagesRead : null,
+        errorCode: text('errorCode'),
+        finishedAt: text('finishedAt'),
+      };
+    },
+
+    async launchDiscovery(groupKey, siteUrl) {
+      const operation = 'admin_launch_race_discovery';
+      const result = await context.client.rpc(operation, {
+        p_group_key: groupKey,
+        ...(siteUrl === null ? {} : { p_site_url: siteUrl }),
+      });
+      if (result.error !== null) {
+        throw mapPostgrestError(result.error as PostgrestLikeError, operation);
+      }
+      if (typeof result.data !== 'string') {
+        throw new DbError({ code: 'unknown', operation, message: 'identifiant attendu' });
+      }
+      return result.data;
     },
 
     async createDraftEvent(groupKey, payload) {

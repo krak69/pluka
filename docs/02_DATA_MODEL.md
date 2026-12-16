@@ -532,6 +532,19 @@ transaction ; une seule fiche par course (55000), une demande en attente exigée
 journalisée `race_request.draft`. `admin_list_race_requests` rend aussi
 `draft_event_id`, `draft_event_name`, `draft_event_status`.
 
+Découverte assistée (0169) : `private.race_request_discoveries` (groupe, site, état
+`deferred | queued | running | done | failed | superseded`, lancée par la première demande
+ou par un administrateur, proposition `jsonb`, modèle, version de consigne, empreinte des
+pages lues, pages lues ≤ 6, code d'échec, tentatives). Une seule découverte vivante par
+course (index unique partiel). Déclencheur `race_requests_start_discovery` à l'insertion
+d'une demande en attente ; plafond `private.race_discovery_daily_left()` (20 lancements
+automatiques par jour de Paris) ; `private.release_deferred_race_discoveries()` chaque heure
+(pg_cron). Outbox `source.propose` → `pluka_sources`. Fonctions `admin_launch_race_discovery`
+(journalisée `race_request.discover`, hors plafond), `admin_get_race_discovery`,
+`worker_begin/complete/fail_race_discovery` ; `admin_list_race_requests` rend
+`discovery_status`. La proposition (`packages/sources`, `race-proposal-1.0.0`) ne garde que
+les valeurs dont la phrase figure sur la page citée.
+
 ---
 
 # 7. Sources, snapshots et faits versionnés

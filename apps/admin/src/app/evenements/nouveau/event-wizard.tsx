@@ -1,5 +1,6 @@
 'use client';
 
+import type { ProposedRaceView, ProvenValue, RaceProposalView } from '@pluka/domain';
 import { Input, TerrainBand } from '@pluka/ui';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -69,6 +70,61 @@ export interface RaceRequestPrefill {
   /** « en décembre » — repère pour l'édition, jamais une date. */
   readonly monthLabel: string | null;
   readonly requests: number;
+  /**
+   * Proposition de l'IA (0169), déjà contrôlée : chaque valeur a sa phrase.
+   * Elle préremplit les champs ; l'équipe accepte, corrige ou retire.
+   */
+  readonly proposal: RaceProposalView | null;
+}
+
+/** Une épreuve préremplie par la proposition. */
+type RaceInitial = ProposedRaceView;
+
+/** La phrase du site qui prouve une valeur, sous son champ. */
+function Proof({ proof }: { readonly proof: ProvenValue<unknown> | null | undefined }) {
+  if (proof == null) return null;
+  let host = proof.url;
+  try {
+    host = new URL(proof.url).hostname.replace(/^www\./, '');
+  } catch {
+    // Adresse illisible : on l'affiche telle quelle.
+  }
+  return (
+    <p className="ad-proof">
+      « {proof.quote} » —{' '}
+      <a href={proof.url} target="_blank" rel="noreferrer noopener">
+        {host}
+      </a>
+    </p>
+  );
+}
+
+/** Un champ et, s'il vient de la proposition, sa phrase. */
+function Proved({
+  proof,
+  children,
+}: {
+  readonly proof: ProvenValue<unknown> | null | undefined;
+  readonly children: ReactNode;
+}) {
+  return (
+    <div className="ad-proved">
+      {children}
+      <Proof proof={proof} />
+    </div>
+  );
+}
+
+/** « Proposition IA — à vérifier » : jamais de score, la phrase suffit (AGENTS §49). */
+function ProposalNote({ proposal }: { readonly proposal: RaceProposalView | null }) {
+  if (proposal === null) return null;
+  return (
+    <p className="pk-body ad-proposal-note">
+      <strong>Proposition IA — à vérifier.</strong> Les champs remplis viennent du site officiel :
+      la phrase qui prouve chaque valeur est affichée dessous. Corrige ce qui ne va pas, retire une
+      épreuve en trop, complète ce qui manque.
+    </p>
+  );
 }
 
 /** Un nom et son slug : le slug suit le nom tant qu'on ne l'a pas touché. */
@@ -126,10 +182,19 @@ interface RaceRowProps {
   readonly errors: Readonly<Record<string, string>>;
   readonly removable: boolean;
   readonly onRemove: () => void;
+  readonly initial?: RaceInitial | undefined;
 }
 
-function RaceRow({ index, rowKey, defaultDate, errors, removable, onRemove }: RaceRowProps) {
-  const named = useNamedSlug();
+function RaceRow({
+  index,
+  rowKey,
+  defaultDate,
+  errors,
+  removable,
+  onRemove,
+  initial,
+}: RaceRowProps) {
+  const named = useNamedSlug(initial?.name.value ?? '');
   const field = (name: string) => `races.${index}.${name}`;
 
   return (
@@ -148,51 +213,68 @@ function RaceRow({ index, rowKey, defaultDate, errors, removable, onRemove }: Ra
         ) : null}
       </div>
       <div className="ad-form-grid">
-        <Input
-          id={`race-${rowKey}-name`}
-          name={field('name')}
-          label="Nom"
-          placeholder="Ex. Grand Trail"
-          required
-          autoComplete="off"
-          value={named.name}
-          onChange={(event) => named.setName(event.target.value)}
-          error={errors[field('name')]}
-        />
-        <Input
-          id={`race-${rowKey}-distance`}
-          name={field('distanceKm')}
-          label="Distance (km)"
-          inputMode="decimal"
-          required
-          autoComplete="off"
-          error={errors[field('distanceKm')]}
-        />
-        <Input
-          id={`race-${rowKey}-gain`}
-          name={field('elevationGainM')}
-          label="D+ (m, facultatif)"
-          inputMode="numeric"
-          autoComplete="off"
-          error={errors[field('elevationGainM')]}
-        />
-        <Input
-          id={`race-${rowKey}-date`}
-          name={field('startDate')}
-          type="date"
-          label="Date de départ"
-          required
-          defaultValue={defaultDate}
-          error={errors[field('startDate')]}
-        />
-        <Input
-          id={`race-${rowKey}-time`}
-          name={field('startTime')}
-          type="time"
-          label="Heure de départ"
-          required
-          error={errors[field('startTime')]}
-        />
+        <Proved proof={initial?.name}>
+          <Input
+            id={`race-${rowKey}-name`}
+            name={field('name')}
+            label="Nom"
+            placeholder="Ex. Grand Trail"
+            required
+            autoComplete="off"
+            value={named.name}
+            onChange={(event) => named.setName(event.target.value)}
+            error={errors[field('name')]}
+          />
+        </Proved>
+        <Proved proof={initial?.distanceKm}>
+          <Input
+            id={`race-${rowKey}-distance`}
+            name={field('distanceKm')}
+            label="Distance (km)"
+            inputMode="decimal"
+            required
+            autoComplete="off"
+            defaultValue={
+              initial?.distanceKm == null ? undefined : String(initial.distanceKm.value)
+            }
+            error={errors[field('distanceKm')]}
+          />
+        </Proved>
+        <Proved proof={initial?.elevationGainM}>
+          <Input
+            id={`race-${rowKey}-gain`}
+            name={field('elevationGainM')}
+            label="D+ (m, facultatif)"
+            inputMode="numeric"
+            autoComplete="off"
+            defaultValue={
+              initial?.elevationGainM == null ? undefined : String(initial.elevationGainM.value)
+            }
+            error={errors[field('elevationGainM')]}
+          />
+        </Proved>
+        <Proved proof={initial?.startDate}>
+          <Input
+            id={`race-${rowKey}-date`}
+            name={field('startDate')}
+            type="date"
+            label="Date de départ"
+            required
+            defaultValue={initial?.startDate?.value ?? defaultDate}
+            error={errors[field('startDate')]}
+          />
+        </Proved>
+        <Proved proof={initial?.startTime}>
+          <Input
+            id={`race-${rowKey}-time`}
+            name={field('startTime')}
+            type="time"
+            label="Heure de départ"
+            required
+            defaultValue={initial?.startTime?.value}
+            error={errors[field('startTime')]}
+          />
+        </Proved>
       </div>
       <details className="ad-advanced">
         <summary>Réglages avancés — slug, fuseau horaire</summary>
@@ -297,10 +379,16 @@ export function EventWizard({
     INITIAL,
   );
   const [reached, setReached] = useState(1);
-  const [rows, setRows] = useState<readonly number[]>([1]);
-  const [startDate, setStartDate] = useState('');
-  const [year, setYear] = useState('');
-  const [editionSlug, setEditionSlug] = useState('');
+  const proposal = prefill?.proposal ?? null;
+  // Une épreuve proposée par ligne ; sans proposition, une ligne vide.
+  const [rows, setRows] = useState<readonly number[]>(() =>
+    proposal === null || proposal.races.length === 0
+      ? [1]
+      : proposal.races.map((_, index) => index + 1),
+  );
+  const [startDate, setStartDate] = useState(proposal?.edition.startDate?.value ?? '');
+  const [year, setYear] = useState(startDate.slice(0, 4));
+  const [editionSlug, setEditionSlug] = useState(startDate.slice(0, 4));
   const [editionSlugTouched, setEditionSlugTouched] = useState(false);
   const [summary, setSummary] = useState<Summary | null>(null);
   const event = useNamedSlug(prefill?.name ?? '');
@@ -460,6 +548,9 @@ export function EventWizard({
                 onChange={(change) => event.setName(change.target.value)}
                 error={errors['event.name']}
               />
+              {proposal?.eventName == null || proposal.eventName.value === prefill?.name ? null : (
+                <Proof proof={proposal.eventName} />
+              )}
               <div className="ad-form-grid">
                 <Input
                   id="wizard-city"
@@ -524,25 +615,31 @@ export function EventWizard({
                 : ` D’habitude ${prefill.monthLabel} : vérifie la date sur le site officiel.`}
             </StepHeading>
             <div className="ad-step-fields">
+              <ProposalNote proposal={proposal} />
               <div className="ad-form-grid">
-                <Input
-                  id="wizard-start"
-                  name="edition.startDate"
-                  type="date"
-                  label="Premier jour"
-                  required
-                  value={startDate}
-                  onChange={(change) => changeStartDate(change.target.value)}
-                  error={errors['edition.startDate']}
-                />
-                <Input
-                  id="wizard-end"
-                  name="edition.endDate"
-                  type="date"
-                  label="Dernier jour (facultatif)"
-                  hint="Pour un événement sur plusieurs jours."
-                  error={errors['edition.endDate']}
-                />
+                <Proved proof={proposal?.edition.startDate}>
+                  <Input
+                    id="wizard-start"
+                    name="edition.startDate"
+                    type="date"
+                    label="Premier jour"
+                    required
+                    value={startDate}
+                    onChange={(change) => changeStartDate(change.target.value)}
+                    error={errors['edition.startDate']}
+                  />
+                </Proved>
+                <Proved proof={proposal?.edition.endDate}>
+                  <Input
+                    id="wizard-end"
+                    name="edition.endDate"
+                    type="date"
+                    label="Dernier jour (facultatif)"
+                    hint="Pour un événement sur plusieurs jours."
+                    defaultValue={proposal?.edition.endDate?.value}
+                    error={errors['edition.endDate']}
+                  />
+                </Proved>
               </div>
               <details
                 className="ad-advanced"
@@ -586,6 +683,7 @@ export function EventWizard({
               Une fiche par course : distance, date et heure de départ. Tu pourras en ajouter ou les
               modifier ensuite sur la fiche de l’événement.
             </StepHeading>
+            <ProposalNote proposal={proposal} />
             {errors['races.slug'] === undefined ? null : (
               <p className="pk-field-error" role="alert">
                 {errors['races.slug']}
@@ -606,6 +704,7 @@ export function EventWizard({
                     defaultDate={startDate}
                     errors={errors}
                     removable
+                    initial={proposal?.races[rowKey - 1]}
                     onRemove={() => setRows((rowsNow) => rowsNow.filter((key) => key !== rowKey))}
                   />
                 ))}

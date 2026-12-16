@@ -3,6 +3,7 @@
 import {
   createRaceRequestDraftEvent,
   declineRaceRequests,
+  launchRaceRequestDiscovery,
   importRaceCatalogue,
   parseRaceCatalogueFile,
   resolveRaceRequests,
@@ -164,4 +165,23 @@ export async function createRaceRequestDraftEventAction(
   revalidatePath(QUEUE);
   revalidatePath('/evenements');
   redirect(`/evenements/${eventId}/documents?creation=1`);
+}
+
+/** Relancer la lecture du site par l'IA (0169) — ou la lancer avec l'adresse donnée. */
+export async function launchRaceDiscoveryAction(
+  _previous: ActionState,
+  form: FormData,
+): Promise<ActionState> {
+  const context = adminRaceCatalogueContext(await requireSession(QUEUE));
+
+  try {
+    await launchRaceRequestDiscovery(context, {
+      groupKey: field(form, 'groupKey'),
+      siteUrl: field(form, 'siteUrl'),
+    });
+    revalidatePath(QUEUE);
+    return { done: 'Lecture du site lancée. La proposition arrive dans quelques minutes.' };
+  } catch (error) {
+    return actionFailure(error);
+  }
 }

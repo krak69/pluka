@@ -6949,6 +6949,7 @@ export type Database = {
           total: number
         }[]
       }
+      admin_get_race_discovery: { Args: { p_group_key: string }; Returns: Json }
       admin_get_report: {
         Args: { p_report_id: string }
         Returns: {
@@ -7011,6 +7012,10 @@ export type Database = {
           inserted: number
           skipped: number
         }[]
+      }
+      admin_launch_race_discovery: {
+        Args: { p_group_key: string; p_site_url?: string }
+        Returns: string
       }
       admin_list_audit: {
         Args: { p_families?: string[]; p_limit?: number; p_offset?: number }
@@ -7143,6 +7148,7 @@ export type Database = {
           catalogue_entry_id: string
           city: string
           country_code: string
+          discovery_status: string
           draft_event_id: string
           draft_event_name: string
           draft_event_status: string
@@ -8511,6 +8517,10 @@ export type Database = {
         Args: { p_discovery_id: string }
         Returns: string
       }
+      worker_begin_race_discovery: {
+        Args: { p_discovery_id: string }
+        Returns: Json
+      }
       worker_block_course_preprocessing: {
         Args: { p_course_geometry_id: string; p_issue: string }
         Returns: undefined
@@ -8751,6 +8761,17 @@ export type Database = {
         Args: { p_request_id: string }
         Returns: undefined
       }
+      worker_complete_race_discovery: {
+        Args: {
+          p_discovery_id: string
+          p_input_hash: string
+          p_model: string
+          p_pages_read: number
+          p_prompt_version: string
+          p_proposal: Json
+        }
+        Returns: undefined
+      }
       worker_complete_race_request_notice: {
         Args: { p_notice_id: string }
         Returns: undefined
@@ -8815,6 +8836,10 @@ export type Database = {
       worker_fail_presentation_request: {
         Args: { p_abandon: boolean; p_error: string; p_request_id: string }
         Returns: number
+      }
+      worker_fail_race_discovery: {
+        Args: { p_discovery_id: string; p_error_code: string }
+        Returns: undefined
       }
       worker_fail_race_request_notice: {
         Args: { p_abandon: boolean; p_error: string; p_notice_id: string }

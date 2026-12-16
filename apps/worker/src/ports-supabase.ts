@@ -17,6 +17,7 @@ import { createStartChangeStore } from './start-changes-store.js';
 import { createWeatherStore } from './weather-store.js';
 import { createAI } from './ai/index.js';
 import { createDiscoveryStore } from './discoveries-store.js';
+import { createRaceDiscoveryPorts } from './race-discoveries-store.js';
 import { createEmail } from './email/index.js';
 import { createNotificationStore } from './notifications-store.js';
 import {
@@ -179,6 +180,7 @@ export function createPorts(
       now: () => new Date(),
     },
     discoveries: createDiscoveryStore(client),
+    raceDiscoveries: createRaceDiscoveryPorts(client),
     email: createEmail(process.env),
     appUrl: config.appUrl,
     adminUrl: config.adminUrl,

@@ -174,6 +174,22 @@ export {
 } from './discovery/links.js';
 export { DISCOVERY_LIMITS, selectPagesToRead } from './discovery/pages.js';
 export { DISCOVERY_USER_AGENT, parseRobots, type RobotsPolicy } from './discovery/robots.js';
+export {
+  RACE_PROPOSAL_INSTRUCTIONS,
+  RACE_PROPOSAL_MAX_PAGES,
+  RACE_PROPOSAL_VERSION,
+  buildRaceProposalRequest,
+  isEmptyRaceProposal,
+  proposalPageText,
+  raceProposalAnswerSchema,
+  selectProposalPages,
+  verifyRaceProposal,
+  type ProposalPage,
+  type ProposedRace,
+  type Proven,
+  type RaceProposal,
+  type RaceProposalAnswer,
+} from './discovery/race-proposal.js';
 
 export {
   ASK_NOT_FOUND_TEXT,

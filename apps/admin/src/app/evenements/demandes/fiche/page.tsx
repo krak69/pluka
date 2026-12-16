@@ -1,4 +1,9 @@
-import { getMyStaffRole, listAdminOrganizations, listAdminRaceRequests } from '@pluka/domain';
+import {
+  getMyStaffRole,
+  getRaceRequestDiscovery,
+  listAdminOrganizations,
+  listAdminRaceRequests,
+} from '@pluka/domain';
 import { redirect } from 'next/navigation';
 
 import {
@@ -16,8 +21,10 @@ import { EventWizard } from '../../nouveau/event-wizard';
  *
  * Les étapes de la création classique, préremplies avec ce que PLUKA sait de
  * la course : nom, ville, site, et le mois habituel en repère — jamais une
- * date. La création part en brouillon et reste liée à la course ; une course
- * qui a déjà sa fiche renvoie vers elle.
+ * date. Quand l'IA a lu le site (0169), sa proposition remplit l'édition et
+ * les épreuves, chaque valeur avec sa phrase ; sinon, ces champs restent vides.
+ * La création part en brouillon et reste liée à la course ; une course qui a
+ * déjà sa fiche renvoie vers elle.
  */
 export const metadata = { title: 'Fiche à valider' };
 
@@ -48,13 +55,14 @@ export default async function RaceRequestDraftPage({
   const session = await requireSession(returnTo);
   if ((await getMyStaffRole(staffTeamContext(session))) === 'support') redirect('/refuse');
 
-  const [groups, organizations] = await Promise.all([
-    listAdminRaceRequests(adminRaceCatalogueContext(session), { status: 'pending' }).catch(
-      redirectOnReadError,
-    ),
+  const catalogue = adminRaceCatalogueContext(session);
+  const [groups, organizations, discovery] = await Promise.all([
+    listAdminRaceRequests(catalogue, { status: 'pending' }).catch(redirectOnReadError),
     requireAdminConsoleContext(returnTo).then((context) =>
       listAdminOrganizations(context, { limit: 500 }).catch(redirectOnReadError),
     ),
+    // Une proposition illisible ou une panne ne bloquent pas la fiche.
+    getRaceRequestDiscovery(catalogue, { groupKey: groupe }).catch(() => null),
   ]);
 
   const group = groups.find((candidate) => candidate.groupKey === groupe);
@@ -79,6 +87,7 @@ export default async function RaceRequestDraftPage({
           websiteUrl: group.websiteUrl,
           monthLabel: group.month === null ? null : `en ${MONTHS[group.month - 1] ?? ''}`,
           requests: group.requests,
+          proposal: discovery?.status === 'done' ? discovery.proposal : null,
         }}
       />
     </main>

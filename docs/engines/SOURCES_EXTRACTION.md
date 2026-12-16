@@ -473,6 +473,14 @@ fiche, puis un seul geste crée l’événement, l’édition et les épreuves e
 n’est ressaisi : la fiche reprend les étapes de la création, déjà remplies, et reste liée à
 la course demandée.
 
+**Mise en œuvre (0169).** Job `source.propose` du worker : inventaire §11.1, lecture des
+pages (l’accueil et celles qui parlent de course d’abord, 6 au plus), appel `AIProvider`,
+puis contrôle déterministe dans `packages/sources` (`verifyRaceProposal`) : une valeur n’est
+gardée que si sa phrase figure sur la page citée et contient la valeur — distance et D+ au
+chiffre près, jour de la date et heure de départ écrits dans la phrase —, et une date
+antérieure au jour de la lecture est écartée. Une épreuve sans nom prouvé n’est pas
+proposée. Le nombre de valeurs écartées est gardé avec la proposition.
+
 **Affichage.** Dans l’administration, la proposition se lit « Proposition IA — à vérifier »,
 chaque valeur à côté de sa phrase source. Aucun score de confiance n’est affiché (AGENTS
 §49). Le coureur ne voit jamais la proposition : pour lui, la fiche est « en préparation »
