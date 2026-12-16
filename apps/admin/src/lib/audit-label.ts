@@ -91,6 +91,9 @@ const ACTIONS: Readonly<Record<string, string>> = {
   'staff.remove': 'a retiré un membre de l’équipe PLUKA',
   'staff.revoke_invitation': 'a révoqué une invitation à l’équipe PLUKA',
   'beta_access.grant': 'a ouvert un accès bêta',
+  'entitlement.support_grant': 'a accordé un droit (Race Pass ou PLUKA+)',
+  'entitlement.support_end': 'a changé la fin d’un droit accordé par PLUKA',
+  'entitlement.support_revoke': 'a révoqué un droit accordé par PLUKA',
   'beta_access.revoke': 'a retiré un accès bêta',
   'beta_access.cancel_reservation': 'a annulé une réservation bêta',
   'partner_sale.imported': 'a importé des ventes de l’option PLUKA',
@@ -152,7 +155,7 @@ export const AUDIT_FAMILIES = [
   {
     key: 'acces',
     label: 'Accès et ventes',
-    prefixes: ['beta_access', 'partner_sale', 'purchase', 'referral_code'],
+    prefixes: ['beta_access', 'entitlement', 'partner_sale', 'purchase', 'referral_code'],
   },
   { key: 'nutrition', label: 'Banque Nutrition', prefixes: ['nutrition_product'] },
   { key: 'communaute', label: 'Communauté', prefixes: ['community'] },

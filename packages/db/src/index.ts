@@ -538,6 +538,14 @@ export {
   type BetaAccessStatus,
 } from './repositories/beta-access.js';
 export {
+  createSupportEntitlementRepositories,
+  supportEntitlementRepository,
+  type SupportEntitlementGrant,
+  type SupportEntitlementKind,
+  type SupportEntitlementRepositories,
+  type SupportEntitlementRepository,
+} from './repositories/support-entitlements.js';
+export {
   billingRepository,
   billingWebhookRepository,
   billingInboxRepository,

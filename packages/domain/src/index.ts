@@ -869,6 +869,14 @@ export {
   splitEmails,
   type BetaAccessContext,
 } from './entitlements/beta-access.js';
+export {
+  SUPPORT_REASON_MAX,
+  endOfParisDay,
+  grantSupportEntitlement,
+  revokeSupportEntitlement,
+  setSupportEntitlementEnd,
+  type SupportEntitlementContext,
+} from './entitlements/support.js';
 
 export {
   EARLY_BIRD_DAYS_AFTER_REGISTRATION,

@@ -407,11 +407,18 @@ export const adminConsoleRepository = defineRepository<AdminConsoleRepository>((
       ) as AdminUserRecord['entitlementLevel'],
       entitlements: Array.isArray(row['entitlements_detail'])
         ? (row['entitlements_detail'] as readonly Record<string, unknown>[]).map((entry) => ({
+            id: text(entry, 'id'),
             kind: String(entry['kind']),
             source: String(entry['source']),
             status: String(entry['status']),
-            startsAt: typeof entry['startsAt'] === 'string' ? entry['startsAt'] : null,
-            endsAt: typeof entry['endsAt'] === 'string' ? entry['endsAt'] : null,
+            startsAt: text(entry, 'startsAt'),
+            endsAt: text(entry, 'endsAt'),
+            participantRaceId: text(entry, 'participantRaceId'),
+            raceLabel: text(entry, 'raceLabel'),
+            organizationName: text(entry, 'organizationName'),
+            grantReason: text(entry, 'grantReason'),
+            revokedAt: text(entry, 'revokedAt'),
+            revokeReason: text(entry, 'revokeReason'),
           }))
         : [],
       racesCount: count(row, 'races_count'),

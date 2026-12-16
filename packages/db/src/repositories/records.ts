@@ -676,12 +676,28 @@ export interface AdminUserRecord {
   readonly createdAt: string;
 }
 
+/**
+ * Un droit d'un compte, vu par l'équipe PLUKA (0028, complété par 0161).
+ *
+ * `status` est l'état effectif : un droit échu est rendu `expired` même si la
+ * base le garde `active` jusqu'à ce qu'un autre prenne sa place.
+ */
 export interface AdminUserEntitlement {
+  /** Nul seulement pour une ligne lue avant 0161. */
+  readonly id: string | null;
   readonly kind: string;
   readonly source: string;
   readonly status: string;
   readonly startsAt: string | null;
   readonly endsAt: string | null;
+  readonly participantRaceId: string | null;
+  /** « Événement 2026 · Course » pour un droit lié à une course. */
+  readonly raceLabel: string | null;
+  readonly organizationName: string | null;
+  /** Raison interne d'un droit accordé par PLUKA (§96). */
+  readonly grantReason: string | null;
+  readonly revokedAt: string | null;
+  readonly revokeReason: string | null;
 }
 
 export interface AdminUserDetailRecord extends AdminUserRecord {

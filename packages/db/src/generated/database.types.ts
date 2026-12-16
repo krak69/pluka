@@ -1172,6 +1172,8 @@ export type Database = {
           created_at: string
           ends_at: string | null
           external_reference: string | null
+          grant_reason: string | null
+          granted_by_user_id: string | null
           id: string
           kind: Database["public"]["Enums"]["entitlement_kind"]
           metadata: Json
@@ -1191,6 +1193,8 @@ export type Database = {
           created_at?: string
           ends_at?: string | null
           external_reference?: string | null
+          grant_reason?: string | null
+          granted_by_user_id?: string | null
           id?: string
           kind: Database["public"]["Enums"]["entitlement_kind"]
           metadata?: Json
@@ -1210,6 +1214,8 @@ export type Database = {
           created_at?: string
           ends_at?: string | null
           external_reference?: string | null
+          grant_reason?: string | null
+          granted_by_user_id?: string | null
           id?: string
           kind?: Database["public"]["Enums"]["entitlement_kind"]
           metadata?: Json
@@ -1226,6 +1232,13 @@ export type Database = {
           user_id?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "entitlements_granted_by_user_id_fkey"
+            columns: ["granted_by_user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "entitlements_organization_id_fkey"
             columns: ["organization_id"]
@@ -6832,6 +6845,16 @@ export type Database = {
         Args: { p_emails: string[]; p_ends_at: string; p_reason?: string }
         Returns: Json
       }
+      admin_grant_support_entitlement: {
+        Args: {
+          p_ends_at: string
+          p_kind: string
+          p_participant_race_id: string
+          p_reason: string
+          p_user_id: string
+        }
+        Returns: string
+      }
       admin_hide_reported_content: {
         Args: { p_report_id: string }
         Returns: number
@@ -7049,6 +7072,10 @@ export type Database = {
         Args: { p_grant_id: string; p_reason?: string }
         Returns: undefined
       }
+      admin_revoke_support_entitlement: {
+        Args: { p_entitlement_id: string; p_reason: string }
+        Returns: undefined
+      }
       admin_runner_feedback: {
         Args: never
         Returns: {
@@ -7094,6 +7121,10 @@ export type Database = {
       }
       admin_set_referral_code_active: {
         Args: { p_active: boolean; p_edition_id: string }
+        Returns: undefined
+      }
+      admin_set_support_entitlement_end: {
+        Args: { p_ends_at: string; p_entitlement_id: string }
         Returns: undefined
       }
       admin_update_organization: {

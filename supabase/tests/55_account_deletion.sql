@@ -221,7 +221,9 @@ select set_eq(
     -- Un pilote Race Intelligence reste à l'organisation, sans qui l'a activé (0132).
     'private.race_intelligence_pilots.enabled_by_user_id:n',
     -- Un rapport de backtest reste à PLUKA, sans qui l'a importé (0137).
-    'private.race_intelligence_backtests.created_by_user_id:n'
+    'private.race_intelligence_backtests.created_by_user_id:n',
+    -- Un droit accordé par le support reste au coureur, sans le membre qui l'a accordé (0161).
+    'entitlements.granted_by_user_id:n'
   ],
   'DEL-21 — chaque clé vers un compte ou une participation a une règle décidée');
 

@@ -2353,6 +2353,14 @@ et `reason` interne obligatoire.
 
 Éviter les modifications manuelles directes SQL sans audit.
 
+Décision du 2026-12-16 (migration 0161) :
+
+- deux natures seulement : un Race Pass sur une course où le coureur est inscrit, ou PLUKA+ global temporaire ;
+- toujours une date de fin et une raison interne ;
+- admin PLUKA uniquement, Support exclu (comme l'accès bêta) ;
+- changer la date de fin et révoquer (avec une raison) ne visent que les droits `support` ; un achat se traite par remboursement (§105) ;
+- « corriger un scope » se fait en révoquant puis en accordant sur la bonne course.
+
 ---
 
 # 97. Promotions

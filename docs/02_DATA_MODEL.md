@@ -892,6 +892,17 @@ Chaque entitlement conserve :
 
 Le resolver serveur reste la source de vérité fonctionnelle.
 
+### Droits accordés par le support (0161)
+
+- `grant_reason` : raison interne d'un droit `source = support`, obligatoire pour cette source (contrainte `entitlements_support_reason_check`, 1 à 500 caractères). Lue par l'équipe PLUKA, jamais par le résolveur ni par le coureur.
+- `granted_by_user_id` : membre de l'équipe qui a accordé le droit (`on delete set null`).
+
+Écritures, réservées à un admin PLUKA (Support exclu), chacune au journal sans le texte de la raison : `admin_grant_support_entitlement` (Race Pass sur une participation du compte, ou PLUKA+ global ; date de fin future obligatoire ; refusé si la course ou le compte est déjà couvert), `admin_set_support_entitlement_end` (prolonger ou avancer la fin d'un droit `support` en cours), `admin_revoke_support_entitlement` (raison obligatoire, dans `revoke_reason`). Un droit d'une autre source ne se modifie pas par ces fonctions.
+
+### Échéance
+
+Un droit dont `ends_at` est passé reste `active` en base ; le résolveur l'ignore (04_ENTITLEMENTS §22) et la fiche admin le rend `expired`. Depuis 0161, le déclencheur `trg_entitlements_close_lapsed` le passe à `expired` juste avant l'insertion d'un droit de même nature et de même portée (même compte pour PLUKA+, même participation sinon) : les index uniques d'un droit actif ne bloquent plus l'achat qui suit un droit échu.
+
 ## 10.2 `beta_access_grants`
 
 L'accès testeur est volontairement séparé des trois produits commerciaux.

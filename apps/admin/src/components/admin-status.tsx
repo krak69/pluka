@@ -233,8 +233,8 @@ export function productCategoryLabel(category: string): string {
  */
 const ENTITLEMENT_LEVELS: Readonly<Record<string, string>> = {
   free: 'Gratuit',
-  race_pass: 'Course à l’unité',
-  organizer_included: 'Inclus organisateur',
+  race_pass: 'Race Pass',
+  organizer_included: 'Inclus par l’organisation',
   plus: 'PLUKA+',
 };
 

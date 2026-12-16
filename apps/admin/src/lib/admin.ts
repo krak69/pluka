@@ -16,6 +16,7 @@ import {
   createRepereCalibrationRepositories,
   createRunnerFeedbackRepositories,
   createStaffTeamRepositories,
+  createSupportEntitlementRepositories,
   participantImportRepository,
   referralCodeRepository,
   type DbErrorCode,
@@ -45,6 +46,7 @@ import {
   type RepereCalibrationContext,
   type RunnerFeedbackContext,
   type StaffTeamContext,
+  type SupportEntitlementContext,
   type RaceIntelligenceContext,
   type EventSiteAdministrationContext,
 } from '@pluka/domain';
@@ -110,6 +112,17 @@ export function referralCodeContext(session: Session): ReferralCodeContext {
 export function betaAccessContext(session: Session): BetaAccessContext {
   return {
     repositories: createBetaAccessRepositories({ client: createDataClient(session.accessToken) }),
+    actor: { userId: session.userId },
+    now: () => new Date(),
+  };
+}
+
+/** Les droits accordés par le support (0161) : garde admin PLUKA en base, Support exclu. */
+export function supportEntitlementContext(session: Session): SupportEntitlementContext {
+  return {
+    repositories: createSupportEntitlementRepositories({
+      client: createDataClient(session.accessToken),
+    }),
     actor: { userId: session.userId },
     now: () => new Date(),
   };
