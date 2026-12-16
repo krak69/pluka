@@ -4403,11 +4403,6 @@ a.ad-card:hover {
   color: var(--pk-text-muted);
 }
 
-.ad-more-link {
-  margin: var(--space-3) 0 0;
-  font-size: 13px;
-}
-
 /* Qui peut faire ce passage de statut : une phrase, pas un code de rôle. */
 .ad-authority {
   font-size: 12.5px;
@@ -4441,4 +4436,126 @@ a.ad-card:hover {
 .ad-edition-commerce-state {
   font-size: 12.5px;
   color: var(--pk-text-muted);
+}
+
+/*
+ * Vue d'ensemble : l'activité récente, rangée par jour. Une surface cernée
+ * d'un filet, comme les compteurs au-dessus, et de la même largeur ; une ligne
+ * par geste, l'heure en mono à gauche, la famille à droite en texte (jamais la
+ * couleur seule). Un geste répété porte son nombre au lieu de se répéter.
+ */
+.ad-feed {
+  border: 1px solid var(--pk-hairline);
+  border-radius: var(--radius-sm);
+  background: var(--pk-surface);
+}
+
+.ad-feed-day + .ad-feed-day {
+  border-top: 1px solid var(--pk-hairline);
+}
+
+.ad-feed-day-label {
+  margin: 0;
+  padding: var(--space-3) 17px var(--space-1);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--pk-text-muted);
+}
+
+.ad-feed-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ad-feed-row {
+  display: grid;
+  grid-template-columns: 3.25rem minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--space-1) 14px;
+  min-height: 44px;
+  padding: 10px 17px;
+  border-top: 1px solid color-mix(in srgb, var(--pk-ink) 6%, transparent);
+  font-family: var(--font-body);
+  font-size: 13.5px;
+}
+
+.ad-feed-day-label + .ad-feed-rows > .ad-feed-row:first-child {
+  border-top: 0;
+}
+
+.ad-feed-time {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--pk-text-muted);
+}
+
+.ad-feed-what {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  min-width: 0;
+  color: var(--pk-text-secondary);
+}
+
+.ad-feed-actor {
+  font-weight: 600;
+  color: var(--pk-text);
+  overflow-wrap: anywhere;
+}
+
+.ad-feed-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.ad-feed-link:hover,
+.ad-feed-link:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.ad-feed-count {
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: var(--radius-sm);
+  background: var(--pk-limestone);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--pk-text);
+}
+
+.ad-feed-context {
+  font-size: 12.5px;
+  color: var(--pk-text-muted);
+}
+
+.ad-feed-family {
+  font-size: 12px;
+  color: var(--pk-text-muted);
+  white-space: nowrap;
+}
+
+.ad-feed-more {
+  margin: 0;
+  padding: var(--space-3) 17px;
+  border-top: 1px solid var(--pk-hairline);
+  font-size: 13px;
+}
+
+/* Téléphone : la famille passe sous la phrase, l'heure reste en tête. */
+@media (width < 640px) {
+  .ad-feed-row {
+    grid-template-columns: 3.25rem minmax(0, 1fr);
+  }
+
+  .ad-feed-family {
+    grid-column: 2;
+  }
 }

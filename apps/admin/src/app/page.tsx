@@ -3,8 +3,7 @@ import Link from 'next/link';
 
 import { AdminIcon, type AdminIconName } from '@/components/admin-icon';
 import { AdminPageHeader, AdminSectionLabel } from '@/components/admin-page';
-import { auditActionLabel, auditActor } from '@/lib/audit-label';
-import { dateTime } from '@/lib/format';
+import { activityDays } from '@/lib/activity';
 import { redirectOnReadError, requireAdminConsoleContext } from '@/lib/admin';
 
 /**
@@ -26,7 +25,10 @@ import { redirectOnReadError, requireAdminConsoleContext } from '@/lib/admin';
  */
 export const metadata = { title: 'Vue d’ensemble' };
 
-const RECENT = 6;
+/** Lignes affichées, une fois les gestes répétés regroupés. */
+const RECENT_ROWS = 8;
+/** Entrées lues pour les remplir : un import de 40 fiches ne doit pas tout manger. */
+const RECENT_ENTRIES = 120;
 
 interface TodoEntry {
   readonly count: number;
@@ -42,8 +44,10 @@ export default async function OverviewPage() {
   const context = await requireAdminConsoleContext('/');
   const [counters, audit] = await Promise.all([
     getAdminPlatformCounters(context).catch(redirectOnReadError),
-    listAdminAudit(context, { limit: RECENT }).catch(redirectOnReadError),
+    listAdminAudit(context, { limit: RECENT_ENTRIES }).catch(redirectOnReadError),
   ]);
+
+  const days = activityDays(audit, new Date(), RECENT_ROWS);
 
   const todo: readonly TodoEntry[] = [
     {
@@ -182,25 +186,56 @@ export default async function OverviewPage() {
 
       <AdminSectionLabel>Activité récente</AdminSectionLabel>
 
-      {audit.length === 0 ? (
+      {days.length === 0 ? (
         <p className="ad-card-meta">Aucune action enregistrée pour l’instant.</p>
       ) : (
-        <ul className="ad-activity">
-          {audit.map((entry) => (
-            <li key={entry.entryId} className="ad-activity-row">
-              <span className="ad-activity-when">{dateTime(entry.createdAt)}</span>
-              <span className="ad-activity-who">{auditActor(entry.actorEmail)}</span>
-              <span className="ad-activity-what">{auditActionLabel(entry.action)}</span>
-            </li>
+        <section className="ad-feed" aria-label="Activité récente, la plus récente en premier">
+          {days.map((group) => (
+            <div key={group.key} className="ad-feed-day">
+              <h3 className="ad-feed-day-label">{group.label}</h3>
+              <ol className="ad-feed-rows">
+                {group.rows.map((row) => {
+                  const sentence = (
+                    <>
+                      <span className="ad-feed-actor">{row.actor}</span> {row.label}
+                      {row.count > 1 ? (
+                        <span className="ad-feed-count" aria-label={`${String(row.count)} fois`}>
+                          ×{row.count}
+                        </span>
+                      ) : null}
+                    </>
+                  );
+                  return (
+                    <li key={row.key} className="ad-feed-row">
+                      <time className="ad-feed-time">{row.time}</time>
+                      <span className="ad-feed-what">
+                        {row.href === null ? (
+                          sentence
+                        ) : (
+                          <Link href={row.href} className="ad-feed-link">
+                            {sentence}
+                          </Link>
+                        )}
+                        {row.context === null ? null : (
+                          <span className="ad-feed-context">{row.context}</span>
+                        )}
+                      </span>
+                      {row.family === null ? null : (
+                        <span className="ad-feed-family">{row.family}</span>
+                      )}
+                    </li>
+                  );
+                })}
+              </ol>
+            </div>
           ))}
-        </ul>
+          <p className="ad-feed-more">
+            <Link href="/parametres/journal" className="pk-link">
+              Tout le journal
+            </Link>
+          </p>
+        </section>
       )}
-
-      <p className="ad-more-link">
-        <Link href="/parametres/journal" className="pk-link">
-          Tout le journal
-        </Link>
-      </p>
     </main>
   );
 }
