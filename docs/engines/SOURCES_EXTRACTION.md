@@ -379,7 +379,8 @@ La capture web ne doit pas nécessiter un navigateur complet si un fetch HTTP su
 
 La création d’un événement est un parcours classique saisi par l’administrateur —
 événement, édition, épreuves, puis documents (05_ROUTES_FLOWS). Aucune IA n’y propose
-d’événement ni d’épreuve.
+d’événement ni d’épreuve. Une seule exception, depuis le 2026-12-16 : la découverte
+assistée d’une course demandée par un coureur (§11.2), qui propose sans jamais créer.
 
 Quand un site officiel est donné, la création enfile son **inventaire** : un crawl
 borné, sans IA, qui relève ce que le site contient — pas le crawl illimité exclu au §3 :
@@ -405,6 +406,67 @@ l’extraction, et elle seule, qui peut faire appel à l’IA (§21, §29).
 
 L’inventaire vit dans `private.event_discoveries` (02_DATA_MODEL §7.10). Job :
 `source.discover` (§57). Version : `discovery-2.0.0`.
+
+## 11.2 Découverte assistée d’une course demandée (décisions du 2026-12-16)
+
+Un coureur demande une course du catalogue, ou une course absente (00_PRODUCT_SPEC §4.2).
+Pour qu’elle ait sa fiche, l’équipe doit savoir quelle édition vient et quels formats elle
+compte. La découverte assistée prépare cette réponse ; elle ne la donne pas.
+
+**Ce que l’IA peut proposer, et rien d’autre :**
+
+```text
+l’édition à venir      année, date ou dates de course
+les épreuves           nom, distance, D+, date et heure de départ
+le nom de l’événement  tel que le site l’écrit
+```
+
+Chaque valeur proposée porte sa preuve : l’adresse de la page et la phrase recopiée qui la
+contient. Une valeur sans phrase est rejetée et reste vide — jamais une date déduite d’une
+édition passée, jamais une distance arrondie. Le matériel, les barrières horaires, les
+ravitaillements et le reste des informations ne sont **pas** proposés ici : ils suivent la
+chaîne canonique (§1), document par document, une fois la fiche créée.
+
+**Ce que la découverte ne fait jamais :**
+
+- créer un événement, une édition ou une épreuve ;
+- publier quoi que ce soit ;
+- lire autre chose que les pages publiques du site officiel ;
+- recevoir une donnée du coureur — ni son compte, ni son nom, ni sa demande au-delà du nom
+  de la course et de l’adresse du site.
+
+**Déroulé.**
+
+```text
+demande d’un coureur, course avec site officiel
+→ inventaire du site (§11.1, sans IA, mêmes bornes)
+→ lecture IA des pages de l’inventaire marquées utiles (au plus 6)
+→ PROPOSITION de structure, avec preuves, stockée à part
+→ revue humaine dans Courses demandées : chaque valeur acceptée, corrigée ou écartée
+→ création de l’événement, de l’édition et des épreuves EN BROUILLON,
+  par les mêmes cas d’usage et les mêmes contrôles que la création classique
+→ choix des documents (§11.1), puis chaîne canonique jusqu’à la publication
+→ rattachement de la demande et e-mail au coureur (0167)
+```
+
+**Déclenchement et limites.**
+
+- Automatique à la première demande d’une course qui a un site officiel ; sans site, la
+  découverte attend que l’administrateur en donne un.
+- Une seule découverte par course demandée et par édition : une deuxième demande de la même
+  course ne relance rien (clé d’idempotence).
+- Au plus 20 découvertes par jour pour toute la plateforme, 6 pages lues par découverte
+  (confirmé le 2026-12-16) ; au-delà, elles attendent le lendemain. L’administrateur peut en lancer une à la main.
+- Modèle : celui de l’extraction (Opus 5.5, décision du 2026-12-16), derrière l’adaptateur
+  `AIProvider`. Version de consigne, modèle et empreinte des pages lues sont gardés avec la
+  proposition, comme pour l’extraction (§21).
+- Une panne de l’IA ou du site ne bloque rien : la demande reste en attente et la fiche se
+  crée à la main.
+
+**Affichage.** Dans l’administration, la proposition se lit « Proposition IA — à vérifier »,
+chaque valeur à côté de sa phrase source. Aucun score de confiance n’est affiché (AGENTS
+§49). Le coureur ne voit jamais la proposition : pour lui, la fiche est « en préparation »
+jusqu’à sa publication.
 
 ---
 

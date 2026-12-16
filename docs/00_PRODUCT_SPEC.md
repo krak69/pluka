@@ -325,17 +325,18 @@ habituel, site officiel. Une course du catalogue n'est **pas** une fiche : elle 
   la fiche ». Le profil trailer reste disponible ; le Plan s'ouvre quand la fiche est publiée,
   après la chaîne de validation humaine habituelle (`engines/SOURCES_EXTRACTION.md`). Aucun
   délai n'est promis pendant la bêta.
-- **Plafond.** Dix demandes nouvelles par compte et par 24 heures — décision provisoire à
-  confirmer. Redemander une course déjà demandée ne compte pas.
+- **Plafond.** Dix demandes nouvelles par compte et par 24 heures (confirmé le 2026-12-16).
+  Redemander une course déjà demandée ne compte pas.
 - **File de l'administration (0167).** Événements › « Courses demandées » regroupe les demandes
   par course (même entrée du catalogue, ou même nom saisi sans accents ni ponctuation) et
   n'affiche qu'un nombre de demandes, jamais un coureur. L'équipe prépare la fiche par la
   chaîne habituelle, la publie, puis rattache la course à cette fiche publiée : les demandes
   passent « Fiche publiée » et chaque coureur reçoit un e-mail « Ta course est sur PLUKA »,
-  avec un lien vers la recherche. Un refus ne déclenche aucun e-mail ; Ma saison l'affiche.
-- **Hors de cette tranche.** La découverte assistée de l'édition et des formats exige de
-  modifier d'abord `engines/SOURCES_EXTRACTION.md` §11.1, qui interdit aujourd'hui à l'IA de
-  proposer un événement ou une épreuve.
+  avec un lien vers la recherche. Un refus ne déclenche aucun e-mail ; Ma saison l'affiche (confirmé le 2026-12-16).
+- **Découverte assistée.** Pour une course demandée qui a un site officiel, l'IA propose
+  l'édition à venir et ses épreuves, chaque valeur avec sa phrase source ; l'équipe relit,
+  corrige, puis crée la fiche en brouillon par la création classique. Rien n'est créé ni
+  publié par l'IA. Règles : `engines/SOURCES_EXTRACTION.md` §11.2.
 
 Voir `02_DATA_MODEL.md` §6.10 et `03_PRIVACY_RLS.md` §18.
 
