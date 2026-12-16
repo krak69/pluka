@@ -91,7 +91,10 @@ export function ProductTable({
           </span>
 
           <div className="ad-row-main">
-            <span className="ad-row-title">{product.name}</span>
+            {/* Le nom ouvre la fiche : la ligne garde un seul bouton visible. */}
+            <Link href={`/produits/${product.productId}`} className="ad-row-title ad-product-name">
+              {product.name}
+            </Link>
             <span className="ad-row-meta">{subtitle(product) || 'Sans marque'}</span>
           </div>
 
@@ -125,14 +128,6 @@ export function ProductTable({
           <AdminStatus domain="product" status={product.status} />
 
           <div className="ad-row-actions ad-product-actions">
-            <Link
-              href={`/produits/${product.productId}`}
-              className="pk-btn pk-button-secondary"
-              aria-label={`Modifier ${product.name}`}
-            >
-              Modifier
-            </Link>
-
             {product.status === 'draft' ? (
               <ConsoleAction
                 action={validateNutritionProductAction}
@@ -143,7 +138,7 @@ export function ProductTable({
 
             {product.status === 'archived' && product.inUse ? null : (
               // Les gestes qui retirent une fiche se rangent ensemble, repliés : la
-              // ligne garde un seul geste visible, « Modifier » (et « Valider » pour
+              // ligne garde le nom, lien vers la fiche (et « Valider » pour
               // une proposition).
               <details className="ad-disclosure ad-row-disclosure ad-product-more">
                 <summary>Plus…</summary>

@@ -1,6 +1,6 @@
 import type { AdminAuditEntryRecord } from '@pluka/db';
 
-import { AUDIT_FAMILIES, auditActionLabel, auditActor } from '@/lib/audit-label';
+import { AUDIT_FAMILIES, auditActionLabel, auditActor, auditEntityHref } from '@/lib/audit-label';
 
 /**
  * L'activité récente de la Vue d'ensemble, lue dans le journal (§104).
@@ -26,14 +26,6 @@ const TIME = new Intl.DateTimeFormat('fr-FR', {
   hour: '2-digit',
   minute: '2-digit',
 });
-
-/** Les fiches de l'admin, par table journalisée. Une table absente n'a pas de lien. */
-const ENTITY_PAGES: Readonly<Record<string, string>> = {
-  nutrition_products: '/produits',
-  organizations: '/organisations',
-  events: '/evenements',
-  users: '/utilisateurs',
-};
 
 export interface ActivityRow {
   readonly key: string;
@@ -63,8 +55,7 @@ export function familyLabel(action: string): string | null {
 }
 
 function hrefOf(entry: AdminAuditEntryRecord): string | null {
-  const page = ENTITY_PAGES[entry.entityTable];
-  return page === undefined || entry.entityId === null ? null : `${page}/${entry.entityId}`;
+  return auditEntityHref(entry.entityTable, entry.entityId);
 }
 
 function dayLabel(dayKey: string, todayKey: string, yesterdayKey: string): string {
@@ -121,7 +112,7 @@ export function activityDays(
     const row: ActivityRow = {
       key: String(entry.entryId),
       time: TIME.format(at),
-      actor: auditActor(entry.actorEmail),
+      actor: auditActor(entry),
       label: auditActionLabel(entry.action),
       count: 1,
       family: familyLabel(entry.action),

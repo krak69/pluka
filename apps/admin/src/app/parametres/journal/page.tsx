@@ -4,7 +4,13 @@ import Link from 'next/link';
 
 import { AdminEmpty } from '@/components/admin-page';
 import { AdminPager, pageParam } from '@/components/admin-pager';
-import { AUDIT_FAMILIES, auditActionLabel, auditActor, auditFamily } from '@/lib/audit-label';
+import {
+  AUDIT_FAMILIES,
+  auditActionLabel,
+  auditActor,
+  auditEntityHref,
+  auditFamily,
+} from '@/lib/audit-label';
 import type { ConsoleNoticeParams } from '@/lib/console-notice';
 import { dateTime } from '@/lib/format';
 import { redirectOnReadError, requireAdminConsoleContext, staffTeamContext } from '@/lib/admin';
@@ -68,6 +74,27 @@ function journalHref(familyKey: string | null, page: number): string {
   if (page > 1) search.set('page', String(page));
   const qs = search.toString();
   return qs === '' ? '/parametres/journal' : `/parametres/journal?${qs}`;
+}
+
+/** Le geste, lien vers la fiche de son objet quand l'admin en a une. */
+function ActionLabel({
+  entry,
+}: {
+  readonly entry: {
+    readonly action: string;
+    readonly entityTable: string;
+    readonly entityId: string | null;
+  };
+}) {
+  const href = auditEntityHref(entry.entityTable, entry.entityId);
+  const label = auditActionLabel(entry.action);
+  return href === null ? (
+    label
+  ) : (
+    <Link href={href} className="pk-link">
+      {label}
+    </Link>
+  );
 }
 
 export default async function AuditPage({
@@ -143,13 +170,17 @@ export default async function AuditPage({
               {/* Un acteur nul est une action système : le worker n'a pas de
                   session, et c'est une information, pas un trou. */}
               <span className="ad-activity-who">
-                {auditActor(entry.actorEmail)}
+                {auditActor(entry)}
+                {/* Le nom pour lire, l'adresse pour enquêter. */}
+                {entry.actorName === null || entry.actorEmail === null ? null : (
+                  <span className="ad-sub">{entry.actorEmail}</span>
+                )}
                 {entry.organizationName === null ? null : (
                   <span className="ad-sub">{entry.organizationName}</span>
                 )}
               </span>
               <span className="ad-activity-what">
-                {auditActionLabel(entry.action)}
+                <ActionLabel entry={entry} />
                 <details className="ad-tech">
                   <summary>Détail</summary>
                   <span className="ad-sub ad-mono">

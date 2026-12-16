@@ -752,6 +752,8 @@ export interface AdminAuditEntryRecord {
   readonly entityId: string | null;
   readonly afterData: Readonly<Record<string, unknown>> | null;
   readonly actorEmail: string | null;
+  /** Prénom et nom de l'auteur (0162) ; nul s'il n'en a pas. */
+  readonly actorName: string | null;
   readonly organizationName: string | null;
   readonly requestId: string | null;
   readonly createdAt: string;

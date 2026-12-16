@@ -112,9 +112,29 @@ export function auditActionLabel(action: string): string {
   return ACTIONS[action] ?? action;
 }
 
-/** L'auteur : une action sans session est le fait du système (worker, tâche planifiée). */
-export function auditActor(actorEmail: string | null): string {
-  return actorEmail ?? 'PLUKA';
+/**
+ * L'auteur : son nom, sinon son adresse. Une action sans session est le fait
+ * du système (worker, tâche planifiée).
+ */
+export function auditActor(entry: {
+  readonly actorName: string | null;
+  readonly actorEmail: string | null;
+}): string {
+  return entry.actorName ?? entry.actorEmail ?? 'PLUKA';
+}
+
+/** Les fiches de l'admin, par table journalisée. Une table absente n'a pas de lien. */
+const ENTITY_PAGES: Readonly<Record<string, string>> = {
+  nutrition_products: '/produits',
+  organizations: '/organisations',
+  events: '/evenements',
+  users: '/utilisateurs',
+};
+
+/** La fiche de l'objet d'une ligne du journal, quand l'admin en a une. */
+export function auditEntityHref(entityTable: string, entityId: string | null): string | null {
+  const page = ENTITY_PAGES[entityTable];
+  return page === undefined || entityId === null ? null : `${page}/${entityId}`;
 }
 
 /**

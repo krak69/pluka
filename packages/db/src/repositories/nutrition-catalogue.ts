@@ -83,6 +83,8 @@ export interface NutritionCatalogueQuery {
   readonly limit: number;
   /** Décalage de la page (0160) ; absent : la première. */
   readonly offset?: number;
+  /** Un seul type de fiche (0162) ; absent ou nul : tous. */
+  readonly category?: NutritionCategory | null;
 }
 
 export interface NutritionCatalogueRepository {
@@ -197,6 +199,7 @@ export const nutritionCatalogueRepository = defineRepository<NutritionCatalogueR
           p_limit: query.limit,
           p_query: query.query,
           p_offset: query.offset ?? 0,
+          ...(query.category == null ? {} : { p_category: query.category }),
         }),
         operation,
       );

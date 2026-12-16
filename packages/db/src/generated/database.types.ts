@@ -6871,6 +6871,7 @@ export type Database = {
         Returns: {
           action: string
           actor_email: string
+          actor_name: string
           after_data: Json
           created_at: string
           entity_id: string
@@ -6930,6 +6931,7 @@ export type Database = {
       }
       admin_list_nutrition_products: {
         Args: {
+          p_category?: Database["public"]["Enums"]["nutrition_product_category"]
           p_limit?: number
           p_offset?: number
           p_query?: string

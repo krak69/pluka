@@ -210,6 +210,25 @@ describe('pagination de la Banque Nutrition (0160)', () => {
     expect(last.page).toBe(6);
   });
 
+  it('transmet le type demandé, et refuse un type inconnu (0162)', async () => {
+    const seen: unknown[] = [];
+    const { context } = contextWith({
+      list: (query) => {
+        seen.push(query.category);
+        return Promise.resolve([] as never);
+      },
+      counts: () => Promise.resolve({ draft: 0, validated: 0, archived: 0 }),
+    });
+
+    await listNutritionCatalogue(context, { category: 'gel' });
+    await listNutritionCatalogue(context, {});
+
+    expect(seen).toEqual(['gel', null]);
+    await expect(listNutritionCatalogue(context, { category: 'pizza' })).rejects.toBeInstanceOf(
+      DomainError,
+    );
+  });
+
   it('refuse une page nulle ou négative', async () => {
     const { context } = listing(10);
 

@@ -76,31 +76,26 @@ export default async function OrganizationsPage({
           aria-label={`${organizations.length} organisation${organizations.length > 1 ? 's' : ''}, tous statuts`}
         >
           {organizations.map((organization) => (
-            <li key={organization.organizationId} className="ad-card">
-              <div className="ad-card-main">
-                <div className="ad-card-line">
-                  <span className="ad-card-title ad-card-title-strong">{organization.name}</span>
-                  <AdminStatus domain="organization" status={organization.status} />
-                </div>
-                <span className="ad-card-meta">
-                  {plural(organization.eventsCount, 'événement', 'événements')} ·{' '}
-                  {plural(organization.racesCount, 'épreuve', 'épreuves')} ·{' '}
-                  {plural(organization.membersCount, 'utilisateur', 'utilisateurs')}
+            <li key={organization.organizationId}>
+              <Link href={`/organisations/${organization.organizationId}`} className="ad-card">
+                <span className="ad-card-main">
+                  <span className="ad-card-line">
+                    <span className="ad-card-title ad-card-title-strong">{organization.name}</span>
+                    <AdminStatus domain="organization" status={organization.status} />
+                  </span>
+                  <span className="ad-card-meta">
+                    {plural(organization.eventsCount, 'événement', 'événements')} ·{' '}
+                    {plural(organization.racesCount, 'épreuve', 'épreuves')} ·{' '}
+                    {plural(organization.membersCount, 'membre', 'membres')}
+                  </span>
                 </span>
-              </div>
 
-              {/* Adresse d'organisation, pas de personne : §28 minimise
-                  l'email participant, pas le contact d'un partenaire. */}
-              {organization.contactEmail === null ? null : (
-                <span className="ad-card-side">{organization.contactEmail}</span>
-              )}
-              <span className="ad-card-side">Créée le {day(organization.createdAt)}</span>
-              <Link
-                href={`/organisations/${organization.organizationId}`}
-                className="pk-btn pk-button-secondary"
-                aria-label={`Ouvrir ${organization.name}`}
-              >
-                Ouvrir
+                {/* Adresse d'organisation, pas de personne : §28 minimise
+                    l'email participant, pas le contact d'un partenaire. */}
+                <span className="ad-card-side ad-card-contact">
+                  {organization.contactEmail ?? 'Pas d’adresse de contact'}
+                </span>
+                <span className="ad-card-side">Créée le {day(organization.createdAt)}</span>
               </Link>
             </li>
           ))}

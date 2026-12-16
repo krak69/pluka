@@ -1,5 +1,8 @@
 import { listNutritionCatalogue } from '@pluka/domain';
 
+import Link from 'next/link';
+
+import { CATEGORY_OPTIONS } from '@/app/produits/product-options';
 import { BankHeader, type ProductTab } from '@/app/produits/tabs';
 import { ProductTable, type ProductListTab } from '@/app/produits/product-table';
 import { AdminIcon } from '@/components/admin-icon';
@@ -31,6 +34,19 @@ export async function BankTabPage({
   const query = typeof raw === 'string' ? raw.trim().slice(0, 100) : '';
   const page = pageParam(params['page']);
   const path = `/produits/${tab}` as ProductTab;
+  const rawCategory = params['type'];
+  // Un type inconnu dans l'adresse revient à « tous », sans erreur.
+  const category = CATEGORY_OPTIONS.find((option) => option.value === rawCategory)?.value ?? null;
+
+  /** L'adresse d'une vue : la recherche et le type se gardent d'une page à l'autre. */
+  const hrefFor = (next: { readonly type: string | null; readonly page: number }): string => {
+    const search = new URLSearchParams();
+    if (query !== '') search.set('q', query);
+    if (next.type !== null) search.set('type', next.type);
+    if (next.page > 1) search.set('page', String(next.page));
+    const qs = search.toString();
+    return qs === '' ? path : `${path}?${qs}`;
+  };
 
   const session = await requireSession(path);
   const { products, counts, hasNextPage } = await listNutritionCatalogue(
@@ -38,6 +54,7 @@ export async function BankTabPage({
     {
       status,
       query: query === '' ? null : query,
+      category,
       page,
     },
   ).catch(redirectOnReadError);
@@ -61,7 +78,28 @@ export async function BankTabPage({
           placeholder="Rechercher par nom, marque, saveur, type…"
           className="pk-input"
         />
+        {category === null ? null : <input type="hidden" name="type" value={category} />}
       </form>
+
+      <nav className="ad-filter-chips" aria-label="Filtrer par type">
+        <Link
+          href={hrefFor({ type: null, page: 1 })}
+          className="ad-filter-chip"
+          aria-current={category === null ? 'page' : undefined}
+        >
+          Tous les types
+        </Link>
+        {CATEGORY_OPTIONS.map((option) => (
+          <Link
+            key={option.value}
+            href={hrefFor({ type: option.value, page: 1 })}
+            className="ad-filter-chip"
+            aria-current={category === option.value ? 'page' : undefined}
+          >
+            {option.label}
+          </Link>
+        ))}
+      </nav>
 
       <ProductTable products={products} tab={tab} />
 
@@ -69,13 +107,7 @@ export async function BankTabPage({
         page={page}
         hasNextPage={hasNextPage}
         label="Pages de la Banque Nutrition"
-        hrefFor={(n) => {
-          const search = new URLSearchParams();
-          if (query !== '') search.set('q', query);
-          if (n > 1) search.set('page', String(n));
-          const qs = search.toString();
-          return qs === '' ? path : `${path}?${qs}`;
-        }}
+        hrefFor={(n) => hrefFor({ type: category, page: n })}
       />
     </main>
   );

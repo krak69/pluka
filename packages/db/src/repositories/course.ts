@@ -346,6 +346,8 @@ export interface EditionRepository {
   /** `editions.slug` n'est unique que par événement — d'où les deux arguments. */
   findByEventAndSlug(eventId: string, slug: string): Promise<EditionRecord | null>;
   listByEvent(eventId: string): Promise<readonly EditionRecord[]>;
+  /** Les éditions de plusieurs événements en une requête : la liste admin, sans N+1. */
+  listByEvents(eventIds: readonly string[]): Promise<readonly EditionRecord[]>;
   insert(input: InsertRow<'editions'>): Promise<EditionRecord>;
   /** Compare-and-set, comme `events.changeStatus` et `races.changeStatus`. */
   changeStatus(
@@ -410,6 +412,20 @@ export const editionRepository = defineRepository<EditionRepository>((context) =
     return rows.map(toEdition);
   },
 
+  async listByEvents(eventIds) {
+    if (eventIds.length === 0) return [];
+    const rows = unwrap(
+      await context.client
+        .from('editions')
+        .select(selectColumns('editions', EDITION_COLUMNS))
+        .in('event_id', [...eventIds])
+        .order('year', { ascending: false }),
+      'editions.listByEvents',
+    );
+
+    return rows.map(toEdition);
+  },
+
   async insert(input) {
     return toEdition(
       unwrap(
@@ -443,6 +459,8 @@ export interface RaceRepository {
   findById(raceId: string): Promise<RaceRecord | null>;
   findByEditionAndSlug(editionId: string, slug: string): Promise<RaceRecord | null>;
   listByEdition(editionId: string): Promise<readonly RaceRecord[]>;
+  /** Les épreuves de plusieurs éditions en une requête : la liste admin, sans N+1. */
+  listByEditions(editionIds: readonly string[]): Promise<readonly RaceRecord[]>;
   insert(input: InsertRow<'races'>): Promise<RaceRecord>;
   update(raceId: string, patch: UpdateRow<'races'>): Promise<RaceRecord>;
   /**
@@ -496,6 +514,20 @@ export const raceRepository = defineRepository<RaceRepository>((context) => ({
         .eq('edition_id', editionId)
         .order('start_datetime', { ascending: true }),
       'races.listByEdition',
+    );
+
+    return rows.map(toRace);
+  },
+
+  async listByEditions(editionIds) {
+    if (editionIds.length === 0) return [];
+    const rows = unwrap(
+      await context.client
+        .from('races')
+        .select(selectColumns('races', RACE_COLUMNS))
+        .in('edition_id', [...editionIds])
+        .order('start_datetime', { ascending: true }),
+      'races.listByEditions',
     );
 
     return rows.map(toRace);

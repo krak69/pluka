@@ -1,4 +1,8 @@
-import { listAdminOrganizations, listEventsForAdministration } from '@pluka/domain';
+import {
+  listAdminOrganizations,
+  listEventEntriesForAdministration,
+  type EventListEntry,
+} from '@pluka/domain';
 import Link from 'next/link';
 
 import { AdminIcon } from '@/components/admin-icon';
@@ -12,6 +16,8 @@ import {
   redirectOnReadError,
 } from '@/lib/admin';
 import { requireSession } from '@/lib/session';
+
+import { editionDates } from './[eventId]/event-overview';
 
 /**
  * Événements — `adminTab: 'events'` du prototype, 00_PRODUCT_SPEC §3.5.
@@ -29,11 +35,31 @@ import { requireSession } from '@/lib/session';
  */
 export const metadata = { title: 'Événements' };
 
+function todayInParis(): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(new Date());
+}
+
+/** La date et le contenu de l'édition à suivre, ou ce qui manque. */
+function editionLine(entry: EventListEntry): string {
+  const { edition } = entry;
+  if (edition === null) return 'Aucune édition';
+  const races =
+    entry.racesCount === 0
+      ? 'aucune épreuve'
+      : `${String(entry.racesCount)} épreuve${entry.racesCount > 1 ? 's' : ''}`;
+  const when = entry.editionIsPast
+    ? `Dernière édition le ${editionDates(edition)}, aucune à venir`
+    : `${String(edition.year)} · ${editionDates(edition)}`;
+  return `${when} · ${races}`;
+}
+
 export default async function EventsPage() {
   const session = await requireSession('/evenements');
 
   const [events, organizations] = await Promise.all([
-    listEventsForAdministration(courseContext(session), {}).catch(redirectOnDomainError),
+    listEventEntriesForAdministration(courseContext(session), {}, todayInParis()).catch(
+      redirectOnDomainError,
+    ),
     listAdminOrganizations(adminConsoleContext(session), { limit: 500 }).catch(redirectOnReadError),
   ]);
 
@@ -69,11 +95,12 @@ export default async function EventsPage() {
           className="ad-cards"
           aria-label={`${events.length} événement${events.length > 1 ? 's' : ''}`}
         >
-          {events.map((event) => (
+          {events.map(({ event, ...entry }) => (
             <li key={event.id}>
               <Link href={`/evenements/${event.id}`} className="ad-card">
                 <span className="ad-card-main">
                   <span className="ad-card-title">{event.name}</span>
+                  <span className="ad-card-edition">{editionLine({ event, ...entry })}</span>
                   <span className="ad-card-meta">
                     {/* §4.1 : sans organisation gestionnaire, seul pluka_admin administre l'événement.
                         Le libellé ne dit rien du type, que porte la pastille. */}

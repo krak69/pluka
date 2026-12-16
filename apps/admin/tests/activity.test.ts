@@ -20,6 +20,7 @@ function entry(overrides: Partial<AdminAuditEntryRecord>): AdminAuditEntryRecord
     entityId: `p-${String(id)}`,
     afterData: null,
     actorEmail: 'clement@pluka.run',
+    actorName: null,
     organizationName: null,
     requestId: null,
     createdAt: '2026-12-16T10:00:00Z',

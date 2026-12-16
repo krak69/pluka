@@ -1,5 +1,4 @@
 import { listBetaAccess } from '@pluka/domain';
-import Link from 'next/link';
 
 import { cancelBetaReservationAction, revokeBetaAccessAction } from '@/app/beta-actions';
 import { AdminEmpty, AdminPageHeader, Chip } from '@/components/admin-page';
@@ -8,6 +7,7 @@ import { betaAccessContext, redirectOnReadError } from '@/lib/admin';
 import { day, personName } from '@/lib/format';
 import { requireSession } from '@/lib/session';
 
+import { UsersTabs } from '../tabs';
 import { GrantBetaForm } from './grant-form';
 
 /**
@@ -47,14 +47,12 @@ export default async function BetaPage() {
 
   return (
     <main className="ad-page">
-      <Link href="/utilisateurs" className="pk-link">
-        Utilisateurs
-      </Link>
-
       <AdminPageHeader
-        title="Testeurs bêta"
-        lede="Un testeur a tout PLUKA, sur toutes ses courses, jusqu’à la date de fin. Ensuite, ses droits reviennent seuls au niveau normal. Chaque geste est inscrit au journal."
+        title="Utilisateurs"
+        lede="Un testeur bêta a tout PLUKA, sur toutes ses courses, jusqu’à la date de fin. Ensuite, ses droits reviennent seuls au niveau normal. Chaque geste est inscrit au journal."
       />
+
+      <UsersTabs current="/utilisateurs/beta" staffRole={null} />
 
       <section className="ad-org-panel" aria-labelledby="beta-grant">
         <h2 id="beta-grant" className="ad-org-panel-title">

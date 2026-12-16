@@ -471,6 +471,7 @@ export const adminConsoleRepository = defineRepository<AdminConsoleRepository>((
       entityId: text(row, 'entity_id'),
       afterData: (row['after_data'] ?? null) as Readonly<Record<string, unknown>> | null,
       actorEmail: text(row, 'actor_email'),
+      actorName: text(row, 'actor_name'),
       organizationName: text(row, 'organization_name'),
       requestId: text(row, 'request_id'),
       createdAt: requiredText(row, 'created_at', operation),

@@ -1,11 +1,14 @@
-import { searchAdminUsers } from '@pluka/domain';
+import { getMyStaffRole, searchAdminUsers } from '@pluka/domain';
 import Link from 'next/link';
 
 import { AdminIcon } from '@/components/admin-icon';
 import { AdminEmpty, AdminPageHeader, Chip } from '@/components/admin-page';
 import { entitlementLabel } from '@/components/admin-status';
 import { day, personName } from '@/lib/format';
-import { redirectOnReadError, requireAdminConsoleContext } from '@/lib/admin';
+import { redirectOnReadError, requireAdminConsoleContext, staffTeamContext } from '@/lib/admin';
+import { requireSession } from '@/lib/session';
+
+import { UsersTabs } from './tabs';
 
 /**
  * Utilisateurs — `adminUsers` du prototype.
@@ -32,21 +35,19 @@ export default async function UsersPage({
   const term = q ?? '';
 
   const context = await requireAdminConsoleContext('/utilisateurs');
-  const users = await searchAdminUsers(context, { query: term === '' ? null : term }).catch(
-    redirectOnReadError,
-  );
+  const [users, staffRole] = await Promise.all([
+    searchAdminUsers(context, { query: term === '' ? null : term }).catch(redirectOnReadError),
+    getMyStaffRole(staffTeamContext(await requireSession('/utilisateurs'))),
+  ]);
 
   return (
     <main className="ad-page">
       <AdminPageHeader
         title="Utilisateurs"
-        aside={
-          <Link href="/utilisateurs/beta" className="pk-btn pk-button-secondary">
-            Testeurs bêta
-          </Link>
-        }
         lede="Informations nécessaires au support uniquement. Le contenu personnel d’un participant — plan, nutrition, sacs, notes — n’est pas accessible. Chaque recherche est inscrite au journal."
       />
+
+      <UsersTabs current="/utilisateurs" staffRole={staffRole} />
 
       <form method="get" className="ad-search ad-bank-search" role="search">
         <label htmlFor="user-search" className="ad-visually-hidden">

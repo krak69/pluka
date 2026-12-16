@@ -4559,3 +4559,34 @@ a.ad-card:hover {
     grid-column: 2;
   }
 }
+
+/* Liste des événements : l'édition à suivre, lue avant le gestionnaire. */
+.ad-card-edition {
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  color: var(--pk-text-secondary);
+}
+
+/* Liste des organisations : le contact occupe une colonne fixe, présent ou non. */
+.ad-card-contact {
+  min-width: 16rem;
+  overflow-wrap: anywhere;
+}
+
+@media (width < 640px) {
+  .ad-card-contact {
+    min-width: 0;
+  }
+}
+
+/* Banque Nutrition : le nom de la fiche est son lien, sans bouton « Modifier ». */
+.ad-product-name {
+  color: var(--pk-text);
+  text-decoration: none;
+}
+
+.ad-product-name:hover,
+.ad-product-name:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

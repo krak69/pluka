@@ -154,6 +154,8 @@ export const listNutritionCatalogueQuerySchema = z
   .object({
     status: z.enum(NUTRITION_STATUSES).nullable().default(null),
     query: z.string().trim().max(100).nullable().default(null),
+    /** Un seul type de fiche (0162) ; nul : tous. */
+    category: z.enum(NUTRITION_CATEGORIES).nullable().default(null),
     /** Page demandée, à partir de 1 ; une page compte `NUTRITION_CATALOGUE_PAGE_SIZE` fiches. */
     page: z.number().int().min(1).max(10_000).default(1),
   })
@@ -195,6 +197,7 @@ export async function listNutritionCatalogue(
         query: query.query === '' ? null : query.query,
         limit: NUTRITION_CATALOGUE_PAGE_SIZE + 1,
         offset: (query.page - 1) * NUTRITION_CATALOGUE_PAGE_SIZE,
+        category: query.category,
       }),
       context.repositories.nutritionCatalogue.counts(),
     ]);

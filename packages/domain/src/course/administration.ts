@@ -62,6 +62,79 @@ export async function listEventsForAdministration(
   return context.repositories.events.list(query.limit);
 }
 
+/** Une ligne de la liste admin des événements : l'édition à suivre et son nombre d'épreuves. */
+export interface EventListEntry {
+  readonly event: EventRecord;
+  /**
+   * L'édition à suivre : la prochaine qui n'est pas passée, sinon la plus
+   * récente. Nulle pour un événement sans édition.
+   */
+  readonly edition: EditionRecord | null;
+  /** Vraie quand `edition` est déjà passée : aucune édition à venir. */
+  readonly editionIsPast: boolean;
+  readonly racesCount: number;
+  readonly editionsCount: number;
+}
+
+/** L'édition à suivre parmi celles d'un événement, `today` au format AAAA-MM-JJ. */
+export function editionToFollow(
+  editions: readonly EditionRecord[],
+  today: string,
+): { readonly edition: EditionRecord | null; readonly isPast: boolean } {
+  const upcoming = editions
+    .filter((edition) => (edition.endDate ?? edition.startDate) >= today)
+    .sort((left, right) => left.startDate.localeCompare(right.startDate))[0];
+  if (upcoming !== undefined) return { edition: upcoming, isPast: false };
+
+  const latest = [...editions].sort((left, right) =>
+    right.startDate.localeCompare(left.startDate),
+  )[0];
+  return { edition: latest ?? null, isPast: latest !== undefined };
+}
+
+/**
+ * La liste admin des événements, chacun avec l'édition à suivre — trois
+ * requêtes pour toute la liste, jamais une par événement (AGENTS §95).
+ * `today` est passé : le domaine ne lit pas l'horloge.
+ */
+export async function listEventEntriesForAdministration(
+  context: CourseContext,
+  input: unknown,
+  today: string,
+): Promise<readonly EventListEntry[]> {
+  const events = await listEventsForAdministration(context, input);
+  const editions = await context.repositories.editions.listByEvents(
+    events.map((event) => event.id),
+  );
+
+  const byEvent = new Map<string, EditionRecord[]>();
+  for (const edition of editions) {
+    const list = byEvent.get(edition.eventId) ?? [];
+    list.push(edition);
+    byEvent.set(edition.eventId, list);
+  }
+
+  const followed = new Map(
+    events.map((event) => [event.id, editionToFollow(byEvent.get(event.id) ?? [], today)]),
+  );
+  const followedIds = [...followed.values()]
+    .map((entry) => entry.edition?.id)
+    .filter((id): id is string => id !== undefined);
+  const races = await context.repositories.races.listByEditions(followedIds);
+
+  return events.map((event) => {
+    const { edition, isPast } = followed.get(event.id) ?? { edition: null, isPast: false };
+    return {
+      event,
+      edition,
+      editionIsPast: isPast,
+      racesCount:
+        edition === null ? 0 : races.filter((race) => race.editionId === edition.id).length,
+      editionsCount: byEvent.get(event.id)?.length ?? 0,
+    };
+  });
+}
+
 export async function getEventAdministration(
   context: CourseContext,
   input: unknown,

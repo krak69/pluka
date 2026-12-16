@@ -247,6 +247,10 @@ export function createFakeRepositories(state: FakeState): CourseRepositories {
         state.editions
           .filter((edition) => edition.eventId === eventId)
           .sort((left, right) => right.year - left.year),
+      listByEvents: async (eventIds) =>
+        state.editions
+          .filter((edition) => eventIds.includes(edition.eventId))
+          .sort((left, right) => right.year - left.year),
       insert: async (input) => {
         const record: EditionRecord = {
           id: nextId('cccccccc-0000-4000-8000-'),
@@ -291,6 +295,10 @@ export function createFakeRepositories(state: FakeState): CourseRepositories {
       listByEdition: async (editionId) =>
         state.races
           .filter((race) => race.editionId === editionId)
+          .sort((left, right) => left.startDatetime.localeCompare(right.startDatetime)),
+      listByEditions: async (editionIds) =>
+        state.races
+          .filter((race) => editionIds.includes(race.editionId))
           .sort((left, right) => left.startDatetime.localeCompare(right.startDatetime)),
       insert: async (input) => {
         const record: RaceRecord = {
