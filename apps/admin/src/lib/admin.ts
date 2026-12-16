@@ -20,6 +20,8 @@ import {
   referralCodeRepository,
   type DbErrorCode,
   createRaceIntelligenceRepositories,
+  eventSiteEditingRepository,
+  identityRepository as eventSiteIdentityRepository,
 } from '@pluka/db';
 import {
   DomainError,
@@ -44,6 +46,7 @@ import {
   type RunnerFeedbackContext,
   type StaffTeamContext,
   type RaceIntelligenceContext,
+  type EventSiteAdministrationContext,
 } from '@pluka/domain';
 import { createServerClient } from '@pluka/db/server';
 import { notFound, redirect } from 'next/navigation';
@@ -525,4 +528,16 @@ export function raceIntelligenceContext(session: Session): RaceIntelligenceConte
 export function raceIntelligenceEnabled(): boolean {
   return loadFeatureFlags({ FLAG_RACE_INTELLIGENCE: process.env.FLAG_RACE_INTELLIGENCE })
     .race_intelligence;
+}
+
+/** Le site de l'événement vu par PLUKA : lecture et suspension (0049). */
+export function eventSiteAdministrationContext(session: Session): EventSiteAdministrationContext {
+  const client = createDataClient(session.accessToken);
+  return {
+    repositories: {
+      eventSiteEditing: eventSiteEditingRepository({ client }),
+      identity: eventSiteIdentityRepository({ client }),
+    },
+    actor: { userId: session.userId },
+  };
 }

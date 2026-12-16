@@ -79,7 +79,8 @@ export default async function EventsPage() {
                         Le libellé ne dit rien du type, que porte la pastille. */}
                     {event.organizationId === null
                       ? 'Sans organisation gestionnaire'
-                      : (organizationName.get(event.organizationId) ?? 'Organisation introuvable')}
+                      : `Géré par ${organizationName.get(event.organizationId) ?? 'une organisation introuvable'}`}
+                    <span className="ad-mono"> · {event.slug}</span>
                   </span>
                 </span>
 

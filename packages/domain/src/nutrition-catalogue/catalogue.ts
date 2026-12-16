@@ -154,8 +154,13 @@ export const listNutritionCatalogueQuerySchema = z
   .object({
     status: z.enum(NUTRITION_STATUSES).nullable().default(null),
     query: z.string().trim().max(100).nullable().default(null),
+    /** Page demandée, à partir de 1 ; une page compte `NUTRITION_CATALOGUE_PAGE_SIZE` fiches. */
+    page: z.number().int().min(1).max(10_000).default(1),
   })
   .strict();
+
+/** Fiches par page de la Banque Nutrition dans l'admin. */
+export const NUTRITION_CATALOGUE_PAGE_SIZE = 100;
 
 function translate(error: unknown, useCase: string, refusal: string): unknown {
   if (!(error instanceof DbError)) return error;
@@ -176,6 +181,9 @@ export async function listNutritionCatalogue(
 ): Promise<{
   readonly products: readonly NutritionCatalogueRow[];
   readonly counts: Readonly<Record<NutritionStatus, number>>;
+  readonly page: number;
+  /** Une fiche de plus existe après cette page : la lecture en demande une de trop pour le savoir. */
+  readonly hasNextPage: boolean;
 }> {
   const useCase = 'listNutritionCatalogue';
   const query = parseCommand(listNutritionCatalogueQuerySchema, input, useCase);
@@ -185,11 +193,17 @@ export async function listNutritionCatalogue(
       context.repositories.nutritionCatalogue.list({
         status: query.status,
         query: query.query === '' ? null : query.query,
-        limit: 500,
+        limit: NUTRITION_CATALOGUE_PAGE_SIZE + 1,
+        offset: (query.page - 1) * NUTRITION_CATALOGUE_PAGE_SIZE,
       }),
       context.repositories.nutritionCatalogue.counts(),
     ]);
-    return { products, counts };
+    return {
+      products: products.slice(0, NUTRITION_CATALOGUE_PAGE_SIZE),
+      counts,
+      page: query.page,
+      hasNextPage: products.length > NUTRITION_CATALOGUE_PAGE_SIZE,
+    };
   } catch (error) {
     throw translate(error, useCase, 'lecture refusée');
   }

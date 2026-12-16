@@ -16,9 +16,9 @@ const INITIAL: ActionState = {};
  * faut être, il ne le vérifie pas.
  */
 const AUTHORITY_LABEL: Readonly<Record<TransitionAuthority, string>> = {
-  organization_editor: 'éditeur de l’organisation, ou pluka_admin',
-  organization_admin: 'admin de l’organisation, ou pluka_admin',
-  platform_admin: 'pluka_admin uniquement',
+  organization_editor: 'Possible aussi pour un éditeur de l’organisation',
+  organization_admin: 'Possible aussi pour un admin de l’organisation',
+  platform_admin: 'Réservé à l’équipe PLUKA',
 };
 
 /**
@@ -93,7 +93,7 @@ export function StatusPanel({
               </button>
             </form>
 
-            <span className="pk-label">{AUTHORITY_LABEL[transition.authority]}</span>
+            <span className="ad-authority">{AUTHORITY_LABEL[transition.authority]}</span>
           </li>
         ))}
       </ul>

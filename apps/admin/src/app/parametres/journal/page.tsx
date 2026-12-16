@@ -1,7 +1,11 @@
 import { getMyStaffRole, listAdminAudit } from '@pluka/domain';
 
+import Link from 'next/link';
+
 import { AdminEmpty } from '@/components/admin-page';
-import { auditActionLabel, auditActor } from '@/lib/audit-label';
+import { AdminPager, pageParam } from '@/components/admin-pager';
+import { AUDIT_FAMILIES, auditActionLabel, auditActor, auditFamily } from '@/lib/audit-label';
+import type { ConsoleNoticeParams } from '@/lib/console-notice';
 import { dateTime } from '@/lib/format';
 import { redirectOnReadError, requireAdminConsoleContext, staffTeamContext } from '@/lib/admin';
 import { requireSession } from '@/lib/session';
@@ -56,12 +60,38 @@ function Payload({ data }: { readonly data: Readonly<Record<string, unknown>> | 
   );
 }
 
-export default async function AuditPage() {
+const PAGE_SIZE = 100;
+
+function journalHref(familyKey: string | null, page: number): string {
+  const search = new URLSearchParams();
+  if (familyKey !== null) search.set('famille', familyKey);
+  if (page > 1) search.set('page', String(page));
+  const qs = search.toString();
+  return qs === '' ? '/parametres/journal' : `/parametres/journal?${qs}`;
+}
+
+export default async function AuditPage({
+  searchParams,
+}: {
+  readonly searchParams: Promise<ConsoleNoticeParams>;
+}) {
+  const params = await searchParams;
+  const rawFamily = params['famille'];
+  const family = auditFamily(typeof rawFamily === 'string' ? rawFamily : undefined);
+  const page = pageParam(params['page']);
+
   const context = await requireAdminConsoleContext('/parametres/journal');
-  const [entries, staffRole] = await Promise.all([
-    listAdminAudit(context, {}).catch(redirectOnReadError),
+  const [page1, staffRole] = await Promise.all([
+    // Une ligne de trop : elle dit si une page suit, sans compter le journal.
+    listAdminAudit(context, {
+      limit: PAGE_SIZE + 1,
+      offset: (page - 1) * PAGE_SIZE,
+      families: family === null ? null : [...family.prefixes],
+    }).catch(redirectOnReadError),
     getMyStaffRole(staffTeamContext(await requireSession('/parametres/journal'))),
   ]);
+  const entries = page1.slice(0, PAGE_SIZE);
+  const hasNextPage = page1.length > PAGE_SIZE;
 
   return (
     <main className="ad-page">
@@ -71,7 +101,31 @@ export default async function AuditPage() {
         titre que les écritures.
       </p>
 
-      {entries.length === 0 ? (
+      <nav className="ad-filter-chips" aria-label="Filtrer le journal">
+        <Link
+          href={journalHref(null, 1)}
+          className="ad-filter-chip"
+          aria-current={family === null ? 'page' : undefined}
+        >
+          Tout
+        </Link>
+        {AUDIT_FAMILIES.map((item) => (
+          <Link
+            key={item.key}
+            href={journalHref(item.key, 1)}
+            className="ad-filter-chip"
+            aria-current={family?.key === item.key ? 'page' : undefined}
+          >
+            {item.label}
+          </Link>
+        ))}
+      </nav>
+
+      {entries.length === 0 && family !== null ? (
+        <AdminEmpty icon="ClockCounterClockwise" title="Rien dans cette famille.">
+          <p>Aucune action de ce type n’a été inscrite au journal sur cette page.</p>
+        </AdminEmpty>
+      ) : entries.length === 0 ? (
         <AdminEmpty icon="ClockCounterClockwise" title="Le journal est vide.">
           <p>
             Ouvrir une fiche utilisateur ou un signalement y laisse une ligne : c’est le moyen le
@@ -112,6 +166,13 @@ export default async function AuditPage() {
           ))}
         </ul>
       )}
+
+      <AdminPager
+        page={page}
+        hasNextPage={hasNextPage}
+        label="Pages du journal"
+        hrefFor={(n) => journalHref(family?.key ?? null, n)}
+      />
     </main>
   );
 }

@@ -90,7 +90,18 @@ export const getAdminUserQuerySchema = z.object({ userId: uuid }).strict();
 
 export const listAdminJobsQuerySchema = z.object({ limit: limit.default(100) }).strict();
 
-export const listAdminAuditQuerySchema = z.object({ limit: limit.default(200) }).strict();
+export const listAdminAuditQuerySchema = z
+  .object({
+    limit: limit.default(200),
+    offset: z.number().int().min(0).max(1_000_000).default(0),
+    /** Préfixes de code d'action (`fact`, `user`…) ; vide ou absent : tout le journal. */
+    families: z
+      .array(z.string().regex(/^[a-z_]{1,40}$/))
+      .max(20)
+      .nullable()
+      .default(null),
+  })
+  .strict();
 
 export const listAdminFactCandidatesQuerySchema = z.object({ limit: limit.default(100) }).strict();
 
@@ -301,7 +312,7 @@ export async function listAdminAudit(
 ): Promise<readonly AdminAuditEntryRecord[]> {
   const query = parseCommand(listAdminAuditQuerySchema, input, 'listAdminAudit');
 
-  return context.repositories.adminConsole.listAudit(query.limit);
+  return context.repositories.adminConsole.listAudit(query.limit, query.offset, query.families);
 }
 
 /**

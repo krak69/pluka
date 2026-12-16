@@ -583,6 +583,7 @@ export {
   getNutritionProduct,
   importNutritionCatalogue,
   listNutritionCatalogue,
+  NUTRITION_CATALOGUE_PAGE_SIZE,
   nutritionProductInputSchema,
   parseCsv,
   readNutritionCatalogueCsv,
@@ -769,6 +770,14 @@ export {
   addEventSiteGalleryPhoto,
   removeEventSiteGalleryPhoto,
 } from './site/editing.js';
+export {
+  getEventSiteAdministration,
+  liftEventSiteSuspension,
+  suspendEventSite,
+  type EventSiteAdministration,
+  type EventSiteAdministrationContext,
+  type EventSiteAdministrationStatus,
+} from './site/administration.js';
 export {
   MAX_IMPORT_ROWS,
   PARTICIPANT_FIELDS,

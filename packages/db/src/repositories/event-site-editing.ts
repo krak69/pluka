@@ -193,7 +193,8 @@ export interface EventSiteEditingRepository {
     endDate: string | null,
   ): Promise<void>;
   /** `invalid_state` : le site est déjà dans cet état. */
-  setStatus(eventId: string, status: 'published' | 'draft'): Promise<void>;
+  /** `suspended` et sa levée : admin PLUKA seul, la base refuse tout autre (0049). */
+  setStatus(eventId: string, status: 'published' | 'draft' | 'suspended'): Promise<void>;
   setImage(
     eventId: string,
     kind: 'logo' | 'cover' | 'volunteers',

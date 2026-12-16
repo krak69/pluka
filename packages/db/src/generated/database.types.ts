@@ -6844,7 +6844,7 @@ export type Database = {
         }[]
       }
       admin_list_audit: {
-        Args: { p_limit?: number }
+        Args: { p_families?: string[]; p_limit?: number; p_offset?: number }
         Returns: {
           action: string
           actor_email: string
@@ -6908,6 +6908,7 @@ export type Database = {
       admin_list_nutrition_products: {
         Args: {
           p_limit?: number
+          p_offset?: number
           p_query?: string
           p_status?: Database["public"]["Enums"]["nutrition_product_status"]
         }

@@ -1,5 +1,6 @@
 import type { Icon as PhosphorIcon } from '@phosphor-icons/react';
 import {
+  ArrowLeftIcon,
   ArrowRightIcon,
   ArrowsClockwiseIcon,
   BuildingsIcon,
@@ -49,6 +50,7 @@ import {
  */
 
 const ICONS = {
+  ArrowLeft: ArrowLeftIcon,
   ArrowRight: ArrowRightIcon,
   ArrowsClockwise: ArrowsClockwiseIcon,
   Buildings: BuildingsIcon,

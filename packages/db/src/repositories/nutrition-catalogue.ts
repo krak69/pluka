@@ -81,6 +81,8 @@ export interface NutritionCatalogueQuery {
   readonly status: NutritionStatus | null;
   readonly query: string | null;
   readonly limit: number;
+  /** Décalage de la page (0160) ; absent : la première. */
+  readonly offset?: number;
 }
 
 export interface NutritionCatalogueRepository {
@@ -194,6 +196,7 @@ export const nutritionCatalogueRepository = defineRepository<NutritionCatalogueR
           p_status: query.status,
           p_limit: query.limit,
           p_query: query.query,
+          p_offset: query.offset ?? 0,
         }),
         operation,
       );

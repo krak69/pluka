@@ -350,6 +350,12 @@ droit distinct pour que le paiement s'y branche sans changer le modèle.
 
 Le site n'expose **aucune donnée de participant** (AGENTS §19).
 
+**Suspension** — réservée à l'admin PLUKA, depuis la fiche de l'événement dans l'admin
+(panneau « Site de l'événement »). Un site suspendu est hors ligne et l'organisation ne
+peut pas le remettre en ligne. Décision produit du 2026-12-16 : lever la suspension ramène
+le site en **brouillon** ; l'organisation le remet en ligne elle-même, PLUKA ne republie
+jamais à sa place. Support ne lit pas le site (policy de 0049 réservée à `is_pluka_admin`).
+
 ---
 
 # 9. Signature PLUKA

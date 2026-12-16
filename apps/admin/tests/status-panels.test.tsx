@@ -82,7 +82,7 @@ describe('écran Event', () => {
   });
 
   it('annonce l’autorité que la table déclare — §4.1', () => {
-    expect(markup).toContain('éditeur de l’organisation, ou pluka_admin');
+    expect(markup).toContain('Possible aussi pour un éditeur de l’organisation');
   });
 
   it('réserve l’archivage à l’admin plateforme', () => {
@@ -95,7 +95,7 @@ describe('écran Event', () => {
     );
 
     expect(offeredTargets(published)).toEqual(['archived']);
-    expect(published).toContain('pluka_admin uniquement');
+    expect(published).toContain('Réservé à l’équipe PLUKA');
   });
 
   it('ne propose rien plutôt que de mentir quand la table est vide', () => {
@@ -122,8 +122,8 @@ describe('écran Edition', () => {
   });
 
   it('distingue les deux autorités que §4.1 leur donne', () => {
-    expect(markup).toContain('admin de l’organisation, ou pluka_admin');
-    expect(markup).toContain('pluka_admin uniquement');
+    expect(markup).toContain('Possible aussi pour un admin de l’organisation');
+    expect(markup).toContain('Réservé à l’équipe PLUKA');
   });
 
   it('ne transmet que l’édition et le statut visé', () => {

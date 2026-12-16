@@ -6,6 +6,9 @@ import {
   getEditionAdministration,
   getEventAdministration,
   getEventInventory,
+  getEventSiteAdministration,
+  siteUrl as eventSiteAddress,
+  type EventSiteAdministration,
   getMyStaffRole,
   getRaceGpxImport,
   getRaceWaypoints,
@@ -31,6 +34,8 @@ import {
   setEditionParticipantsIncludedAction,
   setEditionPartnerSalesAction,
   setEditionReferralCodeActiveAction,
+  liftEventSiteSuspensionAction,
+  suspendEventSiteAction,
 } from '@/app/actions';
 import {
   CreateEditionForm,
@@ -51,6 +56,7 @@ import { ConsoleAction, ConsoleNotice } from '@/components/console-action';
 import {
   adminConsoleContext,
   eventDiscoveryContext,
+  eventSiteAdministrationContext,
   factEditingContext,
   gpxImportContext,
   participantInvitationContext,
@@ -61,6 +67,7 @@ import {
   factReviewContext,
 } from '@/lib/admin';
 import { consoleNotice, type ConsoleNoticeParams } from '@/lib/console-notice';
+import { publicEnv } from '@/lib/env';
 import { dateTime } from '@/lib/format';
 import { requireSession } from '@/lib/session';
 
@@ -190,7 +197,8 @@ export default async function EventPage({
   const discoveryContext = eventDiscoveryContext(session);
   // Changer l'organisation est réservé au super-admin (0044) : le menu n'est
   // lu que pour lui. La base revérifie de toute façon.
-  const isSuperAdmin = (await getMyStaffRole(staffTeamContext(session))) === 'super_admin';
+  const staffRole = await getMyStaffRole(staffTeamContext(session));
+  const isSuperAdmin = staffRole === 'super_admin';
   const inclusion = new Map(
     await Promise.all(
       editionsWithRaces.map(
@@ -234,7 +242,7 @@ export default async function EventPage({
   );
 
   // Lectures d'appoint : `null` plutôt qu'un écran d'erreur.
-  const [organization, inventory, documents, organizations] = await Promise.all([
+  const [organization, inventory, documents, organizations, site] = await Promise.all([
     event.organizationId === null
       ? Promise.resolve(null)
       : getAdminOrganization(adminConsoleContext(session), {
@@ -247,7 +255,15 @@ export default async function EventPage({
     isSuperAdmin
       ? listAdminOrganizations(adminConsoleContext(session), { limit: 500 }).catch(() => null)
       : Promise.resolve(null),
+    // Support n'a pas accès au site (0049) : rien n'est lu pour lui.
+    staffRole === 'support'
+      ? Promise.resolve(null)
+      : getEventSiteAdministration(eventSiteAdministrationContext(session), { eventId }).catch(
+          (): EventSiteAdministration | null => null,
+        ),
   ]);
+  // Support lit la fiche sans les gestes d'écriture (0035).
+  const canWrite = staffRole !== 'support';
 
   // Par épreuve de l'édition courante : GPX, référentiel de parcours et
   // informations publiées — les trois sources de « Préparation ».
@@ -656,99 +672,121 @@ export default async function EventPage({
                   </details>
                 </div>
 
-                <div className="ad-event-status" id={`edition-${edition.id}-inclus`}>
-                  <h4 className="ad-org-subtitle">
-                    Accès inclus des participants —{' '}
-                    {inclusion.get(edition.id) === true ? 'ouvert' : 'fermé'}
-                  </h4>
-                  <p className="ad-org-panel-lede">
-                    Ouvert, les participants déjà sur PLUKA et ceux qui activeront leur invitation
-                    reçoivent l’accès premium à leur course, financé par l’organisation. À régler
-                    selon le contrat.
-                  </p>
-                  <ConsoleAction
-                    action={setEditionParticipantsIncludedAction}
-                    fields={{
-                      editionId: edition.id,
-                      eventId: event.id,
-                      included: String(inclusion.get(edition.id) !== true),
-                    }}
-                    label={
-                      inclusion.get(edition.id) === true
-                        ? 'Fermer l’accès inclus'
-                        : 'Ouvrir l’accès inclus'
-                    }
-                    {...(inclusion.get(edition.id) === true
-                      ? {}
-                      : {
-                          confirm:
-                            'L’organisation finance l’accès premium de ses participants : ceux déjà sur PLUKA le reçoivent tout de suite, les suivants à l’activation.',
-                        })}
-                  />
-                </div>
-
-                <div className="ad-event-status" id={`edition-${edition.id}-option`}>
-                  <h4 className="ad-org-subtitle">
-                    Option PLUKA vendue à l’inscription —{' '}
-                    {partnerSales.get(edition.id) === true ? 'ouverte' : 'fermée'}
-                  </h4>
-                  <p className="ad-org-panel-lede">
-                    Canal B : l’organisation vend l’option dans son formulaire d’inscription et
-                    transmet ses acheteurs dans son fichier (colonnes Option PLUKA et Référence).
-                    Chaque acheteur reçoit un Race Pass, facturé à l’organisation au prix de cession
-                    du contrat. À ouvrir à la signature ; incompatible avec l’accès inclus.
-                  </p>
-                  <ConsoleAction
-                    action={setEditionPartnerSalesAction}
-                    fields={{
-                      editionId: edition.id,
-                      eventId: event.id,
-                      enabled: String(partnerSales.get(edition.id) !== true),
-                    }}
-                    label={
-                      partnerSales.get(edition.id) === true
-                        ? 'Fermer la vente de l’option'
-                        : 'Ouvrir la vente de l’option'
-                    }
-                    {...(partnerSales.get(edition.id) === true
-                      ? {
-                          confirm:
-                            'Les ventes déjà importées restent et leurs Race Pass aussi ; les prochains fichiers n’en créeront plus.',
-                        }
-                      : {
-                          confirm:
-                            'Le contrat de l’organisation fixe-t-il le prix de cession ? Les acheteurs importés recevront un Race Pass.',
-                        })}
-                  />
-                </div>
-
-                {referralCodes.get(edition.id) === undefined ? null : (
-                  <div className="ad-event-status" id={`edition-${edition.id}-lien`}>
+                {/*
+                  Les trois réglages commerciaux de l'édition — accès inclus, option
+                  vendue, lien — se règlent à la signature d'un contrat, rarement
+                  ensuite : repliés, avec leur état dans le résumé.
+                */}
+                <details className="ad-advanced ad-edition-commerce">
+                  <summary>
+                    Accès et ventes
+                    <span className="ad-edition-commerce-state">
+                      {[
+                        `accès inclus ${inclusion.get(edition.id) === true ? 'ouvert' : 'fermé'}`,
+                        `option ${partnerSales.get(edition.id) === true ? 'ouverte' : 'fermée'}`,
+                        ...(referralCodes.get(edition.id) === undefined
+                          ? []
+                          : [
+                              `lien ${referralCodes.get(edition.id)?.active === true ? 'actif' : 'coupé'}`,
+                            ]),
+                      ].join(' · ')}
+                    </span>
+                  </summary>
+                  <div className="ad-event-status" id={`edition-${edition.id}-inclus`}>
                     <h4 className="ad-org-subtitle">
-                      Lien de l’organisation — {referralCodes.get(edition.id)?.code} ·{' '}
-                      {referralCodes.get(edition.id)?.active === true ? 'actif' : 'coupé'}
+                      Accès inclus des participants —{' '}
+                      {inclusion.get(edition.id) === true ? 'ouvert' : 'fermé'}
                     </h4>
                     <p className="ad-org-panel-lede">
-                      Canal A : l’organisation colle ce lien dans sa confirmation d’inscription. Le
-                      code se pose sur la participation du coureur qui valide sa course par ce lien ;
-                      un achat lui sera attribué. Couper le lien ne retire rien de ce qui est déjà
-                      attribué.
+                      Ouvert, les participants déjà sur PLUKA et ceux qui activeront leur invitation
+                      reçoivent l’accès premium à leur course, financé par l’organisation. À régler
+                      selon le contrat.
                     </p>
                     <ConsoleAction
-                      action={setEditionReferralCodeActiveAction}
+                      action={setEditionParticipantsIncludedAction}
                       fields={{
                         editionId: edition.id,
                         eventId: event.id,
-                        active: String(referralCodes.get(edition.id)?.active !== true),
+                        included: String(inclusion.get(edition.id) !== true),
                       }}
                       label={
-                        referralCodes.get(edition.id)?.active === true
-                          ? 'Couper le lien'
-                          : 'Rouvrir le lien'
+                        inclusion.get(edition.id) === true
+                          ? 'Fermer l’accès inclus'
+                          : 'Ouvrir l’accès inclus'
                       }
+                      {...(inclusion.get(edition.id) === true
+                        ? {}
+                        : {
+                            confirm:
+                              'L’organisation finance l’accès premium de ses participants : ceux déjà sur PLUKA le reçoivent tout de suite, les suivants à l’activation.',
+                          })}
                     />
                   </div>
-                )}
+
+                  <div className="ad-event-status" id={`edition-${edition.id}-option`}>
+                    <h4 className="ad-org-subtitle">
+                      Option PLUKA vendue à l’inscription —{' '}
+                      {partnerSales.get(edition.id) === true ? 'ouverte' : 'fermée'}
+                    </h4>
+                    <p className="ad-org-panel-lede">
+                      Canal B : l’organisation vend l’option dans son formulaire d’inscription et
+                      transmet ses acheteurs dans son fichier (colonnes Option PLUKA et Référence).
+                      Chaque acheteur reçoit un Race Pass, facturé à l’organisation au prix de
+                      cession du contrat. À ouvrir à la signature ; incompatible avec l’accès
+                      inclus.
+                    </p>
+                    <ConsoleAction
+                      action={setEditionPartnerSalesAction}
+                      fields={{
+                        editionId: edition.id,
+                        eventId: event.id,
+                        enabled: String(partnerSales.get(edition.id) !== true),
+                      }}
+                      label={
+                        partnerSales.get(edition.id) === true
+                          ? 'Fermer la vente de l’option'
+                          : 'Ouvrir la vente de l’option'
+                      }
+                      {...(partnerSales.get(edition.id) === true
+                        ? {
+                            confirm:
+                              'Les ventes déjà importées restent et leurs Race Pass aussi ; les prochains fichiers n’en créeront plus.',
+                          }
+                        : {
+                            confirm:
+                              'Le contrat de l’organisation fixe-t-il le prix de cession ? Les acheteurs importés recevront un Race Pass.',
+                          })}
+                    />
+                  </div>
+
+                  {referralCodes.get(edition.id) === undefined ? null : (
+                    <div className="ad-event-status" id={`edition-${edition.id}-lien`}>
+                      <h4 className="ad-org-subtitle">
+                        Lien de l’organisation — {referralCodes.get(edition.id)?.code} ·{' '}
+                        {referralCodes.get(edition.id)?.active === true ? 'actif' : 'coupé'}
+                      </h4>
+                      <p className="ad-org-panel-lede">
+                        Canal A : l’organisation colle ce lien dans sa confirmation d’inscription.
+                        Le code se pose sur la participation du coureur qui valide sa course par ce
+                        lien ; un achat lui sera attribué. Couper le lien ne retire rien de ce qui
+                        est déjà attribué.
+                      </p>
+                      <ConsoleAction
+                        action={setEditionReferralCodeActiveAction}
+                        fields={{
+                          editionId: edition.id,
+                          eventId: event.id,
+                          active: String(referralCodes.get(edition.id)?.active !== true),
+                        }}
+                        label={
+                          referralCodes.get(edition.id)?.active === true
+                            ? 'Couper le lien'
+                            : 'Rouvrir le lien'
+                        }
+                      />
+                    </div>
+                  )}
+                </details>
               </section>
             ))
           )}
@@ -846,8 +884,127 @@ export default async function EventPage({
               </p>
             )}
           </section>
+
+          <EventSitePanel
+            eventId={event.id}
+            site={site}
+            address={eventSiteAddress(event.slug, publicEnv().NEXT_PUBLIC_APP_URL)}
+            canWrite={canWrite}
+          />
         </div>
       </div>
     </main>
+  );
+}
+
+const SITE_STATUS: Readonly<Record<EventSiteAdministration['status'], string>> = {
+  none: 'Pas encore créé',
+  draft: 'Brouillon',
+  published: 'En ligne',
+  suspended: 'Suspendu par PLUKA',
+};
+
+/**
+ * Le site de l'événement (EVENT_SITE) : l'organisation le met en ligne et le
+ * retire ; la suspension est à PLUKA seul. Lever la suspension ramène le site
+ * en brouillon : l'organisation le remet en ligne elle-même (décision du
+ * 2026-12-16).
+ */
+function EventSitePanel({
+  eventId,
+  site,
+  address,
+  canWrite,
+}: {
+  readonly eventId: string;
+  readonly site: EventSiteAdministration | null;
+  readonly address: string;
+  readonly canWrite: boolean;
+}) {
+  return (
+    <section className="ad-org-panel" id="site" aria-labelledby="event-site-title">
+      <h3 id="event-site-title" className="ad-org-panel-title">
+        Site de l’événement
+      </h3>
+      {!canWrite ? (
+        <p className="ad-org-panel-lede">Le site de l’événement est réservé aux admins PLUKA.</p>
+      ) : site === null ? (
+        <p className="ad-org-panel-lede">
+          L’état du site n’a pas pu être lu : réessaie dans un instant.
+        </p>
+      ) : (
+        <>
+          <dl className="ad-org-facts">
+            <dt>Statut</dt>
+            <dd>
+              <Chip
+                tone={
+                  site.status === 'suspended'
+                    ? 'warning'
+                    : site.status === 'published'
+                      ? 'success'
+                      : 'neutral'
+                }
+              >
+                {SITE_STATUS[site.status]}
+              </Chip>
+            </dd>
+            {site.status === 'published' ? (
+              <>
+                <dt>Adresse</dt>
+                <dd>
+                  <a href={address} className="pk-link" target="_blank" rel="noopener">
+                    {address.replace(/^https?:\/\//, '')}
+                  </a>
+                </dd>
+              </>
+            ) : null}
+            {site.publishedAt === null ? null : (
+              <>
+                <dt>
+                  {site.status === 'published' ? 'En ligne depuis' : 'Dernière mise en ligne'}
+                </dt>
+                <dd>{dateTime(site.publishedAt)}</dd>
+              </>
+            )}
+          </dl>
+
+          {site.status === 'none' ? (
+            <p className="ad-org-panel-lede">
+              L’organisation compose son site depuis son espace, dans Paramètres › Site.
+            </p>
+          ) : site.status === 'suspended' ? (
+            <>
+              <p className="ad-org-panel-lede">
+                Hors ligne. L’organisation ne peut pas le remettre en ligne tant que la suspension
+                tient.
+              </p>
+              <ConsoleAction
+                action={liftEventSiteSuspensionAction}
+                fields={{ eventId }}
+                label="Lever la suspension"
+                confirm="Le site revient en brouillon : il reste hors ligne jusqu’à ce que l’organisation le remette en ligne."
+              />
+            </>
+          ) : (
+            <details className="ad-advanced">
+              <summary>Suspendre le site</summary>
+              <p className="ad-org-panel-lede">
+                Le site passe hors ligne tout de suite, et l’organisation ne peut plus le remettre
+                en ligne. Les informations de course et les préparations des coureurs ne changent
+                pas.
+              </p>
+              <ConsoleAction
+                action={suspendEventSiteAction}
+                fields={{ eventId }}
+                label="Suspendre le site"
+                variant="destructive"
+                confirm="Le site de l’événement sera hors ligne jusqu’à la levée de la suspension."
+              />
+            </details>
+          )}
+        </>
+      )}
+    </section>
   );
 }

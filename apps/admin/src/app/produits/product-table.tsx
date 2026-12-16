@@ -141,29 +141,37 @@ export function ProductTable({
               />
             ) : null}
 
-            {product.status === 'archived' ? null : (
-              <details className="ad-disclosure ad-row-disclosure">
-                <summary>{product.status === 'draft' ? 'Refuser…' : 'Archiver…'}</summary>
-                <ConsoleAction
-                  action={archiveNutritionProductAction}
-                  fields={{ productId: product.productId, from: tab }}
-                  label={product.status === 'draft' ? 'Refuser la fiche' : 'Archiver la fiche'}
-                  variant="destructive"
-                  confirm="Cette fiche ne sera plus visible des coureurs."
-                />
-              </details>
-            )}
-
-            {product.inUse ? null : (
-              <details className="ad-disclosure ad-row-disclosure">
-                <summary>Supprimer…</summary>
-                <ConsoleAction
-                  action={deleteNutritionProductAction}
-                  fields={{ productId: product.productId, from: tab }}
-                  label="Supprimer la fiche"
-                  variant="destructive"
-                  confirm="Cette fiche sera supprimée définitivement."
-                />
+            {product.status === 'archived' && product.inUse ? null : (
+              // Les gestes qui retirent une fiche se rangent ensemble, repliés : la
+              // ligne garde un seul geste visible, « Modifier » (et « Valider » pour
+              // une proposition).
+              <details className="ad-disclosure ad-row-disclosure ad-product-more">
+                <summary>Plus…</summary>
+                <div className="ad-product-more-body">
+                  {product.status === 'archived' ? null : (
+                    <ConsoleAction
+                      action={archiveNutritionProductAction}
+                      fields={{ productId: product.productId, from: tab }}
+                      label={product.status === 'draft' ? 'Refuser la fiche' : 'Archiver la fiche'}
+                      variant="destructive"
+                      confirm="Cette fiche ne sera plus visible des coureurs."
+                    />
+                  )}
+                  {product.inUse ? (
+                    <p className="ad-muted ad-product-more-note">
+                      Citée par un coureur ou un ravitaillement : elle s’archive, elle ne se
+                      supprime pas.
+                    </p>
+                  ) : (
+                    <ConsoleAction
+                      action={deleteNutritionProductAction}
+                      fields={{ productId: product.productId, from: tab }}
+                      label="Supprimer la fiche"
+                      variant="destructive"
+                      confirm="Cette fiche sera supprimée définitivement."
+                    />
+                  )}
+                </div>
               </details>
             )}
           </div>

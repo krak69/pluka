@@ -19,6 +19,8 @@ import {
   setRaceVisibility,
   updateRace,
   remindParticipantInvitations,
+  liftEventSiteSuspension,
+  suspendEventSite,
 } from '@pluka/domain';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
@@ -27,6 +29,7 @@ import {
   actionFailure,
   aidStationContext,
   courseContext,
+  eventSiteAdministrationContext,
   factReviewContext,
   gpxImportContext,
   participantInvitationContext,
@@ -549,4 +552,40 @@ export async function saveAidStationAction(
 
   revalidatePath(`/courses/${raceId}`);
   return { done: 'Ravitaillement enregistré.' };
+}
+
+/** Suspendre le site d'un événement : admin PLUKA seul (0049). */
+export async function suspendEventSiteAction(
+  _previous: ActionState,
+  form: FormData,
+): Promise<ActionState> {
+  const session = await requireSession('/');
+  const eventId = text(form, 'eventId');
+
+  try {
+    await suspendEventSite(eventSiteAdministrationContext(session), { eventId });
+  } catch (error) {
+    return actionFailure(error);
+  }
+
+  revalidatePath('/evenements/' + eventId);
+  return {};
+}
+
+/** Lever la suspension : le site revient en brouillon, l'organisation le remet en ligne. */
+export async function liftEventSiteSuspensionAction(
+  _previous: ActionState,
+  form: FormData,
+): Promise<ActionState> {
+  const session = await requireSession('/');
+  const eventId = text(form, 'eventId');
+
+  try {
+    await liftEventSiteSuspension(eventSiteAdministrationContext(session), { eventId });
+  } catch (error) {
+    return actionFailure(error);
+  }
+
+  revalidatePath('/evenements/' + eventId);
+  return {};
 }

@@ -1,6 +1,7 @@
 import { searchAdminUsers } from '@pluka/domain';
 import Link from 'next/link';
 
+import { AdminIcon } from '@/components/admin-icon';
 import { AdminEmpty, AdminPageHeader, Chip } from '@/components/admin-page';
 import { entitlementLabel } from '@/components/admin-status';
 import { day, personName } from '@/lib/format';
@@ -47,10 +48,11 @@ export default async function UsersPage({
         lede="Informations nécessaires au support uniquement. Le contenu personnel d’un participant — plan, nutrition, sacs, notes — n’est pas accessible. Chaque recherche est inscrite au journal."
       />
 
-      <form method="get" className="ad-user-search" role="search">
+      <form method="get" className="ad-search ad-bank-search" role="search">
         <label htmlFor="user-search" className="ad-visually-hidden">
           Rechercher par nom ou email
         </label>
+        <AdminIcon name="MagnifyingGlass" size={17} />
         <input
           id="user-search"
           name="q"
@@ -89,7 +91,10 @@ export default async function UsersPage({
                     {personName(user.firstName, user.lastName, user.email)}
                   </span>
                   <span className="ad-card-meta">
-                    {user.email} · inscrit le {day(user.createdAt)}
+                    {/* Sans prénom ni nom, le titre est déjà l'email : ne pas le répéter. */}
+                    {user.firstName === null && user.lastName === null
+                      ? `inscrit le ${day(user.createdAt)}`
+                      : `${user.email} · inscrit le ${day(user.createdAt)}`}
                   </span>
                 </span>
 

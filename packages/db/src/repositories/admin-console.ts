@@ -125,7 +125,12 @@ export interface AdminConsoleRepository {
   /** Lecture personnelle : auditée (0084). Aucune donnée de préparation. */
   listUserParticipations(userId: string): Promise<readonly AdminUserParticipationRecord[]>;
   listJobs(limit: number): Promise<readonly AdminJobRecord[]>;
-  listAudit(limit: number): Promise<readonly AdminAuditEntryRecord[]>;
+  /** Une page du journal, la plus récente d'abord ; `families` filtre sur le préfixe du code. */
+  listAudit(
+    limit: number,
+    offset?: number,
+    families?: readonly string[] | null,
+  ): Promise<readonly AdminAuditEntryRecord[]>;
   listFactCandidates(limit: number): Promise<readonly AdminFactCandidateRecord[]>;
 }
 
@@ -438,10 +443,17 @@ export const adminConsoleRepository = defineRepository<AdminConsoleRepository>((
     }));
   },
 
-  async listAudit(limit) {
+  async listAudit(limit, offset = 0, families = null) {
     const operation = 'admin_list_audit';
     const data = rows(
-      unwrapRpc(await rpc(context.client).rpc(operation, { p_limit: limit }), operation),
+      unwrapRpc(
+        await rpc(context.client).rpc(operation, {
+          p_limit: limit,
+          p_offset: offset,
+          p_families: families === null ? null : [...families],
+        }),
+        operation,
+      ),
       operation,
     );
 

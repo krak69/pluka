@@ -12,8 +12,10 @@ import { redirectOnReadError, requireAdminConsoleContext } from '@/lib/admin';
  * « Activité récente ».
  *
  * Chaque chiffre est un `count(*)` de `admin_platform_counters`, jamais une
- * estimation. Une ligne à zéro reste affichée, sur fond neutre : « rien à
- * examiner » est une information.
+ * estimation. Une file à zéro reste affichée : « rien à examiner » est une
+ * information. Mais elle ne prend plus la place d'une file qui attend : les
+ * files non vides viennent en premier, en cartes ; les files vides se
+ * résument en une ligne « À jour », chacune restant un lien.
  *
  * Le prototype liste six lignes à traiter ; cinq ont un compteur en base. « 3
  * conflits de sources » n'en a pas — les conflits sont comptés avec les
@@ -24,10 +26,12 @@ import { redirectOnReadError, requireAdminConsoleContext } from '@/lib/admin';
  */
 export const metadata = { title: 'Vue d’ensemble' };
 
-const RECENT = 4;
+const RECENT = 6;
 
 interface TodoEntry {
   readonly count: number;
+  /** Nom court de la file, pour la ligne « À jour ». */
+  readonly queue: string;
   readonly href: string;
   readonly icon: AdminIconName;
   readonly one: string;
@@ -45,6 +49,7 @@ export default async function OverviewPage() {
     {
       count: counters.candidatesPending,
       href: '/validation',
+      queue: 'Validation',
       icon: 'CheckSquareOffset',
       one: 'extraction à examiner',
       many: 'extractions à examiner',
@@ -52,6 +57,7 @@ export default async function OverviewPage() {
     {
       count: counters.jobsFailed,
       href: '/traitements',
+      queue: 'Traitements',
       icon: 'XCircle',
       one: 'traitement en erreur',
       many: 'traitements en erreur',
@@ -59,6 +65,7 @@ export default async function OverviewPage() {
     {
       count: counters.reportsOpen,
       href: '/signalements',
+      queue: 'Signalements',
       icon: 'Flag',
       one: 'signalement communauté',
       many: 'signalements communauté',
@@ -66,6 +73,7 @@ export default async function OverviewPage() {
     {
       count: counters.sourcesFailed,
       href: '/sources',
+      queue: 'Sources',
       icon: 'Files',
       one: 'source en erreur',
       many: 'sources en erreur',
@@ -73,49 +81,101 @@ export default async function OverviewPage() {
     {
       count: counters.productsDraft,
       href: '/produits/a-verifier',
+      queue: 'Banque Nutrition',
       icon: 'Package',
       one: 'produit nutrition à vérifier',
       many: 'produits nutrition à vérifier',
     },
   ];
 
+  const pending = todo.filter((entry) => entry.count > 0);
+  const clear = todo.filter((entry) => entry.count === 0);
+
   const platform = [
-    { label: 'Événements', value: counters.eventsTotal },
-    { label: 'Épreuves', value: counters.racesTotal },
-    { label: 'Participations actives', value: counters.participationsActive },
-    { label: 'Organisations actives', value: counters.organizationsActive },
+    {
+      label: 'Événements',
+      value: counters.eventsTotal,
+      detail: `${counters.eventsPublished.toLocaleString('fr-FR')} publié${counters.eventsPublished > 1 ? 's' : ''}`,
+      href: '/evenements',
+    },
+    {
+      label: 'Épreuves',
+      value: counters.racesTotal,
+      detail: `${counters.racesPublished.toLocaleString('fr-FR')} visible${counters.racesPublished > 1 ? 's' : ''} des coureurs`,
+      href: '/evenements',
+    },
+    {
+      label: 'Participations actives',
+      value: counters.participationsActive,
+      detail: 'Une par coureur et par course',
+      href: '/utilisateurs',
+    },
+    {
+      label: 'Organisations actives',
+      value: counters.organizationsActive,
+      detail: `sur ${counters.organizationsTotal.toLocaleString('fr-FR')}`,
+      href: '/organisations',
+    },
   ];
 
   return (
     <main className="ad-page">
-      <AdminPageHeader title="À traiter" lede="Ce qui attend une action de l’équipe PLUKA." />
+      <AdminPageHeader
+        title="Vue d’ensemble"
+        lede="Ce qui attend une action de l’équipe PLUKA, puis l’état de la plateforme."
+      />
 
-      <ul className="ad-todo">
-        {todo.map((entry) => (
-          <li key={entry.href}>
-            <Link
-              href={entry.href}
-              className={entry.count > 0 ? 'ad-todo-row ad-todo-row-warn' : 'ad-todo-row'}
-            >
-              <AdminIcon name={entry.icon} size={19} />
-              <span className="ad-todo-label">
-                {entry.count} {entry.count === 1 ? entry.one : entry.many}
-              </span>
-              <span className="ad-todo-arrow" aria-hidden="true">
-                <AdminIcon name="ArrowRight" size={16} />
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <AdminSectionLabel>À traiter</AdminSectionLabel>
+
+      {pending.length === 0 ? (
+        <div className="ad-todo-clear" role="status">
+          <AdminIcon name="CheckCircle" size={20} />
+          <span>
+            <strong>Rien à traiter.</strong> Toutes les files de l’équipe sont à jour.
+          </span>
+        </div>
+      ) : (
+        <ul className="ad-todo">
+          {pending.map((entry) => (
+            <li key={entry.href}>
+              <Link href={entry.href} className="ad-todo-row ad-todo-row-warn">
+                <AdminIcon name={entry.icon} size={19} />
+                <span className="ad-todo-label">
+                  {entry.count.toLocaleString('fr-FR')} {entry.count === 1 ? entry.one : entry.many}
+                </span>
+                <span className="ad-todo-arrow" aria-hidden="true">
+                  <AdminIcon name="ArrowRight" size={16} />
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {clear.length === 0 ? null : (
+        <p className="ad-todo-uptodate">
+          <span className="ad-todo-uptodate-label">À jour</span>
+          {clear.map((entry, index) => (
+            <span key={entry.href}>
+              {index === 0 ? null : <span aria-hidden="true"> · </span>}
+              <Link href={entry.href} className="pk-link">
+                {entry.queue}
+              </Link>
+            </span>
+          ))}
+        </p>
+      )}
 
       <AdminSectionLabel>Plateforme</AdminSectionLabel>
 
       <ul className="ad-counters">
         {platform.map((counter) => (
-          <li key={counter.label} className="ad-counter">
-            <span className="ad-counter-value">{counter.value.toLocaleString('fr-FR')}</span>
-            <span className="ad-counter-label">{counter.label}</span>
+          <li key={counter.label}>
+            <Link href={counter.href} className="ad-counter ad-counter-link">
+              <span className="ad-counter-value">{counter.value.toLocaleString('fr-FR')}</span>
+              <span className="ad-counter-label">{counter.label}</span>
+              <span className="ad-counter-detail">{counter.detail}</span>
+            </Link>
           </li>
         ))}
       </ul>
@@ -135,6 +195,12 @@ export default async function OverviewPage() {
           ))}
         </ul>
       )}
+
+      <p className="ad-more-link">
+        <Link href="/parametres/journal" className="pk-link">
+          Tout le journal
+        </Link>
+      </p>
     </main>
   );
 }

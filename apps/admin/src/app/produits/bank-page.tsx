@@ -3,6 +3,7 @@ import { listNutritionCatalogue } from '@pluka/domain';
 import { BankHeader, type ProductTab } from '@/app/produits/tabs';
 import { ProductTable, type ProductListTab } from '@/app/produits/product-table';
 import { AdminIcon } from '@/components/admin-icon';
+import { AdminPager, pageParam } from '@/components/admin-pager';
 import { ConsoleNotice } from '@/components/console-action';
 import { nutritionCatalogueContext, redirectOnReadError } from '@/lib/admin';
 import { consoleNotice, type ConsoleNoticeParams } from '@/lib/console-notice';
@@ -28,13 +29,18 @@ export async function BankTabPage({
   const params = await searchParams;
   const raw = params['q'];
   const query = typeof raw === 'string' ? raw.trim().slice(0, 100) : '';
+  const page = pageParam(params['page']);
   const path = `/produits/${tab}` as ProductTab;
 
   const session = await requireSession(path);
-  const { products, counts } = await listNutritionCatalogue(nutritionCatalogueContext(session), {
-    status,
-    query: query === '' ? null : query,
-  }).catch(redirectOnReadError);
+  const { products, counts, hasNextPage } = await listNutritionCatalogue(
+    nutritionCatalogueContext(session),
+    {
+      status,
+      query: query === '' ? null : query,
+      page,
+    },
+  ).catch(redirectOnReadError);
 
   return (
     <main className="ad-page">
@@ -58,6 +64,19 @@ export async function BankTabPage({
       </form>
 
       <ProductTable products={products} tab={tab} />
+
+      <AdminPager
+        page={page}
+        hasNextPage={hasNextPage}
+        label="Pages de la Banque Nutrition"
+        hrefFor={(n) => {
+          const search = new URLSearchParams();
+          if (query !== '') search.set('q', query);
+          if (n > 1) search.set('page', String(n));
+          const qs = search.toString();
+          return qs === '' ? path : `${path}?${qs}`;
+        }}
+      />
     </main>
   );
 }

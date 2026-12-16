@@ -4,6 +4,8 @@ import { describe, expect, it } from 'vitest';
 import {
   DomainError,
   importNutritionCatalogue,
+  listNutritionCatalogue,
+  NUTRITION_CATALOGUE_PAGE_SIZE,
   parseCsv,
   readNutritionCatalogueCsv,
   saveNutritionProduct,
@@ -164,5 +166,53 @@ describe('enregistrer une fiche', () => {
     }).catch((caught: unknown) => caught);
 
     expect((error as DomainError).details['name']).toContain('existe déjà');
+  });
+});
+
+describe('pagination de la Banque Nutrition (0160)', () => {
+  function listing(total: number) {
+    const queries: { limit: number; offset: number | undefined }[] = [];
+    const { context } = contextWith({
+      list: (query) => {
+        queries.push({ limit: query.limit, offset: query.offset });
+        const start = query.offset ?? 0;
+        const rows = Array.from(
+          { length: Math.max(0, Math.min(query.limit, total - start)) },
+          (_, i) => ({
+            productId: `p-${start + i}`,
+          }),
+        );
+        return Promise.resolve(rows as never);
+      },
+      counts: () => Promise.resolve({ draft: 0, validated: total, archived: 0 }),
+    });
+    return { context, queries };
+  }
+
+  it('demande une fiche de trop pour savoir qu’une page suit, et ne la rend pas', async () => {
+    const { context, queries } = listing(509);
+
+    const first = await listNutritionCatalogue(context, { status: 'validated' });
+
+    expect(queries[0]).toEqual({ limit: NUTRITION_CATALOGUE_PAGE_SIZE + 1, offset: 0 });
+    expect(first.products).toHaveLength(NUTRITION_CATALOGUE_PAGE_SIZE);
+    expect(first.hasNextPage).toBe(true);
+  });
+
+  it('la dernière page rend le reste, sans page suivante — plus de fiche perdue au-delà de 500', async () => {
+    const { context, queries } = listing(509);
+
+    const last = await listNutritionCatalogue(context, { status: 'validated', page: 6 });
+
+    expect(queries[0]?.offset).toBe(500);
+    expect(last.products).toHaveLength(9);
+    expect(last.hasNextPage).toBe(false);
+    expect(last.page).toBe(6);
+  });
+
+  it('refuse une page nulle ou négative', async () => {
+    const { context } = listing(10);
+
+    await expect(listNutritionCatalogue(context, { page: 0 })).rejects.toBeInstanceOf(DomainError);
   });
 });

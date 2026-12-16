@@ -179,7 +179,10 @@ describe('gestes de la Banque Nutrition', () => {
     expect(posted[0]).not.toContain('type="checkbox"');
     expect(posted[1]).toContain('name="confirmed"');
     expect(posted[2]).toContain('name="confirmed"');
-    expect(markup).toMatch(/<details[^>]*><summary>Refuser…<\/summary>/);
+    // Refuser et supprimer se rangent sous un seul « Plus… », replié.
+    expect(markup).toMatch(/<details[^>]*><summary>Plus…<\/summary>/);
+    expect(markup).toContain('Refuser la fiche');
+    expect(markup).toContain('Supprimer la fiche');
     expect(markup).toContain('href="/produits/p-draft"');
   });
 
@@ -195,8 +198,9 @@ describe('gestes de la Banque Nutrition', () => {
       from: 'catalogue',
       confirmed: 'on',
     });
-    expect(markup).toMatch(/<summary>Archiver…<\/summary>/);
-    expect(markup).not.toContain('Supprimer…');
+    expect(markup).toContain('Archiver la fiche');
+    expect(markup).not.toContain('Supprimer la fiche');
+    expect(markup).toContain('elle s’archive, elle ne se');
   });
 
   it('une fiche archivée n’a pas de désarchivage ; inutilisée, elle se supprime', () => {
@@ -205,8 +209,8 @@ describe('gestes de la Banque Nutrition', () => {
     );
 
     expect(forms(markup)).toHaveLength(1);
-    expect(markup).toContain('Supprimer…');
-    expect(markup).not.toContain('Archiver…');
+    expect(markup).toContain('Supprimer la fiche');
+    expect(markup).not.toContain('Archiver la fiche');
   });
 
   it('un lien affilié se dit, toujours, à côté du lien (§98)', () => {
