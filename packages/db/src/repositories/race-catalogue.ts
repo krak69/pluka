@@ -28,6 +28,11 @@ export interface RaceRequestRecord {
   /** Le nom du catalogue, ou celui que le coureur a saisi. */
   readonly name: string;
   readonly fromCatalogue: boolean;
+  readonly city: string | null;
+  readonly countryCode: string | null;
+  /** Mois de la course, 1–12 : celui donné par le coureur, sinon le mois habituel du catalogue. */
+  readonly month: number | null;
+  readonly websiteUrl: string | null;
   readonly status: RaceRequestStatus;
   readonly createdAt: string;
 }
@@ -99,7 +104,7 @@ export const raceCatalogueRepository = defineRepository<RaceCatalogueRepository>
     const result = await context.client
       .from('race_requests')
       .select(
-        'id, status, created_at, requested_name, catalogue_entry_id, race_catalogue_entries(name)',
+        'id, status, created_at, requested_name, requested_website, requested_month, catalogue_entry_id, race_catalogue_entries(name, city, country_code, usual_month, website_url)',
       )
       .order('created_at', { ascending: false })
       .limit(limit);
@@ -107,13 +112,23 @@ export const raceCatalogueRepository = defineRepository<RaceCatalogueRepository>
       throw mapPostgrestError(result.error as PostgrestLikeError, 'race_requests.listMine');
     }
 
-    return (result.data ?? []).map((row) => ({
-      id: row.id,
-      name: row.race_catalogue_entries?.name ?? row.requested_name ?? 'Course',
-      fromCatalogue: row.catalogue_entry_id !== null,
-      status: row.status as RaceRequestStatus,
-      createdAt: row.created_at,
-    }));
+    return (result.data ?? []).map((row) => {
+      const entry = row.race_catalogue_entries;
+      // `requested_month` est le premier jour du mois (`YYYY-MM-01`).
+      const requestedMonth =
+        row.requested_month === null ? null : Number(row.requested_month.slice(5, 7));
+      return {
+        id: row.id,
+        name: entry?.name ?? row.requested_name ?? 'Course',
+        fromCatalogue: row.catalogue_entry_id !== null,
+        city: entry?.city ?? null,
+        countryCode: entry?.country_code ?? null,
+        month: requestedMonth ?? entry?.usual_month ?? null,
+        websiteUrl: entry?.website_url ?? row.requested_website ?? null,
+        status: row.status as RaceRequestStatus,
+        createdAt: row.created_at,
+      };
+    });
   },
 }));
 

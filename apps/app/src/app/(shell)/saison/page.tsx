@@ -2,6 +2,7 @@ import { getSeason, listMyRaceRequests } from '@pluka/domain';
 import { TerrainBand } from '@pluka/ui';
 import Link from 'next/link';
 
+import { RequestedRaces } from '@/app/(shell)/saison/requested-races';
 import { SeasonYears } from '@/app/(shell)/saison/season-view';
 import { Icon } from '@/components/icon';
 import { raceCatalogueContext } from '@/lib/race-catalogue';
@@ -18,12 +19,6 @@ import { requireSession } from '@/lib/session';
  * Les courses demandées (0166) attendent leur fiche : elles s'affichent à
  * part, sans date ni Plan, et sans délai promis — 00_PRODUCT_SPEC §4.2.
  */
-
-const REQUEST_STATUS = {
-  pending: 'Fiche en préparation',
-  ready: 'Fiche publiée — cherche-la pour t’inscrire',
-  declined: 'PLUKA ne peut pas préparer cette course pour l’instant',
-} as const;
 
 export const metadata = { title: 'Ma saison' };
 
@@ -53,32 +48,11 @@ export default async function SeasonPage() {
           </Link>
         }
       />
-      {requests.length === 0 ? null : (
-        <section className="ss-requests" aria-labelledby="ss-requests-title">
-          <h2 id="ss-requests-title" className="pk-h2">
-            En préparation
-          </h2>
-          <p className="ss-requests-lead">
-            Les courses que tu as demandées. Ton profil et ton objectif restent à ta main ; ton Plan
-            s’ouvrira quand la fiche sera publiée.
-          </p>
-          <ul className="ss-requests-list">
-            {requests.map((request) => (
-              <li key={request.id} className="ss-request">
-                {request.status === 'ready' ? (
-                  <Link href={`/recherche?q=${encodeURIComponent(request.name)}`}>
-                    {request.name}
-                  </Link>
-                ) : (
-                  <span className="ss-request-name">{request.name}</span>
-                )}
-                <span className="ss-request-status">{REQUEST_STATUS[request.status]}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
+      <RequestedRaces requests={requests} />
+      {/* Une course demandée suffit à commencer la saison : pas d'invitation à en trouver une. */}
+      {view.years.length === 0 && requests.length > 0 ? null : (
+        <SeasonYears view={view} now={new Date()} />
       )}
-      <SeasonYears view={view} now={new Date()} />
     </div>
   );
 }

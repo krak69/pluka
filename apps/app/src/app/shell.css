@@ -509,148 +509,306 @@
   margin-top: var(--space-5);
 }
 
-/* ── Recherche ──────────────────────────────────────────────────────────*/
+/* ── Recherche ──────────────────────────────────────────────────────────
+   Des cartes blanches sous la bande topo : la recherche, puis un encart par
+   événement, les courses du catalogue (0166) et « Ma course n'est pas sur
+   PLUKA ». Dans chaque carte, des lignes sur filets. */
+
+.rp-card {
+  padding: var(--space-5) var(--space-6);
+}
 
 .rp-search-form {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  max-width: 560px;
+  display: grid;
+  gap: var(--space-2);
+  max-width: 680px;
 }
 
 .rp-search-row {
   display: flex;
   gap: var(--space-3);
-  align-items: flex-end;
+  align-items: stretch;
   flex-wrap: wrap;
 }
 
-.rp-search-row .pk-input {
+.rp-search-input {
+  position: relative;
+  display: flex;
   flex: 1;
+  align-items: center;
   min-width: 220px;
 }
 
-.rp-results {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-8);
-}
-
-.rp-result-edition {
-  margin: var(--space-2) 0 var(--space-4);
+.rp-search-input > svg {
+  position: absolute;
+  left: 14px;
   color: var(--pk-text-muted);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-variant-numeric: tabular-nums;
+  pointer-events: none;
 }
 
-.rp-result-races {
+.rp-search-input .pk-input {
+  flex: 1;
+  min-height: 48px;
+  padding-left: 42px;
+  font-size: 16px;
+}
+
+.rp-search-row .pk-button-primary {
+  min-height: 48px;
+  padding: 0 var(--space-6);
+}
+
+.rp-search-hint {
+  margin: 0;
+  color: var(--pk-text-muted);
+  font-size: 13px;
+}
+
+.rp-results {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.rp-card-head {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--pk-hairline);
+}
+
+.rp-card-head-stack {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.rp-card-tag {
+  padding: 3px var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--pk-limestone);
+  color: var(--pk-text-secondary);
+  font-size: 11px;
+}
+
+.rp-rows {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.rp-result-race {
+.rp-row {
   display: flex;
   gap: var(--space-4);
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  min-height: 44px;
-  padding: var(--space-3) var(--space-3);
-  border-top: 1px solid var(--pk-hairline);
+  min-height: 56px;
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--pk-hairline);
+}
+
+.rp-rows > li:last-child,
+.rp-rows > li:last-child > .rp-row {
+  border-bottom: 0;
+}
+
+.rp-row-link {
+  flex-wrap: nowrap;
+  margin: 0 calc(-1 * var(--space-3));
+  padding: var(--space-3);
   color: var(--pk-text);
   text-decoration: none;
 }
 
-.rp-result-races > li:last-child .rp-result-race {
-  border-bottom: 1px solid var(--pk-hairline);
+.rp-row-link > svg {
+  flex: none;
+  color: var(--pk-text-muted);
 }
 
-.rp-result-race:hover {
+.rp-row-link:hover {
   background: var(--pk-glacier-bg);
 }
 
-.rp-result-race-name {
-  font-family: var(--font-body);
-  font-size: 16px;
-  font-weight: 500;
+.rp-row-link:hover > svg {
+  color: var(--pk-forest);
 }
 
-.rp-result-race-meta {
-  color: var(--pk-text-muted);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
+.rp-row-text {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
 }
 
-/* Catalogue (0166) : courses connues sans fiche, et demande d'une course absente. */
-
-.rp-catalogue-lead {
-  max-width: 60ch;
-  margin: var(--space-2) 0 var(--space-4);
-  color: var(--pk-text-muted);
-  font-size: 14px;
-}
-
-.rp-catalogue-entry {
-  display: flex;
-  gap: var(--space-4);
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  min-height: 44px;
-  padding: var(--space-3);
-  border-top: 1px solid var(--pk-hairline);
-}
-
-.rp-result-races > li.rp-catalogue-entry:last-child {
-  border-bottom: 1px solid var(--pk-hairline);
-}
-
-.rp-catalogue-text {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.rp-catalogue-requested {
-  color: var(--pk-text-muted);
-  font-family: var(--font-mono);
-  font-size: 12px;
-}
-
-.rp-request-outcome {
-  max-width: 60ch;
-  margin: 0;
-  padding: var(--space-3) var(--space-4);
-  border-left: 3px solid var(--pk-lichen);
-  background: var(--pk-surface);
-  font-size: 14px;
-}
-
-.rp-request-outcome.is-warning {
-  border-left-color: var(--pk-dawn);
-}
-
-.rp-unlisted {
-  max-width: 560px;
-  border-top: 1px solid var(--pk-hairline);
-  padding-top: var(--space-4);
-}
-
-.rp-unlisted-summary {
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-  cursor: pointer;
+.rp-row-name {
+  font-family: var(--font-heading);
+  font-size: 17px;
   font-weight: 600;
 }
 
+.rp-row-meta {
+  color: var(--pk-text-muted);
+  font-size: 12px;
+}
+
+.rp-row .pk-button-secondary {
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  font-size: 14px;
+}
+
+.rp-requested {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--pk-glacier-bg);
+  color: var(--pk-forest);
+  font-size: 12px;
+}
+
+/* Le compte rendu d'une demande : une carte à liseré, icône et suite. */
+.rp-outcome {
+  display: flex;
+  gap: var(--space-4);
+  align-items: flex-start;
+  box-shadow:
+    inset 3px 0 0 var(--pk-forest),
+    0 0 0 1px var(--pk-hairline);
+}
+
+.rp-outcome > svg {
+  flex: none;
+  color: var(--pk-forest);
+}
+
+.rp-outcome.is-warning {
+  box-shadow:
+    inset 3px 0 0 var(--pk-dawn),
+    0 0 0 1px var(--pk-hairline);
+}
+
+.rp-outcome.is-warning > svg {
+  color: var(--pk-dawn);
+}
+
+.rp-outcome-body {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.rp-outcome-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.rp-outcome-text {
+  max-width: 64ch;
+  margin: 0;
+  color: var(--pk-text-secondary);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.rp-outcome-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  justify-self: start;
+  min-height: 44px;
+  font-weight: 600;
+}
+
+/* « Ma course n'est pas sur PLUKA » : une ligne qui s'ouvre sur le formulaire. */
+.rp-unlisted-card {
+  padding-top: var(--space-2);
+  padding-bottom: var(--space-2);
+}
+
+.rp-unlisted-summary {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  min-height: 56px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.rp-unlisted-summary::-webkit-details-marker {
+  display: none;
+}
+
+.rp-unlisted-summary > svg:first-child {
+  flex: none;
+  color: var(--pk-forest);
+}
+
+.rp-unlisted-summary > svg:last-child {
+  flex: none;
+  margin-left: auto;
+  color: var(--pk-text-muted);
+  transition: transform 160ms ease;
+}
+
+.rp-unlisted[open] .rp-unlisted-summary > svg:last-child {
+  transform: rotate(180deg);
+}
+
+.rp-unlisted-label {
+  display: grid;
+  gap: 2px;
+}
+
 .rp-unlisted-form {
-  margin-top: var(--space-3);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  padding: var(--space-4) 0 var(--space-4);
+  border-top: 1px solid var(--pk-hairline);
+}
+
+.rp-field {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.rp-optional {
+  margin-left: var(--space-1);
+  color: var(--pk-text-muted);
+  font-weight: 400;
+}
+
+.rp-unlisted-note {
+  margin: 0;
+  color: var(--pk-text-muted);
+  font-size: 13px;
+}
+
+@media (width >= 720px) {
+  .rp-unlisted-form {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .rp-field-wide,
+  .rp-unlisted-note {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (width < 640px) {
+  .rp-card {
+    padding: var(--space-4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rp-unlisted-summary > svg:last-child {
+    transition: none;
+  }
 }
 
 /* ── Formulaires de l'entonnoir ─────────────────────────────────────────*/
@@ -16678,48 +16836,101 @@ a.cm-tag-point:hover {
   margin-top: var(--space-4);
 }
 
-/* Ma saison — courses demandées, en attente de leur fiche (0166). */
+/* Ma saison — courses demandées, en attente de leur fiche (0166). Même encart
+   que les années ; l'icône d'attente prend la place du jour. */
 
-.ss-requests {
+.ss-pending-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 24px;
+  line-height: 1.1;
+}
+
+.ss-request-date {
+  justify-items: start;
+  color: var(--pk-forest);
+}
+
+.ss-request-date .ss-month {
+  margin-top: var(--space-2);
+  color: var(--pk-text-secondary);
+}
+
+.ss-state-request-pending {
+  background: var(--pk-glacier-bg);
+  color: var(--pk-forest);
+}
+
+.ss-state-request-ready {
+  background: var(--pk-success-bg);
+  color: var(--pk-success);
+}
+
+.ss-state-request-declined {
+  background: var(--pk-limestone);
+  color: var(--pk-text-secondary);
+}
+
+.ss-steps {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-
-.ss-requests-lead {
-  max-width: 60ch;
-  margin: 0;
-  color: var(--pk-text-muted);
-  font-size: 14px;
-}
-
-.ss-requests-list {
-  margin: 0;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  margin: var(--space-2) 0 0;
   padding: 0;
   list-style: none;
-}
-
-.ss-request {
-  display: flex;
-  gap: var(--space-4);
-  align-items: baseline;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  min-height: 44px;
-  padding: var(--space-3);
-  border-top: 1px solid var(--pk-hairline);
-}
-
-.ss-request:last-child {
-  border-bottom: 1px solid var(--pk-hairline);
-}
-
-.ss-request-name {
-  font-weight: 500;
-}
-
-.ss-request-status {
+  font-size: 13px;
   color: var(--pk-text-muted);
-  font-family: var(--font-mono);
-  font-size: 12px;
+}
+
+.ss-step {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.ss-step-mark {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--pk-text-muted);
+  border-radius: 50%;
+}
+
+.ss-step-done {
+  color: var(--pk-text-secondary);
+}
+
+.ss-step-done .ss-step-mark {
+  border-color: var(--pk-forest);
+  background: var(--pk-forest);
+  color: var(--pk-text-on-dark);
+}
+
+.ss-step-current {
+  color: var(--pk-text);
+  font-weight: 600;
+}
+
+.ss-step-current .ss-step-mark {
+  border-color: var(--pk-forest);
+  box-shadow: inset 0 0 0 3px var(--pk-surface);
+  background: var(--pk-lichen);
+}
+
+.ss-request-note {
+  max-width: 64ch;
+  margin: 0;
+  color: var(--pk-text-secondary);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.ss-request-site {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 44px;
+  font-size: 14px;
 }

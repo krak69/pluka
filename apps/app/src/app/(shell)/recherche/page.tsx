@@ -5,6 +5,7 @@ import Link from 'next/link';
 
 import { requestCatalogueRaceAction, requestUnlistedRaceAction } from './actions';
 import { SpaceBand } from '@/components/course-band';
+import { Icon } from '@/components/icon';
 import { raceCatalogueContext } from '@/lib/race-catalogue';
 import { raceContext } from '@/lib/race-information';
 import { getSession } from '@/lib/session';
@@ -50,7 +51,7 @@ function catalogueMeta(entry: RaceCatalogueSearchRecord): string {
 }
 
 const OUTCOME_MESSAGES = {
-  ok: 'C’est noté. PLUKA prépare la fiche de cette course, et une personne de l’équipe la vérifie avant de la publier. Ta demande apparaît dans Ma saison ; ton Plan s’ouvrira dès la fiche publiée.',
+  ok: 'PLUKA prépare la fiche de cette course et une personne de l’équipe la vérifie avant de la publier. Elle t’attend dans Ma saison ; ton Plan s’ouvrira dès la fiche publiée.',
   limite: 'Tu as déjà demandé dix courses ces dernières 24 heures. Réessaie demain.',
   invalide:
     'La demande n’est pas partie : vérifie le nom (deux caractères au moins), l’adresse du site (https://…) et le mois.',
@@ -88,40 +89,59 @@ export default async function SearchPage({
         lead="Cherche ta course par le nom de l’événement, puis ajoute-la à ta saison pour préparer ton Plan."
       />
 
-      <form method="get" className="rp-search-form">
-        <label className="pk-field-label" htmlFor="q">
-          Nom de la course
-        </label>
-        <div className="rp-search-row">
-          <input
-            id="q"
-            name="q"
-            className="pk-input"
-            defaultValue={term}
-            placeholder="Wildstrubel by UTMB"
-            autoComplete="off"
-          />
-          <button type="submit" className="pk-btn pk-button-primary">
-            Chercher
-          </button>
-        </div>
-      </form>
+      <section className="so-card rp-card rp-search-card" aria-label="Recherche">
+        <form method="get" className="rp-search-form" role="search">
+          <label className="pk-field-label" htmlFor="q">
+            Nom de la course
+          </label>
+          <div className="rp-search-row">
+            <span className="rp-search-input">
+              <Icon name="MagnifyingGlass" size={18} />
+              <input
+                id="q"
+                name="q"
+                type="search"
+                className="pk-input"
+                defaultValue={term}
+                placeholder="SaintéLyon, Grand Raid, Wildstrubel…"
+                autoComplete="off"
+              />
+            </span>
+            <button type="submit" className="pk-btn pk-button-primary">
+              Chercher
+            </button>
+          </div>
+          <p className="rp-search-hint">Accents, espaces et tirets ne comptent pas.</p>
+        </form>
+      </section>
 
       {outcome === null ? null : (
-        <p
+        <section
           id="demande"
-          className={outcome === 'ok' ? 'rp-request-outcome' : 'rp-request-outcome is-warning'}
+          className={`so-card rp-card rp-outcome${outcome === 'ok' ? '' : ' is-warning'}`}
           role="status"
         >
-          {OUTCOME_MESSAGES[outcome]}
-        </p>
+          <Icon name={outcome === 'ok' ? 'CheckCircle' : 'Warning'} size={22} />
+          <div className="rp-outcome-body">
+            <p className="rp-outcome-title">
+              {outcome === 'ok' ? 'Demande envoyée' : 'Demande non envoyée'}
+            </p>
+            <p className="rp-outcome-text">{OUTCOME_MESSAGES[outcome]}</p>
+            {outcome === 'ok' ? (
+              <Link href="/saison" className="pk-link rp-outcome-link">
+                Voir Ma saison
+                <Icon name="ArrowRight" size={14} />
+              </Link>
+            ) : null}
+          </div>
+        </section>
       )}
 
       {term.length < 2 ? (
         <EmptyState
           label="Recherche"
           title="Cherche ta course par son nom."
-          detail="La recherche porte sur le nom de l’événement, sans tenir compte des accents, des espaces ni des tirets. Une épreuve privée s’ouvre par le lien que l’organisation t’a envoyé."
+          detail="Une épreuve privée s’ouvre par le lien que l’organisation t’a envoyé."
         >
           <p>
             Saisis le nom de l’événement — PLUKA affiche ensuite ses épreuves, avec leur distance et
@@ -139,24 +159,35 @@ export default async function SearchPage({
       ) : (
         <div className="rp-results">
           {results.map((result) => (
-            <section key={result.event.id} className="rp-result">
-              <h2 className="pk-h2">{result.event.name}</h2>
-              <p className="rp-result-edition">Édition {result.edition.year}</p>
+            <section
+              key={result.event.id}
+              className="so-card rp-card"
+              aria-labelledby={`rp-event-${result.event.id}`}
+            >
+              <header className="rp-card-head">
+                <h2 id={`rp-event-${result.event.id}`} className="so-card-title">
+                  {result.event.name}
+                </h2>
+                <span className="pk-data rp-card-tag">Édition {result.edition.year}</span>
+              </header>
 
-              <ul className="rp-result-races">
+              <ul className="rp-rows">
                 {result.races.map((race) => (
                   <li key={race.id}>
                     <Link
                       href={`/epreuves/${result.event.slug}/${result.edition.slug}/${race.slug}`}
-                      className="rp-result-race"
+                      className="rp-row rp-row-link"
                     >
-                      <span className="rp-result-race-name">{race.name}</span>
-                      <span className="rp-result-race-meta">
-                        {race.distanceKm} km
-                        {race.elevationGainM === null
-                          ? ''
-                          : ` · ${String(race.elevationGainM)} m D+`}
+                      <span className="rp-row-text">
+                        <span className="rp-row-name">{race.name}</span>
+                        <span className="pk-data rp-row-meta">
+                          {race.distanceKm} km
+                          {race.elevationGainM === null
+                            ? ''
+                            : ` · ${String(race.elevationGainM)} m D+`}
+                        </span>
                       </span>
+                      <Icon name="CaretRight" size={18} />
                     </Link>
                   </li>
                 ))}
@@ -165,24 +196,27 @@ export default async function SearchPage({
           ))}
 
           {catalogue.length === 0 ? null : (
-            <section className="rp-result" aria-labelledby="rp-catalogue-title">
-              <h2 id="rp-catalogue-title" className="pk-h2">
-                Pas encore préparées sur PLUKA
-              </h2>
-              <p className="rp-catalogue-lead">
-                PLUKA connaît ces courses mais n’a pas encore leur fiche. Demande la tienne :
-                l’équipe la prépare et la vérifie avant de la publier.
-              </p>
-              <ul className="rp-result-races">
+            <section className="so-card rp-card" aria-labelledby="rp-catalogue-title">
+              <header className="rp-card-head rp-card-head-stack">
+                <h2 id="rp-catalogue-title" className="so-card-title">
+                  Pas encore préparées sur PLUKA
+                </h2>
+                <p className="so-card-sub">
+                  PLUKA connaît ces courses mais n’a pas encore leur fiche. Demande la tienne :
+                  l’équipe rassemble les informations officielles et les vérifie avant de publier.
+                </p>
+              </header>
+              <ul className="rp-rows">
                 {catalogue.map((entry) => (
-                  <li key={entry.id} className="rp-catalogue-entry">
-                    <span className="rp-catalogue-text">
-                      <span className="rp-result-race-name">{entry.name}</span>
-                      <span className="rp-result-race-meta">{catalogueMeta(entry)}</span>
+                  <li key={entry.id} className="rp-row">
+                    <span className="rp-row-text">
+                      <span className="rp-row-name">{entry.name}</span>
+                      <span className="pk-data rp-row-meta">{catalogueMeta(entry)}</span>
                     </span>
                     {entry.requested ? (
-                      <span className="rp-catalogue-requested">
-                        Demandée · fiche en préparation
+                      <span className="pk-data rp-requested">
+                        <Icon name="Check" size={14} />
+                        Demandée
                       </span>
                     ) : (
                       <form action={requestCatalogueRaceAction}>
@@ -202,48 +236,60 @@ export default async function SearchPage({
       )}
 
       {term.length < 2 || session === null ? null : (
-        <details className="rp-unlisted" open={results.length === 0 && catalogue.length === 0}>
-          <summary className="rp-unlisted-summary">Ma course n’est pas sur PLUKA</summary>
-          <form action={requestUnlistedRaceAction} className="rp-form rp-unlisted-form">
-            <input type="hidden" name="q" value={term} />
-            <p className="rp-catalogue-lead">
-              Dis-nous laquelle : l’équipe cherche sa fiche officielle et la prépare. Aucun délai
-              n’est promis pendant la bêta.
-            </p>
-            <label className="pk-field-label" htmlFor="rp-unlisted-name">
-              Nom de la course
-            </label>
-            <input
-              id="rp-unlisted-name"
-              name="name"
-              className="pk-input"
-              defaultValue={term}
-              required
-              minLength={2}
-              maxLength={160}
-            />
-            <label className="pk-field-label" htmlFor="rp-unlisted-site">
-              Site officiel (si tu le connais)
-            </label>
-            <input
-              id="rp-unlisted-site"
-              name="websiteUrl"
-              type="url"
-              className="pk-input"
-              placeholder="https://"
-              maxLength={500}
-            />
-            <label className="pk-field-label" htmlFor="rp-unlisted-month">
-              Mois de la course (si tu le connais)
-            </label>
-            <input id="rp-unlisted-month" name="month" type="month" className="pk-input" />
-            <div>
-              <button type="submit" className="pk-btn pk-button-primary">
-                Demander cette course
-              </button>
-            </div>
-          </form>
-        </details>
+        <section className="so-card rp-card rp-unlisted-card">
+          <details className="rp-unlisted" open={results.length === 0 && catalogue.length === 0}>
+            <summary className="rp-unlisted-summary">
+              <Icon name="Plus" size={18} />
+              <span className="rp-unlisted-label">
+                <span className="rp-row-name">Ma course n’est pas sur PLUKA</span>
+                <span className="rp-row-meta">Dis-nous laquelle, l’équipe prépare sa fiche.</span>
+              </span>
+              <Icon name="CaretDown" size={18} />
+            </summary>
+            <form action={requestUnlistedRaceAction} className="rp-unlisted-form">
+              <input type="hidden" name="q" value={term} />
+              <div className="rp-field rp-field-wide">
+                <label className="pk-field-label" htmlFor="rp-unlisted-name">
+                  Nom de la course
+                </label>
+                <input
+                  id="rp-unlisted-name"
+                  name="name"
+                  className="pk-input"
+                  defaultValue={term}
+                  required
+                  minLength={2}
+                  maxLength={160}
+                />
+              </div>
+              <div className="rp-field">
+                <label className="pk-field-label" htmlFor="rp-unlisted-site">
+                  Site officiel <span className="rp-optional">facultatif</span>
+                </label>
+                <input
+                  id="rp-unlisted-site"
+                  name="websiteUrl"
+                  type="url"
+                  className="pk-input"
+                  placeholder="https://"
+                  maxLength={500}
+                />
+              </div>
+              <div className="rp-field">
+                <label className="pk-field-label" htmlFor="rp-unlisted-month">
+                  Mois de la course <span className="rp-optional">facultatif</span>
+                </label>
+                <input id="rp-unlisted-month" name="month" type="month" className="pk-input" />
+              </div>
+              <p className="rp-unlisted-note">Aucun délai n’est promis pendant la bêta.</p>
+              <div className="rp-field-wide">
+                <button type="submit" className="pk-btn pk-button-primary">
+                  Demander cette course
+                </button>
+              </div>
+            </form>
+          </details>
+        </section>
       )}
     </div>
   );
