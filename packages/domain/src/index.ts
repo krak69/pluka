@@ -326,6 +326,11 @@ export {
   type RunnerParticipationStatus,
 } from './participation/lifecycle.js';
 export {
+  getAdminBetaUsage,
+  getAdminPlatformTrends,
+  listAdminUpcomingEditions,
+  getAdminUserBetaUsage,
+  listAdminBetaTesters,
   getAdminPlatformCounters,
   getAdminReport,
   getAdminOrganization,

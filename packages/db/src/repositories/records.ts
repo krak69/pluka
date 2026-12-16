@@ -542,6 +542,91 @@ export interface BetaAccessGrantRecord {
  */
 
 /** Cardinalités de la vue d'ensemble. Aucune donnée personnelle. */
+/** Étapes de la mesure d'usage (0163), dans l'ordre du parcours. */
+export const BETA_USAGE_STEPS = [
+  'account_created',
+  'race_added',
+  'plan_generated',
+  'nutrition_started',
+  'bag_created',
+  'assistant_added',
+  'outing_created',
+  'question_asked',
+  'post_race_review_written',
+] as const;
+
+export type BetaUsageStep = (typeof BETA_USAGE_STEPS)[number];
+
+/** Mesure d'usage de la bêta (0163) : les agrégats de l'onglet. */
+export interface AdminBetaUsageRecord {
+  /** Testeurs bêta : un accès ouvert, en cours ou terminé. */
+  readonly totalTesters: number;
+  readonly steps: readonly { readonly step: BetaUsageStep; readonly testers: number }[];
+  /** Semaines du lundi, de la plus ancienne à la courante. */
+  readonly weeks: readonly { readonly weekStart: string; readonly activeTesters: number }[];
+}
+
+/** Un testeur bêta dans la liste (0163) : lecture nominative, auditée. */
+export interface AdminBetaTesterRecord {
+  readonly userId: string;
+  readonly email: string;
+  readonly firstName: string | null;
+  readonly lastName: string | null;
+  /** Étapes distinctes franchies, sur `BETA_USAGE_STEPS.length`. */
+  readonly stepsReached: number;
+  readonly lastStep: BetaUsageStep | null;
+  readonly lastActivityAt: string | null;
+}
+
+/** Une étape du parcours d'un testeur (0163) : jamais franchie → `times` 0, dates nulles. */
+export interface AdminUserBetaUsageStepRecord {
+  readonly step: BetaUsageStep;
+  readonly times: number;
+  readonly firstAt: string | null;
+  readonly lastAt: string | null;
+}
+
+/** Tableau de bord (0164) : une semaine, du lundi, heure de Paris. Des totaux. */
+export interface AdminPlatformWeekRecord {
+  readonly weekStart: string;
+  readonly newAccounts: number;
+  readonly racesAdded: number;
+  readonly plansGenerated: number;
+  readonly questionsAsked: number;
+  readonly activeUsers: number;
+  readonly racePasses: number;
+  readonly plusStarted: number;
+}
+
+/** Tableau de bord (0164) : comptes, bêta, droits en cours. */
+export interface AdminPlatformAudienceRecord {
+  readonly accountsTotal: number;
+  readonly accountsLast7Days: number;
+  readonly betaTesters: number;
+  readonly betaReservations: number;
+  readonly racePassActive: number;
+  readonly plusActive: number;
+  readonly organizerIncludedActive: number;
+}
+
+/** Tableau de bord (0164) : une édition qui part bientôt. */
+export interface AdminUpcomingEditionRecord {
+  readonly editionId: string;
+  readonly eventId: string;
+  readonly eventName: string;
+  readonly year: number;
+  readonly startDate: string;
+  readonly endDate: string | null;
+  readonly status: Enum<'edition_status'>;
+  readonly racesCount: number;
+  /** Lignes de participation, importées comprises. */
+  readonly participations: number;
+  /** Lignes rattachées à un compte. */
+  readonly activated: number;
+  /** Participations avec au moins un Plan calculé. */
+  readonly withPlan: number;
+}
+
 export interface AdminPlatformCountersRecord {
   readonly eventsTotal: number;
   readonly eventsPublished: number;

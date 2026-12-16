@@ -213,7 +213,7 @@ describe('gestes de la Banque Nutrition', () => {
     expect(markup).not.toContain('Archiver la fiche');
   });
 
-  it('un lien affilié se dit, toujours, à côté du lien (§98)', () => {
+  it('la liste admin ne propose pas d’acheter : le lien d’achat sert aux coureurs', () => {
     const affiliate = {
       ...product('p-aff', 'validated'),
       purchaseUrl: 'https://exemple.test/a',
@@ -223,7 +223,7 @@ describe('gestes de la Banque Nutrition', () => {
 
     const markup = renderToStaticMarkup(<ProductTable products={[affiliate, plain]} tab="tous" />);
 
-    expect(markup.match(/lien affilié/g)).toHaveLength(1);
-    expect(markup.match(/>Acheter/g)).toHaveLength(2);
+    expect(markup).not.toContain('Acheter');
+    expect(markup).not.toContain('exemple.test');
   });
 });

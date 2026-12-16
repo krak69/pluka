@@ -3,7 +3,14 @@ import { defineRepository, type RepositoryContext } from '../repository.js';
 import type { PlukaClient } from '../types.js';
 import type {
   AdminAuditEntryRecord,
+  AdminBetaUsageRecord,
+  AdminPlatformAudienceRecord,
+  AdminPlatformWeekRecord,
+  AdminUpcomingEditionRecord,
+  AdminBetaTesterRecord,
+  AdminUserBetaUsageStepRecord,
   AdminFactCandidateRecord,
+  BetaUsageStep,
   AdminJobRecord,
   AdminNutritionProductRecord,
   AdminOrganizationDetailRecord,
@@ -103,6 +110,18 @@ function integer(row: Record<string, unknown>, key: string): number | null {
 
 export interface AdminConsoleRepository {
   platformCounters(): Promise<AdminPlatformCountersRecord>;
+  /** Mesure d'usage de la bêta (0163) : agrégats seulement, PLUKA admin. */
+  betaUsage(weeks: number): Promise<AdminBetaUsageRecord>;
+  /** Tableau de bord (0164) : totaux par semaine, `now` passé. */
+  platformWeeks(weeks: number, now: string): Promise<readonly AdminPlatformWeekRecord[]>;
+  /** Tableau de bord (0164) : comptes, bêta, droits en cours. */
+  platformAudience(now: string): Promise<AdminPlatformAudienceRecord>;
+  /** Tableau de bord (0164) : éditions qui partent dans `days` jours. */
+  upcomingEditions(days: number, today: string): Promise<readonly AdminUpcomingEditionRecord[]>;
+  /** Lecture nominative (0163) : auditée, PLUKA admin. */
+  listBetaTesters(): Promise<readonly AdminBetaTesterRecord[]>;
+  /** Lecture nominative (0163) : auditée, admin et support ; vide hors bêta. */
+  getUserBetaUsage(userId: string): Promise<readonly AdminUserBetaUsageStepRecord[]>;
   listOrganizations(limit: number): Promise<readonly AdminOrganizationRecord[]>;
   /** Migration 0031. `null` pour une organisation inexistante. */
   getOrganization(organizationId: string): Promise<AdminOrganizationDetailRecord | null>;
@@ -163,6 +182,135 @@ export const adminConsoleRepository = defineRepository<AdminConsoleRepository>((
       productsDraft: count(row, 'products_draft'),
       sourcesFailed: count(row, 'sources_failed'),
     };
+  },
+
+  async betaUsage(weeks) {
+    const stepsOperation = 'admin_beta_usage_steps';
+    const weeksOperation = 'admin_beta_usage_weeks';
+    const [stepRows, weekRows] = await Promise.all([
+      rpc(context.client).rpc(stepsOperation),
+      rpc(context.client).rpc(weeksOperation, { p_weeks: weeks }),
+    ]);
+    const steps = rows(unwrapRpc(stepRows, stepsOperation), stepsOperation);
+    const weekList = rows(unwrapRpc(weekRows, weeksOperation), weeksOperation);
+
+    return {
+      totalTesters: steps[0] === undefined ? 0 : count(steps[0], 'total_testers'),
+      steps: steps.map((row) => ({
+        step: requiredText(row, 'step', stepsOperation) as BetaUsageStep,
+        testers: count(row, 'testers'),
+      })),
+      weeks: weekList.map((row) => ({
+        weekStart: requiredText(row, 'week_start', weeksOperation),
+        activeTesters: count(row, 'active_testers'),
+      })),
+    };
+  },
+
+  async platformWeeks(weeks, now) {
+    const operation = 'admin_platform_weeks';
+    const data = rows(
+      unwrapRpc(
+        await rpc(context.client).rpc(operation, { p_weeks: weeks, p_now: now }),
+        operation,
+      ),
+      operation,
+    );
+
+    return data.map((row) => ({
+      weekStart: requiredText(row, 'week_start', operation),
+      newAccounts: count(row, 'new_accounts'),
+      racesAdded: count(row, 'races_added'),
+      plansGenerated: count(row, 'plans_generated'),
+      questionsAsked: count(row, 'questions_asked'),
+      activeUsers: count(row, 'active_users'),
+      racePasses: count(row, 'race_passes'),
+      plusStarted: count(row, 'plus_started'),
+    }));
+  },
+
+  async platformAudience(now) {
+    const operation = 'admin_platform_audience';
+    const row = rows(
+      unwrapRpc(await rpc(context.client).rpc(operation, { p_now: now }), operation),
+      operation,
+    )[0];
+    if (row === undefined) {
+      throw new DbError({
+        code: 'unknown',
+        operation,
+        message: 'la fonction devait rendre une ligne',
+      });
+    }
+
+    return {
+      accountsTotal: count(row, 'accounts_total'),
+      accountsLast7Days: count(row, 'accounts_last_7_days'),
+      betaTesters: count(row, 'beta_testers'),
+      betaReservations: count(row, 'beta_reservations'),
+      racePassActive: count(row, 'race_pass_active'),
+      plusActive: count(row, 'plus_active'),
+      organizerIncludedActive: count(row, 'organizer_included_active'),
+    };
+  },
+
+  async upcomingEditions(days, today) {
+    const operation = 'admin_upcoming_editions';
+    const data = rows(
+      unwrapRpc(
+        await rpc(context.client).rpc(operation, { p_days: days, p_today: today }),
+        operation,
+      ),
+      operation,
+    );
+
+    return data.map((row) => ({
+      editionId: requiredText(row, 'edition_id', operation),
+      eventId: requiredText(row, 'event_id', operation),
+      eventName: requiredText(row, 'event_name', operation),
+      year: count(row, 'year'),
+      startDate: requiredText(row, 'start_date', operation),
+      endDate: text(row, 'end_date'),
+      status: requiredText(
+        row,
+        'edition_status',
+        operation,
+      ) as AdminUpcomingEditionRecord['status'],
+      racesCount: count(row, 'races_count'),
+      participations: count(row, 'participations'),
+      activated: count(row, 'activated'),
+      withPlan: count(row, 'with_plan'),
+    }));
+  },
+
+  async listBetaTesters() {
+    const operation = 'admin_beta_testers';
+    const data = rows(unwrapRpc(await rpc(context.client).rpc(operation), operation), operation);
+
+    return data.map((row) => ({
+      userId: requiredText(row, 'user_id', operation),
+      email: requiredText(row, 'email', operation),
+      firstName: text(row, 'first_name'),
+      lastName: text(row, 'last_name'),
+      stepsReached: count(row, 'steps_reached'),
+      lastStep: text(row, 'last_step') as BetaUsageStep | null,
+      lastActivityAt: text(row, 'last_activity_at'),
+    }));
+  },
+
+  async getUserBetaUsage(userId) {
+    const operation = 'admin_user_beta_usage';
+    const data = rows(
+      unwrapRpc(await rpc(context.client).rpc(operation, { p_user_id: userId }), operation),
+      operation,
+    );
+
+    return data.map((row) => ({
+      step: requiredText(row, 'step', operation) as BetaUsageStep,
+      times: count(row, 'times'),
+      firstAt: text(row, 'first_at'),
+      lastAt: text(row, 'last_at'),
+    }));
   },
 
   async listOrganizations(limit) {

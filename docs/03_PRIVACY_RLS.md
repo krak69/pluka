@@ -1483,6 +1483,8 @@ service only
 
 L’organisation n’a jamais accès aux events bruts.
 
+**Mesure d'usage de la bêta (0163).** Un déclencheur AFTER INSERT écrit une ligne par étape clé franchie (`account_created`, `race_added` à l'activation, `plan_generated`, `nutrition_started`, `bag_created`, `assistant_added`, `outing_created`, `question_asked` pour un message `user`, `post_race_review_written`) : personne, participation, course, heure, `metadata` vide. Un échec d'écriture ne fait jamais échouer le geste mesuré. Lecture par `admin_beta_usage_steps` / `admin_beta_usage_weeks` : agrégats sur les testeurs bêta (accès `active` ou `expired`), PLUKA admin seulement, support refusé. Lecture par testeur (décision du 2026-12-16 : suivre et aider un testeur qui écrit) : `admin_beta_testers` (liste, étapes franchies, dernière activité) et `admin_user_beta_usage` (parcours d'un testeur sur sa fiche, étape, nombre de fois, première et dernière date, ouvert aussi au support qui aide les testeurs, dans `private.staff_read_actions`), PLUKA admin seulement pour la liste, chaque lecture inscrite au journal (`beta_usage.testers_read`, `user.beta_usage_read`) comme l'exige §104 ; rien pour un compte hors bêta, jamais de contenu de préparation. Le tableau de bord de l'administration (0164) en lit des totaux sur tous les comptes (`admin_platform_weeks` : comptes, courses, Plans, questions, personnes actives par semaine ; `admin_platform_audience` ; `admin_upcoming_editions` : inscrits, activés, avec un Plan par édition), sans nom, non journalisés comme les compteurs de 0028, lus par PLUKA admin et le support. Conservation 1 an (`private.purge_usage_events`, pg_cron) ; `user_id` passe à nul à la fermeture du compte (§96). pgTAP 132.
+
 Elle consomme :
 
 ```text

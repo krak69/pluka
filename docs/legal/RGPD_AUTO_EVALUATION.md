@@ -42,6 +42,7 @@
 | Signalements et modération (0114, 0116) | Retirer les contenus illicites ou hors règles | Intérêt légitime ; obligations d'hébergeur (LCEN art. 6, DSA art. 16) | motif, précisions, déclarant (vu de PLUKA seulement), journal des gestes | Avec le contenu visé, donc au plus 12 mois après la fin de l'édition (0119) ; journal 1 an |
 | Retour sur PLUKA après course (0130) | Améliorer PLUKA | Intérêt légitime | ce qui a le plus aidé, PLUKA a-t-il aidé, ce qu'il faudrait améliorer, un mot libre ; lu par l'équipe sans identité | Avec le bilan : jusqu'à sa suppression ou celle du compte |
 | Contact d'urgence (0101) | Joindre un proche en cas d'urgence liée à la course | Exécution du contrat ; **consentement** pour le montrer à l'organisation | prénom, nom, téléphone, lien | Avec la participation ; consultation par l'organisation journalisée |
+| Mesure d'usage (0163) | Voir où les testeurs décrochent, améliorer le produit | Intérêt légitime | nom de l'étape franchie, personne, participation, course, heure ; aucun contenu | 1 an (purge nuit) ; anonymisée à la fermeture du compte ; totaux, et parcours d'un testeur bêta lu par PLUKA admin ou le support, chaque lecture journalisée |
 
 ---
 
@@ -97,6 +98,8 @@ Par ordre d'importance.
 - [ ] Base légale et information pour sexe, date de naissance, nationalité
 - [ ] Usage des indices ITRA / UTMB : quelles sources sont « légitimes »
 - [x] Durée du journal d'audit : 1 an (2026-11-09)
+- [x] Durée des repères d'usage (0163) : 1 an (2026-12-16)
+- [x] Lecture des repères d'usage par testeur bêta, pour le suivre et l'aider : liste pour PLUKA admin, parcours sur la fiche pour PLUKA admin et le support, chaque lecture journalisée (2026-12-16)
 - [x] Mineurs : réservé aux 15 ans et plus (2026-11-09)
 - [ ] Contact pour l'exercice des droits : adresse dédiée décidée, à créer
 - [ ] Nom de l'éditeur (personne physique pendant la bêta)

@@ -13,6 +13,8 @@
 const ACTIONS: Readonly<Record<string, string>> = {
   'user.read': 'a consulté une fiche utilisateur',
   'user.search': 'a recherché des utilisateurs',
+  'user.beta_usage_read': 'a consulté le parcours bêta d’un utilisateur',
+  'beta_usage.testers_read': 'a consulté la liste des testeurs bêta',
   'report.read': 'a ouvert un signalement',
   'report.hide_content': 'a masqué un contenu signalé',
   'report.dismiss': 'a classé un signalement sans suite',
@@ -148,6 +150,7 @@ export const AUDIT_FAMILIES = [
     prefixes: [
       'user',
       'user_participations',
+      'beta_usage',
       'report',
       'emergency_contact',
       'edition_participants',

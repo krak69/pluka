@@ -131,6 +131,13 @@ export type {
   AdminOrganizationRecord,
   OrganizationDependencyRecord,
   AdminPlatformCountersRecord,
+  AdminBetaUsageRecord,
+  AdminPlatformAudienceRecord,
+  AdminPlatformWeekRecord,
+  AdminUpcomingEditionRecord,
+  AdminBetaTesterRecord,
+  AdminUserBetaUsageStepRecord,
+  BetaUsageStep,
   AdminReportDetailRecord,
   AdminReportRecord,
   AdminSourceRecord,
@@ -149,6 +156,7 @@ export type {
   RaceStatusTransitionRecord,
   TrailProfileRecord,
 } from './repositories/records.js';
+export { BETA_USAGE_STEPS } from './repositories/records.js';
 export {
   adminConsoleRepository,
   createAdminConsoleRepositories,

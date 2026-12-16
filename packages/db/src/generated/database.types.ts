@@ -6704,6 +6704,33 @@ export type Database = {
         Args: { p_product_id: string }
         Returns: undefined
       }
+      admin_beta_testers: {
+        Args: never
+        Returns: {
+          email: string
+          first_name: string
+          last_activity_at: string
+          last_name: string
+          last_step: string
+          steps_reached: number
+          user_id: string
+        }[]
+      }
+      admin_beta_usage_steps: {
+        Args: never
+        Returns: {
+          step: string
+          testers: number
+          total_testers: number
+        }[]
+      }
+      admin_beta_usage_weeks: {
+        Args: { p_now?: string; p_weeks?: number }
+        Returns: {
+          active_testers: number
+          week_start: string
+        }[]
+      }
       admin_cancel_beta_reservation: {
         Args: { p_email: string }
         Returns: undefined
@@ -7015,6 +7042,18 @@ export type Database = {
           status: string
         }[]
       }
+      admin_platform_audience: {
+        Args: { p_now?: string }
+        Returns: {
+          accounts_last_7_days: number
+          accounts_total: number
+          beta_reservations: number
+          beta_testers: number
+          organizer_included_active: number
+          plus_active: number
+          race_pass_active: number
+        }[]
+      }
       admin_platform_counters: {
         Args: never
         Returns: {
@@ -7031,6 +7070,19 @@ export type Database = {
           races_total: number
           reports_open: number
           sources_failed: number
+        }[]
+      }
+      admin_platform_weeks: {
+        Args: { p_now?: string; p_weeks?: number }
+        Returns: {
+          active_users: number
+          new_accounts: number
+          plans_generated: number
+          plus_started: number
+          questions_asked: number
+          race_passes: number
+          races_added: number
+          week_start: string
         }[]
       }
       admin_race_intelligence_backtest_input: {
@@ -7129,6 +7181,22 @@ export type Database = {
         Args: { p_ends_at: string; p_entitlement_id: string }
         Returns: undefined
       }
+      admin_upcoming_editions: {
+        Args: { p_days?: number; p_today?: string }
+        Returns: {
+          activated: number
+          edition_id: string
+          edition_status: Database["public"]["Enums"]["edition_status"]
+          end_date: string
+          event_id: string
+          event_name: string
+          participations: number
+          races_count: number
+          start_date: string
+          with_plan: number
+          year: number
+        }[]
+      }
       admin_update_organization: {
         Args: {
           p_contact_email: string
@@ -7138,6 +7206,15 @@ export type Database = {
           p_website_url: string
         }
         Returns: number
+      }
+      admin_user_beta_usage: {
+        Args: { p_user_id: string }
+        Returns: {
+          first_at: string
+          last_at: string
+          step: string
+          times: number
+        }[]
       }
       admin_validate_nutrition_product: {
         Args: { p_product_id: string }

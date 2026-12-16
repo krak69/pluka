@@ -3,16 +3,17 @@ import { NavTabs } from '@pluka/ui';
 import type { StaffRole } from '@/components/admin-nav';
 
 /**
- * Onglets d'Utilisateurs : la recherche, et les testeurs bêta. Les testeurs
- * vivaient derrière un bouton de la recherche ; un onglet les rend
- * trouvables sans ajouter d'entrée au menu (AGENTS §40).
+ * Onglets d'Utilisateurs : la recherche, les testeurs bêta et l'usage de la
+ * bêta (0163). Les testeurs vivaient derrière un bouton de la recherche ; un
+ * onglet les rend trouvables sans ajouter d'entrée au menu (AGENTS §40).
  *
- * Le support ne lit pas la liste des testeurs (`admin_list_beta_access`
- * n'est pas une lecture du support, 0073) : l'onglet ne lui est pas proposé.
+ * Le support ne lit ni la liste des testeurs (`admin_list_beta_access`, 0073)
+ * ni la mesure d'usage (0163) : les onglets ne lui sont pas proposés.
  */
 const TABS = [
   { href: '/utilisateurs', label: 'Recherche' },
   { href: '/utilisateurs/beta', label: 'Testeurs bêta' },
+  { href: '/utilisateurs/usage', label: 'Usage de la bêta' },
 ] as const;
 
 export type UsersTab = (typeof TABS)[number]['href'];

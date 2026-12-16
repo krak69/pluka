@@ -118,6 +118,11 @@ export default function PrivacyPage() {
             <strong>Des données techniques :</strong> un journal des actions sensibles, sans adresse
             ni contenu, pour la sécurité du service.
           </li>
+          <li>
+            <strong>Des repères d’usage :</strong> les grandes étapes que vous franchissez dans
+            l’app (course ajoutée, plan calculé, nutrition commencée, sortie créée, question posée…)
+            et leur date, sans leur contenu : ni allure, ni produit, ni texte de question.
+          </li>
         </ul>
 
         <h2>Pourquoi, et sur quelle base</h2>
@@ -149,6 +154,12 @@ export default function PrivacyPage() {
           </li>
           <li>
             <strong>Sécuriser le service</strong> (journal) : notre intérêt légitime.
+          </li>
+          <li>
+            <strong>Améliorer PLUKA et vous aider pendant la bêta</strong> (repères d’usage) : notre
+            intérêt légitime. L’équipe en lit surtout des totaux ; pour un testeur de la bêta, elle
+            peut voir où il en est afin de répondre à ses questions. Chaque consultation de ce genre
+            est enregistrée.
           </li>
         </ul>
         <p>Nous ne vendons aucune donnée, et PLUKA n’affiche aucune publicité.</p>
@@ -240,6 +251,10 @@ export default function PrivacyPage() {
             Une liste d’inscrits transmise par une organisation : jusqu’à 12 mois après l’édition.
           </li>
           <li>Le journal de sécurité : 1 an.</li>
+          <li>
+            Les repères d’usage : 1 an. À la fermeture de votre compte, ils ne sont plus rattachés à
+            vous.
+          </li>
           <li>
             Un refus d’être contacté : tant que l’organisation existe, pour qu’elle ne puisse pas
             vous recontacter.

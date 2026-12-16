@@ -14,7 +14,8 @@ import { ConsoleAction } from '@/components/console-action';
 /**
  * Liste du catalogue — sur le modèle de nutra.run, dans la grammaire PLUKA :
  * une ligne bord à bord par fiche (06_DESIGN_SYSTEM §38), image, nom,
- * marque · saveur, type, nutrition, tags, achat, statut, gestes.
+ * marque · saveur, type, nutrition, tags, statut, gestes. Le lien d’achat sert
+ * aux coureurs : il reste sur la fiche, pas dans la liste.
  *
  * GESTES
  *
@@ -112,17 +113,6 @@ export function ProductTable({
                 {tag}
               </Chip>
             ))}
-          </span>
-
-          <span className="ad-product-purchase">
-            {product.purchaseUrl === null ? null : (
-              <a href={product.purchaseUrl} className="pk-link" target="_blank" rel="noreferrer">
-                Acheter
-                {product.purchaseIsAffiliate ? (
-                  <span className="ad-affiliate"> · lien affilié</span>
-                ) : null}
-              </a>
-            )}
           </span>
 
           <AdminStatus domain="product" status={product.status} />

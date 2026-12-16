@@ -10,6 +10,12 @@ import type {
   AdminOrganizationRecord,
   OrganizationDependencyRecord,
   AdminPlatformCountersRecord,
+  AdminBetaUsageRecord,
+  AdminPlatformAudienceRecord,
+  AdminPlatformWeekRecord,
+  AdminUpcomingEditionRecord,
+  AdminBetaTesterRecord,
+  AdminUserBetaUsageStepRecord,
   AdminReportDetailRecord,
   AdminReportRecord,
   AdminSourceRecord,
@@ -104,6 +110,86 @@ export const listAdminAuditQuerySchema = z
   .strict();
 
 export const listAdminFactCandidatesQuerySchema = z.object({ limit: limit.default(100) }).strict();
+
+/**
+ * Mesure d'usage de la bêta (0163) : combien de testeurs ont franchi chaque
+ * étape, et combien sont actifs par semaine. Des agrégats, sans lecture
+ * nominative (03 §104) ; la fonction SQL réserve la lecture à PLUKA admin.
+ */
+export async function getAdminBetaUsage(
+  context: AdminConsoleContext,
+  input: unknown = {},
+): Promise<AdminBetaUsageRecord> {
+  const query = parseCommand(
+    z.object({ weeks: z.number().int().min(1).max(26).default(8) }).strict(),
+    input,
+    'getAdminBetaUsage',
+  );
+  return context.repositories.adminConsole.betaUsage(query.weeks);
+}
+
+/**
+ * Testeurs bêta, un par ligne (0163) : étapes franchies et dernière activité,
+ * pour suivre et aider un testeur. Lecture nominative : la fonction SQL la
+ * journalise et la réserve à PLUKA admin (03 §104).
+ */
+export async function listAdminBetaTesters(
+  context: AdminConsoleContext,
+): Promise<readonly AdminBetaTesterRecord[]> {
+  return context.repositories.adminConsole.listBetaTesters();
+}
+
+/**
+ * Parcours d'un testeur bêta, étape par étape (0163) : dates et nombre de
+ * fois, rien de la préparation. Vide pour un compte hors bêta. Auditée ;
+ * PLUKA admin et support, qui aide les testeurs.
+ */
+export async function getAdminUserBetaUsage(
+  context: AdminConsoleContext,
+  input: unknown,
+): Promise<readonly AdminUserBetaUsageStepRecord[]> {
+  const query = parseCommand(getAdminUserQuerySchema, input, 'getAdminUserBetaUsage');
+  return context.repositories.adminConsole.getUserBetaUsage(query.userId);
+}
+
+/**
+ * Tableau de bord (0164) : la marche de la plateforme, semaine par semaine.
+ * Des totaux, non journalisés, lus aussi par le support. `now` est passé :
+ * le domaine ne lit pas l'horloge (AGENTS §35).
+ */
+export async function getAdminPlatformTrends(
+  context: AdminConsoleContext,
+  input: unknown,
+  now: string,
+): Promise<{
+  readonly weeks: readonly AdminPlatformWeekRecord[];
+  readonly audience: AdminPlatformAudienceRecord;
+}> {
+  const query = parseCommand(
+    z.object({ weeks: z.number().int().min(1).max(26).default(12) }).strict(),
+    input,
+    'getAdminPlatformTrends',
+  );
+  const [weeks, audience] = await Promise.all([
+    context.repositories.adminConsole.platformWeeks(query.weeks, now),
+    context.repositories.adminConsole.platformAudience(now),
+  ]);
+  return { weeks, audience };
+}
+
+/** Tableau de bord (0164) : les éditions qui partent dans les `days` jours. */
+export async function listAdminUpcomingEditions(
+  context: AdminConsoleContext,
+  input: unknown,
+  today: string,
+): Promise<readonly AdminUpcomingEditionRecord[]> {
+  const query = parseCommand(
+    z.object({ days: z.number().int().min(1).max(366).default(90) }).strict(),
+    input,
+    'listAdminUpcomingEditions',
+  );
+  return context.repositories.adminConsole.upcomingEditions(query.days, today);
+}
 
 /** Cardinalités de la vue d'ensemble — aucune donnée personnelle, aucun audit. */
 export async function getAdminPlatformCounters(

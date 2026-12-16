@@ -1363,18 +1363,6 @@ a.ad-card:hover {
   gap: var(--space-1);
 }
 
-.ad-product-purchase {
-  flex: none;
-  min-width: 4.5rem;
-  font-size: 13px;
-}
-
-/* §98 : un lien affilié se dit, toujours, à côté du lien. */
-.ad-affiliate {
-  color: var(--pk-text-muted);
-  font-size: 12px;
-}
-
 .ad-product-actions {
   flex: none;
 }
@@ -1556,8 +1544,8 @@ a.ad-card:hover {
   .ad-products .ad-product {
     column-gap: var(--space-3);
     grid-template-columns:
-      44px minmax(10rem, 1.4fr) 8rem minmax(9rem, 1.2fr) minmax(7rem, 1fr)
-      4.5rem 6rem 14rem;
+      44px minmax(10rem, 1.4fr) 8rem minmax(14rem, 1.4fr) minmax(7rem, 1fr)
+      6rem 14rem;
   }
 
   .ad-products .ad-product-actions {
@@ -4589,4 +4577,551 @@ a.ad-card:hover {
 .ad-product-name:focus-visible {
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+/*
+ * Usage de la bêta (0163) : une ligne par étape, libellé, barre fine, puis le
+ * compte écrit — la barre ne porte jamais seule l'information (AGENTS §44).
+ * Une seule teinte, Forêt, sur un rail Sable : une grandeur, pas des séries.
+ */
+.ad-usage-steps,
+.ad-usage-weeks {
+  display: flex;
+  flex-direction: column;
+  max-width: 820px;
+  margin: 0 0 var(--space-5);
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--pk-hairline);
+}
+
+.ad-usage-step,
+.ad-usage-week {
+  display: grid;
+  grid-template-columns: 14rem minmax(0, 1fr) 9rem;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  min-height: 44px;
+  border-bottom: 1px solid var(--pk-hairline);
+  font-family: var(--font-body);
+  font-size: 13.5px;
+}
+
+.ad-usage-label {
+  color: var(--pk-text);
+}
+
+.ad-usage-track {
+  display: block;
+  height: 8px;
+  border-radius: var(--radius-sm);
+  background: var(--pk-sand);
+  overflow: hidden;
+}
+
+.ad-usage-bar {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-sm);
+  background: var(--pk-forest);
+}
+
+.ad-usage-value {
+  font-variant-numeric: tabular-nums;
+  color: var(--pk-text-secondary);
+  text-align: right;
+}
+
+/*
+ * Testeurs, un par ligne (0163) : le nom mène à la fiche, puis le compte
+ * d'étapes et la dernière activité. Parcours d'un testeur, sur sa fiche :
+ * l'étape et sa date, « Pas encore » sinon — le texte dit l'état, pas la teinte.
+ */
+.ad-usage-testers,
+.ad-usage-path {
+  display: flex;
+  flex-direction: column;
+  max-width: 820px;
+  margin: 0 0 var(--space-5);
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--pk-hairline);
+}
+
+.ad-usage-tester {
+  display: grid;
+  grid-template-columns: minmax(10rem, 1fr) 9rem minmax(12rem, 1.4fr);
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  min-height: 44px;
+  border-bottom: 1px solid var(--pk-hairline);
+  font-family: var(--font-body);
+  font-size: 13.5px;
+}
+
+.ad-usage-tester .ad-usage-value {
+  text-align: left;
+}
+
+.ad-usage-path-step {
+  display: grid;
+  grid-template-columns: 14rem minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  min-height: 44px;
+  border-bottom: 1px solid var(--pk-hairline);
+  font-family: var(--font-body);
+  font-size: 13.5px;
+}
+
+.ad-usage-path-step .ad-usage-value {
+  text-align: left;
+}
+
+@media (width < 640px) {
+  .ad-usage-step,
+  .ad-usage-week {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: var(--space-2) 0;
+  }
+
+  .ad-usage-tester,
+  .ad-usage-path-step {
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--space-2) 0;
+  }
+
+  .ad-usage-track {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
+/* ── Vue d'ensemble : tableau de bord (0164) ─────────────────────────────
+ *
+ * Grand écran (≥ 1100 px) : trois colonnes, des panneaux cernés d'un filet,
+ * comme les compteurs. En dessous, une colonne et l'essentiel : tout ce qui
+ * porte `ad-dash-wide` disparaît, `ad-dash-narrow` apparaît à sa place.
+ */
+.ad-dash-stamp {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--pk-text-muted);
+}
+
+.ad-dash-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+
+.ad-dash-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.ad-dash-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--pk-hairline);
+  border-radius: var(--radius-sm);
+  background: var(--pk-surface);
+}
+
+.ad-dash-panel .ad-feed {
+  border: 0;
+  background: transparent;
+  margin: 0 calc(-1 * var(--space-5));
+}
+
+.ad-dash-panel-title {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--pk-text);
+}
+
+.ad-dash-panel-link {
+  margin: 0;
+  margin-top: auto;
+  font-family: var(--font-body);
+  font-size: 13px;
+}
+
+/* Petits multiples : quatre séries, une teinte, une échelle chacune. */
+.ad-dash-trends {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5) var(--space-6);
+}
+
+.ad-trend {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  min-width: 0;
+}
+
+.ad-trend-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: var(--space-2);
+}
+
+.ad-trend-title {
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--pk-text-secondary);
+}
+
+.ad-trend-value {
+  grid-row: span 2;
+  font-family: var(--font-heading);
+  font-size: 23px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--pk-text);
+}
+
+.ad-trend-meta {
+  font-family: var(--font-body);
+  font-size: 12px;
+  color: var(--pk-text-muted);
+}
+
+.ad-trend-chart {
+  display: block;
+  width: 100%;
+  height: 56px;
+}
+
+.ad-trend-base {
+  stroke: var(--pk-hairline);
+  stroke-width: 1;
+}
+
+.ad-trend-hit {
+  fill: transparent;
+}
+
+.ad-trend-bar {
+  fill: color-mix(in srgb, var(--pk-forest) 55%, var(--pk-surface));
+}
+
+.ad-trend-bar-now {
+  fill: var(--pk-forest);
+}
+
+.ad-trend-slot:hover .ad-trend-hit {
+  fill: color-mix(in srgb, var(--pk-ink) 5%, transparent);
+}
+
+.ad-trend-table summary {
+  min-height: 24px;
+  font-family: var(--font-body);
+  font-size: 12px;
+  color: var(--pk-text-muted);
+  cursor: pointer;
+}
+
+.ad-trend-table table {
+  width: 100%;
+  margin-top: var(--space-2);
+  border-collapse: collapse;
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ad-trend-table th,
+.ad-trend-table td {
+  padding: var(--space-1) 0;
+  border-bottom: 1px solid var(--pk-hairline);
+  text-align: left;
+  font-weight: 400;
+}
+
+.ad-trend-table td {
+  text-align: right;
+}
+
+/* Bêta : des faits, le chiffre à droite. */
+.ad-dash-facts {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  border-top: 1px solid var(--pk-hairline);
+}
+
+.ad-dash-facts > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 40px;
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--pk-hairline);
+  font-family: var(--font-body);
+  font-size: 13.5px;
+}
+
+.ad-dash-facts dt {
+  color: var(--pk-text-secondary);
+}
+
+.ad-dash-facts dd {
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--pk-text);
+}
+
+.ad-dash-fact-detail {
+  font-weight: 400;
+  color: var(--pk-text-muted);
+}
+
+/* Droits en cours : une jauge par type, le chiffre écrit. */
+.ad-dash-meters {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ad-dash-meter {
+  display: grid;
+  grid-template-columns: 10rem minmax(0, 1fr) 3rem;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 32px;
+  font-family: var(--font-body);
+  font-size: 13px;
+}
+
+.ad-dash-meter-label {
+  color: var(--pk-text-secondary);
+}
+
+.ad-dash-meter-value {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* Prochains départs : le compte à rebours en mono, puis l'édition, puis ses chiffres. */
+.ad-dash-upcoming {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--pk-hairline);
+}
+
+.ad-dash-upcoming-row {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-1) var(--space-4);
+  min-height: 56px;
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--pk-hairline);
+  font-family: var(--font-body);
+  font-size: 13.5px;
+}
+
+.ad-dash-countdown {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--pk-text);
+}
+
+.ad-dash-upcoming-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ad-dash-upcoming-name {
+  font-weight: 600;
+  color: var(--pk-text);
+  text-decoration: none;
+}
+
+.ad-dash-upcoming-name:hover {
+  text-decoration: underline;
+}
+
+.ad-dash-upcoming-figures {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  color: var(--pk-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.ad-dash-upcoming-figures strong {
+  color: var(--pk-text);
+}
+
+/* Plateforme et traitements : des lignes, le chiffre aligné à droite. */
+.ad-dash-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--pk-hairline);
+}
+
+.ad-dash-list-row,
+.ad-dash-job {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px var(--space-3);
+  min-height: 52px;
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--pk-hairline);
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  color: var(--pk-text);
+  text-decoration: none;
+}
+
+.ad-dash-list-row:hover .ad-dash-list-label {
+  text-decoration: underline;
+}
+
+.ad-dash-list-label {
+  font-weight: 500;
+}
+
+.ad-dash-list-detail {
+  grid-row: 2;
+  font-size: 12.5px;
+  color: var(--pk-text-muted);
+}
+
+.ad-dash-list-value {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  font-family: var(--font-heading);
+  font-size: 20px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.ad-dash-job-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ad-dash-columns {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+
+.ad-dash-main,
+.ad-dash-side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.ad-dash-wide,
+.ad-dash-wide-inline,
+.ad-dash-pulse > .ad-dash-wide {
+  display: none;
+}
+
+.ad-dash-pulse {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (width >= 1100px) {
+  .ad-dash-wide {
+    display: block;
+  }
+
+  .ad-dash-wide-inline {
+    display: inline;
+  }
+
+  .ad-dash-narrow {
+    display: none;
+  }
+
+  .ad-dash-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .ad-dash-grid.ad-dash-wide {
+    display: grid;
+  }
+
+  .ad-dash-pulse > .ad-dash-wide {
+    display: block;
+  }
+
+  .ad-dash-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .ad-dash-side.ad-dash-wide {
+    display: flex;
+  }
+
+  .ad-dash-panel.ad-dash-wide {
+    display: flex;
+  }
+
+  .ad-dash-upcoming-row.ad-dash-wide {
+    display: grid;
+  }
+
+  .ad-dash-span-2 {
+    grid-column: span 2;
+  }
+
+  .ad-dash-pulse {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .ad-dash-upcoming-row {
+    grid-template-columns: 6rem minmax(12rem, 1.2fr) minmax(0, 2fr) auto;
+  }
+
+  .ad-dash-upcoming-figures {
+    grid-column: auto;
+  }
+}
+
+@media (width >= 1600px) {
+  .ad-dash-trends {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }

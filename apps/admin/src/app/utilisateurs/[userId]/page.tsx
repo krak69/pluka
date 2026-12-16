@@ -1,9 +1,15 @@
-import { getAdminUser, getMyStaffRole, listAdminUserParticipations } from '@pluka/domain';
+import {
+  getAdminUser,
+  getAdminUserBetaUsage,
+  getMyStaffRole,
+  listAdminUserParticipations,
+} from '@pluka/domain';
 import { DataValue, Divider, EmptyState, SectionHeader, Table } from '@pluka/ui';
 import Link from 'next/link';
 
 import { Chip, type ChipTone } from '@/components/admin-page';
 import { entitlementLabel, platformRoleLabel } from '@/components/admin-status';
+import { stepLabel } from '@/lib/beta-usage';
 import { civilDay, day, personName } from '@/lib/format';
 import { adminConsoleContext, redirectOnReadError, staffTeamContext } from '@/lib/admin';
 import { requireSession } from '@/lib/session';
@@ -29,6 +35,10 @@ import {
  * Droits support (0161, 04_ENTITLEMENTS §95-96) : un admin PLUKA accorde un
  * Race Pass sur une course du compte ou PLUKA+ temporaire, change sa date de
  * fin, le révoque. Support lit, n'écrit pas.
+ *
+ * Parcours bêta (0163) : pour un testeur, les étapes franchies et leurs dates,
+ * pour l'aider quand il écrit. PLUKA admin et support ; lecture journalisée.
+ * Ce sont des repères d'usage, pas sa préparation.
  */
 export const metadata = { title: 'Utilisateur' };
 
@@ -99,6 +109,7 @@ export default async function UserPage({
     getMyStaffRole(staffTeamContext(session)),
   ]);
   const canWrite = staffRole !== 'support';
+  const betaUsage = await getAdminUserBetaUsage(context, { userId }).catch(redirectOnReadError);
 
   const open = user.entitlements.filter((entitlement) => entitlement.status === 'active');
   const closed = user.entitlements.filter((entitlement) => entitlement.status !== 'active');
@@ -133,6 +144,38 @@ export default async function UserPage({
         <DataValue label="Fuseau" value={user.timezone} />
         <DataValue label="Inscrit le" value={day(user.createdAt)} />
       </div>
+
+      {betaUsage.length === 0 ? null : (
+        <>
+          <Divider spaced />
+
+          <section className="ad-org-panel" aria-labelledby="parcours-title" id="parcours-beta">
+            <h2 id="parcours-title" className="ad-org-panel-title">
+              Parcours bêta
+            </h2>
+            <p className="pk-body ad-measure">
+              Les étapes franchies et quand : de quoi situer un testeur qui écrit. Rien de sa
+              préparation n’est lisible ici.
+            </p>
+            <ol className="ad-usage-path">
+              {betaUsage.map((item) => (
+                <li key={item.step} className="ad-usage-path-step">
+                  <span className="ad-usage-label">{stepLabel(item.step)}</span>
+                  {item.times === 0 || item.firstAt === null || item.lastAt === null ? (
+                    <span className="ad-row-meta">Pas encore</span>
+                  ) : (
+                    <span className="ad-usage-value">
+                      {item.times === 1
+                        ? `le ${day(item.firstAt)}`
+                        : `${String(item.times)} fois · du ${day(item.firstAt)} au ${day(item.lastAt)}`}
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ol>
+          </section>
+        </>
+      )}
 
       <Divider spaced />
 
