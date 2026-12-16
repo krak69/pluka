@@ -29,6 +29,20 @@ import { redirectOnReadError, requireAdminConsoleContext } from '@/lib/admin';
  */
 export const metadata = { title: 'Imports et traitements' };
 
+/** La file en une phrase : ce qui demande l'équipe d'abord, puis le reste. */
+function summaryOf(jobs: readonly { readonly status: string }[]): string {
+  if (jobs.length === 0)
+    return 'Les analyses de documents et de traces GPX, toutes organisations confondues.';
+  const failed = jobs.filter((job) => job.status === 'failed').length;
+  const running = jobs.filter((job) => job.status === 'queued' || job.status === 'running').length;
+  const parts = [
+    failed === 0 ? 'Aucun échec' : `${String(failed)} en échec, à relancer`,
+    running === 0 ? null : `${String(running)} en cours`,
+    `${String(jobs.length)} traitement${jobs.length > 1 ? 's' : ''} récent${jobs.length > 1 ? 's' : ''}`,
+  ].filter((part) => part !== null);
+  return `${parts.join(' · ')}.`;
+}
+
 export default async function JobsPage({
   searchParams,
 }: {
@@ -40,7 +54,7 @@ export default async function JobsPage({
 
   return (
     <main className="ad-page">
-      <AdminPageHeader title="Imports et traitements" />
+      <AdminPageHeader title="Imports et traitements" lede={summaryOf(jobs)} />
 
       <ConsoleNotice notice={notice} />
 
@@ -49,7 +63,10 @@ export default async function JobsPage({
           <p>Un traitement naît du dépôt d’une source ou d’un import GPX.</p>
         </AdminEmpty>
       ) : (
-        <ul className="ad-cards" aria-label={`${jobs.length} traitement${jobs.length > 1 ? 's' : ''}`}>
+        <ul
+          className="ad-cards"
+          aria-label={`${jobs.length} traitement${jobs.length > 1 ? 's' : ''}`}
+        >
           {jobs.map((job) => {
             const subject = job.sourceTitle ?? job.eventName;
 
@@ -60,8 +77,13 @@ export default async function JobsPage({
                     {jobTypeLabel(job.jobType)}
                     {subject === null ? null : ` · ${subject}`}
                   </span>
-                  <span className={job.lastError === null ? 'ad-card-meta' : 'ad-card-meta ad-error'}>
-                    {job.lastError ?? `${job.attempts} essai${job.attempts > 1 ? 's' : ''} sur ${job.maxAttempts}`}
+                  <span
+                    className={job.lastError === null ? 'ad-card-meta' : 'ad-card-meta ad-error'}
+                  >
+                    {job.lastError ??
+                      (job.status === 'completed' && job.attempts <= 1
+                        ? (job.eventName ?? 'Réussi du premier coup')
+                        : `${job.attempts} essai${job.attempts > 1 ? 's' : ''} sur ${job.maxAttempts}`)}
                   </span>
 
                   <details className="ad-tech">
@@ -106,7 +128,11 @@ export default async function JobsPage({
                   {dateTime(job.completedAt ?? job.startedAt ?? job.createdAt)}
                 </span>
                 {job.status === 'failed' ? (
-                  <ConsoleAction action={retryJobAction} fields={{ jobId: job.jobId }} label="Relancer" />
+                  <ConsoleAction
+                    action={retryJobAction}
+                    fields={{ jobId: job.jobId }}
+                    label="Relancer"
+                  />
                 ) : null}
               </li>
             );

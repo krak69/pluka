@@ -94,7 +94,7 @@ export default async function AuditPage({
   const hasNextPage = page1.length > PAGE_SIZE;
 
   return (
-    <main className="ad-page">
+    <main className="ad-page ad-org">
       <SettingsHeader current="/parametres/journal" staffRole={staffRole} />
       <p className="pk-body ad-measure">
         Qui a fait quoi, et quand. Les consultations de données personnelles y figurent au même

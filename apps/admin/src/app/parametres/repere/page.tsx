@@ -44,7 +44,7 @@ export default async function RepereCalibrationPage() {
   const enough = report.samples >= MIN_CALIBRATION_SAMPLES;
 
   return (
-    <main className="ad-page">
+    <main className="ad-page ad-org">
       <SettingsHeader current="/parametres/repere" staffRole={staffRole} />
       <p className="pk-body ad-measure">
         Comment la version {report.configVersion} du Repère s’en sort sur des courses réellement

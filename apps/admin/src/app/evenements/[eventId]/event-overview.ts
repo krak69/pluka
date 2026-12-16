@@ -35,11 +35,19 @@ export function headlineOf(readiness: Pick<EventReadiness, 'todos'>): string {
     : HEADLINES[first.kind];
 }
 
-/** La ligne Aube du bandeau : le nombre de points, ou rien à reprendre. */
-export function pointsLine(readiness: Pick<EventReadiness, 'todos'>): string {
+/**
+ * La ligne Aube du bandeau : les points de publication à reprendre, sinon les
+ * données de course encore incomplètes (traces, barrières, matériel,
+ * ravitaillements). « Rien à reprendre » seulement quand la liste de
+ * préparation est elle aussi complète : le bandeau ne contredit pas la liste.
+ */
+export function pointsLine(readiness: Pick<EventReadiness, 'todos' | 'checklist'>): string {
   const count = readiness.todos.length;
-  if (count === 0) return 'Rien à reprendre';
-  return `${count} point${count > 1 ? 's' : ''} à reprendre`;
+  if (count > 0) return `${count} point${count > 1 ? 's' : ''} à reprendre`;
+
+  const missing = readiness.checklist.filter((item) => item.state === 'todo').length;
+  if (missing === 0) return 'Rien à reprendre';
+  return `${missing} donnée${missing > 1 ? 's' : ''} de course à compléter`;
 }
 
 // ------------------------------------------------------------

@@ -21,6 +21,7 @@ import { consoleNotice, type ConsoleNoticeParams } from '@/lib/console-notice';
 import { requireSession } from '@/lib/session';
 
 import { EditionEquipmentPanel } from '../edition-equipment';
+import { EventHeader } from '../event-header';
 import { EventTabs } from '../event-tabs';
 import { raceMeasures } from '../event-overview';
 
@@ -100,9 +101,7 @@ export default async function EventEquipmentPage({
       races.map(async (race) => {
         const [items, candidates] = await Promise.all([
           equipmentOfRace(race.id),
-          listCandidatesForReview(reviewContext, { raceId: race.id, limit: 200 }).catch(
-            () => null,
-          ),
+          listCandidatesForReview(reviewContext, { raceId: race.id, limit: 200 }).catch(() => null),
         ]);
         return { race, items, candidates };
       }),
@@ -129,35 +128,14 @@ export default async function EventEquipmentPage({
 
   return (
     <main className="ad-page ad-org ad-event">
-      <Link href="/evenements" className="pk-link">
-        Événements
-      </Link>
-
-      <header className="ad-event-head">
-        <h1 className="ad-event-name">{event.name}</h1>
-        <p className="ad-event-sub">
-          Édition {edition.year} · {races.length} épreuve{races.length > 1 ? 's' : ''}
-        </p>
-        {byYear.length > 1 ? (
-          <ul className="ad-event-pills" aria-label="Édition affichée">
-            {byYear.map((candidate) => (
-              <li key={candidate.id}>
-                <Link
-                  href={
-                    candidate.id === latest?.id
-                      ? `/evenements/${eventId}/materiel`
-                      : `/evenements/${eventId}/materiel?edition=${candidate.id}`
-                  }
-                  className="ad-event-pill"
-                  aria-current={candidate.id === edition.id ? 'page' : undefined}
-                >
-                  {candidate.year}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        ) : null}
-      </header>
+      <EventHeader
+        eventName={event.name}
+        sub={`Édition ${String(edition.year)} · ${String(races.length)} épreuve${races.length > 1 ? 's' : ''}`}
+        editions={byYear}
+        currentEditionId={edition.id}
+        latestEditionId={latest?.id ?? null}
+        path={returnTo}
+      />
 
       <EventTabs
         eventId={eventId}

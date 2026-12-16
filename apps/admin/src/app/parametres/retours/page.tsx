@@ -69,7 +69,7 @@ export default async function RunnerFeedbackPage() {
   ]);
 
   return (
-    <main className="ad-page">
+    <main className="ad-page ad-org">
       <SettingsHeader current="/parametres/retours" staffRole={staffRole} />
       <p className="pk-body ad-measure">
         Ce que les coureurs disent de leur préparation après la course : ce qui les a le plus aidés,

@@ -152,9 +152,23 @@ describe('présentation de la fiche — les règles sont dans eventReadiness', (
     const todo = { kind: 'publish-edition' as const, title: 'Diffuser', detail: '' };
 
     expect(headlineOf({ todos: [todo] })).toBe('L’édition attend sa diffusion.');
-    expect(pointsLine({ todos: [todo, todo] })).toBe('2 points à reprendre');
+    expect(pointsLine({ todos: [todo, todo], checklist: [] })).toBe('2 points à reprendre');
     expect(headlineOf({ todos: [] })).toBe('Tout est publié : les coureurs voient l’événement.');
-    expect(pointsLine({ todos: [] })).toBe('Rien à reprendre');
+    expect(pointsLine({ todos: [], checklist: [] })).toBe('Rien à reprendre');
+  });
+
+  it('tout publié mais des données manquent : le bandeau le dit, sans contredire la liste', () => {
+    const item = (state: 'done' | 'todo') => ({
+      key: 'gpx' as const,
+      label: 'Traces GPX importées',
+      state,
+      detail: null,
+    });
+
+    expect(pointsLine({ todos: [], checklist: [item('done'), item('todo'), item('todo')] })).toBe(
+      '2 données de course à compléter',
+    );
+    expect(pointsLine({ todos: [], checklist: [item('done')] })).toBe('Rien à reprendre');
   });
 
   it('l’activité mêle statuts et publications, la plus récente d’abord', () => {

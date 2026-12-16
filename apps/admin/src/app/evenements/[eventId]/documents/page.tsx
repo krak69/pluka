@@ -21,6 +21,7 @@ import {
 } from '@/lib/admin';
 import { requireSession } from '@/lib/session';
 
+import { EventHeader } from '../event-header';
 import { EventTabs } from '../event-tabs';
 
 import { DocumentsForm, type FoundDocument } from './documents-form';
@@ -152,11 +153,7 @@ export default async function EventDocumentsPage({
   const pending = state.pendingByCategory.reduce((sum, entry) => sum + entry.count, 0);
 
   return (
-    <main className="ad-page ad-org">
-      <Link href={`/evenements/${eventId}`} className="pk-link">
-        {event.name}
-      </Link>
-
+    <main className="ad-page ad-org ad-event">
       {/*
         Juste après la création, le parcours continue dans le même bandeau :
         c'est l'étape 5. En dehors, l'écran est un écran de fiche ordinaire.
@@ -180,10 +177,21 @@ export default async function EventDocumentsPage({
           footer={`Édition ${edition.year} · ${races.length} épreuve${races.length > 1 ? 's' : ''}`}
         />
       ) : (
-        <AdminPageHeader
-          title="Documents de course"
-          lede={`Édition ${edition.year}. Choisis les pages et documents à analyser : PLUKA en extrait les informations de course — barrières, matériel, ravitaillements, assistance — que tu valides avant toute publication.`}
-        />
+        <>
+          <EventHeader
+            eventName={event.name}
+            sub={`Édition ${String(edition.year)} · ${String(races.length)} épreuve${races.length > 1 ? 's' : ''}`}
+            editions={[...editions].sort((left, right) => right.year - left.year)}
+            currentEditionId={edition.id}
+            latestEditionId={latestId}
+            path={returnTo}
+          />
+          <p className="pk-body ad-measure">
+            Choisis les pages et documents à analyser : PLUKA en extrait les informations de course
+            — barrières, matériel, ravitaillements, assistance — que tu valides avant toute
+            publication.
+          </p>
+        </>
       )}
 
       {/* Pendant la création, le parcours guidé reste seul à l'écran. */}

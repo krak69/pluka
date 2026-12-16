@@ -19,6 +19,7 @@ import {
 import { civilDay } from '@/lib/format';
 import { requireSession } from '@/lib/session';
 
+import { EventHeader } from '../event-header';
 import { EventTabs } from '../event-tabs';
 
 /**
@@ -89,17 +90,18 @@ export default async function EventParticipantsPage({
   ).length;
 
   return (
-    <main className="ad-page ad-org">
-      <Link href={`/evenements/${eventId}`} className="pk-link">
-        {event.name}
-      </Link>
-      <AdminPageHeader
-        title="Participants"
-        lede={`Édition ${String(edition.year)} · ${String(list.total)} participant${
+    <main className="ad-page ad-org ad-event">
+      <EventHeader
+        eventName={event.name}
+        sub={`Édition ${String(edition.year)} · ${String(list.total)} participant${
           list.total > 1 ? 's' : ''
         } · ${String(verified)} date${verified > 1 ? 's' : ''} d’inscription transmise${
           verified > 1 ? 's' : ''
-        } par l’organisation.`}
+        } par l’organisation`}
+        editions={byYear}
+        currentEditionId={edition.id}
+        latestEditionId={latestId}
+        path={returnTo}
       />
       <EventTabs
         eventId={eventId}
@@ -119,21 +121,6 @@ export default async function EventParticipantsPage({
           l’organisation).
         </p>
       )}
-
-      {byYear.length > 1 ? (
-        <nav aria-label="Éditions" className="ad-event-edition-links">
-          {byYear.map((candidate) => (
-            <Link
-              key={candidate.id}
-              href={`${returnTo}?edition=${candidate.id}`}
-              className="pk-link"
-              aria-current={candidate.id === edition.id ? 'page' : undefined}
-            >
-              {String(candidate.year)}
-            </Link>
-          ))}
-        </nav>
-      ) : null}
 
       {remindable === 0 ? null : (
         <section className="ad-measure" aria-label="Relancer les invités">

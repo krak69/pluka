@@ -167,6 +167,14 @@ function TodoAction({ todo, eventId }: { readonly todo: ReadinessTodo; readonly 
   }
 }
 
+/** Le dernier jour de l'édition est passé (date civile, comparée à celle du jour). */
+function editionIsOver(
+  edition: { readonly startDate: string; readonly endDate: string | null },
+  today: string,
+): boolean {
+  return (edition.endDate ?? edition.startDate) < today;
+}
+
 export default async function EventPage({
   params,
   searchParams,
@@ -178,6 +186,8 @@ export default async function EventPage({
   const notice = consoleNotice(await searchParams);
   const returnTo = `/evenements/${eventId}`;
   const context = await requireAdminContext(returnTo);
+  // Le jour civil à Paris, lu au rendu : il ne sert qu'à signaler une course passée.
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(new Date());
 
   const { event, editions, history } = await getEventAdministration(context, { eventId }).catch(
     redirectOnDomainError,
@@ -659,6 +669,12 @@ export default async function EventPage({
                     <p className="ad-org-panel-lede">
                       Publie d’abord l’événement : une édition ne se diffuse que sous un événement
                       publié.
+                    </p>
+                  ) : null}
+                  {edition.status === 'published' && editionIsOver(edition, today) ? (
+                    <p className="ad-org-panel-lede">
+                      La course a eu lieu le {editionDates(edition)} : l’édition peut passer en «
+                      Courue ».
                     </p>
                   ) : null}
                   <EditionStatusPanel

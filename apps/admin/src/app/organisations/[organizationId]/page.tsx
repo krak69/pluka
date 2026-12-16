@@ -5,6 +5,7 @@ import {
   getMyStaffRole,
   ORGANIZATION_DELETION_EFFECTS,
   listAdminOrganizations,
+  listEventsForAdministration,
   listOrganizationTeam,
   type OrganizationTeam,
   getRaceIntelligencePilot,
@@ -30,6 +31,7 @@ import {
 } from '@/components/admin-status';
 import { ConsoleAction, ConsoleNotice } from '@/components/console-action';
 import {
+  courseContext,
   organizationTeamContext,
   redirectOnReadError,
   requireAdminConsoleContext,
@@ -204,13 +206,16 @@ export default async function OrganizationPage({
   const readOnly = staffRole === 'support';
   const isSuperAdmin = staffRole === 'super_admin';
 
-  const [team, summaries] = await Promise.all([
+  const [team, summaries, allEvents] = await Promise.all([
     listOrganizationTeam(organizationTeamContext(session), {
       organizationId,
     }).catch(redirectOnReadError),
     // Les compteurs d'événements et d'épreuves sont ceux de la liste (0028).
     listAdminOrganizations(context, { limit: 500 }).catch(redirectOnReadError),
+    // Les événements gérés, pour y aller d'ici.
+    listEventsForAdministration(courseContext(session), {}).catch(redirectOnReadError),
   ]);
+  const events = allEvents.filter((event) => event.organizationId === organizationId);
 
   // Ce qui retient l'organisation (0037) — lu seulement pour qui peut supprimer.
   const dependencies = readOnly
@@ -309,6 +314,19 @@ export default async function OrganizationPage({
           <span className="ad-org-tile-meta">
             {summary === undefined ? '' : plural(summary.racesCount, 'épreuve', 'épreuves')}
           </span>
+          {events.length === 0 ? null : (
+            <span className="ad-org-tile-meta">
+              {events.slice(0, 3).map((event, index) => (
+                <span key={event.id}>
+                  {index === 0 ? '' : ' · '}
+                  <Link href={`/evenements/${event.id}`} className="pk-link">
+                    {event.name}
+                  </Link>
+                </span>
+              ))}
+              {events.length > 3 ? ' …' : ''}
+            </span>
+          )}
         </li>
         <li className="ad-org-tile">
           <span className="ad-org-tile-label">Contact</span>

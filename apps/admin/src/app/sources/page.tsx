@@ -30,14 +30,20 @@ export default async function SourcesPage() {
           <p>Les dépôts d’URL, de PDF et de GPX apparaîtront ici, quelle que soit l’édition.</p>
         </AdminEmpty>
       ) : (
-        <ul className="ad-cards" aria-label={`${items.length} source${items.length > 1 ? 's' : ''}, toutes éditions`}>
+        <ul
+          className="ad-cards"
+          aria-label={`${items.length} source${items.length > 1 ? 's' : ''}, toutes éditions`}
+        >
           {items.map((item) => (
             <li key={item.sourceId} className="ad-card">
               <div className="ad-card-main">
                 <span className="ad-card-title">{item.title}</span>
                 <span className="ad-card-meta">
-                  {item.eventName} {item.editionYear} · {sourceTypeLabel(item.sourceType)} ·{' '}
-                  {item.chunksCount} extrait{item.chunksCount > 1 ? 's' : ''}
+                  {item.eventName} {item.editionYear} · {sourceTypeLabel(item.sourceType)}
+                  {/* Une trace GPX passe par l'analyse de parcours, pas par l'extraction. */}
+                  {item.sourceType === 'gpx'
+                    ? null
+                    : ` · ${String(item.chunksCount)} extrait${item.chunksCount > 1 ? 's' : ''}`}
                   {/* Une source sans capture n'a pas encore été figée : c'est ce
                       qui distingue « lue une fois » de « archivée pour preuve » (§43). */}
                   {item.snapshotRetrievedAt === null ? ' · aucune capture' : null}
