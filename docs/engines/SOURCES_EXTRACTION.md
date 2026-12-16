@@ -460,8 +460,18 @@ demande d’un coureur, course avec site officiel
 - Modèle : celui de l’extraction (Opus 5.5, décision du 2026-12-16), derrière l’adaptateur
   `AIProvider`. Version de consigne, modèle et empreinte des pages lues sont gardés avec la
   proposition, comme pour l’extraction (§21).
-- Une panne de l’IA ou du site ne bloque rien : la demande reste en attente et la fiche se
-  crée à la main.
+- Une panne de l’IA ou du site ne bloque rien : la demande reste en attente avec sa
+  **fiche à valider** (ci-dessous), remplie sans IA.
+
+**Fiche à valider (décision du 2026-12-16).** Chaque course demandée en attente a, dans
+Courses demandées, une fiche à valider — qu’une découverte ait abouti, échoué ou n’ait pas
+pu partir faute de site. Elle est préremplie, sans IA, avec ce que PLUKA sait déjà : nom,
+ville, pays, mois habituel et site, pris dans le catalogue ou dans la demande du coureur.
+Quand une proposition IA existe, ses valeurs prouvées s’y ajoutent, chacune à accepter,
+corriger ou écarter. L’administrateur complète l’édition et les épreuves dans cette même
+fiche, puis un seul geste crée l’événement, l’édition et les épreuves en brouillon. Rien
+n’est ressaisi : la fiche reprend les étapes de la création, déjà remplies, et reste liée à
+la course demandée.
 
 **Affichage.** Dans l’administration, la proposition se lit « Proposition IA — à vérifier »,
 chaque valeur à côté de sa phrase source. Aucun score de confiance n’est affiché (AGENTS

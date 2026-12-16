@@ -1,4 +1,5 @@
-import { mapPostgrestError, type PostgrestLikeError } from '../errors.js';
+import { DbError, mapPostgrestError, type PostgrestLikeError } from '../errors.js';
+import type { Json } from '../generated/database.types.js';
 import { defineRepository } from '../repository.js';
 
 /*
@@ -177,6 +178,10 @@ export interface AdminRaceRequestGroupRecord {
   readonly lastRequestedAt: string;
   readonly eventId: string | null;
   readonly eventName: string | null;
+  /** La fiche créée depuis cette course (0168), tant qu'elle existe. */
+  readonly draftEventId: string | null;
+  readonly draftEventName: string | null;
+  readonly draftEventStatus: string | null;
 }
 
 export interface AdminRaceCatalogueRepository {
@@ -184,6 +189,11 @@ export interface AdminRaceCatalogueRepository {
   /** Rattache les demandes en attente du groupe à une fiche publiée ; rend leur nombre. */
   resolveRequests(groupKey: string, eventId: string): Promise<number>;
   declineRequests(groupKey: string): Promise<number>;
+  /**
+   * Crée la fiche en brouillon d'une course demandée — même charge utile que
+   * `admin_create_event` — et la lie au groupe, en une transaction (0168).
+   */
+  createDraftEvent(groupKey: string, payload: unknown): Promise<string>;
   importEntries(
     rows: readonly RaceCatalogueImportRow[],
     label: string | null,
@@ -232,7 +242,25 @@ export const adminRaceCatalogueRepository = defineRepository<AdminRaceCatalogueR
         lastRequestedAt: row.last_requested_at,
         eventId: row.event_id,
         eventName: row.event_name,
+        draftEventId: row.draft_event_id ?? null,
+        draftEventName: row.draft_event_name ?? null,
+        draftEventStatus: row.draft_event_status ?? null,
       }));
+    },
+
+    async createDraftEvent(groupKey, payload) {
+      const operation = 'admin_create_event_for_race_request';
+      const result = await context.client.rpc(operation, {
+        p_group_key: groupKey,
+        p_payload: payload as Json,
+      });
+      if (result.error !== null) {
+        throw mapPostgrestError(result.error as PostgrestLikeError, operation);
+      }
+      if (typeof result.data !== 'string') {
+        throw new DbError({ code: 'unknown', operation, message: 'identifiant attendu' });
+      }
+      return result.data;
     },
 
     async resolveRequests(groupKey, eventId) {

@@ -524,6 +524,14 @@ journalisées. `private.race_request_notices` (`pending | sent | failed | cancel
 tentatives, une par demande) ; outbox `email.race_request_ready`, fonctions
 `worker_claim/complete/fail_race_request_notice`.
 
+Fiche à valider (0168) : `private.race_request_drafts` (`group_key` clé primaire,
+`event_id` supprimé avec l'événement, auteur, date) lie une course demandée à la fiche
+créée pour elle. `admin_create_event_for_race_request(p_group_key, p_payload)` appelle
+`admin_create_event` (mêmes contrôles), reprend le pays du catalogue et pose le lien en une
+transaction ; une seule fiche par course (55000), une demande en attente exigée (P0002),
+journalisée `race_request.draft`. `admin_list_race_requests` rend aussi
+`draft_event_id`, `draft_event_name`, `draft_event_status`.
+
 ---
 
 # 7. Sources, snapshots et faits versionnés

@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useActionState, useEffect, useRef, useState, type ReactNode } from 'react';
 
 import type { ActionState } from '@/app/actions';
+import { createRaceRequestDraftEventAction } from '@/app/catalogue-actions';
 import { createEventWithEditionAction } from '@/app/discovery-actions';
 import { AdminIcon } from '@/components/admin-icon';
 import { CreationStepper } from '@/components/creation-stepper';
@@ -54,15 +55,31 @@ function stepOfField(field: string): number {
   return 3;
 }
 
+/**
+ * Ce que PLUKA sait déjà d'une course demandée (SOURCES_EXTRACTION §11.2,
+ * « Fiche à valider ») : l'écran s'ouvre prérempli, et la création lie la
+ * fiche à la course. Rien n'est inventé : sans date connue, l'édition reste
+ * à saisir.
+ */
+export interface RaceRequestPrefill {
+  readonly groupKey: string;
+  readonly name: string;
+  readonly city: string | null;
+  readonly websiteUrl: string | null;
+  /** « en décembre » — repère pour l'édition, jamais une date. */
+  readonly monthLabel: string | null;
+  readonly requests: number;
+}
+
 /** Un nom et son slug : le slug suit le nom tant qu'on ne l'a pas touché. */
-function useNamedSlug(): {
+function useNamedSlug(initialName = ''): {
   readonly name: string;
   readonly slug: string;
   readonly setName: (value: string) => void;
   readonly setSlug: (value: string) => void;
 } {
-  const [name, setNameValue] = useState('');
-  const [slug, setSlugValue] = useState('');
+  const [name, setNameValue] = useState(initialName);
+  const [slug, setSlugValue] = useState(() => slugify(initialName));
   const [touched, setTouched] = useState(false);
 
   return {
@@ -266,13 +283,19 @@ function summarize(
 export function EventWizard({
   step,
   organizations,
+  prefill = null,
 }: {
   /** Étape demandée par l'adresse, 1 à 4. */
   readonly step: number;
   readonly organizations: readonly { readonly id: string; readonly name: string }[];
+  /** Fiche à valider d'une course demandée ; `null` pour une création classique. */
+  readonly prefill?: RaceRequestPrefill | null;
 }) {
   const router = useRouter();
-  const [state, action, pending] = useActionState(createEventWithEditionAction, INITIAL);
+  const [state, action, pending] = useActionState(
+    prefill === null ? createEventWithEditionAction : createRaceRequestDraftEventAction,
+    INITIAL,
+  );
   const [reached, setReached] = useState(1);
   const [rows, setRows] = useState<readonly number[]>([1]);
   const [startDate, setStartDate] = useState('');
@@ -280,7 +303,7 @@ export function EventWizard({
   const [editionSlug, setEditionSlug] = useState('');
   const [editionSlugTouched, setEditionSlugTouched] = useState(false);
   const [summary, setSummary] = useState<Summary | null>(null);
-  const event = useNamedSlug();
+  const event = useNamedSlug(prefill?.name ?? '');
   const form = useRef<HTMLFormElement>(null);
   const sections = useRef<(HTMLElement | null)[]>([]);
   const errors = state.fieldErrors ?? {};
@@ -290,7 +313,10 @@ export function EventWizard({
   const current = Math.min(Math.max(step, 1), reached);
 
   function goTo(target: number, replace = false): void {
-    const href = `/evenements/nouveau?etape=${target}`;
+    const href =
+      prefill === null
+        ? `/evenements/nouveau?etape=${target}`
+        : `/evenements/demandes/fiche?groupe=${encodeURIComponent(prefill.groupKey)}&etape=${target}`;
     if (replace) router.replace(href, { scroll: true });
     else router.push(href, { scroll: true });
   }
@@ -375,7 +401,11 @@ export function EventWizard({
         topo
         level={1}
         className="ad-wizard-band"
-        eyebrow="Créer un événement"
+        eyebrow={
+          prefill === null
+            ? 'Créer un événement'
+            : `Fiche à valider · demandée par ${prefill.requests} coureur${prefill.requests > 1 ? 's' : ''}`
+        }
         title={event.name.trim() === '' ? 'Nouvel événement' : event.name}
         body={
           <div className="ad-wizard-band-body">
@@ -394,7 +424,10 @@ export function EventWizard({
           </p>
         }
         secondaryAction={
-          <Link href="/evenements" className="ad-wizard-exit">
+          <Link
+            href={prefill === null ? '/evenements' : '/evenements/demandes'}
+            className="ad-wizard-exit"
+          >
             <AdminIcon name="XCircle" size={16} />
             Quitter
           </Link>
@@ -408,6 +441,9 @@ export function EventWizard({
       */}
       <div className="ad-wizard-main">
         <form ref={form} action={action} noValidate className="ad-wizard-card">
+          {prefill === null ? null : (
+            <input type="hidden" name="requestGroupKey" value={prefill.groupKey} />
+          )}
           <section {...section(1)} aria-labelledby="step-1">
             <StepHeading number={1} title="L’événement">
               Le nom sous lequel les coureurs le connaissent, et qui l’organise.
@@ -430,6 +466,7 @@ export function EventWizard({
                   name="event.city"
                   label="Ville (facultatif)"
                   autoComplete="off"
+                  defaultValue={prefill?.city ?? undefined}
                   error={errors['event.city']}
                 />
                 <div className="pk-field">
@@ -458,6 +495,7 @@ export function EventWizard({
                 label="Site officiel (facultatif)"
                 placeholder="https://"
                 autoComplete="off"
+                defaultValue={prefill?.websiteUrl ?? undefined}
                 hint="PLUKA y relèvera les pages et documents de course — règlement, roadbooks — pour te les proposer à l’étape 5."
                 error={errors['event.officialWebsiteUrl']}
               />
@@ -481,6 +519,9 @@ export function EventWizard({
           <section {...section(2)} aria-labelledby="step-2">
             <StepHeading number={2} title="L’édition">
               Les dates de l’édition à préparer. L’année en découle.
+              {prefill?.monthLabel == null
+                ? null
+                : ` D’habitude ${prefill.monthLabel} : vérifie la date sur le site officiel.`}
             </StepHeading>
             <div className="ad-step-fields">
               <div className="ad-form-grid">

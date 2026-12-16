@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   DomainError,
+  createRaceRequestDraftEvent,
   declineRaceRequests,
   parseRaceCatalogueFile,
   requestUnlistedRace,
@@ -115,6 +116,7 @@ describe('file des courses demandées', () => {
             return 1;
           },
           declineRequests: async () => 1,
+          createDraftEvent: async () => crypto.randomUUID(),
           importEntries: async () => ({ inserted: 0, skipped: 0 }),
           list: async () => [],
         },
@@ -131,5 +133,75 @@ describe('file des courses demandées', () => {
     const eventId = '11111111-1111-4111-8111-111111111111';
     await resolveRaceRequests(context, { groupKey: 'name:traildesgones', eventId });
     expect(calls).toEqual([['name:traildesgones', eventId]]);
+  });
+});
+
+describe('fiche à valider d’une course demandée', () => {
+  const valid = {
+    event: {
+      name: 'ASICS SaintéLyon',
+      slug: 'saintelyon',
+      organizationId: null,
+      city: 'Saint-Étienne → Lyon',
+      officialWebsiteUrl: 'https://www.saintelyon.com',
+    },
+    edition: { year: 2027, slug: '2027', startDate: '2027-11-27', endDate: null },
+    races: [
+      {
+        name: 'SaintéLyon',
+        slug: 'saintelyon',
+        distanceKm: 78,
+        elevationGainM: 2100,
+        startDate: '2027-11-27',
+        startTime: '23:30',
+        timezone: 'Europe/Paris',
+      },
+    ],
+  };
+
+  function contextWith(createDraftEvent: (groupKey: string, payload: unknown) => Promise<string>) {
+    return {
+      repositories: {
+        adminRaceCatalogue: {
+          listRequests: async () => [],
+          resolveRequests: async () => 0,
+          declineRequests: async () => 0,
+          createDraftEvent,
+          importEntries: async () => ({ inserted: 0, skipped: 0 }),
+          list: async () => [],
+        },
+      },
+    };
+  }
+
+  it('crée la fiche avec la commande de la création classique', async () => {
+    const calls: unknown[] = [];
+    const eventId = '22222222-2222-4222-8222-222222222222';
+    const context = contextWith(async (groupKey, payload) => {
+      calls.push([groupKey, payload]);
+      return eventId;
+    });
+
+    await expect(
+      createRaceRequestDraftEvent(context, { groupKey: 'name:saintelyon', event: valid }),
+    ).resolves.toEqual({ eventId });
+    expect(calls).toEqual([['name:saintelyon', valid]]);
+  });
+
+  it('refuse un groupe mal formé et garde les clés du formulaire', async () => {
+    const context = contextWith(async () => {
+      throw new Error('jamais appelé');
+    });
+
+    await expect(
+      createRaceRequestDraftEvent(context, { groupKey: 'autre:x', event: valid }),
+    ).rejects.toBeInstanceOf(DomainError);
+
+    const refused = await createRaceRequestDraftEvent(context, {
+      groupKey: 'name:saintelyon',
+      event: { ...valid, event: { ...valid.event, name: '' } },
+    }).catch((error: unknown) => error);
+    expect(refused).toBeInstanceOf(DomainError);
+    expect(Object.keys((refused as DomainError).details)).toContain('event.name');
   });
 });

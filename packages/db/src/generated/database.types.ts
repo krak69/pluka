@@ -6851,6 +6851,10 @@ export type Database = {
         }[]
       }
       admin_create_event: { Args: { p_payload: Json }; Returns: string }
+      admin_create_event_for_race_request: {
+        Args: { p_group_key: string; p_payload: Json }
+        Returns: string
+      }
       admin_create_organization: {
         Args: {
           p_contact_email?: string
@@ -7139,6 +7143,9 @@ export type Database = {
           catalogue_entry_id: string
           city: string
           country_code: string
+          draft_event_id: string
+          draft_event_name: string
+          draft_event_status: string
           event_id: string
           event_name: string
           first_requested_at: string

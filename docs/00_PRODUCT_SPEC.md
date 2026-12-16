@@ -335,8 +335,12 @@ habituel, site officiel. Une course du catalogue n'est **pas** une fiche : elle 
   avec un lien vers la recherche. Un refus ne déclenche aucun e-mail ; Ma saison l'affiche (confirmé le 2026-12-16).
 - **Découverte assistée.** Pour une course demandée qui a un site officiel, l'IA propose
   l'édition à venir et ses épreuves, chaque valeur avec sa phrase source ; l'équipe relit,
-  corrige, puis crée la fiche en brouillon par la création classique. Rien n'est créé ni
-  publié par l'IA. Règles : `engines/SOURCES_EXTRACTION.md` §11.2.
+  corrige, puis crée la fiche en brouillon. Rien n'est créé ni publié par l'IA.
+- **Fiche à valider (2026-12-16).** Chaque course demandée a dans la file une fiche à
+  valider, préremplie sans IA (nom, lieu, pays, mois, site) et enrichie par la proposition
+  quand elle existe ; l'équipe complète l'édition et les épreuves sur cette fiche, et un seul
+  geste crée l'événement en brouillon, sans rien ressaisir.
+  Règles : `engines/SOURCES_EXTRACTION.md` §11.2.
 
 Voir `02_DATA_MODEL.md` §6.10 et `03_PRIVACY_RLS.md` §18.
 

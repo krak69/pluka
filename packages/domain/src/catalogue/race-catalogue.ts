@@ -1,16 +1,24 @@
-import type {
-  AdminRaceCatalogueRecord,
-  AdminRaceCatalogueRepository,
-  AdminRaceRequestGroupRecord,
-  RaceCatalogueImportRow,
-  RaceCatalogueRepository,
-  RaceCatalogueSearchRecord,
-  RaceRequestOutcome,
-  RaceRequestRecord,
+import {
+  DbError,
+  type AdminRaceCatalogueRecord,
+  type AdminRaceCatalogueRepository,
+  type AdminRaceRequestGroupRecord,
+  type RaceCatalogueImportRow,
+  type RaceCatalogueRepository,
+  type RaceCatalogueSearchRecord,
+  type RaceRequestOutcome,
+  type RaceRequestRecord,
 } from '@pluka/db';
 import { z } from 'zod';
 
-import { parseCommand } from '../errors.js';
+import {
+  forbiddenError,
+  invalidStateError,
+  notFoundError,
+  parseCommand,
+  validationError,
+} from '../errors.js';
+import { createEventWithEditionCommandSchema } from '../event-discovery/event-discovery.js';
 
 /**
  * Catalogue des courses — 00_PRODUCT_SPEC §4.2 · migration 0166.
@@ -391,4 +399,46 @@ export async function declineRaceRequests(
     'declineRaceRequests',
   );
   return context.repositories.adminRaceCatalogue.declineRequests(command.groupKey);
+}
+
+/**
+ * La fiche à valider d'une course demandée (SOURCES_EXTRACTION §11.2, 0168) :
+ * l'événement, l'édition et les épreuves partent en brouillon, avec les mêmes
+ * règles que la création classique, et la fiche reste liée à la course. Le
+ * coureur n'est prévenu qu'au rattachement à la fiche publiée.
+ */
+export async function createRaceRequestDraftEvent(
+  context: AdminRaceCatalogueContext,
+  input: unknown,
+): Promise<{ readonly eventId: string }> {
+  const useCase = 'createRaceRequestDraftEvent';
+  const { groupKey, event } = parseCommand(
+    z.object({ groupKey: groupKeySchema, event: z.unknown() }).strict(),
+    input,
+    useCase,
+  );
+  // Lue à part : ses refus gardent les clés du formulaire (`event.name`,
+  // `races.0.startTime`), comme dans la création classique.
+  const payload = parseCommand(createEventWithEditionCommandSchema, event, useCase);
+
+  try {
+    return {
+      eventId: await context.repositories.adminRaceCatalogue.createDraftEvent(groupKey, payload),
+    };
+  } catch (error) {
+    if (!(error instanceof DbError)) throw error;
+    if (error.code === 'conflict') {
+      throw validationError(useCase, 'slug déjà utilisé', {
+        'event.slug': 'ce slug d’événement est déjà utilisé',
+      });
+    }
+    if (error.code === 'invalid_state') {
+      throw invalidStateError(useCase, 'cette course a déjà sa fiche');
+    }
+    if (error.code === 'not_found') {
+      throw notFoundError(useCase, 'demande en attente');
+    }
+    if (error.code === 'permission_denied') throw forbiddenError(useCase);
+    throw error;
+  }
 }

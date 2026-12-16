@@ -24,9 +24,11 @@ import { RequestForms } from './request-forms';
  * Courses demandées — 00_PRODUCT_SPEC §4.2, migration 0167.
  *
  * Les demandes des coureurs, regroupées par course : un nombre, jamais un
- * nom. L'équipe prépare la fiche par la chaîne habituelle (Sources, puis
- * Validation), puis la rattache ici : chaque coureur reçoit un e-mail. Un
- * refus ne prévient personne par e-mail ; Ma saison le dit.
+ * nom. Chaque course a sa fiche à valider (0168, SOURCES_EXTRACTION §11.2) :
+ * préremplie, elle crée l'événement en brouillon et reste liée à la course.
+ * La fiche suit ensuite la chaîne habituelle (Sources, puis Validation) ;
+ * publiée, on la rattache ici et chaque coureur reçoit un e-mail. Un refus
+ * ne prévient personne par e-mail ; Ma saison le dit.
  */
 export const metadata = { title: 'Courses demandées' };
 
@@ -97,7 +99,7 @@ export default async function RaceRequestsPage({
     <main className="ad-page">
       <AdminPageHeader
         title="Événements"
-        lede="Les courses que les coureurs ont demandées. Prépare la fiche par Sources puis Validation, publie-la, puis rattache la demande : chaque coureur reçoit un e-mail. Aucun nom de coureur n’apparaît ici."
+        lede="Les courses que les coureurs ont demandées. Prépare la fiche à valider, complète-la par Sources puis Validation, publie-la, puis rattache la demande : chaque coureur reçoit un e-mail. Aucun nom de coureur n’apparaît ici."
       />
       <EventsTabs current="/evenements/demandes" staffRole={staffRole} />
 
@@ -170,11 +172,45 @@ export default async function RaceRequestsPage({
               </div>
 
               {status === 'pending' ? (
+                <div className="ad-request-draft">
+                  {group.draftEventId === null ? (
+                    <>
+                      <p className="ad-row-meta">
+                        Aucune fiche encore. Elle s’ouvre préremplie avec ce que PLUKA sait de cette
+                        course.
+                      </p>
+                      <Link
+                        href={`/evenements/demandes/fiche?groupe=${encodeURIComponent(group.groupKey)}`}
+                        className="pk-btn pk-button-primary"
+                      >
+                        Préparer la fiche à valider
+                      </Link>
+                    </>
+                  ) : (
+                    <p className="ad-row-meta">
+                      Fiche :{' '}
+                      <Link href={`/evenements/${group.draftEventId}`}>
+                        {group.draftEventName ?? 'événement'}
+                      </Link>{' '}
+                      <Chip
+                        tone={group.draftEventStatus === 'published' ? 'success' : 'neutral'}
+                        plain
+                      >
+                        {group.draftEventStatus === 'published' ? 'Publiée' : 'Brouillon'}
+                      </Chip>
+                    </p>
+                  )}
+                </div>
+              ) : null}
+
+              {status === 'pending' ? (
                 <RequestForms
                   groupKey={group.groupKey}
                   requests={group.requests}
                   events={published}
-                  suggestedEventId={group.eventId}
+                  suggestedEventId={
+                    group.draftEventStatus === 'published' ? group.draftEventId : group.eventId
+                  }
                 />
               ) : group.eventId === null ? null : (
                 <p className="ad-row-meta">

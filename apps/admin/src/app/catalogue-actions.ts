@@ -1,15 +1,18 @@
 'use server';
 
 import {
+  createRaceRequestDraftEvent,
   declineRaceRequests,
   importRaceCatalogue,
   parseRaceCatalogueFile,
   resolveRaceRequests,
 } from '@pluka/domain';
 import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
 
 import type { ActionState } from '@/app/actions';
 import { actionFailure, adminRaceCatalogueContext } from '@/lib/admin';
+import { createEventWithEditionCommand } from '@/lib/form';
 import { requireSession } from '@/lib/session';
 
 /**
@@ -133,4 +136,32 @@ export async function declineRaceRequestsAction(
   } catch (error) {
     return actionFailure(error);
   }
+}
+
+/**
+ * La fiche à valider (0168) : la création classique, liée à la course
+ * demandée. L'étape suivante est celle des documents, comme après la création.
+ */
+export async function createRaceRequestDraftEventAction(
+  _previous: ActionState,
+  form: FormData,
+): Promise<ActionState> {
+  const groupKey = field(form, 'requestGroupKey');
+  const context = adminRaceCatalogueContext(
+    await requireSession(`${QUEUE}/fiche?groupe=${encodeURIComponent(groupKey)}`),
+  );
+  let eventId: string;
+
+  try {
+    ({ eventId } = await createRaceRequestDraftEvent(context, {
+      groupKey,
+      event: createEventWithEditionCommand(form),
+    }));
+  } catch (error) {
+    return actionFailure(error);
+  }
+
+  revalidatePath(QUEUE);
+  revalidatePath('/evenements');
+  redirect(`/evenements/${eventId}/documents?creation=1`);
 }

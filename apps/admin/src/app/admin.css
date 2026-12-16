@@ -5172,6 +5172,21 @@ a.ad-card:hover {
   line-height: 1;
 }
 
+/* Fiche à valider (0168) : le geste qui précède le rattachement. */
+.ad-request-draft {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--pk-hairline);
+}
+
+.ad-request-draft .ad-row-meta {
+  margin: 0;
+}
+
 .ad-request-forms {
   display: flex;
   flex-wrap: wrap;

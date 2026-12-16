@@ -571,6 +571,8 @@ La file des courses demandées (0167) est réservée au `pluka_admin` : un nom d
 nombre de demandes, des dates — ni compte, ni e-mail, ni prénom. L'adresse du coureur n'est
 lue que par le worker (`service_role`), au moment d'envoyer l'avis, dans
 `private.race_request_notices`, hors de portée d'`anon` et d'`authenticated`.
+La fiche liée à une course demandée (0168, `private.race_request_drafts`) ne porte que la
+course et l'événement, jamais un coureur ; seul le `pluka_admin` la crée et la lit.
 
 ---
 

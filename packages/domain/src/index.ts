@@ -713,6 +713,7 @@ export {
 export {
   RACE_CATALOGUE_IMPORT_MAX,
   declineRaceRequests,
+  createRaceRequestDraftEvent,
   importRaceCatalogue,
   listAdminRaceRequests,
   listAdminRaceCatalogue,
