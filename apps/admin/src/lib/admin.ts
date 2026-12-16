@@ -1,6 +1,7 @@
 import { loadFeatureFlags } from '@pluka/config';
 import {
   DbError,
+  adminRaceCatalogueRepository,
   aidStationRepository,
   createAdminActionsRepositories,
   createAdminConsoleRepositories,
@@ -31,6 +32,7 @@ import {
   getMyStaffRole,
   type AdminActionsContext,
   type AdminConsoleContext,
+  type AdminRaceCatalogueContext,
   type BetaAccessContext,
   type CourseContext,
   type EventDiscoveryContext,
@@ -199,6 +201,17 @@ export async function requireAdminContext(returnTo: string): Promise<CourseConte
  * vide — c'est `redirectOnReadError` qui le
  * traduit.
  */
+/** Catalogue des courses (0166) : la base réserve import et liste au `pluka_admin`. */
+export function adminRaceCatalogueContext(session: Session): AdminRaceCatalogueContext {
+  return {
+    repositories: {
+      adminRaceCatalogue: adminRaceCatalogueRepository({
+        client: createDataClient(session.accessToken),
+      }),
+    },
+  };
+}
+
 export function adminConsoleContext(session: Session): AdminConsoleContext {
   return {
     repositories: createAdminConsoleRepositories({

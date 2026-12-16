@@ -1,4 +1,5 @@
 import {
+  getMyStaffRole,
   listAdminOrganizations,
   listEventEntriesForAdministration,
   type EventListEntry,
@@ -11,13 +12,14 @@ import { AdminStatus, managementStatusLabel } from '@/components/admin-status';
 import {
   adminConsoleContext,
   courseContext,
-  isSupportSession,
   redirectOnDomainError,
   redirectOnReadError,
+  staffTeamContext,
 } from '@/lib/admin';
 import { requireSession } from '@/lib/session';
 
 import { editionDates } from './[eventId]/event-overview';
+import { EventsTabs } from './tabs';
 
 /**
  * Événements — `adminTab: 'events'` du prototype, 00_PRODUCT_SPEC §3.5.
@@ -67,7 +69,8 @@ export default async function EventsPage() {
     organizations.map((organization) => [organization.organizationId, organization.name]),
   );
   // Support lit la liste sans le geste de création (0035).
-  const readOnly = await isSupportSession(session);
+  const staffRole = await getMyStaffRole(staffTeamContext(session));
+  const readOnly = staffRole === 'support';
 
   return (
     <main className="ad-page">
@@ -84,6 +87,7 @@ export default async function EventsPage() {
               ),
             })}
       />
+      <EventsTabs current="/evenements" staffRole={staffRole} />
 
       {events.length === 0 ? (
         <AdminEmpty icon="CalendarDots" title="Aucun événement.">

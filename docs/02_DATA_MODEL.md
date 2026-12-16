@@ -498,6 +498,25 @@ sans contenu, 5 par heure et par empreinte, 50 par heure en tout) et `private.co
 (sujet dans une liste fermée, nom facultatif, e-mail, message ; `submit_contact_message`,
 `email.contact_message`), effacé une fois envoyé à la boîte PLUKA ou abandonné.
 
+## 6.10 Catalogue des courses et demandes (0166)
+
+`race_catalogue_entries` : `name` (2–160), `search_key` générée (`race_search_key(name)` : sans
+casse, accents, espaces ni ponctuation), `city`, `country_code` (2 lettres), `usual_month`
+(1–12), `website_url` (http/https), `event_id` (fiche PLUKA, `on delete set null`),
+`import_label`, `created_by`. Unicité sur `(search_key, coalesce(country_code, ''))`. Une
+entrée liée à un événement ne sort plus de la recherche du catalogue : c'est la fiche qui
+s'affiche.
+
+`race_requests` : `user_id` (cascade), `catalogue_entry_id` **ou** `requested_name` (+
+`requested_website`, `requested_month` ramené au premier jour), `status`
+`pending | ready | declined`, `event_id`. Une seule demande par coureur et par entrée du
+catalogue.
+
+Fonctions : `search_events` et `search_race_catalogue` (security invoker), `request_catalogue_race`
+et `request_unlisted_race` (security definer, rendent `requested` ou `limited`, dix demandes
+nouvelles par 24 h), `admin_import_race_catalogue` (journalisée, 2 000 lignes au plus) et
+`admin_list_race_catalogue`.
+
 ---
 
 # 7. Sources, snapshots et faits versionnés

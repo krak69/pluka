@@ -245,6 +245,19 @@ export {
   type SubmitAppFeedbackInput,
 } from './repositories/app-feedback.js';
 export {
+  adminRaceCatalogueRepository,
+  raceCatalogueRepository,
+  type AdminRaceCatalogueRecord,
+  type AdminRaceCatalogueRepository,
+  type RaceCatalogueImportRow,
+  type RaceCatalogueRepository,
+  type RaceCatalogueSearchRecord,
+  type RaceRequestOutcome,
+  type RaceRequestRecord,
+  type RaceRequestStatus,
+  type UnlistedRaceRequestInput,
+} from './repositories/race-catalogue.js';
+export {
   EVENT_SITE_ASSETS_BUCKET,
   eventSiteAssetStore,
   eventSiteEditingRepository,

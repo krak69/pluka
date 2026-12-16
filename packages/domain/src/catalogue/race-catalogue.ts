@@ -1,0 +1,341 @@
+import type {
+  AdminRaceCatalogueRecord,
+  AdminRaceCatalogueRepository,
+  RaceCatalogueImportRow,
+  RaceCatalogueRepository,
+  RaceCatalogueSearchRecord,
+  RaceRequestOutcome,
+  RaceRequestRecord,
+} from '@pluka/db';
+import { z } from 'zod';
+
+import { parseCommand } from '../errors.js';
+
+/**
+ * Catalogue des courses — 00_PRODUCT_SPEC §4.2 · migration 0166.
+ *
+ * PLUKA connaît d'avance les principales courses, avec le minimum : nom,
+ * ville, pays, mois habituel, site officiel. Une course du catalogue n'a ni
+ * édition ni épreuve, et rien ne s'y prépare. Le coureur qui la choisit la
+ * demande ; PLUKA prépare la fiche, un humain la valide, et le Plan s'ouvre à
+ * la publication. Aucun délai n'est promis.
+ *
+ * Les autorisations vivent dans les fonctions SQL : la demande appartient au
+ * compte du jeton, l'import exige le rôle PLUKA admin. Ces use cases valident
+ * les entrées à la frontière, rien de plus.
+ */
+
+export interface RaceCatalogueContext {
+  readonly repositories: { readonly raceCatalogue: RaceCatalogueRepository };
+}
+
+export interface AdminRaceCatalogueContext {
+  readonly repositories: { readonly adminRaceCatalogue: AdminRaceCatalogueRepository };
+}
+
+const searchQuerySchema = z
+  .object({
+    query: z.string().trim().min(2).max(120),
+    limit: z.number().int().min(1).max(50).default(10),
+  })
+  .strict();
+
+export async function searchRaceCatalogue(
+  context: RaceCatalogueContext,
+  input: unknown,
+): Promise<readonly RaceCatalogueSearchRecord[]> {
+  const query = parseCommand(searchQuerySchema, input, 'searchRaceCatalogue');
+  return context.repositories.raceCatalogue.search(query.query, query.limit);
+}
+
+export async function requestCatalogueRace(
+  context: RaceCatalogueContext,
+  input: unknown,
+): Promise<RaceRequestOutcome> {
+  const command = parseCommand(
+    z.object({ entryId: z.string().uuid() }).strict(),
+    input,
+    'requestCatalogueRace',
+  );
+  return context.repositories.raceCatalogue.requestEntry(command.entryId);
+}
+
+const websiteSchema = z
+  .string()
+  .trim()
+  .max(500)
+  .transform((value) => (value === '' ? null : value))
+  .refine((value) => value === null || /^https?:\/\/\S+$/i.test(value), {
+    message: 'une adresse qui commence par https://',
+  });
+
+export const unlistedRaceRequestSchema = z
+  .object({
+    name: z.string().trim().min(2, 'le nom de la course').max(160, '160 caractères au plus'),
+    websiteUrl: websiteSchema.nullable().default(null),
+    /** `YYYY-MM`, le mois de l'édition que le coureur prépare. */
+    month: z
+      .string()
+      .trim()
+      .transform((value) => (value === '' ? null : value))
+      .refine((value) => value === null || /^\d{4}-(0[1-9]|1[0-2])$/.test(value), {
+        message: 'un mois au format AAAA-MM',
+      })
+      .nullable()
+      .default(null),
+  })
+  .strict();
+
+export async function requestUnlistedRace(
+  context: RaceCatalogueContext,
+  input: unknown,
+): Promise<RaceRequestOutcome> {
+  const command = parseCommand(unlistedRaceRequestSchema, input, 'requestUnlistedRace');
+  return context.repositories.raceCatalogue.requestUnlisted({
+    name: command.name,
+    websiteUrl: command.websiteUrl,
+    month: command.month === null ? null : `${command.month}-01`,
+  });
+}
+
+export async function listMyRaceRequests(
+  context: RaceCatalogueContext,
+): Promise<readonly RaceRequestRecord[]> {
+  return context.repositories.raceCatalogue.listMine(50);
+}
+
+// ============================================================
+// Administration : import d'un fichier
+// ============================================================
+
+/** Au plus autant de lignes par import — la même borne que la fonction SQL. */
+export const RACE_CATALOGUE_IMPORT_MAX = 2000;
+
+const MONTHS = [
+  'janvier',
+  'fevrier',
+  'mars',
+  'avril',
+  'mai',
+  'juin',
+  'juillet',
+  'aout',
+  'septembre',
+  'octobre',
+  'novembre',
+  'decembre',
+] as const;
+
+const COLUMN_ALIASES: Readonly<Record<keyof RaceCatalogueImportRow, readonly string[]>> = {
+  name: ['nom', 'name', 'course'],
+  city: ['ville', 'city', 'lieu'],
+  countryCode: ['pays', 'country', 'countrycode'],
+  usualMonth: ['mois', 'month', 'usualmonth'],
+  websiteUrl: ['site', 'website', 'url', 'websiteurl'],
+};
+
+function fold(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '');
+}
+
+/** Découpe une ligne CSV : guillemets doublés, séparateur donné. */
+function splitLine(line: string, separator: string): string[] {
+  const cells: string[] = [];
+  let current = '';
+  let quoted = false;
+
+  for (let index = 0; index < line.length; index += 1) {
+    const character = line[index];
+    if (quoted) {
+      if (character === '"' && line[index + 1] === '"') {
+        current += '"';
+        index += 1;
+      } else if (character === '"') {
+        quoted = false;
+      } else {
+        current += character;
+      }
+    } else if (character === '"') {
+      quoted = true;
+    } else if (character === separator) {
+      cells.push(current);
+      current = '';
+    } else {
+      current += character;
+    }
+  }
+  cells.push(current);
+  return cells.map((cell) => cell.trim());
+}
+
+function monthOf(value: string): number | null | 'invalid' {
+  if (value === '') return null;
+  if (/^\d{1,2}$/.test(value)) {
+    const month = Number(value);
+    return month >= 1 && month <= 12 ? month : 'invalid';
+  }
+  const index = MONTHS.indexOf(fold(value) as (typeof MONTHS)[number]);
+  return index === -1 ? 'invalid' : index + 1;
+}
+
+export interface RaceCatalogueFileError {
+  /** Numéro de ligne dans le fichier, en-tête compris. */
+  readonly line: number;
+  readonly message: string;
+}
+
+export interface ParsedRaceCatalogueFile {
+  readonly rows: readonly RaceCatalogueImportRow[];
+  readonly errors: readonly RaceCatalogueFileError[];
+}
+
+/**
+ * Lit un fichier de courses.
+ *
+ * Première ligne : les en-têtes, en français ou en anglais (`nom`, `ville`,
+ * `pays`, `mois`, `site`) ; seul `nom` est obligatoire. Séparateur `;`, `,` ou
+ * tabulation, deviné sur l'en-tête. Une ligne fautive est signalée avec son
+ * numéro et n'empêche pas les autres : le fichier vient d'un tableur, et une
+ * coquille ne doit pas faire tout recommencer.
+ */
+export function parseRaceCatalogueFile(text: string): ParsedRaceCatalogueFile {
+  const lines = text.replace(/^﻿/, '').split(/\r?\n/);
+  const header = lines[0] ?? '';
+  const separator = [';', '\t', ','].reduce((best, candidate) =>
+    header.split(candidate).length > header.split(best).length ? candidate : best,
+  );
+
+  const headers = splitLine(header, separator).map(fold);
+  const position = Object.fromEntries(
+    (Object.keys(COLUMN_ALIASES) as (keyof RaceCatalogueImportRow)[]).map((key) => [
+      key,
+      headers.findIndex((cell) => COLUMN_ALIASES[key].includes(cell)),
+    ]),
+  ) as Record<keyof RaceCatalogueImportRow, number>;
+
+  if (position.name === -1) {
+    return {
+      rows: [],
+      errors: [{ line: 1, message: 'colonne « nom » introuvable dans l’en-tête' }],
+    };
+  }
+
+  const rows: RaceCatalogueImportRow[] = [];
+  const errors: RaceCatalogueFileError[] = [];
+  const cell = (cells: readonly string[], key: keyof RaceCatalogueImportRow): string =>
+    position[key] === -1 ? '' : (cells[position[key]] ?? '');
+
+  lines.slice(1).forEach((line, offset) => {
+    const lineNumber = offset + 2;
+    if (line.trim() === '') return;
+
+    const cells = splitLine(line, separator);
+    const name = cell(cells, 'name');
+    const city = cell(cells, 'city');
+    const country = cell(cells, 'countryCode').toUpperCase();
+    const month = monthOf(cell(cells, 'usualMonth'));
+    const website = cell(cells, 'websiteUrl');
+
+    if (name.length < 2 || name.length > 160) {
+      errors.push({ line: lineNumber, message: 'nom absent ou trop long' });
+    } else if (country !== '' && !/^[A-Z]{2}$/.test(country)) {
+      errors.push({
+        line: lineNumber,
+        message: `pays « ${country} » : un code à deux lettres (FR, CH…)`,
+      });
+    } else if (month === 'invalid') {
+      errors.push({ line: lineNumber, message: 'mois : un nombre de 1 à 12 ou son nom' });
+    } else if (website !== '' && !/^https?:\/\/\S+$/i.test(website)) {
+      errors.push({ line: lineNumber, message: 'site : une adresse qui commence par https://' });
+    } else {
+      rows.push({
+        name,
+        city: city === '' ? null : city.slice(0, 120),
+        countryCode: country === '' ? null : country,
+        usualMonth: month,
+        websiteUrl: website === '' ? null : website,
+      });
+    }
+  });
+
+  if (rows.length > RACE_CATALOGUE_IMPORT_MAX) {
+    return {
+      rows: [],
+      errors: [
+        ...errors,
+        { line: 1, message: `au plus ${String(RACE_CATALOGUE_IMPORT_MAX)} courses par import` },
+      ],
+    };
+  }
+
+  return { rows, errors };
+}
+
+export async function importRaceCatalogue(
+  context: AdminRaceCatalogueContext,
+  input: unknown,
+): Promise<{ readonly inserted: number; readonly skipped: number }> {
+  const command = parseCommand(
+    z
+      .object({
+        rows: z
+          .array(
+            z
+              .object({
+                name: z.string().min(2).max(160),
+                city: z.string().max(120).nullable(),
+                countryCode: z
+                  .string()
+                  .regex(/^[A-Z]{2}$/)
+                  .nullable(),
+                usualMonth: z.number().int().min(1).max(12).nullable(),
+                websiteUrl: z
+                  .string()
+                  .regex(/^https?:\/\/\S+$/i)
+                  .nullable(),
+              })
+              .strict(),
+          )
+          .min(1)
+          .max(RACE_CATALOGUE_IMPORT_MAX),
+        label: z
+          .string()
+          .trim()
+          .max(120)
+          .transform((value) => (value === '' ? null : value))
+          .nullable()
+          .default(null),
+      })
+      .strict(),
+    input,
+    'importRaceCatalogue',
+  );
+  return context.repositories.adminRaceCatalogue.importEntries(command.rows, command.label);
+}
+
+export async function listAdminRaceCatalogue(
+  context: AdminRaceCatalogueContext,
+  input: unknown,
+): Promise<readonly AdminRaceCatalogueRecord[]> {
+  const query = parseCommand(
+    z
+      .object({
+        query: z
+          .string()
+          .trim()
+          .max(120)
+          .transform((value) => (value === '' ? null : value))
+          .nullable()
+          .default(null),
+        limit: z.number().int().min(1).max(1000).default(300),
+      })
+      .strict(),
+    input,
+    'listAdminRaceCatalogue',
+  );
+  return context.repositories.adminRaceCatalogue.list(query.query, query.limit);
+}

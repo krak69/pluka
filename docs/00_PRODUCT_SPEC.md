@@ -307,6 +307,35 @@ Voir `02_DATA_MODEL.md` §9.4.
 
 ---
 
+## 4.2 Catalogue des courses (décisions du 2026-12-16)
+
+PLUKA connaît d'avance les principales courses, avec le minimum : nom, ville, pays, mois
+habituel, site officiel. Une course du catalogue n'est **pas** une fiche : elle n'a ni
+édition, ni épreuve, ni information officielle, et rien ne s'y prépare.
+
+- **Origine.** Une liste choisie à la main par l'équipe PLUKA à partir des sites officiels,
+  importée depuis l'administration. Un import ajoute et ne remplace jamais une course déjà
+  connue (même nom sans accents ni ponctuation, même pays).
+- **Recherche.** `/recherche` ignore casse, accents, espaces et ponctuation. Elle montre
+  d'abord les fiches publiées, puis les courses du catalogue qui n'ont pas encore de fiche.
+- **Demande.** Le coureur qui choisit une course du catalogue la demande (« Je cours cette
+  course ») ; il peut aussi signaler une course absente (« Ma course n'est pas sur PLUKA » :
+  nom, site et mois facultatifs). La demande lui appartient : lui seul la voit.
+- **Attente.** La course apparaît dans Ma saison, section « En préparation » : « PLUKA prépare
+  la fiche ». Le profil trailer reste disponible ; le Plan s'ouvre quand la fiche est publiée,
+  après la chaîne de validation humaine habituelle (`engines/SOURCES_EXTRACTION.md`). Aucun
+  délai n'est promis pendant la bêta.
+- **Plafond.** Dix demandes nouvelles par compte et par 24 heures — décision provisoire à
+  confirmer. Redemander une course déjà demandée ne compte pas.
+- **Hors de cette tranche.** La file « Courses demandées » de l'administration et le courriel
+  « ta fiche est prête », puis la découverte assistée de l'édition et des formats : cette
+  dernière exige de modifier d'abord `engines/SOURCES_EXTRACTION.md` §11.1, qui interdit
+  aujourd'hui à l'IA de proposer un événement ou une épreuve.
+
+Voir `02_DATA_MODEL.md` §6.10 et `03_PRIVACY_RLS.md` §18.
+
+---
+
 # 5. Navigation B2C
 
 ## 5.1 Navigation globale

@@ -1,0 +1,202 @@
+import { mapPostgrestError, type PostgrestLikeError } from '../errors.js';
+import { defineRepository } from '../repository.js';
+
+/*
+ * Catalogue des courses et demandes des coureurs — migration 0166.
+ *
+ * Le catalogue nomme les courses que PLUKA connaît sans en avoir encore la
+ * fiche. Un coureur en demande une, ou signale une course absente ; la
+ * demande lui appartient et lui seul la lit (RLS). Rien ne s'écrit par les
+ * tables : deux fonctions, qui appliquent le plafond quotidien.
+ */
+
+export interface RaceCatalogueSearchRecord {
+  readonly id: string;
+  readonly name: string;
+  readonly city: string | null;
+  readonly countryCode: string | null;
+  readonly usualMonth: number | null;
+  readonly websiteUrl: string | null;
+  /** Le coureur l'a déjà demandée. */
+  readonly requested: boolean;
+}
+
+export type RaceRequestStatus = 'pending' | 'ready' | 'declined';
+
+export interface RaceRequestRecord {
+  readonly id: string;
+  /** Le nom du catalogue, ou celui que le coureur a saisi. */
+  readonly name: string;
+  readonly fromCatalogue: boolean;
+  readonly status: RaceRequestStatus;
+  readonly createdAt: string;
+}
+
+export interface UnlistedRaceRequestInput {
+  readonly name: string;
+  readonly websiteUrl: string | null;
+  /** Premier jour du mois annoncé, `YYYY-MM-01`. */
+  readonly month: string | null;
+}
+
+export type RaceRequestOutcome = 'requested' | 'limited';
+
+export interface RaceCatalogueRepository {
+  search(term: string, limit: number): Promise<readonly RaceCatalogueSearchRecord[]>;
+  requestEntry(entryId: string): Promise<RaceRequestOutcome>;
+  requestUnlisted(input: UnlistedRaceRequestInput): Promise<RaceRequestOutcome>;
+  listMine(limit: number): Promise<readonly RaceRequestRecord[]>;
+}
+
+function outcomeOf(data: unknown): RaceRequestOutcome {
+  return data === 'limited' ? 'limited' : 'requested';
+}
+
+export const raceCatalogueRepository = defineRepository<RaceCatalogueRepository>((context) => ({
+  async search(term, limit) {
+    const operation = 'search_race_catalogue';
+    const result = await context.client.rpc(operation, { p_query: term, p_limit: limit });
+    if (result.error !== null) {
+      throw mapPostgrestError(result.error as PostgrestLikeError, operation);
+    }
+
+    return (result.data ?? []).map((row) => ({
+      id: row.id,
+      name: row.name,
+      city: row.city,
+      countryCode: row.country_code,
+      usualMonth: row.usual_month,
+      websiteUrl: row.website_url,
+      requested: row.requested === true,
+    }));
+  },
+
+  async requestEntry(entryId) {
+    const operation = 'request_catalogue_race';
+    const result = await context.client.rpc(operation, { p_entry_id: entryId });
+    if (result.error !== null) {
+      throw mapPostgrestError(result.error as PostgrestLikeError, operation);
+    }
+    return outcomeOf(result.data);
+  },
+
+  async requestUnlisted(input) {
+    const operation = 'request_unlisted_race';
+    const result = await context.client.rpc(operation, {
+      p_name: input.name,
+      ...(input.websiteUrl === null ? {} : { p_website: input.websiteUrl }),
+      ...(input.month === null ? {} : { p_month: input.month }),
+    });
+    if (result.error !== null) {
+      throw mapPostgrestError(result.error as PostgrestLikeError, operation);
+    }
+    return outcomeOf(result.data);
+  },
+
+  async listMine(limit) {
+    // La RLS ne rend que les demandes du compte : aucun filtre `user_id` ici,
+    // et aucun ne serait à croire s'il venait du client.
+    const result = await context.client
+      .from('race_requests')
+      .select(
+        'id, status, created_at, requested_name, catalogue_entry_id, race_catalogue_entries(name)',
+      )
+      .order('created_at', { ascending: false })
+      .limit(limit);
+    if (result.error !== null) {
+      throw mapPostgrestError(result.error as PostgrestLikeError, 'race_requests.listMine');
+    }
+
+    return (result.data ?? []).map((row) => ({
+      id: row.id,
+      name: row.race_catalogue_entries?.name ?? row.requested_name ?? 'Course',
+      fromCatalogue: row.catalogue_entry_id !== null,
+      status: row.status as RaceRequestStatus,
+      createdAt: row.created_at,
+    }));
+  },
+}));
+
+/*
+ * Côté administration : import d'un fichier et liste. Les fonctions SQL
+ * vérifient le rôle PLUKA admin ; l'import s'inscrit au journal.
+ */
+
+export interface RaceCatalogueImportRow {
+  readonly name: string;
+  readonly city: string | null;
+  readonly countryCode: string | null;
+  readonly usualMonth: number | null;
+  readonly websiteUrl: string | null;
+}
+
+export interface AdminRaceCatalogueRecord {
+  readonly id: string;
+  readonly name: string;
+  readonly city: string | null;
+  readonly countryCode: string | null;
+  readonly usualMonth: number | null;
+  readonly websiteUrl: string | null;
+  readonly eventId: string | null;
+  readonly eventName: string | null;
+  readonly importLabel: string | null;
+  readonly createdAt: string;
+  /** Demandes reçues, tous coureurs confondus — un total, aucun nom. */
+  readonly requests: number;
+}
+
+export interface AdminRaceCatalogueRepository {
+  importEntries(
+    rows: readonly RaceCatalogueImportRow[],
+    label: string | null,
+  ): Promise<{ readonly inserted: number; readonly skipped: number }>;
+  list(query: string | null, limit: number): Promise<readonly AdminRaceCatalogueRecord[]>;
+}
+
+export const adminRaceCatalogueRepository = defineRepository<AdminRaceCatalogueRepository>(
+  (context) => ({
+    async importEntries(rows, label) {
+      const operation = 'admin_import_race_catalogue';
+      const result = await context.client.rpc(operation, {
+        p_entries: rows.map((row) => ({
+          name: row.name,
+          city: row.city,
+          countryCode: row.countryCode,
+          usualMonth: row.usualMonth,
+          websiteUrl: row.websiteUrl,
+        })),
+        ...(label === null ? {} : { p_label: label }),
+      });
+      if (result.error !== null) {
+        throw mapPostgrestError(result.error as PostgrestLikeError, operation);
+      }
+      const row = (result.data ?? [])[0];
+      return { inserted: row?.inserted ?? 0, skipped: row?.skipped ?? 0 };
+    },
+
+    async list(query, limit) {
+      const operation = 'admin_list_race_catalogue';
+      const result = await context.client.rpc(operation, {
+        ...(query === null ? {} : { p_query: query }),
+        p_limit: limit,
+      });
+      if (result.error !== null) {
+        throw mapPostgrestError(result.error as PostgrestLikeError, operation);
+      }
+
+      return (result.data ?? []).map((row) => ({
+        id: row.id,
+        name: row.name,
+        city: row.city,
+        countryCode: row.country_code,
+        usualMonth: row.usual_month,
+        websiteUrl: row.website_url,
+        eventId: row.event_id,
+        eventName: row.event_name,
+        importLabel: row.import_label,
+        createdAt: row.created_at,
+        requests: Number(row.requests ?? 0),
+      }));
+    },
+  }),
+);

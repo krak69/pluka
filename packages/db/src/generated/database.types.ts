@@ -4509,6 +4509,56 @@ export type Database = {
           },
         ]
       }
+      race_catalogue_entries: {
+        Row: {
+          city: string | null
+          country_code: string | null
+          created_at: string
+          created_by: string | null
+          event_id: string | null
+          id: string
+          import_label: string | null
+          name: string
+          search_key: string | null
+          usual_month: number | null
+          website_url: string | null
+        }
+        Insert: {
+          city?: string | null
+          country_code?: string | null
+          created_at?: string
+          created_by?: string | null
+          event_id?: string | null
+          id?: string
+          import_label?: string | null
+          name: string
+          search_key?: string | null
+          usual_month?: number | null
+          website_url?: string | null
+        }
+        Update: {
+          city?: string | null
+          country_code?: string | null
+          created_at?: string
+          created_by?: string | null
+          event_id?: string | null
+          id?: string
+          import_label?: string | null
+          name?: string
+          search_key?: string | null
+          usual_month?: number | null
+          website_url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "race_catalogue_entries_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       race_change_events: {
         Row: {
           change_kind: string
@@ -5477,6 +5527,60 @@ export type Database = {
             columns: ["participant_race_id"]
             isOneToOne: false
             referencedRelation: "participant_races"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      race_requests: {
+        Row: {
+          catalogue_entry_id: string | null
+          created_at: string
+          event_id: string | null
+          id: string
+          requested_month: string | null
+          requested_name: string | null
+          requested_website: string | null
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          catalogue_entry_id?: string | null
+          created_at?: string
+          event_id?: string | null
+          id?: string
+          requested_month?: string | null
+          requested_name?: string | null
+          requested_website?: string | null
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          catalogue_entry_id?: string | null
+          created_at?: string
+          event_id?: string | null
+          id?: string
+          requested_month?: string | null
+          requested_name?: string | null
+          requested_website?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "race_requests_catalogue_entry_id_fkey"
+            columns: ["catalogue_entry_id"]
+            isOneToOne: false
+            referencedRelation: "race_catalogue_entries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "race_requests_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
             referencedColumns: ["id"]
           },
         ]
@@ -6893,6 +6997,13 @@ export type Database = {
           updated_count: number
         }[]
       }
+      admin_import_race_catalogue: {
+        Args: { p_entries: Json; p_label?: string }
+        Returns: {
+          inserted: number
+          skipped: number
+        }[]
+      }
       admin_list_audit: {
         Args: { p_families?: string[]; p_limit?: number; p_offset?: number }
         Returns: {
@@ -7000,6 +7111,22 @@ export type Database = {
           races_count: number
           slug: string
           status: Database["public"]["Enums"]["organization_status"]
+        }[]
+      }
+      admin_list_race_catalogue: {
+        Args: { p_limit?: number; p_query?: string }
+        Returns: {
+          city: string
+          country_code: string
+          created_at: string
+          event_id: string
+          event_name: string
+          id: string
+          import_label: string
+          name: string
+          requests: number
+          usual_month: number
+          website_url: string
         }[]
       }
       admin_list_reports: {
@@ -7884,6 +8011,7 @@ export type Database = {
         Args: { p_organization_id: string }
         Returns: Json
       }
+      race_search_key: { Args: { p_text: string }; Returns: string }
       remove_event_site_gallery_photo: {
         Args: { p_photo_id: string }
         Returns: undefined
@@ -7906,8 +8034,13 @@ export type Database = {
         Returns: string
       }
       request_account_deletion: { Args: never; Returns: Json }
+      request_catalogue_race: { Args: { p_entry_id: string }; Returns: string }
       request_outing_weather_refresh: {
         Args: { p_outing_id: string }
+        Returns: string
+      }
+      request_unlisted_race: {
+        Args: { p_month?: string; p_name: string; p_website?: string }
         Returns: string
       }
       request_weather_refresh: {
@@ -8060,6 +8193,43 @@ export type Database = {
           p_result_status: Database["public"]["Enums"]["result_status"]
         }
         Returns: string
+      }
+      search_events: {
+        Args: { p_limit?: number; p_query: string }
+        Returns: {
+          city: string | null
+          country_code: string | null
+          created_at: string
+          description: string | null
+          id: string
+          logo_url: string | null
+          management_status: Database["public"]["Enums"]["management_status"]
+          name: string
+          official_website_url: string | null
+          organization_id: string | null
+          slug: string
+          sport_type: Database["public"]["Enums"]["sport_type"]
+          status: Database["public"]["Enums"]["record_status"]
+          updated_at: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "events"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      search_race_catalogue: {
+        Args: { p_limit?: number; p_query: string }
+        Returns: {
+          city: string
+          country_code: string
+          id: string
+          name: string
+          requested: boolean
+          usual_month: number
+          website_url: string
+        }[]
       }
       send_assistance_nutrition: {
         Args: { p_assignment_id: string; p_labels: string[] }

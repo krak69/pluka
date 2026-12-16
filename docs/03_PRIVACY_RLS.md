@@ -553,6 +553,20 @@ Une course non publique ne doit pas devenir lisible via un waypoint directement 
 
 Les policies doivent remonter jusqu’à `races`.
 
+## 18.1 Catalogue des courses et demandes (0166)
+
+`race_catalogue_entries` ne porte aucune donnée personnelle : lecture par tout compte connecté,
+aucune écriture par la table — l'import passe par `admin_import_race_catalogue`, réservé au
+`pluka_admin` et journalisé. Sans compte, pas de catalogue.
+
+`race_requests` est personnelle : lecture par son auteur seul (`user_id = auth.uid()`), aucune
+policy d'écriture. Les demandes passent par deux fonctions qui prennent le compte dans le
+jeton, jamais dans l'appel. L'administration ne voit qu'un nombre de demandes par course, sans
+nom de coureur. Le support ne lit pas le catalogue.
+
+`search_events` reste sous les droits de l'appelant : la RLS des événements décide seule de ce
+qui sort.
+
 ---
 
 # 19. Sources

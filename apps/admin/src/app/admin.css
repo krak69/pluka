@@ -5125,3 +5125,16 @@ a.ad-card:hover {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+
+/* Catalogue des courses (0166) : import puis liste, une section sous l'autre. */
+.ad-catalogue-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.ad-catalogue-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}

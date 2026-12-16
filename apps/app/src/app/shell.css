@@ -586,6 +586,73 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Catalogue (0166) : courses connues sans fiche, et demande d'une course absente. */
+
+.rp-catalogue-lead {
+  max-width: 60ch;
+  margin: var(--space-2) 0 var(--space-4);
+  color: var(--pk-text-muted);
+  font-size: 14px;
+}
+
+.rp-catalogue-entry {
+  display: flex;
+  gap: var(--space-4);
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  min-height: 44px;
+  padding: var(--space-3);
+  border-top: 1px solid var(--pk-hairline);
+}
+
+.rp-result-races > li.rp-catalogue-entry:last-child {
+  border-bottom: 1px solid var(--pk-hairline);
+}
+
+.rp-catalogue-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.rp-catalogue-requested {
+  color: var(--pk-text-muted);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.rp-request-outcome {
+  max-width: 60ch;
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-left: 3px solid var(--pk-lichen);
+  background: var(--pk-surface);
+  font-size: 14px;
+}
+
+.rp-request-outcome.is-warning {
+  border-left-color: var(--pk-dawn);
+}
+
+.rp-unlisted {
+  max-width: 560px;
+  border-top: 1px solid var(--pk-hairline);
+  padding-top: var(--space-4);
+}
+
+.rp-unlisted-summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.rp-unlisted-form {
+  margin-top: var(--space-3);
+}
+
 /* ── Formulaires de l'entonnoir ─────────────────────────────────────────*/
 
 .rp-profile {
@@ -16609,4 +16676,50 @@ a.cm-tag-point:hover {
   align-items: center;
   gap: var(--space-4);
   margin-top: var(--space-4);
+}
+
+/* Ma saison — courses demandées, en attente de leur fiche (0166). */
+
+.ss-requests {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.ss-requests-lead {
+  max-width: 60ch;
+  margin: 0;
+  color: var(--pk-text-muted);
+  font-size: 14px;
+}
+
+.ss-requests-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ss-request {
+  display: flex;
+  gap: var(--space-4);
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  min-height: 44px;
+  padding: var(--space-3);
+  border-top: 1px solid var(--pk-hairline);
+}
+
+.ss-request:last-child {
+  border-bottom: 1px solid var(--pk-hairline);
+}
+
+.ss-request-name {
+  font-weight: 500;
+}
+
+.ss-request-status {
+  color: var(--pk-text-muted);
+  font-family: var(--font-mono);
+  font-size: 12px;
 }

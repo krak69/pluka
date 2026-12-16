@@ -349,6 +349,8 @@ La bascule se fait à la fiche épreuve : la validation crée le `participant_ra
 
 `/profil` et `/offre` restent globaux, pour les raisons données en §1.7.
 
+Une course connue du catalogue mais sans fiche (`00_PRODUCT_SPEC.md` §4.2) s'arrête à `/recherche` : le coureur la demande depuis la liste des résultats, ou signale une course absente par « Ma course n'est pas sur PLUKA ». Aucune route nouvelle — le résultat revient sur `/recherche`, et la demande s'affiche dans `/saison`, section « En préparation ».
+
 Les quatre étapes du profil trailer (`profStep` : `intro`, `a`, `b`, `recap`, plus l'état `known`) sont des étapes de formulaire, donc un état (§1.2).
 
 Les écrans `building` et `ready` du prototype ne sont pas des routes : ce sont deux états transitoires du Plan — génération en cours, puis premier plan disponible. Ils appartiennent à `/courses/[participantRaceId]/plan`.

@@ -1,0 +1,102 @@
+import type { RaceCatalogueRepository } from '@pluka/db';
+import { describe, expect, it } from 'vitest';
+
+import {
+  DomainError,
+  parseRaceCatalogueFile,
+  requestUnlistedRace,
+  searchRaceCatalogue,
+} from '../src/index.js';
+
+/**
+ * Catalogue des courses — 00_PRODUCT_SPEC §4.4, migration 0166. Les droits
+ * vivent en base (pgTAP 135) ; ici, la lecture du fichier et la validation des
+ * entrées à la frontière.
+ */
+
+describe('lecture du fichier de courses', () => {
+  it('lit les colonnes françaises, le point-virgule et les noms de mois', () => {
+    const parsed = parseRaceCatalogueFile(
+      '\uFEFFnom;ville;pays;mois;site\r\nSaintéLyon;Lyon;fr;décembre;https://www.saintelyon.com\r\nGrand Raid;;RE;10;\r\n',
+    );
+
+    expect(parsed.errors).toEqual([]);
+    expect(parsed.rows).toEqual([
+      {
+        name: 'SaintéLyon',
+        city: 'Lyon',
+        countryCode: 'FR',
+        usualMonth: 12,
+        websiteUrl: 'https://www.saintelyon.com',
+      },
+      { name: 'Grand Raid', city: null, countryCode: 'RE', usualMonth: 10, websiteUrl: null },
+    ]);
+  });
+
+  it('accepte les en-têtes anglais, la virgule et les guillemets', () => {
+    const parsed = parseRaceCatalogueFile(
+      'name,city,country\n"Trail des Gones, édition nuit",Lyon,FR\n',
+    );
+
+    expect(parsed.rows[0]?.name).toBe('Trail des Gones, édition nuit');
+    expect(parsed.rows[0]?.usualMonth).toBeNull();
+  });
+
+  it('signale une ligne fautive avec son numéro sans écarter les autres', () => {
+    const parsed = parseRaceCatalogueFile(
+      'nom;pays;mois;site\nBonne course;FR;6;\nMauvais pays;France;6;\nMauvais mois;FR;13;\nMauvais site;FR;;javascript:alert(1)\nX;FR;;\n',
+    );
+
+    expect(parsed.rows.map((row) => row.name)).toEqual(['Bonne course']);
+    expect(parsed.errors.map((error) => error.line)).toEqual([3, 4, 5, 6]);
+  });
+
+  it('refuse un fichier sans colonne « nom »', () => {
+    const parsed = parseRaceCatalogueFile('ville;pays\nLyon;FR\n');
+
+    expect(parsed.rows).toEqual([]);
+    expect(parsed.errors[0]?.line).toBe(1);
+  });
+});
+
+function fakeCatalogue(calls: unknown[] = []): RaceCatalogueRepository {
+  return {
+    search: async () => [],
+    requestEntry: async () => 'requested',
+    requestUnlisted: async (input) => {
+      calls.push(input);
+      return 'requested';
+    },
+    listMine: async () => [],
+  };
+}
+
+describe('demandes des coureurs', () => {
+  it('ramène le mois au premier jour et vide les champs laissés blancs', async () => {
+    const calls: unknown[] = [];
+
+    await requestUnlistedRace(
+      { repositories: { raceCatalogue: fakeCatalogue(calls) } },
+      { name: '  Trail des Gones ', websiteUrl: '', month: '2027-03' },
+    );
+
+    expect(calls).toEqual([{ name: 'Trail des Gones', websiteUrl: null, month: '2027-03-01' }]);
+  });
+
+  it('refuse une adresse qui n’est pas un site et un mois mal formé', async () => {
+    const context = { repositories: { raceCatalogue: fakeCatalogue() } };
+
+    await expect(
+      requestUnlistedRace(context, { name: 'Trail', websiteUrl: 'javascript:alert(1)' }),
+    ).rejects.toBeInstanceOf(DomainError);
+    await expect(
+      requestUnlistedRace(context, { name: 'Trail', month: '2027-13' }),
+    ).rejects.toBeInstanceOf(DomainError);
+  });
+
+  it('ne cherche pas avant deux caractères', async () => {
+    await expect(
+      searchRaceCatalogue({ repositories: { raceCatalogue: fakeCatalogue() } }, { query: 's' }),
+    ).rejects.toBeInstanceOf(DomainError);
+  });
+});

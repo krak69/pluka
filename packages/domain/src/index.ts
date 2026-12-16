@@ -711,6 +711,21 @@ export {
   type AppFeedbackContext,
 } from './contact/app-feedback.js';
 export {
+  RACE_CATALOGUE_IMPORT_MAX,
+  importRaceCatalogue,
+  listAdminRaceCatalogue,
+  listMyRaceRequests,
+  parseRaceCatalogueFile,
+  requestCatalogueRace,
+  requestUnlistedRace,
+  searchRaceCatalogue,
+  unlistedRaceRequestSchema,
+  type AdminRaceCatalogueContext,
+  type ParsedRaceCatalogueFile,
+  type RaceCatalogueContext,
+  type RaceCatalogueFileError,
+} from './catalogue/race-catalogue.js';
+export {
   MAX_ATTENTION_ITEMS,
   eventSiteChecklist,
   organizerAttention,

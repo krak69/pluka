@@ -266,18 +266,13 @@ export const eventRepository = defineRepository<EventRepository>((context) => ({
   },
 
   async searchByName(term, limit) {
-    // Les caractères de motif `ilike` sont échappés : sans cela, un `%` saisi
-    // par l'utilisateur transformerait la recherche en balayage complet, et un
-    // `_` deviendrait un joker d'un caractère.
-    const pattern = term.replace(/[\\%_]/g, (character) => `\\${character}`);
-
+    // Repliée en base (0166) : casse, accents, espaces et ponctuation ignorés,
+    // sous la RLS des événements. Le terme n'est jamais un motif : la fonction
+    // ne garde que lettres et chiffres.
     const rows = unwrap(
       await context.client
-        .from('events')
-        .select(selectColumns('events', EVENT_COLUMNS))
-        .ilike('name', `%${pattern}%`)
-        .order('name', { ascending: true })
-        .limit(limit),
+        .rpc('search_events', { p_query: term, p_limit: limit })
+        .select(selectColumns('events', EVENT_COLUMNS)),
       'events.searchByName',
     );
 
