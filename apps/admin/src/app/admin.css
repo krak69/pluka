@@ -5555,3 +5555,42 @@ a.ad-card:hover {
   gap: var(--space-3);
   margin-bottom: var(--space-3);
 }
+
+/* Page événement : les épreuves lues sur le site officiel (§11.2, 2026-12-17). */
+.ad-proposed-races {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--pk-hairline);
+}
+
+.ad-proposed-races-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.ad-proposed-races-head .ad-org-subtitle,
+.ad-proposed-races-head .ad-org-panel-lede {
+  margin: 0;
+}
+
+.ad-proposed-race-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ad-proposed-race > summary {
+  flex-wrap: wrap;
+  column-gap: var(--space-3);
+}
+
+.ad-proposed-race-name {
+  color: var(--pk-text);
+  font-weight: 600;
+}

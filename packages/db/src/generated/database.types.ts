@@ -6885,6 +6885,10 @@ export type Database = {
         Returns: undefined
       }
       admin_get_event_discovery: { Args: { p_event_id: string }; Returns: Json }
+      admin_get_event_race_discovery: {
+        Args: { p_event_id: string }
+        Returns: Json
+      }
       admin_get_nutrition_product: {
         Args: { p_product_id: string }
         Returns: {
@@ -7665,6 +7669,26 @@ export type Database = {
           last_used_at: string
         }[]
       }
+      list_discarded_fact_candidates: {
+        Args: { p_limit?: number; p_race_id: string }
+        Returns: {
+          candidate_id: string
+          category: Database["public"]["Enums"]["fact_category"]
+          discard_note: string
+          discarded_at: string
+          excerpt: string
+          fact_key: string
+          origin: string
+          page_number: number
+          source_title: string
+          source_url: string
+          status: string
+          unit: string
+          value_json: Json
+          value_number: number
+          value_text: string
+        }[]
+      }
       list_edition_documents: { Args: { p_edition_id: string }; Returns: Json }
       list_edition_participants: {
         Args: { p_edition_id: string; p_limit?: number }
@@ -8057,6 +8081,10 @@ export type Database = {
       remove_my_nutrition_product: {
         Args: { p_user_product_id: string }
         Returns: undefined
+      }
+      reopen_fact_candidate: {
+        Args: { p_candidate_id: string; p_note?: string }
+        Returns: string
       }
       reply_community_thread: {
         Args: { p_body: string; p_thread_id: string }

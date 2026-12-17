@@ -520,6 +520,64 @@ export async function getRaceRequestDiscovery(
   return record === null ? null : discoveryView(record);
 }
 
+/** La lecture du site vue depuis la page d'un événement né d'une course demandée (0172). */
+export interface EventRaceDiscoveryView {
+  readonly groupKey: string;
+  readonly knownSite: string | null;
+  readonly discovery: RaceRequestDiscoveryView | null;
+}
+
+/**
+ * Pour un événement né d'une course demandée : sa course et sa dernière
+ * lecture du site — SOURCES_EXTRACTION §11.2, décision du 2026-12-17.
+ * `null` pour tout autre événement.
+ */
+export async function getEventRaceDiscovery(
+  context: AdminRaceCatalogueContext,
+  input: unknown,
+): Promise<EventRaceDiscoveryView | null> {
+  const { eventId } = parseCommand(
+    z.object({ eventId: z.uuid() }).strict(),
+    input,
+    'getEventRaceDiscovery',
+  );
+  const record = await context.repositories.adminRaceCatalogue.getEventDiscovery(eventId);
+  if (record === null) return null;
+  return {
+    groupKey: record.groupKey,
+    knownSite: record.knownSite,
+    discovery: record.discovery === null ? null : discoveryView(record.discovery),
+  };
+}
+
+/** Un nom d'épreuve comparable : sans accents, sans casse, sans ponctuation ni espaces. */
+function raceNameKey(name: string): string {
+  return name
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '');
+}
+
+/**
+ * Les épreuves proposées absentes de la fiche — §11.2 (2026-12-17). Une
+ * épreuve dont le nom figure déjà sur l'édition n'est pas reproposée ; la
+ * comparaison ignore accents, casse et espaces (« Saintélyon » = « SaintéLyon »).
+ */
+export function missingProposedRaces(
+  proposal: RaceProposalView,
+  existingNames: readonly string[],
+): readonly ProposedRaceView[] {
+  const existing = new Set(existingNames.map(raceNameKey));
+  const seen = new Set<string>();
+  return proposal.races.filter((race) => {
+    const key = raceNameKey(race.name.value);
+    if (key === '' || existing.has(key) || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
 /**
  * Relancer la lecture du site, ou la lancer avec l'adresse que l'équipe donne
  * pour une course qui n'en avait pas. Hors plafond quotidien : un geste humain.

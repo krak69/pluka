@@ -186,7 +186,10 @@ export function createAnthropicProvider(options: AnthropicOptions): AIProvider {
           {
             name: toolName,
             description: 'Renvoie les candidats extraits, et rien d’autre.',
-            input_schema: z.toJSONSchema(request.schema),
+            input_schema: request.jsonSchema ?? z.toJSONSchema(request.schema),
+            // Une forme fournie est imposée, pas seulement décrite : le modèle
+            // ne peut plus ranger une valeur hors de sa place.
+            ...(request.jsonSchema === undefined ? {} : { strict: true }),
           },
         ],
         tool_choice: { type: 'auto' },

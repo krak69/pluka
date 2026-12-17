@@ -6,6 +6,7 @@ import {
   createRaceRequestDraftEvent,
   getRaceRequestDiscovery,
   launchRaceRequestDiscovery,
+  missingProposedRaces,
   declineRaceRequests,
   parseRaceCatalogueFile,
   requestUnlistedRace,
@@ -121,6 +122,7 @@ describe('file des courses demandées', () => {
           createDraftEvent: async () => crypto.randomUUID(),
           getDiscovery: async () => null,
           launchDiscovery: async () => crypto.randomUUID(),
+          getEventDiscovery: async () => null,
           importEntries: async () => ({ inserted: 0, skipped: 0 }),
           list: async () => [],
         },
@@ -173,6 +175,7 @@ describe('fiche à valider d’une course demandée', () => {
           createDraftEvent,
           getDiscovery: async () => null,
           launchDiscovery: async () => crypto.randomUUID(),
+          getEventDiscovery: async () => null,
           importEntries: async () => ({ inserted: 0, skipped: 0 }),
           list: async () => [],
         },
@@ -231,6 +234,7 @@ describe('proposition de l’IA (0169)', () => {
           declineRequests: async () => 0,
           createDraftEvent: async () => crypto.randomUUID(),
           getDiscovery: async () => record as never,
+          getEventDiscovery: async () => null,
           launchDiscovery: async (groupKey: string, siteUrl: string | null) => {
             launched.push([groupKey, siteUrl]);
             return crypto.randomUUID();
@@ -288,5 +292,39 @@ describe('proposition de l’IA (0169)', () => {
         siteUrl: 'javascript:alert(1)',
       }),
     ).rejects.toBeInstanceOf(DomainError);
+  });
+});
+
+describe('épreuves proposées absentes de la fiche (§11.2, 2026-12-17)', () => {
+  const at = { url: 'https://saintelyon.example/', quote: 'citation' };
+  const race = (name: string) => ({
+    name: { value: name, ...at },
+    distanceKm: null,
+    elevationGainM: null,
+    startDate: null,
+    startTime: null,
+  });
+  const proposal = {
+    version: 'race-proposal-1.0.0',
+    eventName: null,
+    edition: { startDate: null, endDate: null },
+    races: [
+      race('SaintéLyon'),
+      race('LyonSaintéLyon'),
+      race('SaintExpress'),
+      race('Saint Express'),
+    ],
+    rejected: 0,
+  };
+
+  it('ne repropose pas une épreuve déjà sur la fiche, accents et casse mis à part', () => {
+    expect(missingProposedRaces(proposal, ['Saintélyon']).map((r) => r.name.value)).toEqual([
+      'LyonSaintéLyon',
+      'SaintExpress',
+    ]);
+  });
+
+  it('les propose toutes sur une édition vide', () => {
+    expect(missingProposedRaces(proposal, [])).toHaveLength(3);
   });
 });

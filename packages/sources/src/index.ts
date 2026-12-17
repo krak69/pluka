@@ -66,7 +66,7 @@ export {
   type ChunkOptions,
   type ParsedChunk,
 } from './parsing/chunk.js';
-export { parseHtmlBlocks } from './parsing/html.js';
+export { htmlTextLines, menuLinkLabels, parseHtmlBlocks } from './parsing/html.js';
 export {
   hashBlocks,
   isParsableContentType,
@@ -176,6 +176,8 @@ export { DISCOVERY_LIMITS, selectPagesToRead } from './discovery/pages.js';
 export { DISCOVERY_USER_AGENT, parseRobots, type RobotsPolicy } from './discovery/robots.js';
 export {
   RACE_PROPOSAL_INSTRUCTIONS,
+  RACE_PROPOSAL_MENU_HEADING,
+  RACE_PROPOSAL_TOOL_SCHEMA,
   RACE_PROPOSAL_MAX_PAGES,
   RACE_PROPOSAL_VERSION,
   buildRaceProposalRequest,

@@ -18,10 +18,13 @@ export function DiscoveryForm({
   groupKey,
   status,
   hasSite,
+  eventId,
 }: {
   readonly groupKey: string;
   readonly status: string | null;
   readonly hasSite: boolean;
+  /** Lancée depuis la page de l'événement (0172) : c'est elle qu'on rafraîchit. */
+  readonly eventId?: string;
 }) {
   const id = useId();
   const [state, action, pending] = useActionState(launchRaceDiscoveryAction, INITIAL);
@@ -39,6 +42,7 @@ export function DiscoveryForm({
   return (
     <form action={action} className="ad-discovery-form">
       <input type="hidden" name="groupKey" value={groupKey} />
+      {eventId === undefined ? null : <input type="hidden" name="eventId" value={eventId} />}
       {hasSite ? null : (
         <div className="pk-field">
           <label className="pk-field-label" htmlFor={`${id}-site`}>

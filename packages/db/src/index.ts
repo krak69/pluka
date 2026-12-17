@@ -249,6 +249,7 @@ export {
   adminRaceCatalogueRepository,
   raceCatalogueRepository,
   type AdminRaceCatalogueRecord,
+  type AdminEventRaceDiscoveryRecord,
   type AdminRaceDiscoveryRecord,
   type AdminRaceRequestGroupRecord,
   type AdminRaceCatalogueRepository,

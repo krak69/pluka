@@ -19,7 +19,7 @@ import type { QueueMessage, WorkerPorts } from '../ports.js';
  * Job `source.propose` — SOURCES_EXTRACTION §11.2, migration 0169.
  *
  * Pour une course demandée : inventaire du site (§11.1, sans IA), lecture d'au
- * plus 6 pages, proposition de l'édition à venir et de ses épreuves par l'IA,
+ * plus 12 pages, proposition de l'édition à venir et de ses épreuves par l'IA,
  * puis contrôle de chaque valeur contre la page citée. Le résultat est une
  * PROPOSITION, rangée à part : rien n'est créé, rien n'est publié. Elle
  * préremplit la fiche à valider (0168), qu'un humain relit.
@@ -61,7 +61,10 @@ async function readPages(ports: WorkerPorts, urls: readonly string[]): Promise<P
       const capture = await ports.sources.fetch(url);
       const type = capture.contentType ?? '';
       if (type !== '' && !/html/i.test(type)) continue;
-      const text = proposalPageText(new TextDecoder().decode(capture.bytes));
+      // Le menu est relevé une fois, sur la première page lue (l'accueil, d'ordinaire).
+      const text = proposalPageText(new TextDecoder().decode(capture.bytes), {
+        menu: pages.length === 0,
+      });
       if (text.trim() !== '') pages.push({ url: capture.finalUrl ?? url, text });
     } catch {
       // Une page en erreur n'arrête pas la découverte : les autres suffisent peut-être.

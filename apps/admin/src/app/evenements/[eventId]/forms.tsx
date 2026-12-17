@@ -1,7 +1,7 @@
 'use client';
 
 import type { EditionRecord, EventRecord } from '@pluka/db';
-import type { EditionTransition, EventTransition } from '@pluka/domain';
+import type { EditionTransition, EventTransition, ProposedRaceView } from '@pluka/domain';
 import { Input } from '@pluka/ui';
 import { useActionState, useState } from 'react';
 
@@ -12,6 +12,7 @@ import {
   createRaceAction,
   type ActionState,
 } from '@/app/actions';
+import { Proved } from '@/app/evenements/proof';
 import { StatusPanel } from '@/app/status-panel';
 import { slugify } from '@/lib/slug';
 
@@ -180,18 +181,27 @@ export function CreateRaceForm({
   editionId,
   eventId,
   defaultDate,
+  initial,
 }: {
   readonly editionId: string;
   readonly eventId: string;
   /** Le premier jour de l'édition : le départ de la plupart des épreuves. */
   readonly defaultDate: string;
+  /**
+   * Une épreuve proposée par la lecture du site (§11.2, 2026-12-17) : elle
+   * préremplit le formulaire, chaque valeur avec sa phrase. Rien n'est créé
+   * sans « Créer l'épreuve ».
+   */
+  readonly initial?: ProposedRaceView;
 }) {
   const [state, action, pending] = useActionState(createRaceAction, INITIAL);
-  const [name, setName] = useState('');
-  const [slug, setSlug] = useState('');
+  const [name, setName] = useState(initial?.name.value ?? '');
+  const [slug, setSlug] = useState(initial === undefined ? '' : slugify(initial.name.value));
   const [touched, setTouched] = useState(false);
   const errors = state.fieldErrors ?? {};
-  const id = (field: string) => `race-${field}-${editionId}`;
+  // Un identifiant par formulaire : plusieurs épreuves proposées s'ouvrent sur la même page.
+  const id = (field: string) =>
+    `race-${field}-${editionId}${initial === undefined ? '' : `-${slugify(initial.name.value)}`}`;
 
   return (
     <form action={action} className="ad-event-form">
@@ -199,37 +209,49 @@ export function CreateRaceForm({
       <input type="hidden" name="eventId" value={eventId} />
 
       <div className="ad-form-grid">
-        <Input
-          id={id('name')}
-          name="name"
-          label="Nom"
-          placeholder="Ex. Grand Trail"
-          required
-          autoComplete="off"
-          value={name}
-          onChange={(change) => {
-            setName(change.target.value);
-            if (!touched) setSlug(slugify(change.target.value));
-          }}
-          error={errors['name']}
-        />
-        <Input
-          id={id('distance')}
-          name="distanceKm"
-          label="Distance (km)"
-          inputMode="decimal"
-          required
-          autoComplete="off"
-          error={errors['distanceKm']}
-        />
-        <Input
-          id={id('gain')}
-          name="elevationGainM"
-          label="D+ (m, facultatif)"
-          inputMode="numeric"
-          autoComplete="off"
-          error={errors['elevationGainM']}
-        />
+        <Proved proof={initial?.name}>
+          <Input
+            id={id('name')}
+            name="name"
+            label="Nom"
+            placeholder="Ex. Grand Trail"
+            required
+            autoComplete="off"
+            value={name}
+            onChange={(change) => {
+              setName(change.target.value);
+              if (!touched) setSlug(slugify(change.target.value));
+            }}
+            error={errors['name']}
+          />
+        </Proved>
+        <Proved proof={initial?.distanceKm}>
+          <Input
+            id={id('distance')}
+            name="distanceKm"
+            label="Distance (km)"
+            inputMode="decimal"
+            required
+            autoComplete="off"
+            defaultValue={
+              initial?.distanceKm == null ? undefined : String(initial.distanceKm.value)
+            }
+            error={errors['distanceKm']}
+          />
+        </Proved>
+        <Proved proof={initial?.elevationGainM}>
+          <Input
+            id={id('gain')}
+            name="elevationGainM"
+            label="D+ (m, facultatif)"
+            inputMode="numeric"
+            autoComplete="off"
+            defaultValue={
+              initial?.elevationGainM == null ? undefined : String(initial.elevationGainM.value)
+            }
+            error={errors['elevationGainM']}
+          />
+        </Proved>
         <Input
           id={id('loss')}
           name="elevationLossM"
@@ -238,22 +260,27 @@ export function CreateRaceForm({
           autoComplete="off"
           error={errors['elevationLossM']}
         />
-        <Input
-          id={id('start-date')}
-          name="startDate"
-          type="date"
-          label="Date de départ"
-          required
-          defaultValue={defaultDate}
-          error={errors['startDatetime']}
-        />
-        <Input
-          id={id('start-time')}
-          name="startTime"
-          type="time"
-          label="Heure de départ"
-          required
-        />
+        <Proved proof={initial?.startDate}>
+          <Input
+            id={id('start-date')}
+            name="startDate"
+            type="date"
+            label="Date de départ"
+            required
+            defaultValue={initial?.startDate?.value ?? defaultDate}
+            error={errors['startDatetime']}
+          />
+        </Proved>
+        <Proved proof={initial?.startTime}>
+          <Input
+            id={id('start-time')}
+            name="startTime"
+            type="time"
+            label="Heure de départ"
+            required
+            defaultValue={initial?.startTime?.value}
+          />
+        </Proved>
         <Input
           id={id('cutoff-date')}
           name="cutoffDate"

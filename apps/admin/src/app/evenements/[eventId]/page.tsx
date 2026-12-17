@@ -6,6 +6,7 @@ import {
   getEditionAdministration,
   getEventAdministration,
   getEventInventory,
+  getEventRaceDiscovery,
   getEventSiteAdministration,
   siteUrl as eventSiteAddress,
   type EventSiteAdministration,
@@ -55,6 +56,7 @@ import {
 import { ConsoleAction, ConsoleNotice } from '@/components/console-action';
 import {
   adminConsoleContext,
+  adminRaceCatalogueContext,
   eventDiscoveryContext,
   eventSiteAdministrationContext,
   factEditingContext,
@@ -73,6 +75,7 @@ import { requireSession } from '@/lib/session';
 
 import { EventTabs } from './event-tabs';
 import { EventOrganizationForm } from './event-organization-form';
+import { ProposedRaces } from './proposed-races';
 import {
   activityOf,
   editionDates,
@@ -252,26 +255,34 @@ export default async function EventPage({
   );
 
   // Lectures d'appoint : `null` plutôt qu'un écran d'erreur.
-  const [organization, inventory, documents, organizations, site] = await Promise.all([
-    event.organizationId === null
-      ? Promise.resolve(null)
-      : getAdminOrganization(adminConsoleContext(session), {
-          organizationId: event.organizationId,
-        }).catch(() => null),
-    getEventInventory(discoveryContext, { eventId }).catch(() => null),
-    current === undefined
-      ? Promise.resolve(null)
-      : listEditionDocuments(discoveryContext, { editionId: current.edition.id }).catch(() => null),
-    isSuperAdmin
-      ? listAdminOrganizations(adminConsoleContext(session), { limit: 500 }).catch(() => null)
-      : Promise.resolve(null),
-    // Support n'a pas accès au site (0049) : rien n'est lu pour lui.
-    staffRole === 'support'
-      ? Promise.resolve(null)
-      : getEventSiteAdministration(eventSiteAdministrationContext(session), { eventId }).catch(
-          (): EventSiteAdministration | null => null,
-        ),
-  ]);
+  const [organization, inventory, documents, organizations, site, raceDiscovery] =
+    await Promise.all([
+      event.organizationId === null
+        ? Promise.resolve(null)
+        : getAdminOrganization(adminConsoleContext(session), {
+            organizationId: event.organizationId,
+          }).catch(() => null),
+      getEventInventory(discoveryContext, { eventId }).catch(() => null),
+      current === undefined
+        ? Promise.resolve(null)
+        : listEditionDocuments(discoveryContext, { editionId: current.edition.id }).catch(
+            () => null,
+          ),
+      isSuperAdmin
+        ? listAdminOrganizations(adminConsoleContext(session), { limit: 500 }).catch(() => null)
+        : Promise.resolve(null),
+      // Support n'a pas accès au site (0049) : rien n'est lu pour lui.
+      staffRole === 'support'
+        ? Promise.resolve(null)
+        : getEventSiteAdministration(eventSiteAdministrationContext(session), { eventId }).catch(
+            (): EventSiteAdministration | null => null,
+          ),
+      // §11.2 (2026-12-17) : la lecture du site d'un événement né d'une course
+      // demandée. `null` pour tout autre événement, et pour le support.
+      staffRole === 'support'
+        ? Promise.resolve(null)
+        : getEventRaceDiscovery(adminRaceCatalogueContext(session), { eventId }).catch(() => null),
+    ]);
   // Support lit la fiche sans les gestes d'écriture (0035).
   const canWrite = staffRole !== 'support';
 
@@ -647,6 +658,17 @@ export default async function EventPage({
                     <AdminIcon name="Files" size={14} /> Documents de l’édition
                   </Link>
                 </div>
+
+                {raceDiscovery !== null && canWrite && edition.id === current?.edition.id ? (
+                  <ProposedRaces
+                    view={raceDiscovery}
+                    eventId={event.id}
+                    editionId={edition.id}
+                    editionYear={edition.year}
+                    defaultDate={edition.startDate}
+                    existingNames={editionRaces.map((race) => race.name)}
+                  />
+                ) : null}
 
                 <details
                   className="ad-advanced"

@@ -173,6 +173,108 @@ function tokenize(html: string): readonly Token[] {
   return tokens;
 }
 
+/** Balises de texte courant : elles ne coupent pas une ligne. */
+const INLINE_ELEMENTS = new Set([
+  'a',
+  'abbr',
+  'b',
+  'bdi',
+  'cite',
+  'code',
+  'em',
+  'i',
+  'mark',
+  'q',
+  's',
+  'small',
+  'span',
+  'strong',
+  'sub',
+  'sup',
+  'time',
+  'u',
+]);
+
+/**
+ * Tout le texte visible d'une page, une ligne par élément, hors éléments
+ * écartés par §15 (menus, scripts, pieds de page…). Contrairement aux blocks,
+ * le texte posé dans un simple `div` est gardé : les sites construits par
+ * blocs visuels y mettent « HEURE DE DÉPART » puis « 9h00 ». Réservé à la
+ * proposition d'édition (§11.2), qui cite et contrôle chaque valeur ; la chaîne
+ * canonique garde ses blocks.
+ */
+export function htmlTextLines(html: string): readonly string[] {
+  const lines: string[] = [];
+  let dropDepth = 0;
+  let line = '';
+
+  function flush(): void {
+    const text = normalizeText(line);
+    line = '';
+    if (text !== '' && lines[lines.length - 1] !== text) lines.push(text);
+  }
+
+  for (const token of tokenize(html)) {
+    if (token.kind === 'text') {
+      if (dropDepth === 0) line += token.text;
+      continue;
+    }
+    if (DROPPED_ELEMENTS.has(token.name) && !token.selfClosing) {
+      if (token.kind === 'open') {
+        if (dropDepth === 0) flush();
+        dropDepth += 1;
+      } else {
+        dropDepth = Math.max(0, dropDepth - 1);
+      }
+      continue;
+    }
+    if (dropDepth === 0 && !INLINE_ELEMENTS.has(token.name)) flush();
+  }
+  flush();
+  return lines;
+}
+
+/** Libellés gardés au plus : un menu, pas un plan du site. */
+const MAX_MENU_LABELS = 60;
+
+/**
+ * Les libellés des liens du menu d'une page (`nav`, `header`), dans l'ordre,
+ * sans doublon. §15 écarte la navigation du texte éditorial ; ce relevé
+ * séparé sert à la seule proposition d'édition (§11.2), où un menu
+ * « 160KM - LYONSAINTÉLYON » est souvent le seul endroit qui nomme chaque
+ * épreuve avec sa distance. Le texte reste une donnée inerte.
+ */
+export function menuLinkLabels(html: string): readonly string[] {
+  const labels: string[] = [];
+  let menuDepth = 0;
+  let skipDepth = 0;
+  let link: string | null = null;
+
+  for (const token of tokenize(html)) {
+    if (token.kind === 'text') {
+      if (menuDepth > 0 && skipDepth === 0 && link !== null) link += token.text;
+      continue;
+    }
+    if (token.selfClosing) continue;
+    const opening = token.kind === 'open';
+    if (token.name === 'nav' || token.name === 'header') {
+      menuDepth = Math.max(0, menuDepth + (opening ? 1 : -1));
+    } else if (token.name === 'script' || token.name === 'style' || token.name === 'svg') {
+      skipDepth = Math.max(0, skipDepth + (opening ? 1 : -1));
+    } else if (token.name === 'a' && menuDepth > 0) {
+      if (opening) {
+        link = '';
+      } else if (link !== null) {
+        const label = normalizeText(link);
+        if (label !== '' && !labels.includes(label)) labels.push(label);
+        link = null;
+        if (labels.length >= MAX_MENU_LABELS) break;
+      }
+    }
+  }
+  return labels;
+}
+
 export function parseHtmlBlocks(html: string): readonly ParsedBlock[] {
   const tokens = tokenize(html);
   const blocks: ParsedBlock[] = [];

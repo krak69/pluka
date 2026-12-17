@@ -180,6 +180,8 @@ export async function launchRaceDiscoveryAction(
       siteUrl: field(form, 'siteUrl'),
     });
     revalidatePath(QUEUE);
+    const eventId = field(form, 'eventId');
+    if (eventId !== '') revalidatePath(`/evenements/${eventId}`);
     return { done: 'Lecture du site lancée. La proposition arrive dans quelques minutes.' };
   } catch (error) {
     return actionFailure(error);

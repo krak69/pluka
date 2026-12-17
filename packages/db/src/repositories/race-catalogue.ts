@@ -202,6 +202,32 @@ export interface AdminRaceDiscoveryRecord {
   readonly finishedAt: string | null;
 }
 
+/** La course demandée d'un événement et sa dernière lecture du site (0172). */
+export interface AdminEventRaceDiscoveryRecord {
+  readonly groupKey: string;
+  /** Le site connu sans lecture : catalogue, demande ou fiche de l'événement. */
+  readonly knownSite: string | null;
+  readonly discovery: AdminRaceDiscoveryRecord | null;
+}
+
+function discoveryRecord(value: unknown): AdminRaceDiscoveryRecord | null {
+  if (value === null || typeof value !== 'object') return null;
+  const row = value as Record<string, unknown>;
+  const text = (key: string): string | null =>
+    typeof row[key] === 'string' ? (row[key] as string) : null;
+  return {
+    discoveryId: text('discoveryId') ?? '',
+    status: text('status') ?? 'failed',
+    siteUrl: text('siteUrl') ?? '',
+    proposal: row.proposal ?? null,
+    model: text('model'),
+    promptVersion: text('promptVersion'),
+    pagesRead: typeof row.pagesRead === 'number' ? row.pagesRead : null,
+    errorCode: text('errorCode'),
+    finishedAt: text('finishedAt'),
+  };
+}
+
 export interface AdminRaceCatalogueRepository {
   listRequests(status: RaceRequestStatus): Promise<readonly AdminRaceRequestGroupRecord[]>;
   /** Rattache les demandes en attente du groupe à une fiche publiée ; rend leur nombre. */
@@ -216,6 +242,8 @@ export interface AdminRaceCatalogueRepository {
   getDiscovery(groupKey: string): Promise<AdminRaceDiscoveryRecord | null>;
   /** Relance la lecture du site — avec l'adresse donnée, ou celle déjà connue. */
   launchDiscovery(groupKey: string, siteUrl: string | null): Promise<string>;
+  /** 0172 : pour un événement né d'une course demandée, sa course et sa lecture. */
+  getEventDiscovery(eventId: string): Promise<AdminEventRaceDiscoveryRecord | null>;
   importEntries(
     rows: readonly RaceCatalogueImportRow[],
     label: string | null,
@@ -277,21 +305,23 @@ export const adminRaceCatalogueRepository = defineRepository<AdminRaceCatalogueR
       if (result.error !== null) {
         throw mapPostgrestError(result.error as PostgrestLikeError, operation);
       }
-      const row = result.data as Record<string, unknown> | null;
-      if (row === null || typeof row !== 'object') return null;
+      return discoveryRecord(result.data);
+    },
 
-      const text = (key: string): string | null =>
-        typeof row[key] === 'string' ? (row[key] as string) : null;
+    async getEventDiscovery(eventId) {
+      const operation = 'admin_get_event_race_discovery';
+      const result = await context.client.rpc(operation, { p_event_id: eventId });
+      if (result.error !== null) {
+        throw mapPostgrestError(result.error as PostgrestLikeError, operation);
+      }
+      const row = result.data as Record<string, unknown> | null;
+      if (row === null || typeof row !== 'object' || typeof row.groupKey !== 'string') {
+        return null;
+      }
       return {
-        discoveryId: text('discoveryId') ?? '',
-        status: text('status') ?? 'failed',
-        siteUrl: text('siteUrl') ?? '',
-        proposal: row.proposal ?? null,
-        model: text('model'),
-        promptVersion: text('promptVersion'),
-        pagesRead: typeof row.pagesRead === 'number' ? row.pagesRead : null,
-        errorCode: text('errorCode'),
-        finishedAt: text('finishedAt'),
+        groupKey: row.groupKey,
+        knownSite: typeof row.knownSite === 'string' ? row.knownSite : null,
+        discovery: discoveryRecord(row.discovery),
       };
     },
 

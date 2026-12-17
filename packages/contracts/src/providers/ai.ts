@@ -49,6 +49,13 @@ export interface AIStructuredExtractionRequest<T> {
   readonly input: string;
   readonly schema: z.ZodType<T>;
   readonly schemaName: string;
+  /**
+   * Forme JSON imposée au modèle par le fournisseur (sortie contrainte), quand
+   * elle est donnée : clés et types de `schema`, sans les bornes que la
+   * contrainte ne sait pas porter. La réponse reste validée par `schema`.
+   * À défaut, la forme est seulement décrite au modèle.
+   */
+  readonly jsonSchema?: Readonly<Record<string, unknown>>;
   readonly maxOutputTokens?: number;
 }
 

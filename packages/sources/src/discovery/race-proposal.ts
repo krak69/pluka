@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { parseHtmlBlocks } from '../parsing/html.js';
+import { htmlTextLines, menuLinkLabels } from '../parsing/html.js';
 import type { SiteInventory } from './discover.js';
 
 /**
@@ -18,10 +18,10 @@ import type { SiteInventory } from './discover.js';
  * C'est la seule barrière qui tienne si le modèle se trompe.
  */
 
-export const RACE_PROPOSAL_VERSION = 'race-proposal-1.0.0';
+export const RACE_PROPOSAL_VERSION = 'race-proposal-1.2.1';
 
 /** Pages lues par découverte (confirmé le 2026-12-16). */
-export const RACE_PROPOSAL_MAX_PAGES = 6;
+export const RACE_PROPOSAL_MAX_PAGES = 12;
 
 /** Texte gardé par page : assez pour un programme, pas pour un blog entier. */
 export const RACE_PROPOSAL_MAX_PAGE_CHARS = 20_000;
@@ -50,13 +50,20 @@ export function selectProposalPages(inventory: SiteInventory): readonly string[]
   return [...new Set(ranked)].slice(0, RACE_PROPOSAL_MAX_PAGES);
 }
 
-/** Le texte éditorial d'une page HTML : menus, scripts et pieds de page écartés (§15). */
-export function proposalPageText(html: string): string {
-  return parseHtmlBlocks(html)
-    .map((block) => block.text.trim())
-    .filter((text) => text !== '')
-    .join('\n')
-    .slice(0, RACE_PROPOSAL_MAX_PAGE_CHARS);
+/** En-tête du relevé du menu, dans le texte de la page qui le porte. */
+export const RACE_PROPOSAL_MENU_HEADING = 'Menu du site :';
+
+/**
+ * Le texte visible d'une page HTML, une ligne par élément : menus, scripts et
+ * pieds de page écartés (§15). Avec `menu`, les libellés du menu de la page sont mis en tête : un
+ * menu nomme souvent chaque épreuve avec sa distance. Une seule page de la
+ * lecture le porte, pour ne pas le répéter.
+ */
+export function proposalPageText(html: string, options: { readonly menu?: boolean } = {}): string {
+  const body = htmlTextLines(html);
+  const labels = options.menu === true ? menuLinkLabels(html) : [];
+  const menu = labels.length === 0 ? [] : [RACE_PROPOSAL_MENU_HEADING, ...labels, ''];
+  return [...menu, ...body].join('\n').slice(0, RACE_PROPOSAL_MAX_PAGE_CHARS);
 }
 
 export const RACE_PROPOSAL_INSTRUCTIONS = [
@@ -73,15 +80,31 @@ export const RACE_PROPOSAL_INSTRUCTIONS = [
   "3. Sans phrase qui la dit, une valeur est null. N'invente rien, ne déduis rien :",
   "   pas de date tirée d'une édition passée, pas d'année devinée, pas de distance",
   '   arrondie ni additionnée.',
-  "4. Seulement l'édition à venir. Une page qui ne parle que d'une édition passée",
-  '   (résultats, photos, « édition 2024 ») ne fournit aucune valeur.',
+  "4. Les dates sont celles de l'édition à venir, jamais d'une édition passée.",
+  "   Une page d'épreuve qui décrit encore la dernière édition donne sa distance, son",
+  '   dénivelé et son heure de départ (l’humain vérifie) ; les résultats et photos',
+  '   ne donnent rien.',
+  '5. Un libellé et sa valeur sont souvent sur deux lignes qui se suivent',
+  '   (« HEURE DE DÉPART » puis « 9h00 ») : la citation est la ligne de la valeur.',
   '',
   'FORMATS',
   '- Dates : AAAA-MM-JJ, seulement si le jour, le mois et l’année sont écrits ou',
   '  sans ambiguïté sur la page.',
   '- Heures de départ : HH:MM sur 24 heures.',
-  '- Distance en kilomètres, dénivelé positif en mètres, tels qu’écrits.',
+  '- Distance en kilomètres, dénivelé positif en mètres : `value` est le nombre seul',
+  '  (« 160 », pas « 160km » ; « 2500 », pas « 2500m »), la citation garde l’unité.',
   '- `eventName` : le nom de l’événement tel que le site l’écrit.',
+  '- « Menu du site : », en tête d’une page, relève les liens du menu : un libellé',
+  '  comme « 160KM - LYONSAINTÉLYON » dit le nom et la distance de l’épreuve, et se cite',
+  '  tel quel.',
+  '- TOUTES les épreuves de l’événement, pas seulement celle qui porte le nom demandé.',
+  '- Pour chaque épreuve dont une page est lue, relève sur cette page sa distance, son',
+  '  dénivelé et son heure de départ.',
+  '- Une épreuve rassemble ce que disent TOUTES les pages : sa distance dans le menu,',
+  '  son dénivelé ou son départ sur sa propre page. Chaque valeur cite sa propre page.',
+  '- Le nom d’une épreuve s’écrit comme dans le texte des pages, casse comprise',
+  '  (« LyonSaintéLyon », pas « LYONSAINTÉLYON ») ; sa citation peut rester le libellé',
+  '  du menu.',
   '- Une épreuve par course chronométrée distincte (pas les randonnées, ni les',
   '  courses enfants, sauf si la page les présente comme des épreuves du trail).',
 ].join('\n');
@@ -120,11 +143,43 @@ export const raceProposalAnswerSchema = z.strictObject({
 
 export type RaceProposalAnswer = z.infer<typeof raceProposalAnswerSchema>;
 
+/** Bornes que la sortie contrainte du fournisseur ne sait pas imposer. */
+const UNCONSTRAINABLE = new Set([
+  '$schema',
+  'minLength',
+  'maxLength',
+  'minimum',
+  'maximum',
+  'maxItems',
+]);
+
+function withoutBounds(node: unknown): unknown {
+  if (Array.isArray(node)) return node.map(withoutBounds);
+  if (node === null || typeof node !== 'object') return node;
+  return Object.fromEntries(
+    Object.entries(node)
+      .filter(([key]) => !UNCONSTRAINABLE.has(key))
+      .map(([key, value]) => [key, withoutBounds(value)]),
+  );
+}
+
+/**
+ * La forme imposée au modèle (sortie contrainte) : la même que
+ * `raceProposalAnswerSchema`, clés et types compris, sans les bornes de
+ * longueur et de nombre que la contrainte ne sait pas porter. Ces bornes
+ * restent vérifiées à la lecture : la réponse est toujours validée par le
+ * schéma strict, puis chaque valeur contrôlée contre les pages.
+ */
+export const RACE_PROPOSAL_TOOL_SCHEMA = withoutBounds(
+  z.toJSONSchema(raceProposalAnswerSchema),
+) as Readonly<Record<string, unknown>>;
+
 export interface RaceProposalRequest {
   readonly instructions: string;
   readonly input: string;
   readonly schema: typeof raceProposalAnswerSchema;
   readonly schemaName: string;
+  readonly jsonSchema: Readonly<Record<string, unknown>>;
 }
 
 /**
@@ -151,6 +206,7 @@ export function buildRaceProposalRequest(
     input,
     schema: raceProposalAnswerSchema,
     schemaName: 'proposition_edition',
+    jsonSchema: RACE_PROPOSAL_TOOL_SCHEMA,
   };
 }
 
@@ -233,9 +289,20 @@ const TEXT: Check<string> = {
   inQuote: (value, quote) => normalize(quote).includes(normalize(value)),
 };
 
+/**
+ * Le nombre d'une valeur, unité écrite à sa suite tolérée (« 160km », « 2 500 m D+ ») :
+ * seule l'unité attendue est retirée, et la phrase doit toujours contenir le nombre.
+ */
+function withoutUnit(value: string, unit: RegExp): string {
+  return value.trim().replace(unit, '').trim();
+}
+
+const KILOMETER_UNIT = /\s*(km|kms|kilom[eè]tres?)\.?$/i;
+const METER_UNIT = /\s*(m|m[eè]tres?)?\s*(d\+|de d[ée]nivel[ée]( positif)?)?$/i;
+
 const KILOMETERS: Check<number> = {
   parse: (value) => {
-    const number = Number(value.replace(',', '.'));
+    const number = Number(withoutUnit(value, KILOMETER_UNIT).replace(',', '.'));
     return Number.isFinite(number) && number > 0 && number <= 2000 ? number : null;
   },
   inQuote: numberInQuote,
@@ -243,7 +310,7 @@ const KILOMETERS: Check<number> = {
 
 const METERS: Check<number> = {
   parse: (value) => {
-    const number = Number(value.replace(/[\s  ]/g, ''));
+    const number = Number(withoutUnit(value, METER_UNIT).replace(/[\s  ]/g, ''));
     return Number.isInteger(number) && number >= 0 && number <= 50_000 ? number : null;
   },
   inQuote: numberInQuote,

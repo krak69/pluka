@@ -455,8 +455,9 @@ demande d’un coureur, course avec site officiel
   découverte attend que l’administrateur en donne un.
 - Une seule découverte par course demandée et par édition : une deuxième demande de la même
   course ne relance rien (clé d’idempotence).
-- Au plus 20 découvertes par jour pour toute la plateforme, 6 pages lues par découverte
-  (confirmé le 2026-12-16) ; au-delà, elles attendent le lendemain. L’administrateur peut en lancer une à la main.
+- Au plus 20 découvertes par jour pour toute la plateforme (confirmé le 2026-12-16) ; au-delà,
+  elles attendent le lendemain. Au plus 12 pages lues par découverte (décision du
+  2026-12-17, au lieu de 6 : un événement à une dizaine d’épreuves a une page par épreuve). L’administrateur peut en lancer une à la main.
 - Modèle : celui de l’extraction (Opus 5.5, décision du 2026-12-16), derrière l’adaptateur
   `AIProvider`. Version de consigne, modèle et empreinte des pages lues sont gardés avec la
   proposition, comme pour l’extraction (§21).
@@ -485,6 +486,33 @@ proposée. Le nombre de valeurs écartées est gardé avec la proposition.
 chaque valeur à côté de sa phrase source. Aucun score de confiance n’est affiché (AGENTS
 §49). Le coureur ne voit jamais la proposition : pour lui, la fiche est « en préparation »
 jusqu’à sa publication.
+
+**Après la création de la fiche (décision du 2026-12-17).** Une fiche créée sans
+proposition, ou avec une proposition incomplète, garde sa lecture du site : sur la page de
+l’événement lié à la course demandée, l’administrateur peut lancer ou relancer la lecture,
+tant que ce lien existe — avant comme après le rattachement des demandes. La proposition y
+liste les épreuves **absentes de la fiche**, chaque valeur avec sa phrase source ; une
+épreuve dont le nom figure déjà sur l’édition n’est pas reproposée. « Ajouter cette
+épreuve » ouvre le formulaire d’ajout prérempli : rien n’est ajouté sans ce geste, les
+épreuves existantes ne sont jamais modifiées, et l’événement garde son statut. Mêmes
+limites qu’avant la fiche : un lancement à la main, hors plafond du jour, journalisé.
+
+**Forme imposée (2026-12-17).** La forme de la réponse est imposée au modèle par le
+fournisseur (sortie contrainte), et plus seulement décrite : un nom d’événement rangé hors
+de sa place avait fait échouer une lecture entière. La réponse reste validée par le schéma
+strict, puis chaque valeur contrôlée contre les pages ; rien n’est réparé.
+
+**Menu du site (2026-12-17).** Pour cette seule proposition, la première page lue garde en
+tête les libellés des liens de son menu (« 160KM - LYONSAINTÉLYON »), écartés ailleurs par
+§15 : c’est souvent le seul endroit qui donne la distance de chaque épreuve. Ils sont écrits
+sur la page ; une valeur tirée du menu se cite et se contrôle comme les autres. Une date
+d’édition que le site ne publie pas encore reste vide.
+
+**Pages d’épreuve (2026-12-17).** Pour cette proposition, tout le texte visible d’une page est
+lu, y compris celui posé dans de simples blocs de mise en page (« HEURE DE DÉPART » puis
+« 9h00 ») ; la chaîne canonique garde ses blocks (§15). Une page d’épreuve qui décrit encore
+la dernière édition propose sa distance, son D+ et son heure de départ, que l’administrateur
+vérifie ; ses dates, passées, restent écartées.
 
 ---
 

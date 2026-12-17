@@ -105,6 +105,26 @@ describe('adapter IA concret', () => {
     // consignes, et une réponse sans lui reste refusée (test plus bas).
     expect(sent[0]?.body.tool_choice).toEqual({ type: 'auto' });
     expect(String(sent[0]?.body.system)).toContain(`\`${tools[0]?.name}\``);
+    // Sans forme fournie, la forme est seulement décrite.
+    expect(tools[0]).not.toHaveProperty('strict');
+  });
+
+  it('impose la forme fournie (sortie contrainte), et valide toujours la réponse', async () => {
+    // 2026-12-17 : un nom d'événement rangé dans `edition` faisait échouer toute
+    // la lecture d'un site. Une forme fournie est imposée par le fournisseur.
+    const shape = { type: 'object', properties: {}, additionalProperties: false };
+    const { fetch, sent } = stub(toolReply({ candidates: [], extra: 1 }));
+
+    await expect(
+      createAnthropicProvider({ apiKey: 'k', model: 'm', fetch }).extractStructured({
+        ...request(),
+        jsonSchema: shape,
+      }),
+    ).rejects.toMatchObject({ code: 'AI_RESPONSE_INVALID' });
+
+    const tools = sent[0]?.body.tools as { strict?: boolean; input_schema: unknown }[];
+    expect(tools[0]?.strict).toBe(true);
+    expect(tools[0]?.input_schema).toEqual(shape);
   });
 
   it('laisse de la place à la réflexion du modèle', async () => {

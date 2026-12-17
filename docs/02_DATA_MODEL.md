@@ -535,7 +535,7 @@ journalisée `race_request.draft`. `admin_list_race_requests` rend aussi
 Découverte assistée (0169) : `private.race_request_discoveries` (groupe, site, état
 `deferred | queued | running | done | failed | superseded`, lancée par la première demande
 ou par un administrateur, proposition `jsonb`, modèle, version de consigne, empreinte des
-pages lues, pages lues ≤ 6, code d'échec, tentatives). Une seule découverte vivante par
+pages lues, pages lues ≤ 12 (0172), code d'échec, tentatives). Une seule découverte vivante par
 course (index unique partiel). Déclencheur `race_requests_start_discovery` à l'insertion
 d'une demande en attente ; plafond `private.race_discovery_daily_left()` (20 lancements
 automatiques par jour de Paris) ; `private.release_deferred_race_discoveries()` chaque heure
@@ -544,6 +544,11 @@ automatiques par jour de Paris) ; `private.release_deferred_race_discoveries()` 
 `worker_begin/complete/fail_race_discovery` ; `admin_list_race_requests` rend
 `discovery_status`. La proposition (`packages/sources`, `race-proposal-1.0.0`) ne garde que
 les valeurs dont la phrase figure sur la page citée.
+
+Après la fiche (0172) : `admin_launch_race_discovery` accepte aussi une course dont la fiche
+existe (`race_request_drafts`), même sans demande en attente ; le site officiel de
+l'événement s'ajoute aux sites connus. `admin_get_event_race_discovery(event_id)` rend la
+course demandée d'un événement, son site connu et sa dernière lecture.
 
 ---
 

@@ -1,6 +1,6 @@
 'use client';
 
-import type { ProposedRaceView, ProvenValue, RaceProposalView } from '@pluka/domain';
+import type { ProposedRaceView, RaceProposalView } from '@pluka/domain';
 import { Input, TerrainBand } from '@pluka/ui';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -9,6 +9,7 @@ import { useActionState, useEffect, useRef, useState, type ReactNode } from 'rea
 import type { ActionState } from '@/app/actions';
 import { createRaceRequestDraftEventAction } from '@/app/catalogue-actions';
 import { createEventWithEditionAction } from '@/app/discovery-actions';
+import { Proof, Proved } from '@/app/evenements/proof';
 import { AdminIcon } from '@/components/admin-icon';
 import { CreationStepper } from '@/components/creation-stepper';
 import { slugify } from '@/lib/slug';
@@ -79,41 +80,6 @@ export interface RaceRequestPrefill {
 
 /** Une épreuve préremplie par la proposition. */
 type RaceInitial = ProposedRaceView;
-
-/** La phrase du site qui prouve une valeur, sous son champ. */
-function Proof({ proof }: { readonly proof: ProvenValue<unknown> | null | undefined }) {
-  if (proof == null) return null;
-  let host = proof.url;
-  try {
-    host = new URL(proof.url).hostname.replace(/^www\./, '');
-  } catch {
-    // Adresse illisible : on l'affiche telle quelle.
-  }
-  return (
-    <p className="ad-proof">
-      « {proof.quote} » —{' '}
-      <a href={proof.url} target="_blank" rel="noreferrer noopener">
-        {host}
-      </a>
-    </p>
-  );
-}
-
-/** Un champ et, s'il vient de la proposition, sa phrase. */
-function Proved({
-  proof,
-  children,
-}: {
-  readonly proof: ProvenValue<unknown> | null | undefined;
-  readonly children: ReactNode;
-}) {
-  return (
-    <div className="ad-proved">
-      {children}
-      <Proof proof={proof} />
-    </div>
-  );
-}
 
 /** « Proposition IA — à vérifier » : jamais de score, la phrase suffit (AGENTS §49). */
 function ProposalNote({ proposal }: { readonly proposal: RaceProposalView | null }) {

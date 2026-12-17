@@ -145,7 +145,7 @@ describe('job source.propose', () => {
       discoveryId: DISCOVERY,
       model: 'modele-test',
       pagesRead: 1,
-      promptVersion: 'race-proposal-1.0.0#abcdef012345',
+      promptVersion: 'race-proposal-1.2.1#abcdef012345',
     });
     expect(completed[0]?.inputHash).toMatch(/^[0-9a-f]{64}$/);
   });
@@ -159,6 +159,23 @@ describe('job source.propose', () => {
     expect(requests[0]?.input).toContain('Course demandée : Trail des Gônes');
     expect(requests[0]?.input).toContain('Grand Trail : 42 km');
     expect(requests[0]?.input).not.toContain('<p>');
+  });
+
+  it('relève le menu une fois, sur la première page lue', async () => {
+    const nav = '<nav><a href="https://trail.example/epreuves">42KM - GRAND TRAIL</a></nav>';
+    const { ports, requests } = setup({
+      fetch: (url) =>
+        url.endsWith('robots.txt')
+          ? Promise.reject(new Error('404'))
+          : Promise.resolve(html(`${nav}${PAGE}`, url)),
+    });
+
+    await handleRaceDiscoveryMessage(ports, message());
+
+    const input = String(requests[0]?.input);
+    expect(input).toContain('Menu du site :\n42KM - GRAND TRAIL');
+    expect(input.split('Menu du site :')).toHaveLength(2);
+    expect(input.split('<<<PAGE').length).toBeGreaterThan(2);
   });
 
   it('ne refait pas une découverte terminée', async () => {
