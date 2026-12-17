@@ -7,6 +7,7 @@ import {
 import Link from 'next/link';
 
 import { AdminIcon } from '@/components/admin-icon';
+import { ConsoleNotice } from '@/components/console-action';
 import { AdminEmpty, AdminPageHeader, Chip } from '@/components/admin-page';
 import { AdminStatus, managementStatusLabel } from '@/components/admin-status';
 import {
@@ -16,6 +17,7 @@ import {
   redirectOnReadError,
   staffTeamContext,
 } from '@/lib/admin';
+import { consoleNotice, type ConsoleNoticeParams } from '@/lib/console-notice';
 import { requireSession } from '@/lib/session';
 
 import { editionDates } from './[eventId]/event-overview';
@@ -55,8 +57,13 @@ function editionLine(entry: EventListEntry): string {
   return `${when} · ${races}`;
 }
 
-export default async function EventsPage() {
+export default async function EventsPage({
+  searchParams,
+}: {
+  readonly searchParams: Promise<ConsoleNoticeParams>;
+}) {
   const session = await requireSession('/evenements');
+  const notice = consoleNotice(await searchParams);
 
   const [events, organizations] = await Promise.all([
     listEventEntriesForAdministration(courseContext(session), {}, todayInParis()).catch(
@@ -88,6 +95,7 @@ export default async function EventsPage() {
             })}
       />
       <EventsTabs current="/evenements" staffRole={staffRole} />
+      <ConsoleNotice notice={notice} />
 
       {events.length === 0 ? (
         <AdminEmpty icon="CalendarDots" title="Aucun événement.">

@@ -6,6 +6,7 @@ import {
   archiveNutritionProduct,
   changeEventOrganization,
   createOrganization,
+  deleteDraftEvent,
   deleteOrganization,
   dismissReport,
   updateOrganization,
@@ -35,7 +36,7 @@ interface Recorded {
   readonly calls: string[];
 }
 
-function contextWith(answer: () => Promise<number | string | boolean | void>): Recorded {
+function contextWith(answer: () => Promise<unknown>): Recorded {
   const calls: string[] = [];
 
   const record =
@@ -56,6 +57,7 @@ function contextWith(answer: () => Promise<number | string | boolean | void>): R
       return answer() as Promise<never>;
     },
     deleteOrganization: record('deleteOrganization'),
+    deleteDraftEvent: record('deleteDraftEvent'),
     changeEventOrganization: async (eventId, organizationId) => {
       calls.push(`changeEventOrganization:${eventId}:${organizationId ?? 'null'}`);
       return answer() as Promise<never>;
@@ -309,6 +311,47 @@ describe('éditer une organisation — migration 0031', () => {
     expect(
       (await failure(updateOrganization(refusedWith('permission_denied').context, EDIT))).code,
     ).toBe('forbidden');
+  });
+});
+
+describe('supprimer un brouillon d’événement — migration 0173', () => {
+  const EVENT = '00000000-0000-4000-8000-000000000173';
+  const SUMMARY = { name: 'SaintéLyon', editions: 1, races: 9, sources: 5 };
+
+  it('transmet l’identifiant une fois confirmé et rend ce qui a été effacé', async () => {
+    const { context, calls } = contextWith(() => Promise.resolve(SUMMARY));
+
+    expect(await deleteDraftEvent(context, { eventId: EVENT, confirmed: true })).toEqual(SUMMARY);
+    expect(calls).toEqual([`deleteDraftEvent:${EVENT}`]);
+  });
+
+  it('sans confirmation, n’atteint jamais la base', async () => {
+    const { context, calls } = contextWith(() => Promise.resolve(SUMMARY));
+
+    const error = await failure(deleteDraftEvent(context, { eventId: EVENT }));
+
+    expect(error.details['confirmed']).toBeDefined();
+    expect(calls).toEqual([]);
+  });
+
+  it('un événement publié ou qui porte des données renvoie vers l’archivage', async () => {
+    const error = await failure(
+      deleteDraftEvent(refusedWith('invalid_state').context, { eventId: EVENT, confirmed: true }),
+    );
+
+    expect(error.code).toBe('invalid_state');
+    expect(error.message).toContain('s’archive');
+  });
+
+  it('un coureur ou un organisateur est refusé', async () => {
+    const error = await failure(
+      deleteDraftEvent(refusedWith('permission_denied').context, {
+        eventId: EVENT,
+        confirmed: true,
+      }),
+    );
+
+    expect(error.code).toBe('forbidden');
   });
 });
 

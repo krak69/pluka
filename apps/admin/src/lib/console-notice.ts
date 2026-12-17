@@ -59,6 +59,8 @@ export function consoleNotice(params: ConsoleNoticeParams): string | null {
       return 'Organisation créée. Elle n’a encore aucun membre.';
     case 'organisation-modifiee':
       return 'Organisation modifiée.';
+    case 'brouillon-supprime':
+      return 'Brouillon supprimé, avec ses éditions, ses épreuves et ses sources. Le journal garde son nom.';
     case 'organisation-supprimee':
       return 'Organisation supprimée. Le journal garde la trace de son slug.';
     case 'invitation-envoyee':

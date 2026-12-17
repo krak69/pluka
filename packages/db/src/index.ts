@@ -170,6 +170,7 @@ export {
   type AdminActionsRepositories,
   type AdminActionsRepository,
   type CreateOrganizationInput,
+  type DeletedDraftEventRecord,
   type UpdateOrganizationInput,
 } from './repositories/admin-actions.js';
 export {

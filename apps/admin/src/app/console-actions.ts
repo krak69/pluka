@@ -4,6 +4,7 @@ import {
   archiveNutritionProduct,
   changeEventOrganization,
   createOrganization,
+  deleteDraftEvent,
   deleteOrganization,
   dismissReport,
   getAdminOrganization,
@@ -366,6 +367,30 @@ export async function deleteOrganizationAction(
   revalidatePath('/evenements/nouveau');
   revalidatePath('/');
   redirect('/organisations?fait=organisation-supprimee');
+}
+
+/**
+ * Efface un événement en brouillon — migration 0173. La fonction SQL refuse
+ * tout ce qui n'est pas un brouillon jamais publié, maintenu par PLUKA et sans
+ * donnée de coureur ni d'organisateur.
+ */
+export async function deleteDraftEventAction(
+  _previous: ActionState,
+  form: FormData,
+): Promise<ActionState> {
+  const eventId = text(form, 'eventId') ?? '';
+  const context = adminActionsContext(await requireSession(`/evenements/${eventId}`));
+
+  try {
+    await deleteDraftEvent(context, { eventId, confirmed: checked(form, 'confirmed') });
+  } catch (error) {
+    return actionFailure(error);
+  }
+
+  revalidatePath('/evenements');
+  revalidatePath('/evenements/demandes');
+  revalidatePath('/');
+  redirect('/evenements?fait=brouillon-supprime');
 }
 
 /**

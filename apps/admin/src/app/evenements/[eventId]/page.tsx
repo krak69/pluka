@@ -53,6 +53,7 @@ import {
   raceVisibilityLabel,
   statusLabel,
 } from '@/components/admin-status';
+import { deleteDraftEventAction } from '@/app/console-actions';
 import { ConsoleAction, ConsoleNotice } from '@/components/console-action';
 import {
   adminConsoleContext,
@@ -929,6 +930,37 @@ export default async function EventPage({
             address={eventSiteAddress(event.slug, publicEnv().NEXT_PUBLIC_APP_URL)}
             canWrite={canWrite}
           />
+
+          {canWrite &&
+          event.status === 'draft' &&
+          event.organizationId === null &&
+          !history.some((entry) => entry.toStatus === 'published') ? (
+            <section
+              className="ad-org-panel ad-org-panel-quiet"
+              id="supprimer"
+              aria-labelledby="delete-draft-title"
+            >
+              <h3 id="delete-draft-title" className="ad-org-panel-title">
+                Supprimer ce brouillon
+              </h3>
+              <p className="ad-org-panel-lede">
+                Jamais publié : il peut être effacé avec ses éditions, ses épreuves et ses sources.
+                Une course demandée dont il est la fiche revient « à préparer ». Refusé s’il a des
+                participants, un fil, un import ou une demande rattachée. Définitif ; le journal
+                garde son nom.
+              </p>
+              <details className="ad-advanced">
+                <summary>Supprimer…</summary>
+                <ConsoleAction
+                  action={deleteDraftEventAction}
+                  fields={{ eventId: event.id }}
+                  label="Supprimer le brouillon"
+                  variant="destructive"
+                  confirm={`« ${event.name} » sera effacé définitivement, avec tout son contenu.`}
+                />
+              </details>
+            </section>
+          ) : null}
         </div>
       </div>
     </main>

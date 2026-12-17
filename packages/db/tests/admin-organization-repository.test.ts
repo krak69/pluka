@@ -106,6 +106,38 @@ describe('suppression d’organisation', () => {
   });
 });
 
+describe('suppression d’un brouillon d’événement — 0173', () => {
+  it('nomme la fonction de 0173 et lit le résumé rendu', async () => {
+    const { client, calls } = fakeClient({
+      data: { name: 'SaintéLyon', slug: 'saintelyon', editions: 1, races: 9, sources: 5 },
+      error: null,
+    });
+
+    expect(await adminActionsRepository({ client }).deleteDraftEvent('e-1')).toEqual({
+      name: 'SaintéLyon',
+      editions: 1,
+      races: 9,
+      sources: 5,
+    });
+    expect(calls[0]).toEqual({ name: 'admin_delete_draft_event', args: { p_event_id: 'e-1' } });
+  });
+
+  it('refuse un résumé incomplet, et traduit un refus (55000) en invalid_state', async () => {
+    const odd = fakeClient({ data: { name: 'X' }, error: null });
+    const refused = fakeClient({ data: null, error: { code: '55000', message: 'publie' } });
+
+    const shape = await adminActionsRepository({ client: odd.client })
+      .deleteDraftEvent('e-1')
+      .catch((error: unknown) => error);
+    const state = await adminActionsRepository({ client: refused.client })
+      .deleteDraftEvent('e-1')
+      .catch((error: unknown) => error);
+
+    expect((shape as { code: string }).code).toBe('unknown');
+    expect((state as { code: string }).code).toBe('invalid_state');
+  });
+});
+
 describe('ce qui retient une organisation — 0037', () => {
   it('traduit les familles et leurs comptes', async () => {
     const { client, calls } = fakeClient({

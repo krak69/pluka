@@ -6868,6 +6868,7 @@ export type Database = {
         Args: { p_group_key: string }
         Returns: number
       }
+      admin_delete_draft_event: { Args: { p_event_id: string }; Returns: Json }
       admin_delete_nutrition_product: {
         Args: { p_product_id: string }
         Returns: undefined

@@ -309,6 +309,11 @@ Les noms exacts doivent être alignés avec `02_DATA_MODEL.md`.
 
 Un snapshot est immuable.
 
+Seule exception (décision du 2026-12-17, 02_DATA_MODEL §6.1) : la suppression par un
+administrateur PLUKA d'un événement en brouillon jamais publié efface ses sources avec
+leurs snapshots. Rien n'a circulé : aucune information issue de ces snapshots n'a été lue
+hors de l'équipe. Hors de ce geste, un snapshot ne se modifie ni ne s'efface.
+
 ```ts
 type SourceSnapshot = {
   id: string

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { DbError, type AdminActionsRepositories } from '@pluka/db';
+import { DbError, type AdminActionsRepositories, type DeletedDraftEventRecord } from '@pluka/db';
 
 import type { Actor } from '../authorization/organization-role.js';
 import {
@@ -116,6 +116,11 @@ export const deleteOrganizationCommandSchema = z
   .strict();
 
 export type DeleteOrganizationCommand = z.infer<typeof deleteOrganizationCommandSchema>;
+
+/** Migration 0173. La confirmation est exigée : le geste est définitif. */
+export const deleteDraftEventCommandSchema = z.object({ eventId: uuid, confirmed }).strict();
+
+export type DeleteDraftEventCommand = z.infer<typeof deleteDraftEventCommandSchema>;
 
 /**
  * Migration 0044. `organizationId` nul détache l'événement : il devient
@@ -340,6 +345,28 @@ export async function deleteOrganization(
     'organisation',
     'cette organisation porte encore des données (membres, événements, sources ou droits) : passez-la au statut « Terminé »',
     () => context.repositories.adminActions.deleteOrganization(command.organizationId),
+  );
+}
+
+/**
+ * Efface un événement en brouillon — migration 0173, 02_DATA_MODEL §6.1.
+ *
+ * Seulement un brouillon jamais publié, maintenu par PLUKA, sans participant,
+ * fil, import, vente ni demande rattachée : la fonction SQL le vérifie. Un
+ * événement publié s'archive.
+ */
+export async function deleteDraftEvent(
+  context: AdminActionsContext,
+  input: unknown,
+): Promise<DeletedDraftEventRecord> {
+  const useCase = 'deleteDraftEvent';
+  const command = parseCommand(deleteDraftEventCommandSchema, input, useCase);
+
+  return run(
+    useCase,
+    'événement',
+    'seul un brouillon jamais publié, maintenu par PLUKA et sans participant, fil, import, vente ni demande rattachée se supprime ; un événement publié s’archive',
+    () => context.repositories.adminActions.deleteDraftEvent(command.eventId),
   );
 }
 

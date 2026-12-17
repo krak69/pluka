@@ -328,6 +328,20 @@ Un rôle organisation n'accorde **jamais** de droit automatique sur les données
 
 Objet récurrent indépendant d'une année.
 
+Suppression d'un brouillon (décision du 2026-12-17, migration 0173) : un événement ne se
+supprime que par `admin_delete_draft_event`, réservée à `pluka_admin` et journalisée
+(`event.delete_draft`, avec le nom, les éditions, les épreuves et les sources effacées).
+Seulement si l'événement est **en brouillon**, n'a **jamais été publié** (aucune entrée
+`published` dans `event_status_transitions`), est **maintenu par PLUKA** (sans organisation
+gestionnaire : un brouillon d'organisation reste à elle) et ne porte **aucune donnée de
+coureur ni d'organisateur** : participant d'une épreuve, fil de communauté, import de
+participants, ligne de vente partenaire, demande de course rattachée. Le geste efface
+l'événement, ses éditions, ses épreuves et tout ce qui en dépend, ses sources et leurs
+snapshots compris. Une course demandée dont il était la fiche perd son lien et revient
+« à préparer » dans la file. Un événement publié ne se supprime pas : il s'archive.
+Les fichiers bruts des snapshots restent dans le stockage privé, sans plus aucune ligne
+qui les cite.
+
 ## 6.2 `editions`
 
 Occurrence annuelle / datée d'un événement.

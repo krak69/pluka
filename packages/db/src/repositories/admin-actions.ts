@@ -65,6 +65,19 @@ export interface AdminActionsRepository {
   changeEventOrganization(eventId: string, organizationId: string | null): Promise<boolean>;
   /** Migration 0032. `invalid_state` tant que des données y restent liées. */
   deleteOrganization(organizationId: string): Promise<void>;
+  /**
+   * Migration 0173. Efface un brouillon jamais publié, maintenu par PLUKA et
+   * sans donnée de coureur ni d'organisateur ; `invalid_state` sinon.
+   */
+  deleteDraftEvent(eventId: string): Promise<DeletedDraftEventRecord>;
+}
+
+/** Ce qu'un brouillon effacé emportait (0173). */
+export interface DeletedDraftEventRecord {
+  readonly name: string;
+  readonly editions: number;
+  readonly races: number;
+  readonly sources: number;
 }
 
 export interface UpdateOrganizationInput {
@@ -176,6 +189,35 @@ export const adminActionsRepository = defineRepository<AdminActionsRepository>((
     }
 
     return data;
+  },
+
+  async deleteDraftEvent(eventId) {
+    const operation = 'admin_delete_draft_event';
+    const data = unwrapRpc(
+      await rpc(context.client).rpc(operation, { p_event_id: eventId }),
+      operation,
+    );
+    const summary = (data ?? {}) as Record<string, unknown>;
+    const counted = (key: string): number =>
+      typeof summary[key] === 'number' ? summary[key] : Number.NaN;
+
+    if (
+      typeof summary.name !== 'string' ||
+      ![counted('editions'), counted('races'), counted('sources')].every(Number.isInteger)
+    ) {
+      throw new DbError({
+        code: 'unknown',
+        operation,
+        message: 'la fonction devait rendre le résumé du brouillon effacé',
+      });
+    }
+
+    return {
+      name: summary.name,
+      editions: counted('editions'),
+      races: counted('races'),
+      sources: counted('sources'),
+    };
   },
 
   async deleteOrganization(organizationId) {
