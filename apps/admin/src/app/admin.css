@@ -5274,3 +5274,284 @@ a.ad-card:hover {
   gap: var(--space-2);
   max-width: 28rem;
 }
+
+/* Revue : les propositions écartées (0170), en tête de la revue, repliées. */
+.ad-discarded {
+  margin-top: var(--space-4);
+  border: 1px solid var(--pk-hairline);
+  border-radius: 3px;
+  background: var(--pk-surface);
+}
+
+.ad-discarded-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-4);
+  min-height: 52px;
+  padding: var(--space-2) var(--space-4);
+  cursor: pointer;
+  list-style: none;
+}
+
+.ad-discarded-summary::-webkit-details-marker {
+  display: none;
+}
+
+.ad-discarded-heading {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.ad-discarded-title {
+  font-weight: 600;
+}
+
+.ad-discarded-count {
+  min-width: 1.5rem;
+  padding: 0 var(--space-2);
+  border-radius: 3px;
+  background: var(--pk-sand);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  text-align: center;
+}
+
+.ad-discarded-hint {
+  flex: 1 1 18rem;
+  color: var(--pk-text-muted);
+  font-size: 0.875rem;
+}
+
+/* Le repli dit qu'il se déplie : un chevron, tourné une fois ouvert. */
+.ad-discarded-summary::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  margin-left: auto;
+  border-right: 1.5px solid var(--pk-text-muted);
+  border-bottom: 1.5px solid var(--pk-text-muted);
+  transform: rotate(45deg);
+}
+
+.ad-discarded[open] > .ad-discarded-summary::after {
+  transform: rotate(-135deg);
+}
+
+.ad-discarded[open] > .ad-discarded-summary {
+  border-bottom: 1px solid var(--pk-hairline);
+}
+
+.ad-discarded-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ad-discarded-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-3) var(--space-4);
+}
+
+.ad-discarded-row + .ad-discarded-row {
+  border-top: 1px solid var(--pk-hairline);
+}
+
+.ad-discarded-row[data-reopened='true'] {
+  background: var(--pk-glacier-bg);
+}
+
+.ad-discarded-body {
+  display: flex;
+  flex: 1 1 24rem;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.ad-discarded-value {
+  min-width: 0;
+}
+
+.ad-discarded-meta {
+  color: var(--pk-text-secondary);
+  font-size: 0.8125rem;
+}
+
+.ad-discarded-done {
+  max-width: 22rem;
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+/* Revue en liste : une ligne par proposition, cochable ; le détail s'ouvre au clic. */
+.ad-review-bar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  background: var(--pk-limestone);
+  border-bottom: 1px solid var(--pk-hairline);
+}
+
+.ad-review-bar-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.ad-review-bar-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+
+.ad-review-bar-fields .pk-input {
+  width: auto;
+  min-width: 12rem;
+}
+
+.ad-review-all {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.ad-review-bar-confirm {
+  flex: 1 0 100%;
+  margin: 0;
+}
+
+.ad-review-bar-result .pk-body,
+.ad-review-bar-result ul {
+  margin: 0;
+}
+
+.ad-review-bar-result ul {
+  padding-left: var(--space-5);
+  color: var(--pk-error-signal);
+}
+
+.ad-review-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ad-review-row {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  align-items: start;
+  border-bottom: 1px solid var(--pk-hairline);
+}
+
+.ad-review-row[data-selected='true'] {
+  background: var(--pk-glacier-bg);
+}
+
+.ad-review-check {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  min-height: 52px;
+  cursor: pointer;
+}
+
+.ad-review-check input,
+.ad-review-all input {
+  width: 1.125rem;
+  height: 1.125rem;
+  accent-color: var(--pk-forest);
+}
+
+.ad-review-details {
+  min-width: 0;
+}
+
+.ad-review-summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-height: 52px;
+  justify-content: center;
+  padding: var(--space-2) var(--space-2) var(--space-2) 0;
+  cursor: pointer;
+  list-style: none;
+}
+
+.ad-review-summary::-webkit-details-marker {
+  display: none;
+}
+
+.ad-review-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.ad-review-category {
+  color: var(--pk-text-secondary);
+  font-size: 0.8125rem;
+}
+
+.ad-review-value {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
+/* Le repli dit qu'il se déplie : un chevron, tourné une fois ouvert. */
+.ad-review-value::after {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-left: var(--space-2);
+  border-right: 1.5px solid var(--pk-text-muted);
+  border-bottom: 1.5px solid var(--pk-text-muted);
+  transform: translateY(-2px) rotate(45deg);
+}
+
+.ad-review-details[open] .ad-review-value::after {
+  transform: translateY(1px) rotate(-135deg);
+}
+
+.ad-review-published {
+  color: var(--pk-text-muted);
+  font-size: 0.8125rem;
+}
+
+.ad-review-excerpt {
+  overflow: hidden;
+  color: var(--pk-text-muted);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ad-review-detail {
+  padding: var(--space-2) var(--space-2) var(--space-5) 0;
+}
+
+.ad-review-detail-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}

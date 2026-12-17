@@ -39,6 +39,7 @@ export interface FactFakeState {
   /** Ce que le use case a réellement demandé à la base. */
   published: PublishFactInput[];
   decided: { candidateId: string; actorUserId: string; action: string; note: string | null }[];
+  reopened: { candidateId: string; note: string | null }[];
   /** Utilisateurs auxquels la lecture de portée est refusée, comme en base. */
   invisibleTo: string[];
   acts: (FactPublicationActRecord & { raceId: string })[];
@@ -98,6 +99,7 @@ export function baseFactState(overrides: Partial<FactFakeState> = {}): FactFakeS
     identities: [{ id: PLUKA_ADMIN, platformRole: 'pluka_admin', staffRole: 'admin' }],
     published: [],
     decided: [],
+    reopened: [],
     invisibleTo: [],
     acts: [],
     ...overrides,
@@ -161,6 +163,13 @@ export function createFactRepositoriesFake(
               ? 'duplicate'
               : 'needs_review',
         );
+      },
+
+      listDiscarded: () => Promise.resolve([]),
+
+      reopen: (candidateId, note) => {
+        state.reopened.push({ candidateId, note });
+        return Promise.resolve('needs_review');
       },
     },
   };

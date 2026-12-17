@@ -694,6 +694,13 @@ conflict
 
 Aucun de ces états ne transforme automatiquement le candidat en RaceFact publié.
 
+`rejected` et `duplicate` n'effacent rien. Une proposition écartée par erreur se remet en revue
+(0170, `reopen_fact_candidate`, acte `reopen`, audit `fact.reopen`) : elle revient en
+`needs_review`, ou en `conflict` avec un nouveau `conflict_reports` ouvert si elle contredit la
+valeur publiée du moment. `list_discarded_fact_candidates` les liste pour la revue, avec la même
+condition d'accès que `list_fact_candidates_for_review`. C'est le seul retour possible :
+`decide_fact_candidate` refuse un candidat déjà tranché (0171).
+
 ## 7.8 Conflits
 
 `private.conflict_reports` conserve le conflit, sa résolution éventuelle, une note et la `RaceFactVersion` résultante si applicable.

@@ -3,6 +3,7 @@ import { defineRepository, type RepositoryContext } from '../repository.js';
 import type { PlukaClient } from '../types.js';
 import { identityRepository, type IdentityRepository } from './course.js';
 import type {
+  DiscardedFactCandidateRecord,
   FactCandidateReviewRecord,
   FactCandidateScopeRecord,
   FactPublicationActRecord,
@@ -163,9 +164,37 @@ export interface FactReviewRepository {
   decide(
     candidateId: string,
     actorUserId: string,
-    action: Exclude<FactReviewAction, 'publish' | 'edit_and_publish'>,
+    action: Exclude<FactReviewAction, 'publish' | 'edit_and_publish' | 'reopen'>,
     note: string | null,
   ): Promise<string>;
+  /** 0170 : les propositions écartées d'une épreuve. */
+  listDiscarded(raceId: string, limit: number): Promise<readonly DiscardedFactCandidateRecord[]>;
+  /** 0170 : remettre en revue — `needs_review`, ou `conflict` face à la valeur publiée. */
+  reopen(candidateId: string, note: string | null): Promise<string>;
+}
+
+function toDiscarded(row: Record<string, unknown>): DiscardedFactCandidateRecord {
+  const valueJson = row.value_json;
+  return {
+    candidateId: String(row.candidate_id),
+    category: row.category as DiscardedFactCandidateRecord['category'],
+    factKey: String(row.fact_key),
+    valueText: text(row.value_text),
+    valueNumber: number(row.value_number),
+    unit: text(row.unit),
+    valueJson:
+      valueJson !== null && typeof valueJson === 'object'
+        ? (valueJson as Record<string, unknown>)
+        : null,
+    status: row.status === 'duplicate' ? 'duplicate' : 'rejected',
+    origin: text(row.origin),
+    discardedAt: text(row.discarded_at),
+    discardNote: text(row.discard_note),
+    excerpt: text(row.excerpt),
+    pageNumber: number(row.page_number),
+    sourceTitle: text(row.source_title),
+    sourceUrl: text(row.source_url),
+  };
 }
 
 export const factReviewRepository = defineRepository<FactReviewRepository>((context) => ({
@@ -252,6 +281,30 @@ export const factReviewRepository = defineRepository<FactReviewRepository>((cont
         p_note: note,
       }),
       'decide_fact_candidate',
+    );
+
+    return String(data);
+  },
+
+  async listDiscarded(raceId, limit) {
+    const data = unwrapRpc(
+      await rpc(context.client).rpc('list_discarded_fact_candidates', {
+        p_race_id: raceId,
+        p_limit: limit,
+      }),
+      'list_discarded_fact_candidates',
+    );
+
+    return rows(data).map(toDiscarded);
+  },
+
+  async reopen(candidateId, note) {
+    const data = unwrapRpc(
+      await rpc(context.client).rpc('reopen_fact_candidate', {
+        p_candidate_id: candidateId,
+        p_note: note,
+      }),
+      'reopen_fact_candidate',
     );
 
     return String(data);

@@ -245,7 +245,9 @@ describe('contradiction', () => {
     // n'envoie rien : la confirmation est un second geste, et sans elle le
     // domaine refuse.
     expect(conflicted).not.toContain('name="resolveConflict"');
-    expect(conflicted).not.toContain('type="checkbox"');
+    // Les seules cases sont celles de la sélection, jamais cochées d'office.
+    expect(conflicted).not.toMatch(/<input[^>]*type="checkbox"[^>]*checked/);
+    expect(conflicted).not.toContain('value="publish_replace"');
     expect(conflicted).toMatch(/<button[^>]*type="button"[^>]*>Résoudre et publier<\/button>/);
   });
 
@@ -296,6 +298,30 @@ describe('actions', () => {
 });
 
 describe('liste vide', () => {
+  it('liste les propositions repliées, une case par ligne, rien de coché', () => {
+    const html = render([
+      candidate(),
+      candidate({ candidateId: 'dddddddd-0000-4000-8000-000000000099' }),
+    ]);
+
+    expect(html.match(/<details class="ad-review-details"/g)).toHaveLength(2);
+    expect(html).not.toContain('<details class="ad-review-details" open');
+    expect(html).toContain('aria-label="Sélectionner : autorisée uniquement à Lenk"');
+    expect(html).toContain('Tout sélectionner (2)');
+  });
+
+  it('propose publier, supprimer et doublon en masse, inactifs sans sélection', () => {
+    const html = render([candidate()]);
+
+    expect(html).toMatch(
+      /<button[^>]*value="publish"[^>]*disabled=""[^>]*>Valider et publier<\/button>/,
+    );
+    expect(html).toMatch(/<button[^>]*value="reject"[^>]*disabled=""[^>]*>Supprimer<\/button>/);
+    expect(html).toMatch(
+      /<button[^>]*value="mark_duplicate"[^>]*disabled=""[^>]*>Doublon<\/button>/,
+    );
+  });
+
   it('le dit plutôt que d’afficher un tableau vide', () => {
     expect(render([])).toContain('Aucun candidat en attente de revue');
   });

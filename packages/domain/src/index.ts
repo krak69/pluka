@@ -521,6 +521,7 @@ export {
   REVIEW_DECISIONS,
   type DecideFactCandidateCommand,
   type ListCandidatesForReviewQuery,
+  type ReopenFactCandidateCommand,
   type PublishableTrustLevel,
   type PublishFactCommand,
   type ReviewDecision,
@@ -536,7 +537,9 @@ export {
 export {
   decideFactCandidate,
   listCandidatesForReview,
+  listDiscardedCandidates,
   publishFactCandidate,
+  reopenFactCandidate,
   type FactReviewContext,
 } from './facts/use-cases.js';
 

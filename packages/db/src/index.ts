@@ -114,6 +114,7 @@ export type {
   EditionStatusTransitionRecord,
   EventRecord,
   EventStatusTransitionRecord,
+  DiscardedFactCandidateRecord,
   FactCandidateReviewRecord,
   FactCandidateScopeRecord,
   FactCandidateStatus,

@@ -34,6 +34,7 @@ const ACTIONS: Readonly<Record<string, string>> = {
   'fact.reject': 'a écarté une information extraite',
   'fact.mark_duplicate': 'a marqué une information extraite comme doublon',
   'fact.needs_review': 'a renvoyé une information extraite en revue',
+  'fact.reopen': 'a remis en revue une information écartée',
   'fact.revise': 'a corrigé une information publiée',
   'fact.retire': 'a retiré une information publiée',
   'fact.restore': 'a restauré une information retirée',

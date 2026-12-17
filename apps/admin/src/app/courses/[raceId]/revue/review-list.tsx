@@ -1,24 +1,23 @@
 'use client';
 
 import type { FactCandidateReviewRecord } from '@pluka/db';
-import {
-  Badge,
-  DataValue,
-  Divider,
-  MicroLabel,
-  SourceDrawer,
-  StatusBadge,
-  TrustBadge,
-} from '@pluka/ui';
+import { Badge, DataValue, MicroLabel, SourceDrawer, StatusBadge, TrustBadge } from '@pluka/ui';
 import { equipmentValueOf } from '@pluka/domain';
-import { useActionState, useState } from 'react';
+import { useActionState, useEffect, useRef, useState } from 'react';
 
-import { decideCandidateAction, publishCandidateAction, type ActionState } from '@/app/actions';
+import {
+  bulkReviewAction,
+  decideCandidateAction,
+  publishCandidateAction,
+  type ActionState,
+  type BulkReviewState,
+} from '@/app/actions';
 import { EquipmentFields, type EquipmentDraft } from '@/app/courses/[raceId]/equipment-forms';
 import { REQUIREMENT_OPTIONS } from '@/app/courses/[raceId]/equipment-requirements';
 import { factCategoryLabel } from '@/components/admin-status';
 
 const INITIAL: ActionState = {};
+const BULK_INITIAL: BulkReviewState = {};
 
 /**
  * Liste de revue — SOURCES_EXTRACTION §30, Design System §86 et §185.
@@ -57,7 +56,7 @@ const REQUIREMENT_LABEL: Readonly<Record<string, string>> = Object.fromEntries(
 );
 
 /** « Gants · Conditionnel — si température < 5 °C » : un matériel se lit avec son exigence (§82). */
-function equipmentLine(
+export function equipmentLine(
   label: string | null,
   valueJson: Readonly<Record<string, unknown>> | null,
 ): string {
@@ -77,7 +76,7 @@ function equipmentDraftOf(candidate: FactCandidateReviewRecord): EquipmentDraft 
   return { label: candidate.valueText ?? '', ...value };
 }
 
-function valueLine(
+export function valueLine(
   valueText: string | null,
   valueNumber: number | null,
   unit: string | null,
@@ -161,7 +160,7 @@ function EquipmentCandidateFields({
   );
 }
 
-function CandidateCard({
+function CandidateDetail({
   raceId,
   candidate,
 }: {
@@ -178,32 +177,12 @@ function CandidateCard({
   const error = publishState.error ?? decideState.error;
 
   return (
-    <li
-      style={{
-        listStyle: 'none',
-        padding: 'var(--space-5) 0',
-        borderTop: '1px solid var(--pk-hairline)',
-      }}
-    >
-      <div
-        style={{
-          display: 'flex',
-          gap: 'var(--space-3)',
-          alignItems: 'center',
-          flexWrap: 'wrap',
-          marginBottom: 'var(--space-3)',
-        }}
-      >
-        <StatusBadge tone={STATUS_TONE[candidate.status] ?? 'neutral'}>
-          {STATUS_LABEL[candidate.status] ?? candidate.status}
-        </StatusBadge>
-        <Badge tone="neutral">{factCategoryLabel(candidate.category)}</Badge>
+    <div className="ad-review-detail">
+      <div className="ad-review-detail-meta">
         {candidate.origin === null ? null : (
           <Badge tone="neutral">{ORIGIN_LABEL[candidate.origin] ?? candidate.origin}</Badge>
         )}
-        <code className="pk-label" style={{ marginLeft: 'auto' }}>
-          {candidate.factKey}
-        </code>
+        <code className="pk-label">{candidate.factKey}</code>
       </div>
 
       {/* Valeur proposée, et valeur publiée en regard quand elle existe (§30). */}
@@ -520,7 +499,233 @@ function CandidateCard({
           </div>
         </form>
       </div>
+    </div>
+  );
+}
+
+/** Une ligne de la liste : cochable, repliée ; le détail s'ouvre au clic. */
+function CandidateRow({
+  raceId,
+  candidate,
+  checked,
+  onToggle,
+}: {
+  readonly raceId: string;
+  readonly candidate: FactCandidateReviewRecord;
+  readonly checked: boolean;
+  readonly onToggle: (candidateId: string) => void;
+}) {
+  const value = proposedValue(candidate);
+  const hasPublished =
+    candidate.publishedValueText !== null || candidate.publishedValueNumber !== null;
+
+  return (
+    <li className="ad-review-row" data-selected={checked ? 'true' : undefined}>
+      <label className="ad-review-check">
+        <input
+          type="checkbox"
+          checked={checked}
+          onChange={() => onToggle(candidate.candidateId)}
+          aria-label={`Sélectionner : ${value}`}
+        />
+      </label>
+      <details className="ad-review-details">
+        <summary className="ad-review-summary">
+          <span className="ad-review-line">
+            <StatusBadge tone={STATUS_TONE[candidate.status] ?? 'neutral'}>
+              {STATUS_LABEL[candidate.status] ?? candidate.status}
+            </StatusBadge>
+            <span className="ad-review-category">{factCategoryLabel(candidate.category)}</span>
+            <strong className="ad-review-value">{value}</strong>
+            {hasPublished ? (
+              <span className="ad-review-published">publiée : {publishedValue(candidate)}</span>
+            ) : null}
+          </span>
+          {candidate.excerpt === null ? null : (
+            <span className="ad-review-excerpt">« {candidate.excerpt} »</span>
+          )}
+        </summary>
+        <CandidateDetail raceId={raceId} candidate={candidate} />
+      </details>
     </li>
+  );
+}
+
+/**
+ * La barre des décisions groupées — §31, appliquées une à une par le serveur.
+ *
+ * Publier ce qui contredit une valeur publiée se confirme en deux temps,
+ * comme à l'unité (§38) : sans confirmation, les contradictions restent de
+ * côté et le compte rendu le dit.
+ */
+function BulkBar({
+  raceId,
+  selected,
+  total,
+  allChecked,
+  onToggleAll,
+  conflicts,
+}: {
+  readonly raceId: string;
+  readonly selected: readonly string[];
+  readonly total: number;
+  readonly allChecked: boolean;
+  readonly onToggleAll: () => void;
+  readonly conflicts: number;
+}) {
+  const [state, act, pending] = useActionState(bulkReviewAction, BULK_INITIAL);
+  const [confirming, setConfirming] = useState(false);
+  const allRef = useRef<HTMLInputElement>(null);
+  const none = selected.length === 0;
+
+  useEffect(() => {
+    if (allRef.current !== null) {
+      allRef.current.indeterminate = !none && !allChecked;
+    }
+  }, [none, allChecked]);
+
+  useEffect(() => {
+    if (conflicts === 0) setConfirming(false);
+  }, [conflicts]);
+
+  return (
+    <form action={act} className="ad-review-bar" aria-label="Décisions groupées">
+      <input type="hidden" name="raceId" value={raceId} />
+      {selected.map((candidateId) => (
+        <input key={candidateId} type="hidden" name="candidateId" value={candidateId} />
+      ))}
+
+      <div className="ad-review-bar-row">
+        <label className="ad-review-all">
+          <input
+            ref={allRef}
+            type="checkbox"
+            checked={allChecked}
+            onChange={onToggleAll}
+            aria-label="Tout sélectionner"
+          />
+          <span>
+            {none
+              ? `Tout sélectionner (${total})`
+              : `${selected.length} sélectionnée${selected.length > 1 ? 's' : ''} sur ${total}`}
+          </span>
+        </label>
+
+        <div className="ad-review-bar-fields">
+          <label className="pk-label" htmlFor="bulk-trust">
+            Publier en
+          </label>
+          <select
+            id="bulk-trust"
+            name="trustLevel"
+            className="pk-input"
+            defaultValue="pluka_validated"
+          >
+            <option value="pluka_validated">Validée PLUKA</option>
+            <option value="official">Officielle — éditeur de l’organisation</option>
+          </select>
+          <label className="pk-label" htmlFor="bulk-note">
+            Note ou motif
+          </label>
+          <input id="bulk-note" name="note" className="pk-input" placeholder="Facultatif" />
+        </div>
+      </div>
+
+      <div className="ad-review-bar-row">
+        {confirming ? (
+          <>
+            <p className="pk-body ad-review-bar-confirm" role="status">
+              {conflicts} proposition{conflicts > 1 ? 's contredisent' : ' contredit'} une valeur
+              publiée. Les publier remplace la valeur publiée par une nouvelle version.
+            </p>
+            <button
+              type="submit"
+              name="operation"
+              value="publish_replace"
+              className="pk-btn pk-button-primary"
+              disabled={pending}
+            >
+              Publier et remplacer
+            </button>
+            <button
+              type="submit"
+              name="operation"
+              value="publish"
+              className="pk-btn pk-button-secondary"
+              disabled={pending}
+            >
+              Publier sans les contradictions
+            </button>
+            <button
+              type="button"
+              className="pk-btn pk-button-secondary"
+              onClick={() => setConfirming(false)}
+            >
+              Annuler
+            </button>
+          </>
+        ) : (
+          <>
+            {conflicts > 0 ? (
+              <button
+                type="button"
+                className="pk-btn pk-button-primary"
+                disabled={none || pending}
+                onClick={() => setConfirming(true)}
+              >
+                Valider et publier
+              </button>
+            ) : (
+              <button
+                type="submit"
+                name="operation"
+                value="publish"
+                className="pk-btn pk-button-primary"
+                disabled={none || pending}
+              >
+                Valider et publier
+              </button>
+            )}
+            <button
+              type="submit"
+              name="operation"
+              value="reject"
+              className="pk-btn pk-button-secondary"
+              disabled={none || pending}
+            >
+              Supprimer
+            </button>
+            <button
+              type="submit"
+              name="operation"
+              value="mark_duplicate"
+              className="pk-btn pk-button-secondary"
+              disabled={none || pending}
+            >
+              Doublon
+            </button>
+          </>
+        )}
+      </div>
+
+      {state.error === undefined ? null : (
+        <p className="pk-field-error" role="alert">
+          {state.error}
+        </p>
+      )}
+      {state.done === undefined ? null : (
+        <div role="status" className="ad-review-bar-result">
+          <p className="pk-body">{state.done}</p>
+          {state.failures === undefined || state.failures.length === 0 ? null : (
+            <ul>
+              {state.failures.map((failure) => (
+                <li key={failure.candidateId}>{failure.message}</li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+    </form>
   );
 }
 
@@ -531,6 +736,8 @@ export function CandidateReviewList({
   readonly raceId: string;
   readonly candidates: readonly FactCandidateReviewRecord[];
 }) {
+  const [checked, setChecked] = useState<ReadonlySet<string>>(() => new Set());
+
   if (candidates.length === 0) {
     return (
       <p className="pk-body" style={{ color: 'var(--pk-text-muted)' }}>
@@ -539,15 +746,47 @@ export function CandidateReviewList({
     );
   }
 
+  // Une proposition publiée ou écartée quitte la liste : la sélection ne
+  // garde que ce qui est encore affiché.
+  const selected = candidates.filter((candidate) => checked.has(candidate.candidateId));
+  const allChecked = selected.length === candidates.length;
+
+  function toggle(candidateId: string) {
+    setChecked((current) =>
+      current.has(candidateId)
+        ? new Set([...current].filter((id) => id !== candidateId))
+        : new Set([...current, candidateId]),
+    );
+  }
+
+  function toggleAll() {
+    setChecked(
+      allChecked ? new Set() : new Set(candidates.map((candidate) => candidate.candidateId)),
+    );
+  }
+
   return (
     <>
       <h2 className="pk-h2" style={{ marginBottom: 'var(--space-2)' }}>
         {candidates.length} proposition{candidates.length > 1 ? 's' : ''}
       </h2>
-      <Divider />
-      <ul style={{ margin: 0, padding: 0 }}>
+      <BulkBar
+        raceId={raceId}
+        selected={selected.map((candidate) => candidate.candidateId)}
+        total={candidates.length}
+        allChecked={allChecked}
+        onToggleAll={toggleAll}
+        conflicts={selected.filter((candidate) => candidate.status === 'conflict').length}
+      />
+      <ul className="ad-review-list">
         {candidates.map((candidate) => (
-          <CandidateCard key={candidate.candidateId} raceId={raceId} candidate={candidate} />
+          <CandidateRow
+            key={candidate.candidateId}
+            raceId={raceId}
+            candidate={candidate}
+            checked={checked.has(candidate.candidateId)}
+            onToggle={toggle}
+          />
         ))}
       </ul>
     </>

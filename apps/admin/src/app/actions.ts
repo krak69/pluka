@@ -12,6 +12,7 @@ import {
   getRaceAdministration,
   decideFactCandidate,
   DomainError,
+  reopenFactCandidate,
   publishFactCandidate,
   setEditionParticipantsIncluded,
   setEditionPartnerSales,
@@ -504,6 +505,130 @@ export async function publishCandidateAction(
 
   revalidatePath(`/courses/${raceId}/revue`);
   return {};
+}
+
+/** Ce qu'une décision groupée a fait, proposition par proposition. */
+export interface BulkReviewState {
+  readonly error?: string;
+  readonly done?: string;
+  readonly failures?: readonly { readonly candidateId: string; readonly message: string }[];
+}
+
+const BULK_OPERATIONS = ['publish', 'publish_replace', 'reject', 'mark_duplicate'] as const;
+type BulkOperation = (typeof BULK_OPERATIONS)[number];
+
+function bulkFailureMessage(error: unknown): string {
+  if (error instanceof DomainError) {
+    if (
+      error.code === 'forbidden' &&
+      error.details['reason'] === 'OFFICIAL_AUTHORIZATION_REQUIRED'
+    ) {
+      return '« Officielle » est réservé à un éditeur de l’organisation : publie en « Validée PLUKA ».';
+    }
+    // §38 : une contradiction ne se publie que si le remplacement est confirmé.
+    if (error.code === 'conflict') {
+      return 'Contredit la valeur publiée : non publiée, confirme le remplacement pour la publier.';
+    }
+  }
+  return actionFailure(error).error ?? 'Action impossible.';
+}
+
+/**
+ * Décisions groupées de la revue — §31, appliquées proposition par
+ * proposition.
+ *
+ * Chaque proposition passe par le même use case qu'à l'unité : même autorité
+ * relue, même journal, une version par publication. Une proposition refusée
+ * n'empêche pas les autres ; le compte rendu dit lesquelles et pourquoi.
+ * Publier sans confirmation laisse les contradictions de côté (§38) :
+ * `publish_replace` est la confirmation explicite.
+ */
+export async function bulkReviewAction(
+  _previous: BulkReviewState,
+  form: FormData,
+): Promise<BulkReviewState> {
+  const context = factReviewContext(await requireSession('/'));
+  const raceId = text(form, 'raceId') ?? '';
+  const operation = text(form, 'operation') as BulkOperation | undefined;
+  const candidateIds = [
+    ...new Set(
+      form.getAll('candidateId').filter((value): value is string => typeof value === 'string'),
+    ),
+  ].slice(0, 100);
+
+  if (candidateIds.length === 0) return { error: 'Coche au moins une proposition.' };
+  if (operation === undefined || !BULK_OPERATIONS.includes(operation)) {
+    return { error: 'Action inconnue.' };
+  }
+
+  const note = text(form, 'note') ?? null;
+  const failures: { candidateId: string; message: string }[] = [];
+
+  for (const candidateId of candidateIds) {
+    try {
+      if (operation === 'publish' || operation === 'publish_replace') {
+        await publishFactCandidate(context, {
+          candidateId,
+          trustLevel: trustLevel(form),
+          note,
+          resolveConflict: operation === 'publish_replace',
+        });
+      } else {
+        await decideFactCandidate(context, { candidateId, decision: operation, note });
+      }
+    } catch (error) {
+      failures.push({ candidateId, message: bulkFailureMessage(error) });
+    }
+  }
+
+  revalidatePath(`/courses/${raceId}/revue`);
+
+  const succeeded = candidateIds.length - failures.length;
+  const verb =
+    operation === 'reject'
+      ? ['supprimée', 'supprimées']
+      : operation === 'mark_duplicate'
+        ? ['marquée doublon', 'marquées doublon']
+        : ['publiée', 'publiées'];
+
+  return {
+    done:
+      succeeded === 0
+        ? 'Aucune proposition traitée.'
+        : `${succeeded} proposition${succeeded > 1 ? 's' : ''} ${verb[succeeded > 1 ? 1 : 0]}.`,
+    failures,
+  };
+}
+
+/**
+ * Remettre en revue une proposition écartée par erreur — 0170. Rien n'est
+ * publié : elle revient dans la liste, en contradiction si elle contredit la
+ * valeur publiée du moment.
+ */
+export async function reopenCandidateAction(
+  _previous: ActionState,
+  form: FormData,
+): Promise<ActionState> {
+  const context = factReviewContext(await requireSession('/'));
+  const raceId = text(form, 'raceId') ?? '';
+
+  let status: string;
+  try {
+    status = await reopenFactCandidate(context, {
+      candidateId: text(form, 'candidateId') ?? '',
+      note: text(form, 'note') ?? null,
+    });
+  } catch (error) {
+    return actionFailure(error);
+  }
+
+  revalidatePath(`/courses/${raceId}/revue`);
+  return {
+    done:
+      status === 'conflict'
+        ? 'Remise en revue : elle contredit la valeur publiée, confirme le remplacement pour la publier.'
+        : 'Remise en revue : elle est de retour dans la liste.',
+  };
 }
 
 export async function decideCandidateAction(

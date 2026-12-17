@@ -73,3 +73,17 @@ export const listCandidatesForReviewQuerySchema = z.strictObject({
 });
 
 export type ListCandidatesForReviewQuery = z.infer<typeof listCandidatesForReviewQuerySchema>;
+
+/** 0170 : les propositions écartées d'une épreuve. */
+export const listDiscardedCandidatesQuerySchema = z.strictObject({
+  raceId: uuid,
+  limit: z.number().int().min(1).max(200).default(50),
+});
+
+/** 0170 : remettre en revue une proposition écartée par erreur. */
+export const reopenFactCandidateCommandSchema = z.strictObject({
+  candidateId: uuid,
+  note: note.nullish(),
+});
+
+export type ReopenFactCandidateCommand = z.infer<typeof reopenFactCandidateCommandSchema>;

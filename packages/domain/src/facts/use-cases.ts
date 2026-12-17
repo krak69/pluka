@@ -1,4 +1,5 @@
 import type {
+  DiscardedFactCandidateRecord,
   FactCandidateReviewRecord,
   FactCandidateScopeRecord,
   FactRepositories,
@@ -17,6 +18,8 @@ import {
 import {
   decideFactCandidateCommandSchema,
   listCandidatesForReviewQuerySchema,
+  listDiscardedCandidatesQuerySchema,
+  reopenFactCandidateCommandSchema,
   publishFactCommandSchema,
 } from './commands.js';
 import { equipmentStructureIssue } from './equipment.js';
@@ -141,7 +144,11 @@ export async function publishFactCandidate(
 
   // §82 : un matériel publié depuis la revue porte une exigence bien formée.
   // La base le refuse aussi (0046) ; le dire ici le dit au bon champ.
-  if (scope.category === 'equipment' && parsed.valueJson !== null && parsed.valueJson !== undefined) {
+  if (
+    scope.category === 'equipment' &&
+    parsed.valueJson !== null &&
+    parsed.valueJson !== undefined
+  ) {
     const issue = equipmentStructureIssue(parsed.valueJson);
     if (issue !== null) throw validationError(useCase, 'matériel incomplet', issue);
   }
@@ -198,6 +205,52 @@ export async function decideFactCandidate(
     parsed.candidateId,
     context.actor.userId,
     parsed.decision,
+    parsed.note ?? null,
+  );
+
+  return status as FactCandidateScopeRecord['status'];
+}
+
+/**
+ * Les propositions écartées d'une épreuve — 0170.
+ *
+ * Supprimer ou marquer doublon n'efface rien ; sans cette liste, une erreur de
+ * clic ne se rattrapait plus. La fonction SQL porte la condition d'accès de la
+ * revue.
+ */
+export async function listDiscardedCandidates(
+  context: FactReviewContext,
+  input: unknown,
+): Promise<readonly DiscardedFactCandidateRecord[]> {
+  const parsed = parseCommand(listDiscardedCandidatesQuerySchema, input, 'listDiscardedCandidates');
+
+  return context.repositories.factReview.listDiscarded(parsed.raceId, parsed.limit);
+}
+
+/**
+ * Remettre en revue une proposition écartée — 0170.
+ *
+ * Rien n'est publié : la proposition revient « à revoir », ou « en
+ * contradiction » si elle contredit la valeur publiée du moment — la base la
+ * recalcule, pour que §38 exige encore la confirmation du remplacement.
+ */
+export async function reopenFactCandidate(
+  context: FactReviewContext,
+  input: unknown,
+): Promise<FactCandidateScopeRecord['status']> {
+  const useCase = 'reopenFactCandidate';
+  const parsed = parseCommand(reopenFactCandidateCommandSchema, input, useCase);
+
+  const { scope } = await loadReviewScope(context, parsed.candidateId, useCase);
+
+  if (scope.status !== 'rejected' && scope.status !== 'duplicate') {
+    throw invalidStateError(useCase, 'seule une proposition écartée se remet en revue', {
+      status: scope.status,
+    });
+  }
+
+  const status = await context.repositories.factReview.reopen(
+    parsed.candidateId,
     parsed.note ?? null,
   );
 

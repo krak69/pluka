@@ -1040,6 +1040,11 @@ needs_review
 
 Une modification manuelle avant publication doit être auditée.
 
+`reject` et `mark_duplicate` se rattrapent : une proposition écartée par erreur se remet en revue
+(`reopen`, 0170), par qui pouvait l’écarter. Elle ne publie rien, et la contradiction avec la
+valeur publiée du moment est recalculée : si elle existe, §38 exige encore la confirmation du
+remplacement. Les autres décisions ne reviennent pas sur une proposition écartée (0171).
+
 ---
 
 # 32. Qui peut rendre “Officielle”

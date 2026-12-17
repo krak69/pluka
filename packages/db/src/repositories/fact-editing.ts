@@ -43,7 +43,8 @@ export type FactHistoryAction =
   | 'restore'
   | 'reject'
   | 'mark_duplicate'
-  | 'needs_review';
+  | 'needs_review'
+  | 'reopen';
 
 export interface FactHistoryEntry {
   readonly action: FactHistoryAction;

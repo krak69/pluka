@@ -1,7 +1,12 @@
-import { getRaceAdministration, listCandidatesForReview } from '@pluka/domain';
+import {
+  getRaceAdministration,
+  listCandidatesForReview,
+  listDiscardedCandidates,
+} from '@pluka/domain';
 import { Divider, MicroLabel } from '@pluka/ui';
 import Link from 'next/link';
 
+import { DiscardedCandidates } from '@/app/courses/[raceId]/revue/discarded-list';
 import { CandidateReviewList } from '@/app/courses/[raceId]/revue/review-list';
 import { redirectOnDomainError, requireAdminContext, requireFactReviewContext } from '@/lib/admin';
 
@@ -38,9 +43,10 @@ export default async function ReviewPage({
   );
 
   const reviewContext = await requireFactReviewContext(returnTo);
-  const candidates = await listCandidatesForReview(reviewContext, { raceId, limit: 100 }).catch(
-    redirectOnDomainError,
-  );
+  const [candidates, discarded] = await Promise.all([
+    listCandidatesForReview(reviewContext, { raceId, limit: 100 }).catch(redirectOnDomainError),
+    listDiscardedCandidates(reviewContext, { raceId, limit: 50 }).catch(redirectOnDomainError),
+  ]);
 
   return (
     <main
@@ -64,6 +70,9 @@ export default async function ReviewPage({
         humaine n’a pas été prise, et la valeur retenue devient une version datée, remplaçable mais
         jamais réécrite.
       </p>
+
+      {/* En tête, pas sous la liste : une suppression par erreur se rattrape sans savoir où chercher. */}
+      <DiscardedCandidates raceId={raceId} candidates={discarded} />
 
       <Divider spaced />
 

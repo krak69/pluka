@@ -6,6 +6,7 @@ import {
   publishFactCandidate,
   publishFactCommandSchema,
   refusalForTrustLevel,
+  reopenFactCandidate,
   type FactReviewContext,
 } from '../src/index.js';
 import {
@@ -449,5 +450,56 @@ describe('matériel publié depuis la revue', () => {
       condition: null,
       detail: 'coutures étanchées',
     });
+  });
+});
+
+// ============================================================
+// 0170 — remettre en revue une proposition écartée
+// ============================================================
+
+describe('remettre en revue', () => {
+  function stateWith(status: 'rejected' | 'duplicate' | 'needs_review'): FactFakeState {
+    const state = baseFactState();
+    state.scopes = state.scopes.map((candidate) =>
+      candidate.candidateId === CANDIDATE_NEW ? { ...candidate, status } : candidate,
+    );
+    return state;
+  }
+
+  it('remet en revue une proposition supprimée ou marquée doublon', async () => {
+    for (const status of ['rejected', 'duplicate'] as const) {
+      const state = stateWith(status);
+      const result = await reopenFactCandidate(contextFor(EDITOR_A, state), {
+        candidateId: CANDIDATE_NEW,
+        note: 'supprimée par erreur',
+      });
+      expect(result).toBe('needs_review');
+      expect(state.reopened).toEqual([
+        { candidateId: CANDIDATE_NEW, note: 'supprimée par erreur' },
+      ]);
+    }
+  });
+
+  it('refuse une proposition qui n’est pas écartée', async () => {
+    const state = stateWith('needs_review');
+    const error = await failure(
+      reopenFactCandidate(contextFor(EDITOR_A, state), { candidateId: CANDIDATE_NEW }),
+    );
+    expect(error.code).toBe('invalid_state');
+
+    const accepted = await failure(
+      reopenFactCandidate(contextFor(EDITOR_A, state), { candidateId: CANDIDATE_ACCEPTED }),
+    );
+    expect(accepted.code).toBe('invalid_state');
+    expect(state.reopened).toEqual([]);
+  });
+
+  it('refuse un lecteur sans droit de revue', async () => {
+    const state = stateWith('rejected');
+    const error = await failure(
+      reopenFactCandidate(contextFor(VIEWER_A, state), { candidateId: CANDIDATE_NEW }),
+    );
+    expect(error.code).toBe('forbidden');
+    expect(state.reopened).toEqual([]);
   });
 });

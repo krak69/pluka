@@ -32,6 +32,7 @@ const ACTIONS: Readonly<Record<FactHistoryAction, string>> = {
   reject: 'Proposition supprimée',
   mark_duplicate: 'Marquée doublon',
   needs_review: 'Renvoyée en revue',
+  reopen: 'Remise en revue',
 };
 
 export default async function FactPage({

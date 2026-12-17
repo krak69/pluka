@@ -195,7 +195,35 @@ export interface PlatformIdentityRecord {
  * correction soit auditée.
  */
 export type FactReviewAction =
-  'publish' | 'edit_and_publish' | 'reject' | 'mark_duplicate' | 'needs_review';
+  | 'publish'
+  | 'edit_and_publish'
+  | 'reject'
+  | 'mark_duplicate'
+  | 'needs_review'
+  /** 0170 : une proposition écartée remise en revue. */
+  | 'reopen';
+
+/**
+ * Une proposition écartée — supprimée ou doublon —, telle que la revue la
+ * montre pour la remettre en revue (0170).
+ */
+export interface DiscardedFactCandidateRecord {
+  readonly candidateId: string;
+  readonly category: Enum<'fact_category'>;
+  readonly factKey: string;
+  readonly valueText: string | null;
+  readonly valueNumber: number | null;
+  readonly unit: string | null;
+  readonly valueJson: Readonly<Record<string, unknown>> | null;
+  readonly status: 'rejected' | 'duplicate';
+  readonly origin: string | null;
+  readonly discardedAt: string | null;
+  readonly discardNote: string | null;
+  readonly excerpt: string | null;
+  readonly pageNumber: number | null;
+  readonly sourceTitle: string | null;
+  readonly sourceUrl: string | null;
+}
 
 /** États d'un candidat au moment de la revue. Aucun n'est un état publié (§25). */
 export type FactCandidateStatus =
