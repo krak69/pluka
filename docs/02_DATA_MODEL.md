@@ -559,6 +559,13 @@ automatiques par jour de Paris) ; `private.release_deferred_race_discoveries()` 
 `discovery_status`. La proposition (`packages/sources`, `race-proposal-1.0.0`) ne garde que
 les valeurs dont la phrase figure sur la page citée.
 
+Depuis le catalogue (0174) : `admin_launch_race_discovery` et
+`admin_create_event_for_race_request` acceptent aussi `catalogue:<id>` sans demande en
+attente, tant que l'entrée n'a pas de fiche ; `admin_list_race_catalogue` rend la fiche en
+brouillon liée (`draft_event_id`) et l'état de la dernière lecture (`discovery_status`). À sa
+publication, une fiche liée à `catalogue:<id>` pose `race_catalogue_entries.event_id` si
+l'entrée n'en a pas (déclencheur `link_catalogue_entry_on_publish`), demandes ou non.
+
 Après la fiche (0172) : `admin_launch_race_discovery` accepte aussi une course dont la fiche
 existe (`race_request_drafts`), même sans demande en attente ; le site officiel de
 l'événement s'ajoute aux sites connus. `admin_get_event_race_discovery(event_id)` rend la

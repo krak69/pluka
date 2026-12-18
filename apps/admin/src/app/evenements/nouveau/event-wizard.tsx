@@ -458,7 +458,9 @@ export function EventWizard({
         eyebrow={
           prefill === null
             ? 'Créer un événement'
-            : `Fiche à valider · demandée par ${prefill.requests} coureur${prefill.requests > 1 ? 's' : ''}`
+            : prefill.requests === 0
+              ? 'Fiche à valider · préparée depuis le catalogue'
+              : `Fiche à valider · demandée par ${prefill.requests} coureur${prefill.requests > 1 ? 's' : ''}`
         }
         title={event.name.trim() === '' ? 'Nouvel événement' : event.name}
         body={

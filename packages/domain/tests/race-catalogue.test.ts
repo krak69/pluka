@@ -6,6 +6,7 @@ import {
   createRaceRequestDraftEvent,
   getRaceRequestDiscovery,
   launchRaceRequestDiscovery,
+  listAdminRaceCatalogue,
   missingProposedRaces,
   declineRaceRequests,
   parseRaceCatalogueFile,
@@ -326,5 +327,47 @@ describe('épreuves proposées absentes de la fiche (§11.2, 2026-12-17)', () =>
 
   it('les propose toutes sur une édition vide', () => {
     expect(missingProposedRaces(proposal, [])).toHaveLength(3);
+  });
+});
+
+describe('catalogue d’administration : une seule entrée (0174)', () => {
+  function contextWith(calls: unknown[]) {
+    return {
+      repositories: {
+        adminRaceCatalogue: {
+          listRequests: async () => [],
+          resolveRequests: async () => 0,
+          declineRequests: async () => 0,
+          createDraftEvent: async () => crypto.randomUUID(),
+          getDiscovery: async () => null,
+          getEventDiscovery: async () => null,
+          launchDiscovery: async () => crypto.randomUUID(),
+          importEntries: async () => ({ inserted: 0, skipped: 0 }),
+          list: async (query: string | null, limit: number, entryId?: string | null) => {
+            calls.push([query, limit, entryId]);
+            return [];
+          },
+        },
+      },
+    };
+  }
+
+  it('lit toute la liste par défaut, une entrée quand on la nomme', async () => {
+    const calls: unknown[] = [];
+    const entryId = '33333333-3333-4333-8333-333333333333';
+
+    await listAdminRaceCatalogue(contextWith(calls), {});
+    await listAdminRaceCatalogue(contextWith(calls), { entryId, limit: 1 });
+
+    expect(calls).toEqual([
+      [null, 300, null],
+      [null, 1, entryId],
+    ]);
+  });
+
+  it('refuse une entrée qui n’est pas un identifiant', async () => {
+    await expect(
+      listAdminRaceCatalogue(contextWith([]), { entryId: 'catalogue:x' }),
+    ).rejects.toBeInstanceOf(DomainError);
   });
 });

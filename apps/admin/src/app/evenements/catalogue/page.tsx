@@ -9,6 +9,7 @@ import { requireSession } from '@/lib/session';
 
 import { EventsTabs } from '../tabs';
 import { CatalogueImportForm } from './import-form';
+import { PrepareForm } from './prepare-form';
 
 /**
  * Catalogue des courses — 00_PRODUCT_SPEC §4.2, migration 0166.
@@ -16,6 +17,9 @@ import { CatalogueImportForm } from './import-form';
  * Les courses que PLUKA sait nommer sans en avoir la fiche : nom, ville,
  * pays, mois habituel, site. L'import ajoute, ne remplace rien. Le nombre de
  * demandes est un total, sans nom de coureur.
+ *
+ * « Préparer la fiche » (0174) lance la lecture du site sans attendre de
+ * demande ; la ligne suit ensuite la lecture, puis ouvre la fiche à valider.
  */
 export const metadata = { title: 'Catalogue des courses' };
 
@@ -33,6 +37,73 @@ const MONTHS = [
   'nov.',
   'déc.',
 ] as const;
+
+type CatalogueEntry = Awaited<ReturnType<typeof listAdminRaceCatalogue>>[number];
+
+function draftHref(entryId: string): string {
+  return `/evenements/demandes/fiche?groupe=${encodeURIComponent(`catalogue:${entryId}`)}`;
+}
+
+/** La préparation d'une course encore sans fiche publiée. */
+function Preparation({ entry }: { readonly entry: CatalogueEntry }) {
+  if (entry.draftEventId !== null) {
+    return (
+      <>
+        <Chip tone="neutral" plain>
+          Brouillon
+        </Chip>
+        <Link href={`/evenements/${entry.draftEventId}`}>Ouvrir la fiche</Link>
+      </>
+    );
+  }
+
+  switch (entry.discoveryStatus) {
+    case 'queued':
+    case 'running':
+    case 'deferred':
+      return (
+        <>
+          <Chip tone="neutral" plain>
+            Lecture du site en cours…
+          </Chip>
+          <Link href={draftHref(entry.id)}>Ouvrir sans attendre</Link>
+        </>
+      );
+    case 'done':
+      return (
+        <>
+          <Chip tone="glacier" plain>
+            Proposition IA prête
+          </Chip>
+          <Link href={draftHref(entry.id)} className="pk-btn pk-button-secondary">
+            Ouvrir la fiche à valider
+          </Link>
+        </>
+      );
+    default:
+      // Sans site, rien à lire : la fiche s'ouvre préremplie avec le catalogue.
+      return entry.websiteUrl === null ? (
+        <Link href={draftHref(entry.id)} className="pk-btn pk-button-secondary">
+          Préparer la fiche
+        </Link>
+      ) : (
+        <>
+          {entry.discoveryStatus === 'failed' ? (
+            <Chip tone="warning" plain>
+              Lecture échouée
+            </Chip>
+          ) : null}
+          <PrepareForm
+            groupKey={`catalogue:${entry.id}`}
+            retry={entry.discoveryStatus === 'failed'}
+          />
+          {entry.discoveryStatus === 'failed' ? (
+            <Link href={draftHref(entry.id)}>Ouvrir la fiche</Link>
+          ) : null}
+        </>
+      );
+  }
+}
 
 export default async function RaceCataloguePage({
   searchParams,
@@ -129,9 +200,7 @@ export default async function RaceCataloguePage({
                     </Chip>
                   )}
                   {entry.eventId === null ? (
-                    <Chip tone="neutral" plain>
-                      Sans fiche
-                    </Chip>
+                    <Preparation entry={entry} />
                   ) : (
                     <Link href={`/evenements/${entry.eventId}`}>{entry.eventName ?? 'Fiche'}</Link>
                   )}

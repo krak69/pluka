@@ -23,6 +23,9 @@ values
   ('cccccccc-0000-4000-8000-000000000002', 'Ultra-Trail du Mont-Blanc', 'Chamonix', 'FR', 8, null),
   ('cccccccc-0000-4000-8000-000000000003', 'Trail de Test', null, 'FR', 6, null);
 
+-- La base locale peut contenir le vrai catalogue (« ASICS SaintéLyon »…) :
+-- les recherches ne regardent que les entrées de ce test.
+
 -- La troisième a déjà sa fiche : elle ne sort plus du catalogue.
 update public.race_catalogue_entries
 set event_id = 'aaaaaaaa-0000-4000-8000-000000000011'
@@ -38,19 +41,26 @@ select is(public.race_search_key('Ultra-Trail du Mont-Blanc'), 'ultratraildumont
 select pg_temp.act_as('11111111-1111-4111-8111-111111111111');
 
 select is(
-  (select array_agg(name) from public.search_race_catalogue('saintelyon')),
+  (select array_agg(name) from public.search_race_catalogue('saintelyon', 50)
+   where id in (
+     'cccccccc-0000-4000-8000-000000000001', 'cccccccc-0000-4000-8000-000000000002',
+     'cccccccc-0000-4000-8000-000000000003')),
   array['SaintéLyon'],
   'CAT-02 — « saintelyon » trouve « SaintéLyon »'
 );
 
 select is(
-  (select array_agg(name) from public.search_race_catalogue('mont blanc')),
+  (select array_agg(name) from public.search_race_catalogue('mont blanc', 50)
+   where id in (
+     'cccccccc-0000-4000-8000-000000000001', 'cccccccc-0000-4000-8000-000000000002',
+     'cccccccc-0000-4000-8000-000000000003')),
   array['Ultra-Trail du Mont-Blanc'],
   'CAT-03 — « mont blanc » trouve « Mont-Blanc »'
 );
 
 select is_empty(
-  $$ select 1 from public.search_race_catalogue('trail de test') $$,
+  $$ select 1 from public.search_race_catalogue('trail de test', 50)
+     where id = 'cccccccc-0000-4000-8000-000000000003' $$,
   'CAT-04 — une course qui a sa fiche quitte le catalogue'
 );
 
@@ -107,7 +117,8 @@ select is((select count(*)::integer from public.race_requests), 1,
   'CAT-12 — … une seule demande, lisible par son auteur');
 
 select is(
-  (select requested from public.search_race_catalogue('saintelyon')),
+  (select requested from public.search_race_catalogue('saintelyon', 50)
+   where id = 'cccccccc-0000-4000-8000-000000000001'),
   true,
   'CAT-13 — la recherche dit qu''elle est déjà demandée'
 );

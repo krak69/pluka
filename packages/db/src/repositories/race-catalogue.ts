@@ -162,6 +162,10 @@ export interface AdminRaceCatalogueRecord {
   readonly createdAt: string;
   /** Demandes reçues, tous coureurs confondus — un total, aucun nom. */
   readonly requests: number;
+  /** Fiche en brouillon préparée pour cette course (0168, 0174). */
+  readonly draftEventId: string | null;
+  /** État de la dernière lecture du site (0169, 0174), `null` si aucune. */
+  readonly discoveryStatus: string | null;
 }
 
 /** Un groupe de la file (0167) : une course, et combien de coureurs l'ont demandée. */
@@ -248,7 +252,11 @@ export interface AdminRaceCatalogueRepository {
     rows: readonly RaceCatalogueImportRow[],
     label: string | null,
   ): Promise<{ readonly inserted: number; readonly skipped: number }>;
-  list(query: string | null, limit: number): Promise<readonly AdminRaceCatalogueRecord[]>;
+  list(
+    query: string | null,
+    limit: number,
+    entryId?: string | null,
+  ): Promise<readonly AdminRaceCatalogueRecord[]>;
 }
 
 export const adminRaceCatalogueRepository = defineRepository<AdminRaceCatalogueRepository>(
@@ -376,10 +384,11 @@ export const adminRaceCatalogueRepository = defineRepository<AdminRaceCatalogueR
       return Number(result.data ?? 0);
     },
 
-    async list(query, limit) {
+    async list(query, limit, entryId = null) {
       const operation = 'admin_list_race_catalogue';
       const result = await context.client.rpc(operation, {
         ...(query === null ? {} : { p_query: query }),
+        ...(entryId === null ? {} : { p_entry_id: entryId }),
         p_limit: limit,
       });
       if (result.error !== null) {
@@ -398,6 +407,8 @@ export const adminRaceCatalogueRepository = defineRepository<AdminRaceCatalogueR
         importLabel: row.import_label,
         createdAt: row.created_at,
         requests: Number(row.requests ?? 0),
+        draftEventId: row.draft_event_id ?? null,
+        discoveryStatus: row.discovery_status ?? null,
       }));
     },
   }),

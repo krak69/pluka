@@ -342,12 +342,14 @@ export async function listAdminRaceCatalogue(
           .nullable()
           .default(null),
         limit: z.number().int().min(1).max(1000).default(300),
+        /** Une seule entrée : la fiche à valider d'une course préparée à l'avance (0174). */
+        entryId: z.uuid().nullable().default(null),
       })
       .strict(),
     input,
     'listAdminRaceCatalogue',
   );
-  return context.repositories.adminRaceCatalogue.list(query.query, query.limit);
+  return context.repositories.adminRaceCatalogue.list(query.query, query.limit, query.entryId);
 }
 
 // ============================================================

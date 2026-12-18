@@ -180,6 +180,8 @@ export async function launchRaceDiscoveryAction(
       siteUrl: field(form, 'siteUrl'),
     });
     revalidatePath(QUEUE);
+    // 0174 : une course préparée depuis le catalogue y suit sa lecture.
+    revalidatePath('/evenements/catalogue');
     const eventId = field(form, 'eventId');
     if (eventId !== '') revalidatePath(`/evenements/${eventId}`);
     return { done: 'Lecture du site lancée. La proposition arrive dans quelques minutes.' };

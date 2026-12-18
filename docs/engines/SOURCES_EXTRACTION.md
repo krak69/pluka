@@ -492,6 +492,16 @@ chaque valeur à côté de sa phrase source. Aucun score de confiance n’est af
 §49). Le coureur ne voit jamais la proposition : pour lui, la fiche est « en préparation »
 jusqu’à sa publication.
 
+**Préparer une fiche depuis le catalogue (décision du 2026-12-18).** L’administrateur peut
+préparer la fiche d’une course du catalogue sans attendre qu’un coureur la demande : « Préparer
+la fiche » lance la lecture de son site, puis ouvre la même fiche à valider. Mêmes règles que
+pour une course demandée : un lancement à la main, hors plafond du jour, journalisé ; une
+proposition, jamais une création ; un geste humain crée l’événement en brouillon, lié à la
+course. Une course sans site ouvre directement la fiche à valider, sans lecture. Aucun coureur
+n’est prévenu : il n’y a pas de demande. Une demande qui arrive ensuite retrouve cette fiche.
+Une course qui a déjà sa fiche ne se prépare plus. À sa publication, la fiche se relie à sa
+course du catalogue, demandée ou non : la recherche du coureur montre alors l’événement.
+
 **Après la création de la fiche (décision du 2026-12-17).** Une fiche créée sans
 proposition, ou avec une proposition incomplète, garde sa lecture du site : sur la page de
 l’événement lié à la course demandée, l’administrateur peut lancer ou relancer la lecture,

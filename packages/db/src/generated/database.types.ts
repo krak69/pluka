@@ -7132,11 +7132,13 @@ export type Database = {
         }[]
       }
       admin_list_race_catalogue: {
-        Args: { p_limit?: number; p_query?: string }
+        Args: { p_entry_id?: string; p_limit?: number; p_query?: string }
         Returns: {
           city: string
           country_code: string
           created_at: string
+          discovery_status: string
+          draft_event_id: string
           event_id: string
           event_name: string
           id: string
