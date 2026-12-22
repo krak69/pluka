@@ -519,6 +519,8 @@ export default function HomePage() {
                     {plan.price}
                     {plan.unit === '' ? null : <span className="lp-price-unit">{plan.unit}</span>}
                   </p>
+                  {plan.alt === null ? null : <p className="lp-price-unit">{plan.alt}</p>}
+                  {plan.aside === null ? null : <p className="lp-price-unit">{plan.aside}</p>}
                   <p className="lp-price-sub">{plan.sub}</p>
                   <ul className="lp-checks lp-checks-tight">
                     {plan.lines.map((line) => (

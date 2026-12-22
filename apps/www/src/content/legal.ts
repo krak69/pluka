@@ -17,9 +17,37 @@ export const LEGAL = {
   /** Adresse dédiée aux demandes sur les données personnelles. */
   privacyEmail: 'hello@pluka.run' as string | null,
   /** Date de la dernière mise à jour, affichée en tête de page. */
-  updatedOn: '2026-12-13',
+  updatedOn: '2026-12-22',
+} as const;
+
+/**
+ * Le vendeur, pour les CGV (2026-12-22). Vendre à des particuliers demande un
+ * vendeur identifié : statut et numéro d'immatriculation, adresse, régime de
+ * TVA et médiateur de la consommation. Rien de cela n'existe encore pendant la
+ * bêta, où aucune vente n'est ouverte : chaque valeur reste nulle, s'affiche
+ * « à compléter », et les CGV ne sont pas indexées tant qu'il en manque une.
+ */
+export const SELLER = {
+  /** Statut et immatriculation, par exemple « entrepreneur individuel, SIRET … ». */
+  status: null as string | null,
+  /** Adresse postale du vendeur. */
+  address: null as string | null,
+  /** Régime de TVA tel qu'il doit apparaître sur les prix. */
+  vatNotice: null as string | null,
+  /** Nom et site du médiateur de la consommation auquel PLUKA adhère. */
+  mediator: null as string | null,
 } as const;
 
 export function legalComplete(): boolean {
   return LEGAL.editorName !== null && LEGAL.privacyEmail !== null;
+}
+
+export function sellerComplete(): boolean {
+  return (
+    legalComplete() &&
+    SELLER.status !== null &&
+    SELLER.address !== null &&
+    SELLER.vatNotice !== null &&
+    SELLER.mediator !== null
+  );
 }

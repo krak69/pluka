@@ -273,6 +273,20 @@ Conséquence pour `apps/app` : l’en-tête `X-Robots-Tag: noindex` reste posée
 défaut et n’est levée que sur cette route. Le défaut ne s’inverse pas — sinon
 chaque nouvelle route deviendrait indexable par omission.
 
+### Pages de course du site public : gabarit statique, provisoire (2026-12-22)
+
+Le brief SEO du 2026-12-22 veut des pages de course sur `pluka.run`
+(`/courses/[event]/[race]`). Décision provisoire de Clément : le gabarit se
+construit dans `apps/www` sur une **course fictive**, avec des données écrites
+dans un fichier de contenu, sans aucune lecture de la base. La règle « aucune
+lecture de la base » tient donc. Le fichier a la forme du futur DTO public, pour
+que le pont vers les données publiées ne change que la source.
+
+Ce pont — lecture publique depuis `apps/www`, ou page servie par la fiche de
+`apps/app` — n'est **pas tranché** : il se décidera ici, quand plus de courses
+seront publiées. D'ici là, une page de course du site est `noindex` et absente
+du sitemap.
+
 ## 4.2 `apps/app`
 
 Application authentifiée principale :

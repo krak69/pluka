@@ -17,6 +17,7 @@
 import type { FaqEntry } from '@/components/faq-list';
 import type { FooterColumn } from '@/components/site-footer';
 import type { NavLink } from '@/components/site-header';
+import { OFFERS } from '@/content/offers';
 
 const NB = ' ';
 
@@ -247,7 +248,7 @@ export const conditions = {
 export const participant = {
   eyebrow: 'Vos participants',
   title: 'De votre invitation à son premier plan de course.',
-  lede: 'Importez votre liste d’inscrits : chaque participant reçoit une invitation de votre part et retrouve un espace déjà rempli avec vos informations. Si vous l’offrez, sa préparation complète est incluse.',
+  lede: `Importez votre liste d’inscrits : chaque participant reçoit une invitation de votre part et retrouve un espace déjà rempli avec vos informations. Avec le Pass Édition, vous lui offrez sa préparation complète${NB}: nutrition, assistance et conditions dès J-14, sans aucun prix affiché.`,
   flow: [
     {
       title: 'Import de vos inscrits',
@@ -280,11 +281,8 @@ export const participant = {
   officialSource: 'Votre règlement 2027 · page 14 · article 9.1',
 } as const;
 
-/**
- * Section masquée tant que la question S5 du brief SEO (2026-12-22) n'est pas
- * tranchée : le plan de communication y voit un risque de concurrence.
- */
-export const showEventSite = false;
+/** Section conservée : décision S5 du brief SEO, 2026-12-22. */
+export const showEventSite = true;
 
 export const site = {
   eyebrow: 'Site de l’événement',
@@ -311,14 +309,16 @@ export const privacy = {
 export const scope = {
   title: 'Ce que PLUKA fait — et ne fait pas.',
   doLabel: 'PLUKA prend en charge',
+  /** `edition` : compris pour vos coureurs avec le Pass Édition, sinon s'ils l'achètent eux-mêmes. */
   doList: [
-    'Structurer vos documents en informations sourcées',
-    'Construire le plan personnel de chaque participant',
-    'Traduire le matériel obligatoire en checklist',
-    'Prévenir les participants quand une information change',
-    'Montrer à chacun les conditions sur son horaire, dès J-14',
-    'Donner à chaque accompagnant ses consignes',
+    { text: 'Structurer vos documents en informations sourcées', edition: false },
+    { text: 'Construire le plan personnel de chaque participant', edition: false },
+    { text: 'Traduire le matériel obligatoire en checklist', edition: false },
+    { text: 'Prévenir les participants quand une information change', edition: false },
+    { text: 'Montrer à chacun les conditions sur son horaire, dès J-14', edition: true },
+    { text: 'Donner à chaque accompagnant ses consignes', edition: true },
   ],
+  editionNote: 'avec le Pass Édition',
   dontLabel: 'PLUKA ne remplace pas',
   dontList: [
     'Votre inscription et votre chronométrage',
@@ -327,6 +327,17 @@ export const scope = {
     'Les plans d’entraînement de vos participants',
     'L’accès au plan personnel d’un participant',
   ],
+} as const;
+
+/** Pass Édition — §7 bis du brief SEO, grille du 2026-12-16 (paliers non publics). */
+export const edition = {
+  eyebrow: OFFERS.edition.name,
+  title: 'Offrez la préparation complète à vos coureurs.',
+  price: OFFERS.edition.from,
+  text: 'Sur les formats que vous choisissez, chaque coureur prépare votre course jusqu’au bout, sans voir aucun prix : plan éditable, nutrition, préparation, assistance et conditions dès J-14. Un forfait par édition, sur devis, sans paiement en ligne.',
+  without:
+    'Sans Pass Édition, vos coureurs ont un plan gratuit et peuvent acheter eux-mêmes la préparation complète.',
+  cta: 'Parler de mon événement',
 } as const;
 
 export const contact = {
@@ -370,11 +381,11 @@ export const faq: readonly FaqEntry[] = [
   },
   {
     q: 'PLUKA remplace-t-il notre site ou notre application ?',
-    a: 'Non. PLUKA est l’outil de préparation du coureur : il exploite vos informations et renvoie toujours vers vos documents.',
+    a: 'Non. PLUKA est l’outil de préparation du coureur : il exploite vos informations et renvoie toujours vers vos documents. Si vous le souhaitez, vous pouvez aussi publier un site d’événement depuis votre espace, à partir des mêmes informations.',
   },
   {
     q: 'Nos participants doivent-ils payer ?',
-    a: 'Les informations officielles et vos alertes de sécurité sont toujours gratuites pour eux. Vous pouvez aussi leur offrir la préparation complète de votre course. Les conditions pour votre événement se discutent lors de la présentation.',
+    a: `Les informations officielles et vos alertes de sécurité sont toujours gratuites pour eux, comme leur premier plan. Avec le Pass Édition, vous leur offrez la préparation complète de votre course, à partir de 290 € HT par édition selon le nombre d’inscrits. Sans lui, chacun peut l’acheter lui-même.`,
   },
   {
     q: 'Vos participants reçoivent-ils une météo de course ?',
@@ -414,6 +425,7 @@ export const footerColumns: readonly FooterColumn[] = [
       { label: 'Contact', href: '/contact' },
       { label: 'Confidentialité', href: '/confidentialite' },
       { label: 'CGU', href: '/cgu' },
+      { label: 'CGV', href: '/cgv' },
       { label: 'Mentions légales', href: '/mentions-legales' },
     ],
   },

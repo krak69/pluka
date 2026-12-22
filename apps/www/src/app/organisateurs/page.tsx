@@ -480,7 +480,7 @@ export default function OrganisateursPage() {
           </div>
         </section>
 
-        {/* ═══ Site de l'événement — masqué tant que S5 n'est pas tranchée ═══ */}
+        {/* ═══ Site de l'événement — conservé (S5) ═══ */}
         {!c.showEventSite ? null : (
           <section className="lp-section" aria-labelledby="site-title">
             <div className="lp-wrap lp-split lp-split-center">
@@ -553,9 +553,14 @@ export default function OrganisateursPage() {
                 <p className="pk-label lp-label-forest">{c.scope.doLabel}</p>
                 <ul className="lp-checks lp-checks-tight">
                   {c.scope.doList.map((item) => (
-                    <li key={item}>
+                    <li key={item.text}>
                       <Icon name="CheckCircle" size={17} className="lp-ico-forest" />
-                      {item}
+                      <span>
+                        {item.text}
+                        {item.edition ? (
+                          <span className="lp-row-meta"> · {c.scope.editionNote}</span>
+                        ) : null}
+                      </span>
                     </li>
                   ))}
                 </ul>
@@ -571,6 +576,26 @@ export default function OrganisateursPage() {
                   ))}
                 </ul>
               </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ═══ Pass Édition ═══ */}
+        <section id="pass-edition" className="lp-section" aria-labelledby="edition-title">
+          <div className="lp-wrap lp-narrow">
+            <SectionHead
+              id="edition-title"
+              eyebrow={c.edition.eyebrow}
+              title={c.edition.title}
+              lede={c.edition.text}
+            />
+            <p className="lp-price-amount">{c.edition.price}</p>
+            <p className="lp-p">{c.edition.without}</p>
+            <div className="lp-actions">
+              <a className="pk-btn pk-button-primary" href="#contact">
+                {c.edition.cta}
+                <Icon name="ArrowRight" size={20} />
+              </a>
             </div>
           </div>
         </section>

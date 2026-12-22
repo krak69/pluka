@@ -205,8 +205,10 @@ Règles :
 /mentions-legales        Mentions légales
 /faq                     Questions des deux landings réunies — non indexée (§12.9)
 /a-propos                À propos, provisoire — non indexée (§12.9)
+/cgv                     Conditions générales de vente (2026-12-22)
 /blog                    Bientôt — non indexée
 /courses                 Bientôt — non indexée
+/courses/[event]/[race]  Page de course, gabarit sur une course fictive — non indexée (§12.11)
 /preparation-trail       Bientôt — non indexée
 ```
 
@@ -828,6 +830,23 @@ Lesquelles deviennent des pages de `apps/www` relève du produit, pas de ces rè
 **Tranché le 2026-12-14 : inscription fermée pendant la bêta privée (migration 0154).** Un compte ne se crée que pour une adresse réservée pour la bêta dans l’admin, ou qui a une invitation en cours (participant importé, équipe d’une organisation, équipe PLUKA). Le refus est posé par le hook Supabase Auth « before user created », déclaré dans `supabase/config.toml` : il vaut quel que soit le chemin d’appel. Les comptes existants ne sont pas concernés. Sur `/connexion`, une adresse refusée reçoit la même réponse qu’un envoi réussi (pas d’oracle d’inscription) ; une ligne rappelle que la bêta est sur invitation et mène au formulaire de candidature. À l’ouverture publique, on désactive le hook, sans migration.
 
 **Tranché le 2026-12-14 : retour bêta dans l’app (migration 0155).** Un bouton « Un retour ? » reste visible en bas à droite de l’espace coureur et de l’espace organisateur, au-dessus de la barre du bas sur mobile. Il ouvre un petit panneau : un type (Un problème, Une idée, Autre), un message, Envoyer. Le message part à hello@pluka.run par la file du formulaire de contact (sujet `app_feedback`), avec l’adresse du compte connecté et le chemin de l’écran, sans sa query ; il est effacé une fois envoyé. Dix retours par heure et par compte. Le bouton se masque d’une croix jusqu’à la visite suivante.
+
+## 12.11 Pages de course du site public — provisoire (2026-12-22)
+
+Le brief SEO du 2026-12-22 place une page par course sur `pluka.run`, sous
+`/courses/[event]/[race]`, sans année dans l'adresse. Cela recoupe la fiche
+publique de §1.8, qui vit dans `apps/app` et porte l'édition dans son chemin.
+
+**Décision provisoire de Clément :** le gabarit se construit dans `apps/www` sur
+une course fictive, signalée comme telle, avec des données statiques, `noindex`
+et hors sitemap (`01_ARCHITECTURE.md` §4.1). Le pont avec les courses publiées
+se décidera quand il y en aura davantage ; la fiche `/epreuves/...` de l'app
+reste l'étape où naît la participation (§1.7).
+
+**Bouton principal, jusqu'à l'ouverture publique :** « Être prévenu à
+l'ouverture », vers la liste d'attente de `pluka.run` avec la course
+préremplie (paramètre `course`). Les boutons des landings restent sur le
+formulaire de candidature bêta (§12.9) tant que la bêta recrute.
 
 ## 12.10 Accès par lien direct à une course `unlisted` — tranché
 

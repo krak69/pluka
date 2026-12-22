@@ -68,13 +68,20 @@ En cas de contradiction :
 
 # 1. Offres commerciales V1
 
+> **Décision du 2026-12-22 : la grille commerciale du 2026-12-16 est officielle**
+> (`GRILLE_COMMERCIALE_2026-12-16.md`, `00_PRODUCT_SPEC.md` §6). Elle fait foi partout où la
+> suite de ce document cite encore l'ancienne grille — noms PLUKA Free, PLUKA+ et Organizer
+> Included, prix 14,90 € et 44,90 €, early bird, commission, canal B, prix de cession, absence
+> d'abonnement mensuel — et sur sa matrice des droits (grille §2), jusqu'à la réécriture de ce
+> document. Les clés techniques ci-dessous ne changent pas.
+
 PLUKA V1 possède quatre états commerciaux principaux côté participant :
 
 ```text
-FREE
-RACE_PASS
-PLUS
-ORGANIZER_INCLUDED
+FREE                 affiché « Gratuit »
+RACE_PASS            affiché « Race Pass »
+PLUS                 affiché « Pass Saison » (annuel ou mensuel, mêmes droits)
+ORGANIZER_INCLUDED   affiché « Pass Édition »
 ```
 
 Un accès bêta / testeur peut venir s’y superposer temporairement.
@@ -83,62 +90,50 @@ Un accès bêta / testeur peut venir s’y superposer temporairement.
 
 # 2. Positionnement commercial
 
-## Free
+## Gratuit
 
-> **Comprendre la course et commencer à préparer.**
+> **Voir si ça passe et commencer à préparer.**
 
 ## Race Pass
 
-> **Préparer cette course jusqu’au bout.**
+> **Prépare cette course jusqu’au bout.**
 
-## PLUKA+
+## Pass Saison
 
-> **Préparer toute ma saison.**
+> **Prépare toutes tes courses et tes sorties toute l’année.**
 
-## Organizer Included
+## Pass Édition
 
-> **Accès premium à cette course, inclus par l’organisation.**
+> **Préparation offerte par l’organisation, sur les formats couverts de son édition.**
 
 ---
 
 # 3. Prix de référence
 
-Ces prix sont ceux prévus après la phase de test :
+Ces prix sont ceux prévus après la phase de test (grille du 2026-12-16, §1) :
 
 ```text
-Free
-0 €
-
-Race Pass
-14,90 € / course
-
-Race Pass — tarif early bird
-9,90 € / course
-
-PLUKA+
-44,90 € / an
+Gratuit               0 €
+Race Pass             9,90 € TTC / course, prix unique
+Pass Saison annuel    34,90 € TTC / an, payé en une fois, renouvelé automatiquement
+Pass Saison mensuel   6,90 € TTC / mois, sans engagement
+Pass Édition          forfait HT par édition selon les inscrits, sur devis (grille non publique)
 ```
 
-Le tarif early bird est défini dans `00_PRODUCT_SPEC.md` §6.5 :
+Catalogue :
 
-- achat dans les 15 jours suivant la date d’inscription ;
-- et au moins 60 jours avant la date de la course.
+| `product_key` | Montant | Droit créé | Source |
+|---|---|---|---|
+| `race_pass` | 990 centimes TTC | `race_pass` sur une participation | `purchase` |
+| `plus_annual` | 3490 centimes TTC | `plus` global, 12 mois | `subscription` |
+| `plus_monthly` | 690 centimes TTC | `plus` global, 1 mois | `subscription` |
 
-L’early bird est un **tarif**, pas un type d’entitlement. Il produit un entitlement `race_pass` identique à celui d’un achat au tarif standard (cf. §97).
+Le Pass Édition n'est pas un produit du checkout : c'est une couverture activée dans
+`apps/admin`, source `organization`. Aucun prix n'est codé en dur dans le domaine ou une page.
 
-PLUKA+ est un abonnement annuel payé en une fois.
-
-Pas d’abonnement mensuel V1.
-
-Le mécanisme éventuel de crédit :
-
-```text
-Race Pass → PLUKA+
-```
-
-n’est pas figé dans cette spec.
-
-Il ne doit pas être implémenté comme règle contractuelle sans validation commerciale explicite.
+L'early bird est supprimé. Le crédit Race Pass → Pass Saison annuel est désormais une règle
+(grille §3) : prix de l'annuel moins prix du Race Pass, calculé côté serveur, une seule fois,
+jamais sur le mensuel ni sur un renouvellement.
 
 ---
 

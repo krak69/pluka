@@ -86,11 +86,18 @@ export default function TermsPage() {
 
         <h2>Offres</h2>
         <p>
-          L’accès gratuit comprend les informations officielles de la course et un premier plan.
-          Certaines fonctions avancées demandent un accès payant pour une course ou pour la saison,
-          ou un accès offert par l’organisation. Pendant la bêta, aucun paiement n’est possible ;
-          les testeurs invités ont l’accès complet jusqu’à la date annoncée. Les informations
-          officielles de sécurité ne sont jamais réservées à un accès payant.
+          L’offre Gratuit comprend les informations officielles de la course, ses sources, ses
+          alertes et son matériel obligatoire, un premier plan avec ses temps de passage et ses
+          marges, la modification de votre objectif et de vos arrêts, et le partage de vos temps de
+          passage. Les fonctions avancées demandent un Race Pass pour une course, un Pass Saison
+          pour toutes vos courses et vos sorties, ou un Pass Édition, par lequel l’organisation vous
+          offre la préparation de sa course. Les achats sont régis par les{' '}
+          <Link href="/cgv">conditions générales de vente</Link>.
+        </p>
+        <p>
+          Pendant la bêta, aucun paiement n’est possible ; les testeurs invités ont l’accès complet
+          jusqu’à la date annoncée. Les informations officielles de sécurité ne sont jamais
+          réservées à un accès payant.
         </p>
 
         <h2>Vos contenus</h2>

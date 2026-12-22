@@ -18,6 +18,7 @@
 import type { FaqEntry } from '@/components/faq-list';
 import type { FooterColumn } from '@/components/site-footer';
 import type { NavLink } from '@/components/site-header';
+import { OFFERS } from '@/content/offers';
 
 const NB = ' ';
 
@@ -255,7 +256,7 @@ export const trust = {
 } as const;
 
 export const season = {
-  eyebrow: 'PLUKA+',
+  eyebrow: OFFERS.season.name,
   title: 'Toute ta saison, pas seulement la semaine avant ton ultra.',
   lede: 'Entre deux courses, PLUKA reste utile : tes sorties longues se préparent comme des courses, tes stratégies se testent avant le jour J, et ce qui fonctionne pour toi reste d’une saison à l’autre.',
   cards: [
@@ -285,13 +286,15 @@ export const season = {
 export const pricing = {
   eyebrow: 'Tarifs',
   title: 'Gratuit pour commencer. Complet quand tu en as besoin.',
-  beta: `La bêta ouvre en janvier 2027${NB}: toutes les fonctionnalités y seront gratuites pour les testeurs. Les prix ci-dessous s’appliqueront après cette phase.`,
+  beta: `La bêta ouvre en janvier 2027${NB}: toutes les fonctionnalités y sont gratuites pour les testeurs. Les prix ci-dessous s’appliqueront après cette période.`,
   plans: [
     {
-      name: 'Free',
-      price: '0 €',
+      name: OFFERS.free.name,
+      price: OFFERS.free.price,
       unit: '',
-      sub: 'Comprendre et commencer',
+      alt: null,
+      aside: null,
+      sub: 'Voir si ça passe et commencer à préparer',
       cta: 'Rejoindre la bêta',
       featured: false,
       tag: null,
@@ -303,10 +306,12 @@ export const pricing = {
       ],
     },
     {
-      name: 'Race Pass',
-      price: '14,90 €',
-      unit: 'par course',
-      sub: 'Préparer cette course jusqu’au bout',
+      name: OFFERS.racePass.name,
+      price: OFFERS.racePass.price,
+      unit: OFFERS.racePass.unit,
+      alt: null,
+      aside: null,
+      sub: 'Prépare cette course jusqu’au bout',
       cta: 'Rejoindre la bêta',
       featured: false,
       tag: null,
@@ -320,10 +325,12 @@ export const pricing = {
       ],
     },
     {
-      name: 'PLUKA+',
-      price: '44,90 €',
-      unit: 'par an',
-      sub: 'Toute ta saison',
+      name: OFFERS.season.name,
+      price: OFFERS.season.annual.price,
+      unit: OFFERS.season.annual.unit,
+      alt: `ou ${OFFERS.season.monthly.price} ${OFFERS.season.monthly.unit}`,
+      aside: 'L’année pour le prix de 5 mois',
+      sub: 'Prépare toutes tes courses et tes sorties toute l’année',
       cta: 'Rejoindre la bêta',
       featured: true,
       tag: 'Recommandé',
@@ -336,7 +343,7 @@ export const pricing = {
       ],
     },
   ],
-  footnote: `Si l’organisation de ta course est partenaire PLUKA, la préparation complète de cette course est incluse avec ton inscription. Les informations officielles et les alertes de sécurité ne sont jamais payantes.`,
+  footnote: `Si l’organisation de ta course a pris le ${OFFERS.edition.name}, la préparation complète de cette course t’est offerte${NB}: aucun prix ne s’affiche pour elle. Les informations officielles et les alertes de sécurité ne sont jamais payantes.`,
 } as const;
 
 export const organisers = {
@@ -460,6 +467,7 @@ export const footerColumns: readonly FooterColumn[] = [
       { label: 'Contact', href: '/contact' },
       { label: 'Confidentialité', href: '/confidentialite' },
       { label: 'CGU', href: '/cgu' },
+      { label: 'CGV', href: '/cgv' },
       { label: 'Mentions légales', href: '/mentions-legales' },
     ],
   },

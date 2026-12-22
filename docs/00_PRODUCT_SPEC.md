@@ -3,7 +3,7 @@
 **Fichier de référence :** `docs/00_PRODUCT_SPEC.md`  
 **Statut :** Référence fonctionnelle — Product Design Freeze V1  
 **Date :** 2026-09-03  
-**Mise à jour :** 2026-11-06 — tarif early bird du Race Pass et vente via l’organisateur (§6.5)  
+**Mise à jour :** 2026-12-22 — grille commerciale du 2026-12-16 officialisée (§6)  
 **Langue de référence :** français
 
 ---
@@ -382,13 +382,29 @@ Il ne doit pas exister un cinquième onglet principal « Météo ».
 
 # 6. Modèle commercial et entitlements
 
-Les détails exhaustifs sont maintenus dans `04_ENTITLEMENTS.md`.
+Les détails exhaustifs sont maintenus dans `04_ENTITLEMENTS.md`. La grille complète — offres,
+prix, matrice des droits, règles d'achat, textes affichés — est `GRILLE_COMMERCIALE_2026-12-16.md`.
 
-## 6.1 PLUKA Free — 0 €
+**Décision du 2026-12-22 : la grille du 2026-12-16 est officielle.** Elle remplace l'ancienne :
+
+| Ancien | Nouveau |
+|---|---|
+| PLUKA Free | Gratuit |
+| Race Pass à 14,90 € (9,90 € early bird) | Race Pass à 9,90 €, prix unique |
+| PLUKA+ à 44,90 € par an | Pass Saison à 34,90 € par an ou 6,90 € par mois sans engagement |
+| Organizer Included | Pass Édition, forfait HT par édition |
+| Early bird, commission de 20 %, option dans le formulaire d'inscription, prix de cession | supprimés |
+
+Les noms ne changent **qu'à l'affichage** : les clés techniques (`FREE`, `race_pass`, `plus`,
+`organizer_included`) restent, sans migration destructive. Là où un autre document cite encore
+l'ancienne grille, la grille fait foi jusqu'à sa réécriture. Aucun prix n'est codé en dur dans
+le domaine ni dans une page : les montants viennent du catalogue.
+
+## 6.1 Gratuit — 0 €
 
 Objectif : **comprendre et commencer à préparer**.
 
-Le Free doit être réellement utile, pas un aperçu artificiellement flouté.
+Le Gratuit doit être réellement utile, pas un aperçu artificiellement flouté.
 
 Il comprend au minimum :
 
@@ -399,11 +415,12 @@ Il comprend au minimum :
 - profil altimétrique ;
 - **Plan initial consultable** ;
 - temps de passage initiaux ;
-- barrières et marges correspondantes lorsque disponibles.
+- barrières et marges correspondantes lorsque disponibles ;
+- objectif et durée des arrêts modifiables, partage simple des temps de passage (grille du 2026-12-16, §2).
 
-Le Free ne donne pas accès à l’exécution avancée complète : édition avancée du Plan, Nutrition complète, sacs, Assistance complète, Conditions personnalisées, sorties premium, etc.
+Le Gratuit ne donne pas accès à l’exécution avancée complète : édition avancée du Plan, Nutrition complète, sacs, Assistance complète, Conditions personnalisées, sorties premium, etc.
 
-## 6.2 Race Pass — 14,90 € / course
+## 6.2 Race Pass — 9,90 € / course
 
 Objectif : **préparer cette course jusqu’au bout**.
 
@@ -424,15 +441,22 @@ Le Race Pass débloque sur une course :
 
 Les deux sorties liées peuvent utiliser le moteur Nutrition et les Conditions lorsque leur date est à J-14 ou moins et que les prérequis sont renseignés.
 
-Un tarif early bird existe pour un achat proche de l’inscription (§6.5).
+Prix unique, quel que soit le moment ou le canal d'achat : l'early bird est supprimé
+(décision du 2026-12-22). Le Race Pass reste attaché à la participation, même après la course,
+et ne vaut pas pour l'édition suivante.
 
-## 6.3 PLUKA+ — 44,90 € / an
+## 6.3 Pass Saison — 34,90 € / an ou 6,90 € / mois
 
-Facturation annuelle, pas d’abonnement mensuel dans la V1.
+Anciennement PLUKA+ (clé `plus`). Deux rythmes, **exactement les mêmes droits** :
+
+- **annuel** : 34,90 € payés en une fois, renouvelé automatiquement tous les 12 mois au prix
+  en vigueur, résiliable à tout moment ;
+- **mensuel** : 6,90 € par mois, sans engagement, prolongé d'un mois à chaque prélèvement
+  confirmé, résiliable à tout moment.
 
 Objectif : **préparer toute sa saison**.
 
-PLUKA+ comprend :
+Le Pass Saison comprend :
 
 - toutes les courses ;
 - toutes les fonctions Race Pass ;
@@ -442,106 +466,45 @@ PLUKA+ comprend :
 - bibliothèque de produits / matériel / modèles ;
 - historique et mémoire de saison.
 
-## 6.4 Organizer Included
+Un Race Pass déjà payé se déduit de l'annuel, une seule fois et jamais sur le mensuel ni sur
+un renouvellement ; le crédit se calcule côté serveur depuis le catalogue (grille §3). Après la
+fin d'un Pass Saison, les données restent lisibles et rien n'est supprimé (grille §5).
 
-Une organisation peut financer ou inclure PLUKA pour une course.
+## 6.4 Pass Édition
 
-Sur cette course, le participant bénéficie d’un niveau fonctionnel équivalent au Race Pass, incluant :
+Anciennement Organizer Included (clé `organizer_included`). Une organisation finance la
+préparation de ses coureurs sur les formats couverts d'une édition.
+
+Sur ces formats, le participant bénéficie d’un niveau fonctionnel équivalent au Race Pass, incluant :
 
 - préparation complète ;
 - Conditions à partir de J-14 ;
 - jusqu’à 2 sorties liées.
 
-Ce droit ne donne pas accès aux sorties personnelles illimitées non liées. Celles-ci restent un avantage PLUKA+.
+Ce droit ne donne pas accès aux sorties personnelles illimitées non liées. Celles-ci restent un avantage du Pass Saison.
 
-Le participant invité ne doit pas voir de pricing dans son onboarding pour les fonctionnalités financées par l’organisation.
+Le participant ne voit **aucun prix** pour cette course : « Préparation offerte par [nom de la
+course] ». Toute participation créée sur un format couvert reçoit le droit, quel que soit le
+chemin (invitation, lien organisateur, recherche). Le Pass Édition n'élargit jamais ce que
+l'organisation peut lire (03_PRIVACY_RLS).
 
-## 6.5 Race Pass early bird et vente via l’organisateur
+Prix : forfait HT par édition, selon les inscrits des formats couverts, sur devis et facture,
+sans paiement en ligne. Les paliers sont des paramètres commerciaux, modifiables sans toucher au
+code, et **ne sont pas publics** : le site affiche seulement « À partir de 290 € HT par édition,
+selon le nombre d'inscrits » (grille §1).
 
-### 6.5.1 Un seul produit
+## 6.5 Lien organisateur
 
-Le Race Pass early bird n’est pas une offre distincte. Il donne exactement les mêmes droits que le Race Pass ; seul le prix change selon le moment de l’achat.
+Le lien organisateur (`/r/[code]`, `05_ROUTES_FLOWS.md` §1.7.1) ouvre la bonne course et mesure
+le canal. Il n'a **aucun effet** sur le prix ou les droits : ni commission, ni reversement. Il
+fonctionne avec ou sans Pass Édition.
 
-Règle de cohérence :
+Supprimés le 2026-12-22 avec l'ancienne grille : le tarif early bird et sa date d'inscription de
+référence, la commission de 20 % du canal A, l'option dans le formulaire d'inscription (canal B)
+et son prix de cession. Les migrations qui les portent (0086, 0087) ne sont pas réécrites ; leur
+retrait du produit relève des lots de la grille.
 
-> **Un même moment d’achat donne le même prix, quel que soit le canal.**
-
-Le canal (app, lien organisateur, option dans le formulaire d’inscription) change uniquement l’attribution de la vente et la rémunération éventuelle de l’organisation, jamais le prix payé par le coureur.
-
-### 6.5.2 Tarif early bird — 9,90 € / course
-
-Prix de référence après la phase de test.
-
-Le Race Pass est vendu au tarif early bird si les deux conditions sont réunies :
-
-1. l’achat a lieu **dans les 15 jours suivant la date d’inscription** à la course ;
-2. l’achat a lieu **au moins 60 jours avant la date de la course**.
-
-Sinon, le Race Pass est vendu au tarif standard de 14,90 €.
-
-Les 15 jours se comptent en jours civils, dans le fuseau de la course, et le dernier compte en entier : inscrit le 1er mars, le tarif tient jusqu’au 16 mars inclus.
-
-La seconde condition limite l’effet d’aubaine lorsque la date d’inscription est seulement déclarée par le coureur : l’early bird récompense un engagement précoce, pas un achat de dernière minute.
-
-L’UI affiche la date de fin du tarif early bird de façon factuelle, par exemple :
-
-> Tarif inscrit jusqu’au 14 mars
-
-Pas de compte à rebours ni de fausse urgence.
-
-### 6.5.3 Date d’inscription de référence
-
-Deux origines possibles :
-
-- **vérifiée** : date issue d’un import organisateur (liste participants) ou d’un export de plateforme d’inscription transmis par l’organisation ;
-- **déclarative** : à défaut, date de création de la participation dans PLUKA.
-
-Une date vérifiée prévaut toujours sur une date déclarative.
-
-L’éligibilité est calculée côté serveur. Le client ne fournit jamais la date utilisée pour le calcul.
-
-### 6.5.4 Canal A — Lien organisateur (canal par défaut)
-
-Flow :
-
-**Inscription sur la plateforme de l’organisation → email / page de confirmation contenant un lien PLUKA avec le code de l’organisation → achat du Race Pass dans PLUKA**
-
-- l’organisation n’a rien à intégrer techniquement : elle ajoute un texte et un lien à sa confirmation d’inscription ;
-- le paiement est encaissé par PLUKA ;
-- la vente est attribuée à l’organisation via son code ;
-- l’organisation perçoit une commission sur les ventes attribuées (référence : **20 % du montant encaissé**, paramétrable par contrat), reversée périodiquement.
-
-C’est le canal proposé par défaut à toutes les organisations.
-
-### 6.5.5 Canal B — Option dans le formulaire d’inscription (sur demande de l’organisation)
-
-Flow :
-
-**Option « Prépa PLUKA » cochée à l’inscription → encaissement par l’organisation → export des acheteurs → import dans PLUKA → Race Pass accordé → invitation du coureur**
-
-- l’option est proposée au tarif early bird (9,90 €), puisque l’achat a lieu au moment de l’inscription ;
-- l’organisation encaisse et transmet l’export des acheteurs ;
-- PLUKA facture l’organisation au **prix de cession** par Race Pass (référence : **7,50 € HT**, paramétrable par contrat) ; la différence constitue la rémunération de l’organisation ;
-- le coureur reçoit une invitation ; son onboarding suit le flow invitation (§7.3) sans pricing, puisque le Race Pass est déjà payé ;
-- le délai d’activation dépend de la fréquence des exports ; l’organisation en informe le coureur.
-
-Un Race Pass vendu par ce canal reste un **Race Pass payé par le coureur**. Il ne doit pas être confondu avec **Organizer Included**, qui est financé par l’organisation pour ses participants.
-
-### 6.5.6 Prix et TVA
-
-Les prix B2C sont exprimés TTC.
-
-Les montants facturés aux organisations (prix de cession, commissions) sont exprimés HT.
-
-### 6.5.7 Hors périmètre V1
-
-- intégration API ou webhook avec une plateforme d’inscription (envisagée plus tard, avec une seule plateforme) ;
-- PLUKA ne devient pas une plateforme d’inscription (§2).
-
-### 6.5.8 Points ouverts
-
-- commission du canal A sur les ventes attribuées au tarif standard (après la fenêtre early bird) : à décider ;
-- fréquence et seuil de reversement des commissions, modalités de facturation : contrat organisateur.
+Les prix B2C sont exprimés TTC ; le Pass Édition est exprimé HT.
 
 ## 6.6 Philosophie du paywall
 
@@ -586,7 +549,7 @@ Ne pas demander l’Assistance dans cet onboarding.
 
 L’Assistance sera configurée plus tard depuis son module.
 
-Ce flow s’applique aussi au coureur ayant acheté le Race Pass via l’option d’inscription de l’organisation (§6.5.5).
+
 
 ---
 
@@ -1774,13 +1737,13 @@ Dossard et vague sont souvent attribués au dernier moment. Un participant exist
 - un participant se reconnaît à son épreuve et à son e-mail : un import ne crée jamais de doublon ;
 - une case vide du fichier n'efface rien ;
 - une correction à la main n'est jamais écrasée par un fichier, et la vérification le dit avant l'import ;
-- seuls le dossard et la vague d'une personne déjà présente changent. Sa date d'inscription reste figée une fois vérifiée ; une date déclarative est remplacée par celle du fichier (§6.5.3).
+- seuls le dossard et la vague d'une personne déjà présente changent. Sa date d'inscription reste figée une fois vérifiée ; une date déclarative est remplacée par celle du fichier.
 
 Un owner ou un admin corrige le dossard et la vague d'un participant. La vague se choisit dans une liste : celles de l'épreuve, et celles déjà apportées par un fichier. Il retire de la liste un participant qui n'a pas activé son compte : la ligne reste, au statut Retiré, et se rétablit. Un fichier ne rétablit pas un participant retiré.
 
-La date d’inscription importée constitue la date d’inscription **vérifiée** utilisée pour l’éligibilité early bird (§6.5.3).
+La date d’inscription importée est conservée ; elle ne fonde plus aucun tarif depuis la suppression de l’early bird (§6.5, 2026-12-22).
 
-Le même mécanisme d’import sert à intégrer l’export des acheteurs du canal B (§6.5.5).
+
 
 ## 29.2 Invitations
 
@@ -2305,7 +2268,7 @@ Les éléments suivants ne doivent pas être ajoutés spontanément :
 | Ma saison | **Core** |
 | Sorties liées Race Pass | **Core premium** |
 | Sorties illimitées PLUKA+ | **Core premium** |
-| Race Pass early bird | **Core commercial** |
+| ~~Race Pass early bird~~ | supprimé le 2026-12-22 (§6.5) |
 | Vente via l’organisateur — lien + code (canal A) | **Core commercial** |
 | Vente via l’organisateur — option d’inscription (canal B) | **Core commercial, sur demande** |
 | Bibliothèque | **PLUKA+ / V1** |
