@@ -12,6 +12,8 @@ import {
   getRaceAdministration,
   decideFactCandidate,
   DomainError,
+  equipmentStructureIssue,
+  listCandidatesForReview,
   reopenFactCandidate,
   publishFactCandidate,
   setEditionParticipantsIncluded,
@@ -563,10 +565,39 @@ export async function bulkReviewAction(
 
   const note = text(form, 'note') ?? null;
   const failures: { candidateId: string; message: string }[] = [];
+  const publishing = operation === 'publish' || operation === 'publish_replace';
+
+  // §82 : un matériel ne se publie qu'avec son exigence, et la publication
+  // groupée ne la choisit pas. La base le refuserait (0046) ; on le dit avant,
+  // avec le geste qui débloque, plutôt qu'une erreur inattendue.
+  const incompleteEquipment = new Map<string, string>();
+  if (publishing) {
+    try {
+      const queue = await listCandidatesForReview(context, { raceId, limit: 100 });
+      for (const candidate of queue) {
+        if (candidate.category !== 'equipment') continue;
+        const issue = equipmentStructureIssue(candidate.valueJson ?? {});
+        if (issue === null) continue;
+        incompleteEquipment.set(
+          candidate.candidateId,
+          issue['requirement'] === 'choisis une exigence'
+            ? 'Matériel sans exigence : ouvre la ligne, choisis Obligatoire, Conditionnel ou Recommandé, puis publie-la seule.'
+            : `Matériel incomplet : ouvre la ligne et corrige-le avant de le publier (${Object.values(issue).join(', ')}).`,
+        );
+      }
+    } catch {
+      // Sans la file, chaque publication garde sa propre garde : la base refusera.
+    }
+  }
 
   for (const candidateId of candidateIds) {
+    const incomplete = incompleteEquipment.get(candidateId);
+    if (incomplete !== undefined) {
+      failures.push({ candidateId, message: incomplete });
+      continue;
+    }
     try {
-      if (operation === 'publish' || operation === 'publish_replace') {
+      if (publishing) {
         await publishFactCandidate(context, {
           candidateId,
           trustLevel: trustLevel(form),

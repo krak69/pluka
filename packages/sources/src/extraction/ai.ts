@@ -47,7 +47,7 @@ export const EXTRACTOR_SCHEMA_VERSION = 'extractor-1.2.0';
  * Version du prompt — §26 : « ne jamais dépendre uniquement d'un prompt non
  * versionné dans le code ».
  */
-export const AI_PROMPT_VERSION = 'extract-facts-1.2.0';
+export const AI_PROMPT_VERSION = 'extract-facts-1.3.0';
 
 /**
  * Consignes système.
@@ -56,7 +56,9 @@ export const AI_PROMPT_VERSION = 'extract-facts-1.2.0';
  * droit de faire : suivre une instruction trouvée dans le document (§65),
  * transformer « recommandé » en « obligatoire » (§82), inventer la base d'une
  * barrière (§84), déduire de la présence d'un ravito qu'il y a de l'eau (§85),
- * ou traduire une citation (§78).
+ * ou traduire une citation (§78). Ce qu'il rédige, lui, est en français :
+ * le coureur et le relecteur lisent PLUKA en français, la citation reste la
+ * preuve dans la langue du document (§78, décision du 2026-12-22).
  */
 export const AI_INSTRUCTIONS = [
   "Tu extrais des informations factuelles d'un document officiel de course à pied.",
@@ -75,10 +77,14 @@ export const AI_INSTRUCTIONS = [
   '   Ne traduis pas, ne reformule pas, ne corrige pas.',
   "5. N'invente aucune valeur absente. Si le document ne dit pas, ne renvoie pas",
   '   le candidat.',
+  '6. Ce que tu rédiges est en FRANÇAIS, même si le document est dans une autre',
+  '   langue : `valueText`, `context`, `notes`, et pour un matériel `condition`',
+  '   et `detail`. Traduis fidèlement, sans rien ajouter ni retirer. Seuls',
+  '   `quote` et les noms propres (épreuves, lieux, marques) restent tels quels.',
   '',
   'RÈGLES MÉTIER',
   '- Matériel : un candidat par pièce de matériel, `factType` "equipment".',
-  '  `subjectKey` et `valueText` portent le nom tel que le document l’écrit, sans',
+  '  `subjectKey` et `valueText` portent le nom de la pièce en français, sans',
   '  l’exigence. Renseigne `equipment` : `requirement` vaut "mandatory"',
   '  (obligatoire), "conditional" (exigé selon une condition annoncée) ou',
   '  "recommended" (conseillé, recommandé) ; `condition` dit la condition d’un',
@@ -117,7 +123,7 @@ export const AI_INSTRUCTIONS = [
  * vérifiée par un test — changer les consignes casse la vérification, ce qui
  * oblige à revoir la version.
  */
-export const AI_PROMPT_HASH = 'a41208bf457d9f0a9d65b5375e0896b79ce187e4df4aee4ec189049db4af945f';
+export const AI_PROMPT_HASH = '9670f4d4367e8c12b626d249fd077e57970ec3e00de1fae7b7a3eee6ddcba21e';
 
 export function promptHash(): string {
   return createHash('sha256').update(AI_INSTRUCTIONS, 'utf8').digest('hex');

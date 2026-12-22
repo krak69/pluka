@@ -487,10 +487,46 @@ chiffre près, jour de la date et heure de départ écrits dans la phrase —, e
 antérieure au jour de la lecture est écartée. Une épreuve sans nom prouvé n’est pas
 proposée. Le nombre de valeurs écartées est gardé avec la proposition.
 
-**Affichage.** Dans l’administration, la proposition se lit « Proposition IA — à vérifier »,
-chaque valeur à côté de sa phrase source. Aucun score de confiance n’est affiché (AGENTS
-§49). Le coureur ne voit jamais la proposition : pour lui, la fiche est « en préparation »
-jusqu’à sa publication.
+**Affichage.** Dans l’administration, chaque valeur de la proposition s’affiche à côté de sa
+phrase source et de son niveau de vérification. Le coureur ne voit jamais la proposition :
+pour lui, la fiche est « en préparation » jusqu’à sa publication.
+
+**Niveau de vérification (décision du 2026-12-22).** Chaque valeur de la fiche à valider porte
+un niveau, pour dire où regarder avant de créer. Ce n’est ni un pourcentage ni la confiance
+que l’IA s’attribue (AGENTS §49, §28) : c’est le résultat de règles déterministes, versionnées
+(`draft-check-1.0.0`, `packages/domain`), et chaque niveau affiche ses raisons.
+
+| Niveau | Quand |
+| --- | --- |
+| Confirmée | la phrase est sur la page lue, contient la valeur, et aucun signal ci-dessous |
+| À vérifier | la phrase existe, mais au moins un signal ci-dessous |
+| Déduite | absente du site, déduite par PLUKA d’une autre valeur (raison affichée) |
+| À compléter | champ obligatoire que le site ne donne pas |
+
+Signaux qui font passer une valeur prouvée « À vérifier » :
+
+- la page qui la porte ne cite que des années antérieures à l’édition (page d’une édition
+  passée) ; l’année de l’édition est sa date prouvée, sinon la plus récente que le site
+  annonce, entre l’année de la lecture et deux ans après ;
+- ni la phrase, ni son voisinage, ni l’adresse de la page ne nomment l’épreuve (valeur d’une
+  épreuve) ;
+- la même phrase prouve le même champ pour plusieurs épreuves ;
+- une date dont la phrase n’écrit pas l’année ;
+- la date d’une épreuve hors des dates de l’édition ;
+- le premier jour de l’édition à plus d’un mois du mois habituel du catalogue ;
+- plus de 200 m de D+ par kilomètre (un kilomètre vertical se vérifie toujours).
+
+Déductions autorisées, toujours affichées « Déduite » : la date d’une épreuve reprend le
+premier jour de l’édition ; le premier et le dernier jour de l’édition reprennent la première
+et la dernière date des épreuves ; le fuseau horaire vient du pays du catalogue quand ce pays
+n’a qu’un fuseau (un pays à plusieurs fuseaux donne son fuseau principal « À vérifier », ou
+rien quand aucun ne domine). Rien d’autre n’est déduit : sans phrase, une distance ou une heure
+de départ reste « À compléter ».
+
+La fiche fait le compte des niveaux. Quand tout ce qui est obligatoire est « Confirmée » ou
+« Déduite », elle le dit : l’administrateur peut créer le brouillon sans tout relire. Le
+brouillon n’est visible des coureurs qu’après publication. Une valeur modifiée à la main
+devient « Modifiée » : c’est la décision humaine qui compte.
 
 **Préparer une fiche depuis le catalogue (décision du 2026-12-18).** L’administrateur peut
 préparer la fiche d’une course du catalogue sans attendre qu’un coureur la demande : « Préparer
@@ -1018,6 +1054,15 @@ Il ne signifie pas :
 Une confiance élevée ne remplace pas la validation.
 
 Une confiance faible doit aider à prioriser la revue humaine.
+
+**Dans la revue (décision du 2026-12-22).** La confiance du modèle ne s’affiche plus telle
+quelle (« high ») : chaque candidat porte le niveau de vérification de §11.2, calculé par des
+règles (`draft-check-1.0.0`). Un candidat est « Confirmée » quand il a un extrait de sa source,
+qu’il n’est ni en contradiction avec la valeur publiée ni signalé à revoir, et que le modèle,
+s’il vient d’un modèle, ne le donne pas en confiance moyenne ou faible. Sinon il est « À
+vérifier », avec ses raisons. La confiance du modèle peut seulement faire passer un candidat
+« À vérifier », jamais le confirmer. Le niveau aide à choisir ce qu’on relit ; publier reste
+un geste humain.
 
 ---
 
@@ -2101,6 +2146,14 @@ Une extraction peut normaliser certains champs structurés, mais :
 - la citation conserve le texte original ;
 - une traduction générée n’est pas une preuve originale ;
 - l’interface peut traduire séparément si le produit le permet.
+
+**Décision du 2026-12-22 — valeurs proposées en français.** Ce que l’extraction rédige
+(valeur, contexte, notes, et pour un matériel son nom, sa condition et sa précision) est
+écrit en français, traduit fidèlement quand le document est dans une autre langue. La
+citation (`quote`, l’extrait de la preuve) reste verbatim dans la langue du document : c’est
+elle qui prouve, la traduction n’est qu’une lecture et passe par la revue humaine comme toute
+proposition (prompt `extract-facts-1.3.0`). Une valeur déjà publiée dans une autre langue se
+traduit par une nouvelle version (§14), ses preuves recopiées.
 
 ---
 
