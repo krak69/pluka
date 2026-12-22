@@ -1,10 +1,14 @@
 import {
+  checkProposedRace,
   missingProposedRaces,
+  timezoneOfCountry,
+  type CheckedRace,
   type EventRaceDiscoveryView,
   type ProposedRaceView,
 } from '@pluka/domain';
 
 import { DiscoveryForm } from '@/app/evenements/demandes/discovery-form';
+import { countsLine, type ShownLevel } from '@/lib/verification';
 
 import { CreateRaceForm } from './forms';
 
@@ -50,6 +54,18 @@ function raceLine(race: ProposedRaceView): string {
     .join(' · ');
 }
 
+/** « 3 confirmées · 1 à vérifier » : le niveau d'une épreuve proposée, d'un coup d'œil. */
+function checkLine(checked: CheckedRace): string {
+  const counts: Partial<Record<ShownLevel, number>> = {};
+  // Le fuseau n'est pas dans ce formulaire : il suit l'édition.
+  const { timezone: _timezone, ...fields } = checked;
+  for (const field of Object.values(fields)) {
+    if (field.level === 'absent') continue;
+    counts[field.level] = (counts[field.level] ?? 0) + 1;
+  }
+  return countsLine(counts);
+}
+
 /**
  * Les épreuves proposées par la lecture du site, sur l'édition d'un événement
  * né d'une course demandée — SOURCES_EXTRACTION §11.2, décision du 2026-12-17.
@@ -64,6 +80,7 @@ export function ProposedRaces({
   editionId,
   editionYear,
   defaultDate,
+  editionEnd,
   existingNames,
 }: {
   readonly view: EventRaceDiscoveryView;
@@ -71,6 +88,7 @@ export function ProposedRaces({
   readonly editionId: string;
   readonly editionYear: number;
   readonly defaultDate: string;
+  readonly editionEnd: string | null;
   readonly existingNames: readonly string[];
 }) {
   const discovery = view.discovery;
@@ -101,10 +119,10 @@ export function ProposedRaces({
       ) : (
         <>
           <p className="pk-body ad-proposal-note">
-            <strong>Proposition IA — à vérifier.</strong> {missing.length} épreuve
+            <strong>Proposition IA.</strong> {missing.length} épreuve
             {missing.length > 1 ? 's' : ''} du site {missing.length > 1 ? 'manquent' : 'manque'} à
-            la fiche. Ouvre-en une : le formulaire est prérempli, la phrase source sous chaque
-            valeur.
+            la fiche. Ouvre-en une : le formulaire est prérempli, la phrase source et le niveau de
+            vérification sous chaque valeur.
             {proposedYear !== null && proposedYear !== String(editionYear)
               ? ` Attention : le site décrit l’édition ${proposedYear}, pas ${editionYear}.`
               : ''}
@@ -112,18 +130,26 @@ export function ProposedRaces({
           <ul className="ad-proposed-race-list">
             {missing.map((race) => {
               const line = raceLine(race);
+              const checked = checkProposedRace(race, {
+                races: proposal?.races ?? [],
+                editionStart: defaultDate,
+                editionEnd,
+                timezone: timezoneOfCountry(null),
+              });
+              const levels = checkLine(checked);
               return (
                 <li key={race.name.value}>
                   <details className="ad-advanced ad-proposed-race">
                     <summary>
                       <span className="ad-proposed-race-name">Ajouter « {race.name.value} »</span>
                       {line === '' ? null : <span className="ad-row-meta">{line}</span>}
+                      {levels === '' ? null : <span className="ad-row-meta">{levels}</span>}
                     </summary>
                     <CreateRaceForm
                       editionId={editionId}
                       eventId={eventId}
                       defaultDate={defaultDate}
-                      initial={race}
+                      initial={checked}
                     />
                   </details>
                 </li>

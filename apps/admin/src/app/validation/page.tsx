@@ -1,6 +1,7 @@
-import { listAdminFactCandidates } from '@pluka/domain';
+import { checkFactCandidate, listAdminFactCandidates } from '@pluka/domain';
 import Link from 'next/link';
 
+import { CheckChip } from '@/app/evenements/proof';
 import { AdminEmpty, AdminPageHeader, Chip } from '@/components/admin-page';
 import { AdminStatus, factCategoryLabel } from '@/components/admin-status';
 import { dateTime } from '@/lib/format';
@@ -9,7 +10,8 @@ import { redirectOnReadError, requireAdminConsoleContext } from '@/lib/admin';
 /**
  * File de validation, toutes courses — `adminValidation` du prototype.
  *
- * Une carte par information : épreuve, type, état, confiance ; la valeur
+ * Une carte par information : épreuve, type, état, niveau de vérification
+ * (SOURCES_EXTRACTION §28, 2026-12-22) ; la valeur
  * proposée ; puis « Examiner », qui ouvre la revue de l'épreuve. C'est là que
  * vivent les décisions et le tiroir de provenance : cet écran est en lecture
  * seule. Le prototype y ajoute « Marquer validée PLUKA » ; ce geste reste sur
@@ -36,7 +38,10 @@ export default async function ValidationPage() {
           <p>Les informations extraites d’une source apparaîtront ici dès son analyse.</p>
         </AdminEmpty>
       ) : (
-        <ul className="ad-cards" aria-label={`${candidates.length} information${candidates.length > 1 ? 's' : ''} à examiner`}>
+        <ul
+          className="ad-cards"
+          aria-label={`${candidates.length} information${candidates.length > 1 ? 's' : ''} à examiner`}
+        >
           {candidates.map((candidate) => (
             <li key={candidate.candidateId} className="ad-card ad-card-stack">
               <div className="ad-card-line">
@@ -50,11 +55,9 @@ export default async function ValidationPage() {
                 {candidate.conflictStatus === null ? null : (
                   <AdminStatus domain="conflict" status={candidate.conflictStatus} />
                 )}
-                {candidate.confidenceLabel === null ? null : (
-                  <span className="ad-card-meta ad-card-line-end">
-                    confiance {candidate.confidenceLabel}
-                  </span>
-                )}
+                <span className="ad-card-line-end">
+                  <CheckChip level={checkFactCandidate(candidate).level} />
+                </span>
               </div>
 
               {/* `value_text` est nul quand la valeur est structurée : le dire

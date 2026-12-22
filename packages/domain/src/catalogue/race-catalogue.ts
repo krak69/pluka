@@ -456,7 +456,15 @@ export async function createRaceRequestDraftEvent(
  * frontière : une proposition qui ne s'y conforme pas n'est pas affichée.
  */
 const proven = <T extends z.ZodType>(value: T) =>
-  z.object({ value, url: z.string().url(), quote: z.string().min(1).max(600) }).nullable();
+  z
+    .object({
+      value,
+      url: z.string().url(),
+      quote: z.string().min(1).max(600),
+      // Signaux de la lecture (1.3.0) ; un code inconnu est ignoré, pas refusé.
+      notes: z.array(z.string().max(40)).max(10).optional(),
+    })
+    .nullable();
 
 const isoDay = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
@@ -480,7 +488,12 @@ export const raceProposalViewSchema = z.object({
 
 export type RaceProposalView = z.infer<typeof raceProposalViewSchema>;
 export type ProposedRaceView = RaceProposalView['races'][number];
-export type ProvenValue<T> = { readonly value: T; readonly url: string; readonly quote: string };
+export type ProvenValue<T> = {
+  readonly value: T;
+  readonly url: string;
+  readonly quote: string;
+  readonly notes?: readonly string[] | undefined;
+};
 
 export interface RaceRequestDiscoveryView {
   readonly status: 'deferred' | 'queued' | 'running' | 'done' | 'failed';

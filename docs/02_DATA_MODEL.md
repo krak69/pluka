@@ -559,6 +559,11 @@ automatiques par jour de Paris) ; `private.release_deferred_race_discoveries()` 
 `discovery_status`. La proposition (`packages/sources`, `race-proposal-1.0.0`) ne garde que
 les valeurs dont la phrase figure sur la page citée.
 
+Signaux de la lecture (`race-proposal-1.3.0`, sans migration) : une valeur de la proposition
+peut porter `notes`, codes calculés par `verifyRaceProposal` à partir des pages lues
+(`past_edition_page`, `race_not_named`). Le niveau de vérification affiché se calcule à la
+lecture (SOURCES_EXTRACTION §11.2, `draft-check-1.0.0`) ; il n'est pas stocké.
+
 Depuis le catalogue (0174) : `admin_launch_race_discovery` et
 `admin_create_event_for_race_request` acceptent aussi `catalogue:<id>` sans demande en
 attente, tant que l'entrée n'a pas de fiche ; `admin_list_race_catalogue` rend la fiche en

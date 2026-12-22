@@ -18,7 +18,7 @@ import type { SiteInventory } from './discover.js';
  * C'est la seule barrière qui tienne si le modèle se trompe.
  */
 
-export const RACE_PROPOSAL_VERSION = 'race-proposal-1.2.1';
+export const RACE_PROPOSAL_VERSION = 'race-proposal-1.3.0';
 
 /** Pages lues par découverte (confirmé le 2026-12-16). */
 export const RACE_PROPOSAL_MAX_PAGES = 12;
@@ -214,11 +214,23 @@ export function buildRaceProposalRequest(
 // Contrôle de la réponse
 // ------------------------------------------------------------
 
+/**
+ * Ce que la lecture remarque d'une valeur prouvée, et qui demande un regard
+ * humain — SOURCES_EXTRACTION §11.2, « Niveau de vérification » (1.3.0) :
+ *
+ * - `past_edition_page` : la page ne cite que des années antérieures à l'édition ;
+ * - `race_not_named` : ni la phrase, ni son voisinage, ni l'adresse de la page ne
+ *   nomment l'épreuve.
+ */
+export type ProofNote = 'past_edition_page' | 'race_not_named';
+
 /** Une valeur retenue : elle, la page et la phrase qui la prouvent. */
 export interface Proven<T> {
   readonly value: T;
   readonly url: string;
   readonly quote: string;
+  /** Absent quand rien n'est à signaler. */
+  readonly notes?: readonly ProofNote[];
 }
 
 export interface ProposedRace {
@@ -340,6 +352,70 @@ const START_TIME: Check<string> = {
   },
 };
 
+/** Sans accents ni ponctuation ni espaces : « Lyon SaintéLyon » = « LYONSAINTÉLYON ». */
+function compact(text: string): string {
+  return text
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '');
+}
+
+/** Des mots qui ne désignent pas une épreuve plutôt qu'une autre. */
+const GENERIC_WORDS = new Set([
+  'trail',
+  'trails',
+  'course',
+  'courses',
+  'ultra',
+  'marathon',
+  'semi',
+  'race',
+  'run',
+  'running',
+  'nature',
+  'nocturne',
+  'relais',
+  'grand',
+  'petit',
+  'mini',
+]);
+
+/** Les mots d'un nom qui distinguent une épreuve, et le nom entier. */
+function raceNameMarks(name: string): readonly string[] {
+  const words = name
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter((word) => word.length >= 4 && !GENERIC_WORDS.has(word) && !/^\d+$/.test(word));
+  const whole = compact(name);
+  return whole.length >= 4 ? [whole, ...words] : words;
+}
+
+/** Autour de la phrase : de quoi voir si la page parle de cette épreuve. */
+const NAME_WINDOW = 400;
+
+function namesRace(marks: readonly string[], text: string, quote: string, url: string): boolean {
+  if (marks.length === 0) return true;
+  const at = text.indexOf(normalize(quote));
+  const around =
+    at < 0 ? quote : text.slice(Math.max(0, at - NAME_WINDOW), at + quote.length + NAME_WINDOW);
+  const haystacks = [compact(around), compact(url)];
+  return marks.some((mark) => haystacks.some((haystack) => haystack.includes(mark)));
+}
+
+/** Les années citées par une page. */
+function yearsIn(text: string): readonly number[] {
+  return [...text.matchAll(/(?:^|\D)(20\d{2})(?!\d)/g)].map((match) => Number(match[1]));
+}
+
+/** Une page qui ne cite que des années antérieures à l'édition : une page d'édition passée. */
+function citesOnlyPastYears(text: string, year: number): boolean {
+  const years = yearsIn(text);
+  return years.length > 0 && Math.max(...years) < year;
+}
+
 /**
  * Contrôle une réponse du modèle contre les pages réellement lues. `today`
  * (AAAA-MM-JJ, jour de Paris) vient de l'appelant : une date passée n'est pas
@@ -353,9 +429,19 @@ export function verifyRaceProposal(
   const texts = pages.map((page) => normalize(page.text));
   let rejected = 0;
 
+  // L'année de l'édition : sa date prouvée, sinon la plus récente que le site
+  // annonce (« rendez-vous en 2027 »), sans remonter avant l'année de la lecture
+  // ni croire une année lointaine.
+  const thisYear = Number(today.slice(0, 4));
+  const announced = texts
+    .flatMap(yearsIn)
+    .filter((cited) => cited >= thisYear && cited <= thisYear + 2);
+  let year = Math.max(thisYear, ...announced);
+
   function keep<T>(
     raw: { value: string; page: number; quote: string } | null,
     check: Check<T>,
+    raceName: string | null = null,
   ): Proven<T> | null {
     if (raw === null) return null;
     const page = pages[raw.page - 1];
@@ -374,26 +460,18 @@ export function verifyRaceProposal(
       rejected += 1;
       return null;
     }
-    return { value, url: page.url, quote };
+
+    const notes: ProofNote[] = [];
+    if (raceName !== null) {
+      if (citesOnlyPastYears(text, year)) notes.push('past_edition_page');
+      if (!namesRace(raceNameMarks(raceName), text, quote, page.url)) notes.push('race_not_named');
+    }
+    return notes.length === 0
+      ? { value, url: page.url, quote }
+      : { value, url: page.url, quote, notes };
   }
 
   const dates = dateCheck(today);
-  const races: ProposedRace[] = [];
-  for (const race of answer.races) {
-    const name = keep(race.name, TEXT);
-    const fields = {
-      distanceKm: keep(race.distanceKm, KILOMETERS),
-      elevationGainM: keep(race.elevationGainM, METERS),
-      startDate: keep(race.startDate, dates),
-      startTime: keep(race.startTime, START_TIME),
-    };
-    // Une épreuve sans nom prouvé n'est pas proposée : on ne sait pas laquelle c'est.
-    if (name === null) {
-      rejected += Object.values(fields).filter((field) => field !== null).length;
-      continue;
-    }
-    if (races.length < RACE_PROPOSAL_MAX_RACES) races.push({ name, ...fields });
-  }
 
   let startDate = keep(answer.edition.startDate, dates);
   let endDate = keep(answer.edition.endDate, dates);
@@ -402,6 +480,25 @@ export function verifyRaceProposal(
     startDate = null;
     endDate = null;
     rejected += 2;
+  }
+  if (startDate !== null) year = Number(startDate.value.slice(0, 4));
+
+  const races: ProposedRace[] = [];
+  for (const race of answer.races) {
+    const name = keep(race.name, TEXT);
+    const of = name === null ? null : name.value;
+    const fields = {
+      distanceKm: keep(race.distanceKm, KILOMETERS, of),
+      elevationGainM: keep(race.elevationGainM, METERS, of),
+      startDate: keep(race.startDate, dates, of),
+      startTime: keep(race.startTime, START_TIME, of),
+    };
+    // Une épreuve sans nom prouvé n'est pas proposée : on ne sait pas laquelle c'est.
+    if (name === null) {
+      rejected += Object.values(fields).filter((field) => field !== null).length;
+      continue;
+    }
+    if (races.length < RACE_PROPOSAL_MAX_RACES) races.push({ name, ...fields });
   }
 
   return {

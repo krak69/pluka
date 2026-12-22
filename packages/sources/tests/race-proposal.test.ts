@@ -385,3 +385,130 @@ describe('proposition d’édition — pages et requête', () => {
     expect(Object.keys(edition)).toEqual(['startDate', 'endDate']);
   });
 });
+
+describe('proposition d’édition — signaux pour le niveau de vérification (1.3.0)', () => {
+  it('ne signale rien quand la page de l’édition nomme l’épreuve', () => {
+    const proposal = verifyRaceProposal(ANSWER, PAGES, TODAY);
+
+    expect(proposal.races[0]?.distanceKm?.notes).toBeUndefined();
+    expect(proposal.races[1]?.startTime?.notes).toBeUndefined();
+  });
+
+  it('signale une valeur lue sur une page qui ne cite que des éditions passées', () => {
+    const pages = [
+      {
+        url: 'https://trail.example/parcours',
+        text: 'Édition 2025 — Le Grand Raid des Cimes : 62 km, départ à 6h00.',
+      },
+    ];
+    const proposal = verifyRaceProposal(
+      {
+        eventName: null,
+        edition: { startDate: proven('2027-06-12', 1, 'x'), endDate: null },
+        races: [
+          {
+            name: proven('Grand Raid des Cimes', 1, 'Le Grand Raid des Cimes : 62 km'),
+            distanceKm: proven('62', 1, 'Le Grand Raid des Cimes : 62 km'),
+            elevationGainM: null,
+            startDate: null,
+            startTime: proven('06:00', 1, 'départ à 6h00'),
+          },
+        ],
+      },
+      pages,
+      TODAY,
+    );
+
+    expect(proposal.races[0]?.distanceKm?.notes).toEqual(['past_edition_page']);
+    expect(proposal.races[0]?.startTime?.notes).toEqual(['past_edition_page']);
+  });
+
+  it('sans date d’édition, prend l’année la plus récente que le site annonce', () => {
+    const pages = [
+      { url: 'https://trail.example/', text: 'Rendez-vous en 2027 pour la prochaine édition !' },
+      {
+        url: 'https://trail.example/grand-raid',
+        text: 'Édition 2026 — Le Grand Raid des Cimes : 62 km.',
+      },
+    ];
+    const proposal = verifyRaceProposal(
+      {
+        eventName: null,
+        edition: { startDate: null, endDate: null },
+        races: [
+          {
+            name: proven('Grand Raid des Cimes', 2, 'Le Grand Raid des Cimes : 62 km.'),
+            distanceKm: proven('62', 2, 'Le Grand Raid des Cimes : 62 km.'),
+            elevationGainM: null,
+            startDate: null,
+            startTime: null,
+          },
+        ],
+      },
+      pages,
+      TODAY,
+    );
+
+    expect(proposal.races[0]?.distanceKm?.notes).toEqual(['past_edition_page']);
+  });
+
+  it('signale une valeur dont ni la phrase, ni son voisinage, ni l’adresse ne nomment l’épreuve', () => {
+    const filler = 'Inscriptions, navettes et hébergements. '.repeat(20);
+    const pages = [
+      {
+        url: 'https://trail.example/infos',
+        text: `Le Trail des Lacs : 30 km. ${filler}Départ général à 8h30 sur la place.`,
+      },
+    ];
+    const proposal = verifyRaceProposal(
+      {
+        eventName: null,
+        edition: { startDate: null, endDate: null },
+        races: [
+          {
+            name: proven('Trail des Lacs', 1, 'Le Trail des Lacs : 30 km.'),
+            distanceKm: proven('30', 1, 'Le Trail des Lacs : 30 km.'),
+            elevationGainM: null,
+            startDate: null,
+            startTime: proven('08:30', 1, 'Départ général à 8h30 sur la place.'),
+          },
+        ],
+      },
+      pages,
+      TODAY,
+    );
+
+    expect(proposal.races[0]?.distanceKm?.notes).toBeUndefined();
+    expect(proposal.races[0]?.startTime?.notes).toEqual(['race_not_named']);
+  });
+
+  it('reconnaît l’épreuve dans l’adresse de sa page', () => {
+    const filler = 'Inscriptions, navettes et hébergements. '.repeat(20);
+    const pages = [
+      {
+        url: 'https://trail.example/courses/trail-des-lacs',
+        text: `Trail des Lacs. ${filler}Départ à 8h30.`,
+      },
+    ];
+    const proposal = verifyRaceProposal(
+      {
+        eventName: null,
+        edition: { startDate: null, endDate: null },
+        races: [
+          {
+            name: proven('Trail des Lacs', 1, 'Trail des Lacs.'),
+            distanceKm: null,
+            elevationGainM: null,
+            startDate: null,
+            startTime: proven('08:30', 1, 'Départ à 8h30.'),
+          },
+        ],
+      },
+      pages,
+      TODAY,
+    );
+
+    expect(proposal.races[0]?.startTime?.value).toBe('08:30');
+    expect(proposal.races[0]?.startTime?.notes).toBeUndefined();
+  });
+});

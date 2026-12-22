@@ -1,7 +1,7 @@
 'use client';
 
 import type { EditionRecord, EventRecord } from '@pluka/db';
-import type { EditionTransition, EventTransition, ProposedRaceView } from '@pluka/domain';
+import type { CheckedRace, EditionTransition, EventTransition } from '@pluka/domain';
 import { Input } from '@pluka/ui';
 import { useActionState, useState } from 'react';
 
@@ -192,16 +192,16 @@ export function CreateRaceForm({
    * préremplit le formulaire, chaque valeur avec sa phrase. Rien n'est créé
    * sans « Créer l'épreuve ».
    */
-  readonly initial?: ProposedRaceView;
+  readonly initial?: CheckedRace;
 }) {
   const [state, action, pending] = useActionState(createRaceAction, INITIAL);
   const [name, setName] = useState(initial?.name.value ?? '');
-  const [slug, setSlug] = useState(initial === undefined ? '' : slugify(initial.name.value));
+  const [slug, setSlug] = useState(initial === undefined ? '' : slugify(initial.name.value ?? ''));
   const [touched, setTouched] = useState(false);
   const errors = state.fieldErrors ?? {};
   // Un identifiant par formulaire : plusieurs épreuves proposées s'ouvrent sur la même page.
   const id = (field: string) =>
-    `race-${field}-${editionId}${initial === undefined ? '' : `-${slugify(initial.name.value)}`}`;
+    `race-${field}-${editionId}${initial === undefined ? '' : `-${slugify(initial.name.value ?? '')}`}`;
 
   return (
     <form action={action} className="ad-event-form">
@@ -209,7 +209,7 @@ export function CreateRaceForm({
       <input type="hidden" name="eventId" value={eventId} />
 
       <div className="ad-form-grid">
-        <Proved proof={initial?.name}>
+        <Proved check={initial?.name}>
           <Input
             id={id('name')}
             name="name"
@@ -225,7 +225,7 @@ export function CreateRaceForm({
             error={errors['name']}
           />
         </Proved>
-        <Proved proof={initial?.distanceKm}>
+        <Proved check={initial?.distanceKm}>
           <Input
             id={id('distance')}
             name="distanceKm"
@@ -234,12 +234,12 @@ export function CreateRaceForm({
             required
             autoComplete="off"
             defaultValue={
-              initial?.distanceKm == null ? undefined : String(initial.distanceKm.value)
+              initial?.distanceKm.value == null ? undefined : String(initial.distanceKm.value)
             }
             error={errors['distanceKm']}
           />
         </Proved>
-        <Proved proof={initial?.elevationGainM}>
+        <Proved check={initial?.elevationGainM}>
           <Input
             id={id('gain')}
             name="elevationGainM"
@@ -247,7 +247,9 @@ export function CreateRaceForm({
             inputMode="numeric"
             autoComplete="off"
             defaultValue={
-              initial?.elevationGainM == null ? undefined : String(initial.elevationGainM.value)
+              initial?.elevationGainM.value == null
+                ? undefined
+                : String(initial.elevationGainM.value)
             }
             error={errors['elevationGainM']}
           />
@@ -260,25 +262,25 @@ export function CreateRaceForm({
           autoComplete="off"
           error={errors['elevationLossM']}
         />
-        <Proved proof={initial?.startDate}>
+        <Proved check={initial?.startDate}>
           <Input
             id={id('start-date')}
             name="startDate"
             type="date"
             label="Date de départ"
             required
-            defaultValue={initial?.startDate?.value ?? defaultDate}
+            defaultValue={initial?.startDate.value ?? defaultDate}
             error={errors['startDatetime']}
           />
         </Proved>
-        <Proved proof={initial?.startTime}>
+        <Proved check={initial?.startTime}>
           <Input
             id={id('start-time')}
             name="startTime"
             type="time"
             label="Heure de départ"
             required
-            defaultValue={initial?.startTime?.value}
+            defaultValue={initial?.startTime.value ?? undefined}
           />
         </Proved>
         <Input

@@ -2,7 +2,7 @@
 
 import type { FactCandidateReviewRecord } from '@pluka/db';
 import { Badge, DataValue, MicroLabel, SourceDrawer, StatusBadge, TrustBadge } from '@pluka/ui';
-import { equipmentValueOf } from '@pluka/domain';
+import { checkFactCandidate, equipmentValueOf } from '@pluka/domain';
 import { useActionState, useEffect, useRef, useState } from 'react';
 
 import {
@@ -14,6 +14,7 @@ import {
 } from '@/app/actions';
 import { EquipmentFields, type EquipmentDraft } from '@/app/courses/[raceId]/equipment-forms';
 import { REQUIREMENT_OPTIONS } from '@/app/courses/[raceId]/equipment-requirements';
+import { CheckBadge, CheckChip } from '@/app/evenements/proof';
 import { factCategoryLabel } from '@/components/admin-status';
 
 const INITIAL: ActionState = {};
@@ -160,6 +161,17 @@ function EquipmentCandidateFields({
   );
 }
 
+/** Le niveau de vérification d'un candidat — SOURCES_EXTRACTION §28 (2026-12-22). */
+function candidateCheck(candidate: FactCandidateReviewRecord) {
+  return checkFactCandidate({
+    status: candidate.status,
+    conflictStatus: candidate.conflictStatus,
+    origin: candidate.origin,
+    confidenceLabel: candidate.confidenceLabel,
+    hasExcerpt: candidate.excerpt !== null,
+  });
+}
+
 function CandidateDetail({
   raceId,
   candidate,
@@ -199,11 +211,10 @@ function CandidateDetail({
             )}
           </span>
         )}
-
-        {candidate.confidenceLabel === null ? null : (
-          <DataValue label="Confiance annoncée" value={candidate.confidenceLabel} />
-        )}
       </div>
+
+      {/* §28 : un niveau calculé par des règles, pas la confiance que le modèle s'attribue. */}
+      <CheckBadge {...candidateCheck(candidate)} />
 
       {candidate.notes === null ? null : (
         <p
@@ -537,6 +548,7 @@ function CandidateRow({
             </StatusBadge>
             <span className="ad-review-category">{factCategoryLabel(candidate.category)}</span>
             <strong className="ad-review-value">{value}</strong>
+            <CheckChip level={candidateCheck(candidate).level} />
             {hasPublished ? (
               <span className="ad-review-published">publiée : {publishedValue(candidate)}</span>
             ) : null}

@@ -1,4 +1,5 @@
 import {
+  checkRaceDraft,
   getMyStaffRole,
   getRaceRequestDiscovery,
   listAdminOrganizations,
@@ -50,6 +51,7 @@ interface DraftGroup {
   readonly city: string | null;
   readonly websiteUrl: string | null;
   readonly month: number | null;
+  readonly countryCode: string | null;
   readonly requests: number;
   readonly eventId: string | null;
   readonly draftEventId: string | null;
@@ -74,6 +76,7 @@ async function catalogueGroup(
     city: entry.city,
     websiteUrl: entry.websiteUrl,
     month: entry.usualMonth,
+    countryCode: entry.countryCode,
     requests: entry.requests,
     eventId: entry.eventId,
     draftEventId: entry.draftEventId,
@@ -111,6 +114,13 @@ export default async function RaceRequestDraftPage({
   if (group.draftEventId !== null) redirect(`/evenements/${group.draftEventId}`);
 
   const step = Number.parseInt(etape ?? '1', 10);
+  const proposal = discovery?.status === 'done' ? discovery.proposal : null;
+  // Le niveau de chaque valeur (§11.2, 2026-12-22) : calculé ici, jamais stocké.
+  const check = checkRaceDraft({
+    proposal,
+    usualMonth: group.month,
+    countryCode: group.countryCode,
+  });
 
   return (
     <main className="ad-wizard-page">
@@ -127,7 +137,8 @@ export default async function RaceRequestDraftPage({
           websiteUrl: group.websiteUrl,
           monthLabel: group.month === null ? null : `en ${MONTHS[group.month - 1] ?? ''}`,
           requests: group.requests,
-          proposal: discovery?.status === 'done' ? discovery.proposal : null,
+          proposal,
+          check,
         }}
       />
     </main>

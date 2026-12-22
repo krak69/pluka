@@ -1712,6 +1712,15 @@ a.ad-card:hover {
   overflow-wrap: anywhere;
 }
 
+/* « Ouvrir la page » : vérifier soi-même la source avant de l’analyser. */
+.ad-doc-open {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 44px;
+  white-space: nowrap;
+}
+
 /* « Concerne : [Toutes les épreuves] » — le libellé à gauche du menu. */
 .ad-doc-scope {
   display: inline-flex;
@@ -5236,6 +5245,48 @@ a.ad-card:hover {
 
 .ad-proof a {
   color: inherit;
+}
+
+/* Niveau de vérification d'une valeur lue sur le site (§11.2, 2026-12-22). */
+.ad-check {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  margin: 0;
+  font-size: 0.8125rem;
+}
+
+.ad-check-chip {
+  gap: var(--space-1);
+}
+
+.ad-check-reasons {
+  color: var(--pk-text-muted);
+}
+
+/* Le bilan de la fiche : ce qui est sûr, ce qui reste à regarder. */
+.ad-check-summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-left: 3px solid var(--pk-warning);
+  background: var(--pk-surface);
+}
+
+.ad-check-summary[data-ready='true'] {
+  border-left-color: var(--pk-success);
+}
+
+.ad-check-summary p {
+  margin: 0;
+}
+
+.ad-check-summary ul {
+  margin: 0;
+  padding-left: var(--space-5);
 }
 
 /* Fiche à valider (0168) : le geste qui précède le rattachement. */

@@ -118,6 +118,17 @@ export function DocumentsForm({
                     : 'Page du site'}
                 </span>
               </label>
+              {/* Hors du libellé : un clic ouvre la page sans cocher ni décocher la ligne. */}
+              <a
+                href={document.url}
+                className="ad-doc-open pk-link"
+                target="_blank"
+                rel="noreferrer noopener"
+              >
+                <AdminIcon name="ArrowSquareOut" size={16} />
+                {document.kind === 'pdf' ? 'Ouvrir le PDF' : 'Ouvrir la page'}
+                <span className="ad-visually-hidden"> {document.title} (nouvel onglet)</span>
+              </a>
               <RaceScope
                 id={`scope-${index}`}
                 name={`scope.${document.url}`}

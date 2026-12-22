@@ -145,7 +145,7 @@ describe('job source.propose', () => {
       discoveryId: DISCOVERY,
       model: 'modele-test',
       pagesRead: 1,
-      promptVersion: 'race-proposal-1.2.1#abcdef012345',
+      promptVersion: 'race-proposal-1.3.0#abcdef012345',
     });
     expect(completed[0]?.inputHash).toMatch(/^[0-9a-f]{64}$/);
   });

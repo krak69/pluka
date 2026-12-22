@@ -667,6 +667,7 @@ export default async function EventPage({
                     editionId={edition.id}
                     editionYear={edition.year}
                     defaultDate={edition.startDate}
+                    editionEnd={edition.endDate}
                     existingNames={editionRaces.map((race) => race.name)}
                   />
                 ) : null}

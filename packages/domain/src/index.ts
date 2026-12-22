@@ -746,6 +746,22 @@ export {
   type RaceCatalogueFileError,
 } from './catalogue/race-catalogue.js';
 export {
+  DRAFT_CHECK_VERSION,
+  STEEP_METERS_PER_KM,
+  checkFactCandidate,
+  checkProposedRace,
+  checkRaceDraft,
+  timezoneOfCountry,
+  type CandidateCheck,
+  type CheckCounts,
+  type CheckLevel,
+  type CheckNote,
+  type CheckedField,
+  type CheckedRace,
+  type DraftCheck,
+  type RaceCheckContext,
+} from './catalogue/draft-check.js';
+export {
   MAX_ATTENTION_ITEMS,
   eventSiteChecklist,
   organizerAttention,

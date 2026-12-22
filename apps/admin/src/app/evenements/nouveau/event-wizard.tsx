@@ -1,6 +1,6 @@
 'use client';
 
-import type { ProposedRaceView, RaceProposalView } from '@pluka/domain';
+import type { CheckCounts, CheckedRace, DraftCheck, RaceProposalView } from '@pluka/domain';
 import { Input, TerrainBand } from '@pluka/ui';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -13,6 +13,7 @@ import { Proof, Proved } from '@/app/evenements/proof';
 import { AdminIcon } from '@/components/admin-icon';
 import { CreationStepper } from '@/components/creation-stepper';
 import { slugify } from '@/lib/slug';
+import { countsLine, type ShownLevel } from '@/lib/verification';
 
 /**
  * Créer un événement — un écran par étape (décisions produit du 2026-10-07) :
@@ -76,19 +77,74 @@ export interface RaceRequestPrefill {
    * Elle préremplit les champs ; l'équipe accepte, corrige ou retire.
    */
   readonly proposal: RaceProposalView | null;
+  /**
+   * Le niveau de vérification de chaque valeur (§11.2, 2026-12-22) : ce qui
+   * est confirmé par le site, déduit, à vérifier ou à compléter.
+   */
+  readonly check: DraftCheck;
 }
 
-/** Une épreuve préremplie par la proposition. */
-type RaceInitial = ProposedRaceView;
+/** Une épreuve préremplie par la proposition, chaque valeur avec son niveau. */
+type RaceInitial = CheckedRace;
 
-/** « Proposition IA — à vérifier » : jamais de score, la phrase suffit (AGENTS §49). */
+/**
+ * Le bilan de la fiche : des niveaux calculés par des règles, pas un score
+ * (AGENTS §49). Quand tout l'obligatoire est confirmé ou déduit, la fiche le
+ * dit : le brouillon peut se créer sans tout relire.
+ */
+function CheckSummary({
+  counts,
+  ready,
+  pending = [],
+}: {
+  readonly counts: Readonly<Partial<Record<ShownLevel, number>>>;
+  readonly ready: boolean;
+  /** Ce qui reste à regarder, nommé : « Épreuve 2 · Heure de départ ». */
+  readonly pending?: readonly { readonly label: string; readonly level: ShownLevel }[];
+}) {
+  const line = countsLine(counts);
+  if (line === '') return null;
+  return (
+    <div className="ad-check-summary" data-ready={ready ? 'true' : 'false'} role="status">
+      <p className="pk-body">
+        <strong>
+          {ready
+            ? 'Tout l’obligatoire est confirmé par le site ou déduit.'
+            : 'Quelques valeurs demandent ton regard.'}
+        </strong>{' '}
+        {line}.
+      </p>
+      {ready ? (
+        <p className="pk-body">
+          Tu peux créer le brouillon sans tout relire : il reste invisible des coureurs jusqu’à sa
+          publication.
+        </p>
+      ) : pending.length === 0 ? (
+        <p className="pk-body">
+          Les champs « À vérifier » disent pourquoi sous leur valeur ; les champs « À compléter » ne
+          sont pas sur le site.
+        </p>
+      ) : (
+        <ul className="pk-body">
+          {pending.map((item, index) => (
+            <li key={`${item.label}-${String(index)}`}>
+              {item.label} — {item.level === 'missing' ? 'à compléter' : 'à vérifier'}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+/** « Proposition IA » : chaque valeur avec sa phrase et son niveau de vérification. */
 function ProposalNote({ proposal }: { readonly proposal: RaceProposalView | null }) {
   if (proposal === null) return null;
   return (
     <p className="pk-body ad-proposal-note">
-      <strong>Proposition IA — à vérifier.</strong> Les champs remplis viennent du site officiel :
-      la phrase qui prouve chaque valeur est affichée dessous. Corrige ce qui ne va pas, retire une
-      épreuve en trop, complète ce qui manque.
+      <strong>Proposition IA.</strong> Les champs remplis viennent du site officiel : sous chaque
+      valeur, sa phrase source et son niveau — confirmée, déduite, à vérifier ou à compléter.
+      Corrige ce qui ne va pas, retire une épreuve en trop.
     </p>
   );
 }
@@ -162,6 +218,8 @@ function RaceRow({
 }: RaceRowProps) {
   const named = useNamedSlug(initial?.name.value ?? '');
   const field = (name: string) => `races.${index}.${name}`;
+  const label = (name: string) => `Épreuve ${String(index + 1)} · ${name}`;
+  const timezoneLevel = initial?.timezone.level;
 
   return (
     <li className="ad-race-card">
@@ -179,7 +237,7 @@ function RaceRow({
         ) : null}
       </div>
       <div className="ad-form-grid">
-        <Proved proof={initial?.name}>
+        <Proved check={initial?.name} label={label('Nom')}>
           <Input
             id={`race-${rowKey}-name`}
             name={field('name')}
@@ -192,7 +250,7 @@ function RaceRow({
             error={errors[field('name')]}
           />
         </Proved>
-        <Proved proof={initial?.distanceKm}>
+        <Proved check={initial?.distanceKm} label={label('Distance')}>
           <Input
             id={`race-${rowKey}-distance`}
             name={field('distanceKm')}
@@ -201,12 +259,12 @@ function RaceRow({
             required
             autoComplete="off"
             defaultValue={
-              initial?.distanceKm == null ? undefined : String(initial.distanceKm.value)
+              initial?.distanceKm.value == null ? undefined : String(initial.distanceKm.value)
             }
             error={errors[field('distanceKm')]}
           />
         </Proved>
-        <Proved proof={initial?.elevationGainM}>
+        <Proved check={initial?.elevationGainM} label={label('D+')}>
           <Input
             id={`race-${rowKey}-gain`}
             name={field('elevationGainM')}
@@ -214,35 +272,41 @@ function RaceRow({
             inputMode="numeric"
             autoComplete="off"
             defaultValue={
-              initial?.elevationGainM == null ? undefined : String(initial.elevationGainM.value)
+              initial?.elevationGainM.value == null
+                ? undefined
+                : String(initial.elevationGainM.value)
             }
             error={errors[field('elevationGainM')]}
           />
         </Proved>
-        <Proved proof={initial?.startDate}>
+        <Proved check={initial?.startDate} label={label('Date de départ')}>
           <Input
             id={`race-${rowKey}-date`}
             name={field('startDate')}
             type="date"
             label="Date de départ"
             required
-            defaultValue={initial?.startDate?.value ?? defaultDate}
+            defaultValue={initial?.startDate.value ?? defaultDate}
             error={errors[field('startDate')]}
           />
         </Proved>
-        <Proved proof={initial?.startTime}>
+        <Proved check={initial?.startTime} label={label('Heure de départ')}>
           <Input
             id={`race-${rowKey}-time`}
             name={field('startTime')}
             type="time"
             label="Heure de départ"
             required
-            defaultValue={initial?.startTime?.value}
+            defaultValue={initial?.startTime.value ?? undefined}
             error={errors[field('startTime')]}
           />
         </Proved>
       </div>
-      <details className="ad-advanced">
+      {/* Un fuseau à vérifier ou à compléter ne reste pas replié. */}
+      <details
+        className="ad-advanced"
+        open={timezoneLevel === 'check' || timezoneLevel === 'missing' ? true : undefined}
+      >
         <summary>Réglages avancés — slug, fuseau horaire</summary>
         <div className="ad-form-grid">
           <Input
@@ -255,16 +319,20 @@ function RaceRow({
             onChange={(event) => named.setSlug(event.target.value)}
             error={errors[field('slug')]}
           />
-          <Input
-            id={`race-${rowKey}-timezone`}
-            name={field('timezone')}
-            label="Fuseau horaire"
-            required
-            autoComplete="off"
-            defaultValue="Europe/Paris"
-            hint="Fuseau IANA de la ligne de départ."
-            error={errors[field('timezone')]}
-          />
+          <Proved check={initial?.timezone} label={label('Fuseau horaire')}>
+            <Input
+              id={`race-${rowKey}-timezone`}
+              name={field('timezone')}
+              label="Fuseau horaire"
+              required
+              autoComplete="off"
+              defaultValue={
+                initial === undefined ? 'Europe/Paris' : (initial.timezone.value ?? undefined)
+              }
+              hint="Fuseau IANA de la ligne de départ."
+              error={errors[field('timezone')]}
+            />
+          </Proved>
         </div>
       </details>
     </li>
@@ -276,6 +344,30 @@ interface Summary {
   readonly event: readonly [string, string][];
   readonly edition: readonly [string, string][];
   readonly races: readonly string[];
+  /** Les niveaux tels qu'affichés, saisies comprises — `null` hors fiche à valider. */
+  readonly checks: {
+    readonly counts: Readonly<Partial<Record<ShownLevel, number>>>;
+    readonly pending: readonly { readonly label: string; readonly level: ShownLevel }[];
+  } | null;
+}
+
+const SHOWN_LEVELS: readonly ShownLevel[] = ['confirmed', 'check', 'deduced', 'missing', 'edited'];
+
+/** Relit les niveaux affichés sous les champs : une saisie a pu en changer. */
+function readChecks(form: HTMLFormElement): Summary['checks'] {
+  const nodes = form.querySelectorAll<HTMLElement>('[data-check]');
+  if (nodes.length === 0) return null;
+  const counts: Partial<Record<ShownLevel, number>> = {};
+  const pending: { label: string; level: ShownLevel }[] = [];
+  for (const node of nodes) {
+    const level = SHOWN_LEVELS.find((candidate) => candidate === node.dataset.check);
+    if (level === undefined) continue;
+    counts[level] = (counts[level] ?? 0) + 1;
+    if (level === 'check' || level === 'missing') {
+      pending.push({ label: node.dataset.checkLabel ?? 'Une valeur', level });
+    }
+  }
+  return { counts, pending };
 }
 
 function summarize(
@@ -313,6 +405,7 @@ function summarize(
 
   const end = value('edition.endDate');
   return {
+    checks: readChecks(form),
     event: [
       ['Nom', value('event.name') ?? '—'],
       ['Adresse', `/${value('event.slug') ?? ''}`],
@@ -346,13 +439,12 @@ export function EventWizard({
   );
   const [reached, setReached] = useState(1);
   const proposal = prefill?.proposal ?? null;
+  const check = prefill?.check ?? null;
   // Une épreuve proposée par ligne ; sans proposition, une ligne vide.
   const [rows, setRows] = useState<readonly number[]>(() =>
-    proposal === null || proposal.races.length === 0
-      ? [1]
-      : proposal.races.map((_, index) => index + 1),
+    check === null || check.races.length === 0 ? [1] : check.races.map((_, index) => index + 1),
   );
-  const [startDate, setStartDate] = useState(proposal?.edition.startDate?.value ?? '');
+  const [startDate, setStartDate] = useState(check?.edition.startDate.value ?? '');
   const [year, setYear] = useState(startDate.slice(0, 4));
   const [editionSlug, setEditionSlug] = useState(startDate.slice(0, 4));
   const [editionSlugTouched, setEditionSlugTouched] = useState(false);
@@ -585,7 +677,7 @@ export function EventWizard({
             <div className="ad-step-fields">
               <ProposalNote proposal={proposal} />
               <div className="ad-form-grid">
-                <Proved proof={proposal?.edition.startDate}>
+                <Proved check={check?.edition.startDate} label="Édition · Premier jour">
                   <Input
                     id="wizard-start"
                     name="edition.startDate"
@@ -597,14 +689,14 @@ export function EventWizard({
                     error={errors['edition.startDate']}
                   />
                 </Proved>
-                <Proved proof={proposal?.edition.endDate}>
+                <Proved check={check?.edition.endDate} label="Édition · Dernier jour">
                   <Input
                     id="wizard-end"
                     name="edition.endDate"
                     type="date"
                     label="Dernier jour (facultatif)"
                     hint="Pour un événement sur plusieurs jours."
-                    defaultValue={proposal?.edition.endDate?.value}
+                    defaultValue={check?.edition.endDate.value ?? undefined}
                     error={errors['edition.endDate']}
                   />
                 </Proved>
@@ -652,6 +744,9 @@ export function EventWizard({
               modifier ensuite sur la fiche de l’événement.
             </StepHeading>
             <ProposalNote proposal={proposal} />
+            {check === null ? null : (
+              <CheckSummary counts={check.counts as CheckCounts} ready={check.ready} />
+            )}
             {errors['races.slug'] === undefined ? null : (
               <p className="pk-field-error" role="alert">
                 {errors['races.slug']}
@@ -672,7 +767,7 @@ export function EventWizard({
                     defaultDate={startDate}
                     errors={errors}
                     removable
-                    initial={proposal?.races[rowKey - 1]}
+                    initial={check?.races[rowKey - 1]}
                     onRemove={() => setRows((rowsNow) => rowsNow.filter((key) => key !== rowKey))}
                   />
                 ))}
@@ -696,6 +791,14 @@ export function EventWizard({
               Relis avant de créer. Rien n’est enregistré tant que tu n’as pas cliqué sur « Créer
               l’événement ».
             </StepHeading>
+
+            {summary?.checks == null ? null : (
+              <CheckSummary
+                counts={summary.checks.counts}
+                ready={summary.checks.pending.length === 0 && check?.races.length !== 0}
+                pending={summary.checks.pending}
+              />
+            )}
 
             {summary === null ? null : (
               <div className="ad-recap">
