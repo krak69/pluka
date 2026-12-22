@@ -23,8 +23,8 @@ import { publicEnv } from '@/lib/env';
  */
 
 export const metadata: Metadata = {
-  title:
-    'PLUKA pour les organisateurs de trail — préparation des participants et brief avant-course',
+  // Brief SEO du 2026-12-22, §2 : le mot « trail » est dans la balise title.
+  title: { absolute: 'Organisateur de trail : préparez vos coureurs – PLUKA' },
   description:
     'Vous fournissez vos documents et votre liste d’inscrits. PLUKA vérifie la cohérence de la course, prépare chaque participant, prévient de chaque changement officiel et vous remonte un brief avant-course.',
   alternates: { canonical: '/organisateurs' },
@@ -149,12 +149,12 @@ function PillarVisual({ kind }: { readonly kind: (typeof c.pillars.cards)[number
         <div
           className="lp-bars"
           role="img"
-          aria-label={`Passages attendus par demi-heure, ${p.flow.peak}`}
+          aria-label={`Passages attendus par tranche de 20 minutes, ${p.flow.peak}`}
         >
           {p.flow.bars.map((bar) => (
             <span key={bar.t} className="lp-bar-col">
               <span
-                className={bar.v === 100 ? 'lp-bar-fill lp-bar-peak' : 'lp-bar-fill'}
+                className={bar.peak ? 'lp-bar-fill lp-bar-peak' : 'lp-bar-fill'}
                 style={{ height: `${String(bar.v)}%` }}
               />
               <span className="lp-bar-time">{bar.t}</span>
@@ -480,39 +480,41 @@ export default function OrganisateursPage() {
           </div>
         </section>
 
-        {/* ═══ Site de l'événement ═══ */}
-        <section className="lp-section" aria-labelledby="site-title">
-          <div className="lp-wrap lp-split lp-split-center">
-            <SectionHead
-              id="site-title"
-              eyebrow={c.site.eyebrow}
-              title={c.site.title}
-              lede={c.site.text}
-            />
-            <figure className="lp-mock lp-site-mock" aria-hidden="true">
-              <div className="lp-site-bar">
-                <span className="lp-site-dot" />
-                <span className="lp-site-dot" />
-                <span className="lp-site-dot" />
-                <span className="lp-site-url">grandtraildescretes.fr</span>
-              </div>
-              <div className="lp-site-hero lp-topo-dark">
-                <span className="lp-site-title">Grand Trail des Crêtes</span>
-                <span className="lp-mono-meta">Édition 2027 · 3 épreuves</span>
-              </div>
-              <ul className="lp-site-nav">
-                {c.site.pages.map((page, index) => (
-                  <li
-                    key={page}
-                    className={index === 0 ? 'lp-site-page lp-site-page-on' : 'lp-site-page'}
-                  >
-                    {page}
-                  </li>
-                ))}
-              </ul>
-            </figure>
-          </div>
-        </section>
+        {/* ═══ Site de l'événement — masqué tant que S5 n'est pas tranchée ═══ */}
+        {!c.showEventSite ? null : (
+          <section className="lp-section" aria-labelledby="site-title">
+            <div className="lp-wrap lp-split lp-split-center">
+              <SectionHead
+                id="site-title"
+                eyebrow={c.site.eyebrow}
+                title={c.site.title}
+                lede={c.site.text}
+              />
+              <figure className="lp-mock lp-site-mock" aria-hidden="true">
+                <div className="lp-site-bar">
+                  <span className="lp-site-dot" />
+                  <span className="lp-site-dot" />
+                  <span className="lp-site-dot" />
+                  <span className="lp-site-url">grandtraildescretes.fr</span>
+                </div>
+                <div className="lp-site-hero lp-topo-dark">
+                  <span className="lp-site-title">Grand Trail des Crêtes</span>
+                  <span className="lp-mono-meta">Édition 2027 · 3 épreuves</span>
+                </div>
+                <ul className="lp-site-nav">
+                  {c.site.pages.map((page, index) => (
+                    <li
+                      key={page}
+                      className={index === 0 ? 'lp-site-page lp-site-page-on' : 'lp-site-page'}
+                    >
+                      {page}
+                    </li>
+                  ))}
+                </ul>
+              </figure>
+            </div>
+          </section>
+        )}
 
         {/* ═══ Confidentialité ═══ */}
         <section className="lp-section lp-tone-ink lp-topo-dark" aria-labelledby="privacy-title">

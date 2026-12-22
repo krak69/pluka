@@ -33,7 +33,7 @@ export const navLinks: readonly NavLink[] = [
 export const demoNote = 'Exemple de démonstration · course fictive · données simulées';
 
 export const hero = {
-  eyebrow: 'PLUKA pour les organisateurs',
+  eyebrow: 'PLUKA pour les organisateurs de trail',
   title: 'Votre course, plus claire avant même le départ.',
   lede: 'Donnez à PLUKA les informations que vous avez déjà. PLUKA vérifie leur cohérence, prépare chaque participant individuellement et vous remonte ce qui mérite votre attention.',
   primary: 'Parler de mon événement',
@@ -135,16 +135,17 @@ export const pillars = {
   flow: {
     label: 'Passages attendus · Les Granges',
     /** Hauteur relative ; le pic à 100 passe en Aube. */
+    /** Tranches de 20 minutes : le pic 10:40 → 11:20 du brief couvre les deux tranches marquées. */
     bars: [
-      { t: '09:00', v: 18 },
-      { t: '09:30', v: 42 },
-      { t: '10:00', v: 74 },
-      { t: '10:30', v: 100 },
-      { t: '11:00', v: 78 },
-      { t: '11:30', v: 46 },
-      { t: '12:00', v: 24 },
+      { t: '09:40', v: 22, peak: false },
+      { t: '10:00', v: 44, peak: false },
+      { t: '10:20', v: 72, peak: false },
+      { t: '10:40', v: 100, peak: true },
+      { t: '11:00', v: 94, peak: true },
+      { t: '11:20', v: 58, peak: false },
+      { t: '11:40', v: 30, peak: false },
     ],
-    peak: 'Pic 10:30 → 11:00',
+    peak: 'Pic 10:40 → 11:20',
   },
   listen: {
     askedBy: '38 participants',
@@ -279,6 +280,12 @@ export const participant = {
   officialSource: 'Votre règlement 2027 · page 14 · article 9.1',
 } as const;
 
+/**
+ * Section masquée tant que la question S5 du brief SEO (2026-12-22) n'est pas
+ * tranchée : le plan de communication y voit un risque de concurrence.
+ */
+export const showEventSite = false;
+
 export const site = {
   eyebrow: 'Site de l’événement',
   title: 'Votre site d’événement, nourri par les mêmes informations.',
@@ -318,7 +325,6 @@ export const scope = {
     'Le suivi live et le tracking GPS',
     'Votre PC course et vos décisions de sécurité',
     'Les plans d’entraînement de vos participants',
-    'La vente de produits ou de services aux coureurs',
     'L’accès au plan personnel d’un participant',
   ],
 } as const;
@@ -364,7 +370,7 @@ export const faq: readonly FaqEntry[] = [
   },
   {
     q: 'PLUKA remplace-t-il notre site ou notre application ?',
-    a: 'Non. PLUKA est l’outil de préparation du coureur : il exploite vos informations et renvoie toujours vers vos documents. Si vous le souhaitez, vous pouvez aussi publier un site d’événement depuis votre espace, à partir des mêmes informations.',
+    a: 'Non. PLUKA est l’outil de préparation du coureur : il exploite vos informations et renvoie toujours vers vos documents.',
   },
   {
     q: 'Nos participants doivent-ils payer ?',

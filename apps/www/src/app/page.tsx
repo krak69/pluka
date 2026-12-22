@@ -22,17 +22,23 @@ import { publicEnv } from '@/lib/env';
  * plus courte, la barrière et le changement officiel.
  */
 
+// Recherche visée : « préparer sa course de trail » (brief SEO du 2026-12-22, §2).
+const TITLE = 'Préparer sa course de trail : plan, nutrition, météo – PLUKA';
+
 export const metadata: Metadata = {
+  title: { absolute: TITLE },
+  description:
+    'Prépare ta course de trail ou d’ultra-trail avec PLUKA : plan de course et temps de passage, marges aux barrières horaires, nutrition, matériel, assistance et conditions météo, à partir des informations officielles de ta course.',
   alternates: { canonical: '/' },
   openGraph: {
     url: '/',
-    title: 'PLUKA — Prépare ton trail : plan de course, nutrition et assistance',
+    title: TITLE,
     description:
       'À partir du parcours et des informations officielles de ta course, PLUKA construit ton plan personnel : temps de passage, barrières, nutrition, matériel et assistance.',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'PLUKA — Prépare ton trail',
+    title: TITLE,
     description:
       'Plan de course, temps de passage, barrières horaires, nutrition, matériel et assistance : tout au même endroit.',
   },

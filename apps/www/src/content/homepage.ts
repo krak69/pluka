@@ -47,8 +47,9 @@ export const hero = {
 export const heroPlan = {
   label: 'Mon plan',
   race: 'Grand Trail des Crêtes',
-  meta: '72 km · D+ 4 600 m',
-  target: '12 h 30',
+  // 06:00 → 18:37 : le plan affiche sa durée réelle, l'objectif à côté.
+  meta: '72 km · D+ 4 600 m · objectif 12 h 30',
+  target: '12 h 37',
   facts: [
     { label: 'Départ', value: '06:00', tone: 'plain' },
     { label: 'Arrivée', value: '18:37', tone: 'lichen' },
@@ -441,15 +442,8 @@ export const footerColumns: readonly FooterColumn[] = [
       { label: 'Nutrition, matériel, assistance', href: '/#autour' },
       { label: 'Conditions', href: '/#conditions' },
       { label: 'Tarifs', href: '/#tarifs' },
-    ],
-  },
-  {
-    title: 'Ressources',
-    links: [
-      { label: 'Courses', href: '/courses' },
-      { label: 'Préparation trail', href: '/preparation-trail' },
-      { label: 'Blog', href: '/blog' },
-      { label: 'FAQ', href: '/faq' },
+      // La FAQ vit sur la homepage ; Courses et Guides seront liés quand leurs pages auront du contenu.
+      { label: 'Questions fréquentes', href: '/#questions' },
     ],
   },
   {
