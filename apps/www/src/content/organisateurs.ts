@@ -213,6 +213,7 @@ export const brief = {
   lede: 'PLUKA rédige votre brief et le fait évoluer jusqu’au départ. Vous ne le construisez pas.',
   note: `Partagez-le par lien privé avec votre équipe et vos bénévoles${NB}: pas besoin de compte PLUKA pour le lire. Il ne contient que des données agrégées, aucune information personnelle de coureur.`,
   cardTitle: 'Ultra 72 · J-7',
+  example: { label: 'Voir un exemple de brief complet', href: '/organisateurs/exemple-brief' },
   cardUpdated: 'Mis à jour aujourd’hui · 14:20',
   sections: [
     {
@@ -385,7 +386,7 @@ export const faq: readonly FaqEntry[] = [
   },
   {
     q: 'Nos participants doivent-ils payer ?',
-    a: `Les informations officielles et vos alertes de sécurité sont toujours gratuites pour eux, comme leur premier plan. Avec le Pass Édition, vous leur offrez la préparation complète de votre course, à partir de 290 € HT par édition selon le nombre d’inscrits. Sans lui, chacun peut l’acheter lui-même.`,
+    a: `Les informations officielles et vos alertes de sécurité sont toujours gratuites pour eux, comme leur premier plan. Avec le Pass Édition, vous leur offrez la préparation complète de votre course, à partir de ${OFFERS.edition.fromAmount} par édition selon le nombre d’inscrits. Sans lui, chacun peut l’acheter lui-même.`,
   },
   {
     q: 'Vos participants reçoivent-ils une météo de course ?',
@@ -411,11 +412,13 @@ export const footerColumns: readonly FooterColumn[] = [
   {
     title: 'Organisateurs',
     links: [
-      { label: 'Pourquoi PLUKA', href: '#pourquoi' },
-      { label: 'Comment ça marche', href: '#fonctionnement' },
-      { label: 'Vos participants', href: '#participants' },
-      { label: 'Questions', href: '#questions' },
-      { label: 'Demander une présentation', href: '#contact' },
+      // Chemins complets : ce pied de page sert aussi à l'exemple de brief.
+      { label: 'Pourquoi PLUKA', href: '/organisateurs#pourquoi' },
+      { label: 'Comment ça marche', href: '/organisateurs#fonctionnement' },
+      { label: 'Vos participants', href: '/organisateurs#participants' },
+      { label: 'Exemple de brief', href: '/organisateurs/exemple-brief' },
+      { label: 'Questions', href: '/organisateurs#questions' },
+      { label: 'Demander une présentation', href: '/organisateurs#contact' },
     ],
   },
   {

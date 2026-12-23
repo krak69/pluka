@@ -6,8 +6,11 @@
  * `apps/www` ne lit pas la base (01_ARCHITECTURE §4.1) : ces montants
  * recopient le catalogue (`race_pass`, `plus_annual`, `plus_monthly`). Ils
  * doivent changer avec lui, et seront lus depuis lui quand le site aura son
- * pont vers les données publiées. Aucune autre page n'écrit un prix.
+ * pont vers les données publiées. Aucune autre page n'écrit un prix : un test
+ * le vérifie (`tests/no-hardcoded-price.test.ts`, brief SEO lot 4).
  */
+
+const EDITION_FROM = '290 € HT';
 
 export const OFFERS = {
   free: { name: 'Gratuit', price: '0 €' },
@@ -20,6 +23,8 @@ export const OFFERS = {
   /** Grille non publique (grille §1) : seul le prix d'appel s'affiche. */
   edition: {
     name: 'Pass Édition',
-    from: 'À partir de 290 € HT par édition, selon le nombre d’inscrits',
+    from: `À partir de ${EDITION_FROM} par édition, selon le nombre d’inscrits`,
+    /** Le prix d'appel seul, pour une phrase qui le cite. */
+    fromAmount: EDITION_FROM,
   },
 } as const;

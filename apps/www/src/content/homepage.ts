@@ -445,11 +445,12 @@ export const footerColumns: readonly FooterColumn[] = [
   {
     title: 'Produit',
     links: [
-      { label: 'Plan de course', href: '/#produit' },
-      { label: 'Nutrition, matériel, assistance', href: '/#autour' },
+      { label: 'Plan de course', href: '/plan-de-course' },
+      { label: 'Nutrition', href: '/nutrition' },
+      { label: 'Matériel et assistance', href: '/#autour' },
       { label: 'Conditions', href: '/#conditions' },
-      { label: 'Tarifs', href: '/#tarifs' },
-      // La FAQ vit sur la homepage ; Courses et Guides seront liés quand leurs pages auront du contenu.
+      { label: 'Tarifs', href: '/tarifs' },
+      // La FAQ vit sur la homepage ; Courses et Guides seront liés quand leurs pages seront indexables.
       { label: 'Questions fréquentes', href: '/#questions' },
     ],
   },

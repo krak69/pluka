@@ -95,8 +95,8 @@ export default function SalesTermsPage() {
           </li>
         </ul>
         <p>
-          Le détail de chaque offre figure sur la <Link href="/#tarifs">page d’accueil</Link> et
-          dans l’application au moment de l’achat. Les prix sont indiqués toutes taxes comprises (
+          Le détail de chaque offre figure sur la <Link href="/tarifs">page Tarifs</Link> et dans
+          l’application au moment de l’achat. Les prix sont indiqués toutes taxes comprises (
           {SELLER.vatNotice ?? TODO}). Le prix applicable est celui affiché au moment de la
           commande. Les informations officielles d’une course, ses alertes, ses sources et son
           matériel obligatoire ne sont jamais payants.

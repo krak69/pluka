@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 
 import { ContactForm } from '@/app/organisateurs/contact-form';
 import { FaqList } from '@/components/faq-list';
@@ -369,6 +370,9 @@ export default function OrganisateursPage() {
               <p className="lp-official">
                 <Icon name="LockSimple" size={18} className="lp-ico-forest" />
                 {c.brief.note}
+              </p>
+              <p>
+                <Link href={c.brief.example.href}>{c.brief.example.label}</Link>
               </p>
             </div>
 

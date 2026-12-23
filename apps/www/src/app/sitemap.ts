@@ -14,7 +14,11 @@ import { eventPath, isEventIndexable, isIndexable, racePath } from '@/lib/race-p
  */
 const PAGES = [
   '/',
+  '/plan-de-course',
+  '/nutrition',
+  '/tarifs',
   '/organisateurs',
+  '/organisateurs/exemple-brief',
   '/contact',
   '/mentions-legales',
   '/confidentialite',

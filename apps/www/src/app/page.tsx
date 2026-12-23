@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { FaqList } from '@/components/faq-list';
 import { Icon } from '@/components/icon';
 import { RunnerHeader } from '@/components/page-headers';
+import { PricingCards } from '@/components/pricing-cards';
 import { Profile } from '@/components/profile';
 import { SectionHead } from '@/components/section-head';
 import { SiteFooter } from '@/components/site-footer';
@@ -505,49 +506,7 @@ export default function HomePage() {
               {c.pricing.beta}
             </p>
 
-            <div className="lp-grid-3 lp-pricing">
-              {c.pricing.plans.map((plan) => (
-                <article
-                  key={plan.name}
-                  className={plan.featured ? 'lp-price lp-price-featured' : 'lp-price'}
-                >
-                  <div className="lp-price-head">
-                    <h3 className="lp-h3">{plan.name}</h3>
-                    {plan.tag === null ? null : <span className="lp-price-tag">{plan.tag}</span>}
-                  </div>
-                  <p className="lp-price-amount">
-                    {plan.price}
-                    {plan.unit === '' ? null : <span className="lp-price-unit">{plan.unit}</span>}
-                  </p>
-                  {plan.alt === null ? null : <p className="lp-price-unit">{plan.alt}</p>}
-                  {plan.aside === null ? null : <p className="lp-price-unit">{plan.aside}</p>}
-                  <p className="lp-price-sub">{plan.sub}</p>
-                  <ul className="lp-checks lp-checks-tight">
-                    {plan.lines.map((line) => (
-                      <li key={line}>
-                        <Icon name="Check" size={16} className="lp-ico-forest" />
-                        {line}
-                      </li>
-                    ))}
-                  </ul>
-                  <a
-                    className={
-                      plan.featured
-                        ? 'pk-btn pk-button-primary lp-btn-block'
-                        : 'pk-btn pk-button-secondary lp-btn-block'
-                    }
-                    href={c.betaSignupUrl(
-                      `tarifs_${plan.name
-                        .toLowerCase()
-                        .replace('+', '_plus')
-                        .replace(/[^a-z0-9]+/g, '_')}`,
-                    )}
-                  >
-                    {plan.cta}
-                  </a>
-                </article>
-              ))}
-            </div>
+            <PricingCards placement="tarifs" />
 
             <p className="lp-footnote">{c.pricing.footnote}</p>
           </div>

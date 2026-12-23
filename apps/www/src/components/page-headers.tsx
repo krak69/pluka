@@ -37,13 +37,16 @@ export function RunnerHeader({ onHome = false }: { readonly onHome?: boolean }) 
   );
 }
 
-export function OrganizerHeader() {
+export function OrganizerHeader({ onLanding = true }: { readonly onLanding?: boolean }) {
   return (
     <SiteHeader
       audience="organisateur"
       claim={org.claim}
-      links={org.navLinks}
-      action={{ label: 'Parler de mon événement', href: '#contact' }}
+      links={onLanding ? org.navLinks : anchored(org.navLinks, '/organisateurs')}
+      action={{
+        label: 'Parler de mon événement',
+        href: onLanding ? '#contact' : '/organisateurs#contact',
+      }}
       cross={{
         href: '/',
         title: 'Vous courez ?',

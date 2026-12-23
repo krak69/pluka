@@ -472,3 +472,61 @@
   font-size: 14px;
   color: var(--pk-text-secondary);
 }
+
+/* ─── Exemple de brief avant-course (/organisateurs/exemple-brief) ───────── */
+
+.rp-page-wide {
+  max-width: 72rem;
+}
+
+.rp-brief {
+  margin-top: var(--space-6);
+  border: 1px solid var(--lp-rule);
+  border-radius: var(--radius-sm);
+  background: var(--pk-surface);
+}
+
+.rp-brief-head {
+  padding: var(--space-5) var(--space-5) var(--space-4);
+  background: var(--pk-forest);
+  color: var(--lp-on-dark);
+}
+
+.rp-brief-head .rp-h2 {
+  margin: var(--space-2) 0 var(--space-1);
+}
+
+.rp-brief-meta {
+  margin: var(--space-1) 0 0;
+  font-size: 14px;
+}
+
+.rp-brief-section {
+  padding: var(--space-4) var(--space-5);
+  border-top: 1px solid var(--lp-rule);
+}
+
+.rp-brief-section .pk-label {
+  margin: 0 0 var(--space-2);
+}
+
+.rp-brief-takeaways {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rp-brief-takeaways li {
+  display: flex;
+  gap: var(--space-3);
+  font-weight: 600;
+}
+
+.rp-brief-takeaways li + li {
+  margin-top: var(--space-2);
+}
+
+.rp-brief-index {
+  font-family: var(--font-mono);
+  color: var(--pk-text-secondary);
+}
