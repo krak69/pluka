@@ -55,19 +55,21 @@ export default function GuidesPage() {
       {guides.length === 0 ? (
         <p className="rp-p">Les premiers guides arrivent bientôt.</p>
       ) : (
-        <ul className="rp-events">
-          {guides.map((guide) => (
-            <li key={guide.slug} className="rp-event">
-              <Link href={guidePath(guide)} className="rp-event-name">
-                {guide.h1}
-              </Link>
-              <p className="rp-p">{guide.description}</p>
-              {guide.reviewedOn === null ? null : (
-                <p className="rp-checked">Mis à jour le {formatDay(guide.reviewedOn)}</p>
-              )}
-            </li>
-          ))}
-        </ul>
+        <section className="rp-section" aria-label="Les guides">
+          <ul className="rp-events">
+            {guides.map((guide) => (
+              <li key={guide.slug} className="rp-event">
+                <Link href={guidePath(guide)} className="rp-event-name">
+                  {guide.h1}
+                </Link>
+                <p className="rp-p">{guide.description}</p>
+                {guide.reviewedOn === null ? null : (
+                  <p className="rp-checked">Mis à jour le {formatDay(guide.reviewedOn)}</p>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
     </ProductShell>
   );

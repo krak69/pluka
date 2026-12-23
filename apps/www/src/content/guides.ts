@@ -30,7 +30,8 @@ export const GUIDES: readonly Guide[] = [
     h1: 'Calculer ses temps de passage en trail : la méthode',
     description:
       'Découper le parcours, tenir compte du dénivelé, répartir son objectif et ajouter ses arrêts : la méthode, avec un exemple complet calculé à allure constante puis selon le relief.',
-    reviewedOn: null,
+    // Relu par Clément le 2026-12-23.
+    reviewedOn: '2026-12-23',
     related: { label: 'Le plan de course PLUKA', href: '/plan-de-course' },
   },
 ];

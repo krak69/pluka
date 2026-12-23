@@ -5,6 +5,7 @@ import { Breadcrumbs } from '@/components/breadcrumbs';
 import { DetailsFaq } from '@/components/details-faq';
 import { PricingCards } from '@/components/pricing-cards';
 import { ProductCta, ProductShell } from '@/components/product-page';
+import { RelatedGuides } from '@/components/related-guides';
 import { pricing } from '@/content/homepage';
 import { pricingPage as c } from '@/content/product-pages';
 
@@ -90,6 +91,8 @@ export default function PricingPage() {
         </h2>
         <DetailsFaq entries={c.faq} />
       </section>
+
+      <RelatedGuides path="/tarifs" />
 
       <ProductCta text={c.cta.text} label={c.cta.label} placement="page_tarifs_bande" />
     </ProductShell>

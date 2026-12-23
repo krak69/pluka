@@ -26,15 +26,18 @@ const NB = ' ';
 export const claim = 'La préparation opérationnelle de ta course de trail';
 
 /**
- * Peu d'entrées (06 §77) : le produit, le fonctionnement, les tarifs, les
+ * Peu d'entrées (06 §77) : le fonctionnement, le produit, les tarifs, les
  * questions. Tarifs mène à sa page depuis le lot 4 du brief SEO ; les autres
  * restent des sections de la homepage. Plan de course, Nutrition et Guides
  * sont dans le pied de page.
  */
 export const navLinks: readonly NavLink[] = [
-  { label: 'Le produit', href: '#produit' },
+  // Dans l'ordre des sections de la page.
   { label: 'Comment ça marche', href: '#comment' },
+  { label: 'Le produit', href: '#produit' },
   { label: 'Tarifs', href: '/tarifs' },
+  // Décision de Clément du 2026-12-23 (06 §77) : les guides, dès qu'un guide est relu.
+  ...(publishedGuides().length === 0 ? [] : [{ label: 'Guides', href: '/guides' }]),
   { label: 'Questions', href: '#questions' },
 ];
 
@@ -122,6 +125,7 @@ export const plan = {
     'Race Pack à imprimer : plan, matériel, sacs et assistance sur papier',
   ],
   cta: 'Devenir bêta-testeur',
+  more: 'Voir le plan de course en détail',
   timelineTitle: '12 h 37',
   timelineMeta: 'objectif 12 h 30 · stratégie régulière',
   timeline: [
@@ -178,6 +182,7 @@ export const around = {
       insetLabel: 'Les Granges → Col de Bise',
       insetValue: '75 g/h · 550 ml/h · 500 mg/h',
       insetNote: '2 gels, 1 barre salée, 1 flasque à remplir',
+      more: { label: 'La nutrition en détail', href: '/nutrition' },
     },
     {
       label: 'Préparation',
@@ -292,6 +297,7 @@ export const season = {
 export const pricing = {
   eyebrow: 'Tarifs',
   title: 'Gratuit pour commencer. Complet quand tu en as besoin.',
+  more: 'Comparer les offres en détail',
   beta: `La bêta ouvre en janvier 2027${NB}: toutes les fonctionnalités y sont gratuites pour les testeurs. Les prix ci-dessous s’appliqueront après cette période.`,
   plans: [
     {
@@ -363,6 +369,14 @@ export const organisers = {
     'Aucun plan individuel visible : la préparation reste au coureur',
   ],
   primary: 'PLUKA pour les organisateurs',
+} as const;
+
+/** Bloc des guides (`#ressources`, 05 §3), affiché dès qu'un guide est relu. */
+export const guides = {
+  eyebrow: 'Guides',
+  title: 'Les méthodes, expliquées.',
+  lede: 'Chaque guide répond à une question précise, avec un exemple chiffré complet.',
+  more: 'Tous les guides',
 } as const;
 
 /** Repris par la page À propos, en attendant le texte de Clément. */

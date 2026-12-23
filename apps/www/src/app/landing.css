@@ -2243,3 +2243,26 @@ a.lp-aud:hover {
     justify-content: space-between;
   }
 }
+
+/* ─── Liens vers les pages détaillées et les guides (#ressources) ───────── */
+
+.lp-card-more {
+  margin: var(--space-4) 0 0;
+  font-weight: 600;
+}
+
+.lp-guide-link {
+  color: var(--pk-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--lp-rule);
+  text-underline-offset: 0.2em;
+}
+
+.lp-guide-link:hover {
+  text-decoration-color: currentColor;
+}
+
+.lp-guides-more {
+  margin: var(--space-6) 0 0;
+  font-weight: 600;
+}

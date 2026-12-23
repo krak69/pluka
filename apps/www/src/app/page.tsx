@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 
 import { FaqList } from '@/components/faq-list';
 import { Icon } from '@/components/icon';
@@ -7,6 +8,7 @@ import { PricingCards } from '@/components/pricing-cards';
 import { Profile } from '@/components/profile';
 import { SectionHead } from '@/components/section-head';
 import { SiteFooter } from '@/components/site-footer';
+import { guidePath, publishedGuides } from '@/content/guides';
 import * as c from '@/content/homepage';
 import { publicEnv } from '@/lib/env';
 
@@ -255,12 +257,67 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* ═══ Le Plan ═══ */}
+        {/* ═══ Informations officielles ═══ */}
         <section
-          id="produit"
+          id="sources"
           className="lp-section lp-tone-surface"
-          aria-labelledby="produit-title"
+          aria-labelledby="sources-title"
         >
+          <div className="lp-wrap">
+            <SectionHead
+              id="sources-title"
+              eyebrow={c.trust.eyebrow}
+              title={c.trust.title}
+              lede={c.trust.lede}
+            />
+
+            <div className="lp-grid-3">
+              {c.trust.statuses.map((status) => (
+                <div key={status.label} className="lp-card lp-card-quiet">
+                  <span className={STATUS_TONE[status.tone]}>
+                    <Icon name={status.icon} size={14} />
+                    {status.label}
+                  </span>
+                  <p className="lp-p">{status.text}</p>
+                </div>
+              ))}
+            </div>
+
+            <div className="lp-grid-2 lp-mt">
+              <article className="lp-card">
+                <p className="pk-label lp-label-dawn">{c.trust.change.eyebrow}</p>
+                <h3 className="lp-h3">{c.trust.change.title}</h3>
+                <p className="lp-p">{c.trust.change.text}</p>
+                <div className="lp-change">
+                  <p className="lp-row-label">{c.trust.change.item}</p>
+                  <p className="lp-change-values">
+                    <s className="lp-change-before">{c.trust.change.before}</s>
+                    <Icon name="ArrowRight" size={16} className="lp-ico-muted" />
+                    <strong className="lp-change-after">{c.trust.change.after}</strong>
+                  </p>
+                  <p className="lp-inset-note">{c.trust.change.source}</p>
+                </div>
+              </article>
+
+              <article className="lp-card">
+                <p className="pk-label lp-label-forest">{c.trust.ask.eyebrow}</p>
+                <h3 className="lp-h3">{c.trust.ask.title}</h3>
+                <p className="lp-p">{c.trust.ask.text}</p>
+                <p className="lp-ask-q">{c.trust.ask.question}</p>
+                <div className="lp-ask-a">
+                  <p>{c.trust.ask.answer}</p>
+                  <p className="lp-inset-note">
+                    <Icon name="SealCheck" size={14} className="lp-ico-forest" />
+                    {c.trust.ask.answerSource}
+                  </p>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        {/* ═══ Le Plan ═══ */}
+        <section id="produit" className="lp-section" aria-labelledby="produit-title">
           <div className="lp-wrap lp-split">
             <div>
               <SectionHead
@@ -282,6 +339,9 @@ export default function HomePage() {
                   {c.plan.cta}
                   <Icon name="ArrowRight" size={20} />
                 </a>
+                <Link className="pk-btn pk-button-secondary" href="/plan-de-course">
+                  {c.plan.more}
+                </Link>
               </div>
             </div>
 
@@ -347,6 +407,13 @@ export default function HomePage() {
                     <p className="lp-inset-value">{card.insetValue}</p>
                     <p className="lp-inset-note">{card.insetNote}</p>
                   </div>
+                  {'more' in card ? (
+                    <p className="lp-card-more">
+                      <Link href={card.more.href} className="lp-guide-link">
+                        {card.more.label}
+                      </Link>
+                    </p>
+                  ) : null}
                 </article>
               ))}
             </div>
@@ -416,65 +483,6 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* ═══ Informations officielles ═══ */}
-        <section
-          id="sources"
-          className="lp-section lp-tone-surface"
-          aria-labelledby="sources-title"
-        >
-          <div className="lp-wrap">
-            <SectionHead
-              id="sources-title"
-              eyebrow={c.trust.eyebrow}
-              title={c.trust.title}
-              lede={c.trust.lede}
-            />
-
-            <div className="lp-grid-3">
-              {c.trust.statuses.map((status) => (
-                <div key={status.label} className="lp-card lp-card-quiet">
-                  <span className={STATUS_TONE[status.tone]}>
-                    <Icon name={status.icon} size={14} />
-                    {status.label}
-                  </span>
-                  <p className="lp-p">{status.text}</p>
-                </div>
-              ))}
-            </div>
-
-            <div className="lp-grid-2 lp-mt">
-              <article className="lp-card">
-                <p className="pk-label lp-label-dawn">{c.trust.change.eyebrow}</p>
-                <h3 className="lp-h3">{c.trust.change.title}</h3>
-                <p className="lp-p">{c.trust.change.text}</p>
-                <div className="lp-change">
-                  <p className="lp-row-label">{c.trust.change.item}</p>
-                  <p className="lp-change-values">
-                    <s className="lp-change-before">{c.trust.change.before}</s>
-                    <Icon name="ArrowRight" size={16} className="lp-ico-muted" />
-                    <strong className="lp-change-after">{c.trust.change.after}</strong>
-                  </p>
-                  <p className="lp-inset-note">{c.trust.change.source}</p>
-                </div>
-              </article>
-
-              <article className="lp-card">
-                <p className="pk-label lp-label-forest">{c.trust.ask.eyebrow}</p>
-                <h3 className="lp-h3">{c.trust.ask.title}</h3>
-                <p className="lp-p">{c.trust.ask.text}</p>
-                <p className="lp-ask-q">{c.trust.ask.question}</p>
-                <div className="lp-ask-a">
-                  <p>{c.trust.ask.answer}</p>
-                  <p className="lp-inset-note">
-                    <Icon name="SealCheck" size={14} className="lp-ico-forest" />
-                    {c.trust.ask.answerSource}
-                  </p>
-                </div>
-              </article>
-            </div>
-          </div>
-        </section>
-
         {/* ═══ Saison ═══ */}
         <section id="saison" className="lp-section" aria-labelledby="saison-title">
           <div className="lp-wrap">
@@ -509,6 +517,11 @@ export default function HomePage() {
             <PricingCards placement="tarifs" />
 
             <p className="lp-footnote">{c.pricing.footnote}</p>
+            <p className="lp-guides-more">
+              <Link href="/tarifs" className="lp-guide-link">
+                {c.pricing.more}
+              </Link>
+            </p>
           </div>
         </section>
 
@@ -538,6 +551,39 @@ export default function HomePage() {
             </div>
           </div>
         </section>
+
+        {/* ═══ Guides : dès qu'un guide est relu (brief SEO §6) ═══ */}
+        {publishedGuides().length === 0 ? null : (
+          <section id="ressources" className="lp-section" aria-labelledby="ressources-title">
+            <div className="lp-wrap">
+              <SectionHead
+                id="ressources-title"
+                eyebrow={c.guides.eyebrow}
+                title={c.guides.title}
+                lede={c.guides.lede}
+              />
+              <div className="lp-grid-3">
+                {publishedGuides()
+                  .slice(0, 3)
+                  .map((guide) => (
+                    <article key={guide.slug} className="lp-card">
+                      <h3 className="lp-h3">
+                        <Link href={guidePath(guide)} className="lp-guide-link">
+                          {guide.h1}
+                        </Link>
+                      </h3>
+                      <p className="lp-p">{guide.description}</p>
+                    </article>
+                  ))}
+              </div>
+              <p className="lp-guides-more">
+                <Link href="/guides" className="lp-guide-link">
+                  {c.guides.more}
+                </Link>
+              </p>
+            </div>
+          </section>
+        )}
 
         {/* ═══ FAQ ═══ */}
         <section id="questions" className="lp-section" aria-labelledby="questions-title">

@@ -25,8 +25,9 @@ export const claim = 'Vos informations officielles, transformées en préparatio
 
 /** 06 §77 : pourquoi PLUKA, fonctionnement, participants, FAQ. */
 export const navLinks: readonly NavLink[] = [
-  { label: 'Pourquoi PLUKA', href: '#pourquoi' },
+  // Dans l'ordre des sections de la page.
   { label: 'Comment ça marche', href: '#fonctionnement' },
+  { label: 'Pourquoi PLUKA', href: '#pourquoi' },
   { label: 'Vos participants', href: '#participants' },
   { label: 'Questions', href: '#questions' },
 ];
@@ -413,8 +414,8 @@ export const footerColumns: readonly FooterColumn[] = [
     title: 'Organisateurs',
     links: [
       // Chemins complets : ce pied de page sert aussi à l'exemple de brief.
-      { label: 'Pourquoi PLUKA', href: '/organisateurs#pourquoi' },
       { label: 'Comment ça marche', href: '/organisateurs#fonctionnement' },
+      { label: 'Pourquoi PLUKA', href: '/organisateurs#pourquoi' },
       { label: 'Vos participants', href: '/organisateurs#participants' },
       { label: 'Exemple de brief', href: '/organisateurs/exemple-brief' },
       { label: 'Questions', href: '/organisateurs#questions' },

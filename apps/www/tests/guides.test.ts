@@ -28,10 +28,9 @@ describe('guides', () => {
     expect(publishedGuides().every((guide) => guide.reviewedOn !== null)).toBe(true);
   });
 
-  it('aucun guide n’est publié sans la relecture de Clément (brief §6)', () => {
-    // Le premier guide attend sa relecture : quand elle est faite, sa date
-    // remplace `null` dans content/guides.ts et ce test change avec elle.
-    expect(publishedGuides().map(guidePath)).toEqual([]);
+  it('seuls les guides relus par Clément sont publiés (brief §6)', () => {
+    // Un nouveau guide entre ici avec sa date de relecture, jamais avant.
+    expect(publishedGuides().map(guidePath)).toEqual(['/guides/temps-de-passage-trail']);
   });
 
   it('chaque guide renvoie vers une page du site', () => {

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { DetailsFaq } from '@/components/details-faq';
 import { ProductCta, ProductShell } from '@/components/product-page';
+import { RelatedGuides } from '@/components/related-guides';
 import { betaSignupUrl, faq } from '@/content/homepage';
 import { planPage as c } from '@/content/product-pages';
 import { pickFaq } from '@/lib/faq';
@@ -138,6 +139,8 @@ export default function PlanPage() {
         </h2>
         <DetailsFaq entries={pickFaq(faq, c.faqQuestions)} />
       </section>
+
+      <RelatedGuides path="/plan-de-course" />
 
       <ProductCta text={c.cta.text} label={c.cta.label} placement="plan_de_course_bande" />
     </ProductShell>

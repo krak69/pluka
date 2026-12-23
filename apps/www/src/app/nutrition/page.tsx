@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { DetailsFaq } from '@/components/details-faq';
 import { ProductCta, ProductShell } from '@/components/product-page';
+import { RelatedGuides } from '@/components/related-guides';
 import { betaSignupUrl } from '@/content/homepage';
 import { nutritionPage as c } from '@/content/product-pages';
 
@@ -125,6 +126,8 @@ export default function NutritionPage() {
         </h2>
         <DetailsFaq entries={c.faq} />
       </section>
+
+      <RelatedGuides path="/nutrition" />
 
       <ProductCta text={c.cta.text} label={c.cta.label} placement="nutrition_bande" />
     </ProductShell>

@@ -2033,17 +2033,20 @@ Doit rester :
 - peu d’entrées ;
 - CTA unique.
 
+Les entrées suivent l'ordre des sections de la page (décision du 2026-12-23).
+
 Homepage coureur :
 
-- produit ;
 - fonctionnement ;
+- produit ;
 - tarifs ;
+- guides, dès qu'un guide est relu et publié (décision de Clément du 2026-12-23) ;
 - organisateurs si pertinent.
 
 Homepage organisateur :
 
-- pourquoi PLUKA ;
 - fonctionnement ;
+- pourquoi PLUKA ;
 - participants ;
 - FAQ ;
 - parler de mon événement.

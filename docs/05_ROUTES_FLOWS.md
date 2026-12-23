@@ -223,12 +223,12 @@ Deux landings et des pages secondaires, contenu entièrement statique, aucune do
 
 Le commutateur d'audience de l'en-tête relie les deux par `<Link>` interne. Tous les appels à l'action renvoient vers `NEXT_PUBLIC_APP_URL` en absolu (§1.6).
 
-Les ancres de section sont normatives : elles sont citées par les menus, par les pieds de page et entre les deux pages.
+Les ancres de section sont normatives : elles sont citées par les menus, par les pieds de page et entre les deux pages. Elles sont listées dans l'ordre de la page (réalignées sur le code le 2026-12-23) ; `#ressources` n'existe que lorsqu'un guide relu est publié.
 
 | Page             | Ancres                                                                                                                  |
 | ---------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `/`              | `#top` `#comment` `#produit` `#autour` `#conditions` `#fiabilite` `#saison` `#organisateurs` `#contact` `#ressources`     |
-| `/organisateurs` | `#intelligence` `#fonctionnement` `#backoffice` `#brief` `#conditions` `#participant` `#confidentialite` `#metiers` `#benefices` `#contact` `#faq` |
+| `/`              | `#top` `#comment` `#sources` `#produit` `#autour` `#conditions` `#saison` `#tarifs` `#ressources` `#questions` `#beta` |
+| `/organisateurs` | `#top` `#fonctionnement` `#pourquoi` `#espace` `#brief` `#participants` `#pass-edition` `#questions` `#contact` |
 
 ---
 
