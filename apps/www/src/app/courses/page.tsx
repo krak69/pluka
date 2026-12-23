@@ -1,8 +1,6 @@
 import type { Metadata } from 'next';
 
-import { RunnerHeader } from '@/components/page-headers';
-import { SiteFooter } from '@/components/site-footer';
-import * as home from '@/content/homepage';
+import { Band, PageHero, ProductShell } from '@/components/product-page';
 import { RACE_PAGES, type RacePage, racePagesOfEvent } from '@/content/race-pages';
 import { CourseFinder, type FinderEvent } from '@/app/courses/course-finder';
 import { eventPath, figuresOf, formatDay, isIndexable, racePath } from '@/lib/race-page';
@@ -65,29 +63,20 @@ function finderEvents(): FinderEvent[] {
 
 export default function CoursesPage() {
   return (
-    <div className="lp-shell">
-      <RunnerHeader />
-
-      <main className="lp-main rp-page">
-        <header className="rp-header">
-          <h1 className="rp-h1">Courses de trail{'\u00a0'}: barrières, ravitos, matériel</h1>
-          <p className="rp-lede">
-            Pour chaque course, ce que l’organisation a publié, vérifié par PLUKA, avec sa source :
-            barrières horaires, ravitaillements, matériel obligatoire et assistance.
-          </p>
-        </header>
-
-        <section className="rp-section" aria-label="Liste des courses">
-          <CourseFinder events={finderEvents()} />
-        </section>
-      </main>
-
-      <SiteFooter
-        tagline={home.footerTagline}
-        columns={home.footerColumns}
-        domain="pluka.run"
-        disclaimer={home.footerDisclaimer}
+    <ProductShell>
+      <PageHero
+        crumbs={[
+          { name: 'Accueil', path: '/' },
+          { name: 'Courses', path: '/courses' },
+        ]}
+        eyebrow="Courses"
+        title={'Courses de trail\u00a0: barrières, ravitos, matériel'}
+        lede="Pour chaque course, ce que l’organisation a publié, vérifié par PLUKA, avec sa source : barrières horaires, ravitaillements, matériel obligatoire et assistance."
       />
-    </div>
+
+      <Band label="Liste des courses">
+        <CourseFinder events={finderEvents()} />
+      </Band>
+    </ProductShell>
   );
 }

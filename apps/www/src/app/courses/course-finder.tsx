@@ -53,29 +53,33 @@ export function CourseFinder({ events }: { readonly events: readonly FinderEvent
       </p>
 
       {shown.length === 0 ? (
-        <p className="rp-missing">
-          Aucune course ne correspond. Ta course manque ? <Link href="/contact">Dis-le nous</Link> :
-          c’est ce qui nous aide à choisir les prochaines.
+        <p className="pp-note">
+          <span>
+            Aucune course ne correspond. Ta course manque ? <Link href="/contact">Dis-le nous</Link>{' '}
+            : c’est ce qui nous aide à choisir les prochaines.
+          </span>
         </p>
       ) : (
-        <ul className="rp-events">
+        <ul className="lp-grid-2 pp-race-cards">
           {shown.map((event) => (
-            <li key={event.slug} className="rp-event">
-              <h2 className="rp-event-name">
-                <Link href={event.href}>{event.name}</Link>
-                {event.fictional ? <span className="rp-edition"> · course fictive</span> : null}
-              </h2>
-              <p className="rp-format-figures">
+            <li key={event.slug} className="lp-card pp-race-card">
+              <p className="lp-card-kicker">
                 {event.when}
                 {event.place === null ? '' : ` · ${event.place}`}
               </p>
-              <ul className="rp-event-formats">
+              <h2 className="pp-race-title">
+                <Link href={event.href}>{event.name}</Link>
+              </h2>
+              {event.fictional ? <p className="pp-fictional">Course fictive</p> : null}
+              <ul className="pp-race-formats">
                 {event.formats.map((format) => (
                   <li key={format.slug}>
-                    <Link href={format.href}>{format.name}</Link>
-                    {format.figures === '' ? null : (
-                      <span className="rp-edition"> {format.figures}</span>
-                    )}
+                    <Link href={format.href} className="pp-race-format">
+                      <span className="pp-race-format-name">{format.name}</span>
+                      {format.figures === '' ? null : (
+                        <span className="rp-edition">{format.figures}</span>
+                      )}
+                    </Link>
                   </li>
                 ))}
               </ul>

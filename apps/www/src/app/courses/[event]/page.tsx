@@ -2,16 +2,14 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 
-import { RunnerHeader } from '@/components/page-headers';
-import { SiteFooter } from '@/components/site-footer';
-import * as home from '@/content/homepage';
+import { Icon } from '@/components/icon';
+import { Band, PageHero, ProductShell, SectionHead } from '@/components/product-page';
 import {
   RACE_PAGES,
   type RacePage,
   racePageCopy as copy,
   racePagesOfEvent,
 } from '@/content/race-pages';
-import { publicEnv } from '@/lib/env';
 import {
   eventPath,
   figuresOf,
@@ -74,25 +72,6 @@ export async function generateMetadata({
   };
 }
 
-function breadcrumbJsonLd(event: RacePage['event']): string {
-  const site = publicEnv().NEXT_PUBLIC_SITE_URL.replace(/\/$/, '');
-  const items = [
-    { name: 'Accueil', path: '/' },
-    { name: 'Courses', path: '/courses' },
-    { name: event.name, path: eventPath(event.slug) },
-  ];
-  return JSON.stringify({
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: items.map((item, index) => ({
-      '@type': 'ListItem',
-      position: index + 1,
-      name: item.name,
-      item: `${site}${item.path}`,
-    })),
-  }).replace(/</g, '\\u003c');
-}
-
 export default async function EventPageRoute({ params }: { readonly params: Promise<Params> }) {
   const formats = await formatsOf(params);
   const [first] = formats;
@@ -103,94 +82,85 @@ export default async function EventPageRoute({ params }: { readonly params: Prom
   const places = [...new Set(formats.flatMap((page) => page.startPlace ?? []))];
 
   return (
-    <div className="lp-shell">
-      <RunnerHeader />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: breadcrumbJsonLd(first.event) }}
-      />
-
-      <main className="lp-main rp-page">
-        <nav aria-label="Fil d’Ariane" className="rp-crumbs">
-          <ol>
-            <li>
-              <Link href="/">Accueil</Link>
-            </li>
-            <li>
-              <Link href="/courses">Courses</Link>
-            </li>
-            <li aria-current="page">{first.event.name}</li>
-          </ol>
-        </nav>
-
+    <ProductShell>
+      <PageHero
+        crumbs={[
+          { name: 'Accueil', path: '/' },
+          { name: 'Courses', path: '/courses' },
+          { name: first.event.name, path: eventPath(first.event.slug) },
+        ]}
+        eyebrow="Événement"
+        title={`${first.event.name} ${String(year)}\u00a0: tous les parcours`}
+        lede={`${String(formats.length)} formats${
+          days.length === 0 ? '' : `, ${days.map(formatDay).join(' et ')}`
+        }${places.length === 0 ? '' : `, au départ de ${places.join(' et ')}`}.`}
+      >
         {formats.some((page) => page.fictional) ? (
           <p className="rp-fictional" role="note">
             {copy.fictional}
           </p>
         ) : null}
+      </PageHero>
 
-        <header className="rp-header">
-          <h1 className="rp-h1">
-            {first.event.name} {String(year)}
-            {'\u00a0'}: tous les parcours
-          </h1>
-          <p className="rp-lede">
-            {String(formats.length)} formats
-            {days.length === 0 ? '' : `, ${days.map(formatDay).join(' et ')}`}
-            {places.length === 0 ? '' : `, au départ de ${places.join(' et ')}`}.
-          </p>
-        </header>
+      <Band id="formats">
+        <SectionHead id="formats" eyebrow="Formats" title="Les formats" />
+        <ul className="lp-grid-3 pp-race-cards">
+          {formats.map((page) => {
+            const [wave] = page.waves;
+            const details = [
+              page.waves.length === 1 && wave !== undefined
+                ? `Départ ${formatClock(wave.startAt, page.timeZone)}`
+                : '',
+              page.timeLimitMinutes === undefined
+                ? ''
+                : `Temps limite ${formatDuration(page.timeLimitMinutes)}`,
+            ].filter((value) => value !== '');
 
-        <section className="rp-section" aria-labelledby="formats">
-          <h2 id="formats" className="rp-h2">
-            Les formats
-          </h2>
-          <ul className="rp-formats">
-            {formats.map((page) => {
-              const [wave] = page.waves;
-              const details = [
-                figuresOf(page),
-                page.waves.length === 1 && wave !== undefined
-                  ? `départ ${formatClock(wave.startAt, page.timeZone)}`
-                  : '',
-                page.timeLimitMinutes === undefined
-                  ? ''
-                  : `temps limite ${formatDuration(page.timeLimitMinutes)}`,
-              ].filter((value) => value !== '');
+            return (
+              <li key={page.race.slug} className="lp-card pp-guide pp-race-card">
+                <p className="lp-card-kicker">
+                  <Icon name="Mountains" size={18} className="lp-ico-forest" />
+                  {formatDay(page.date)}
+                </p>
+                <h3 className="pp-guide-title">
+                  <Link href={racePath(page)}>{page.race.name}</Link>
+                </h3>
+                {figuresOf(page) === '' ? null : (
+                  <p className="pp-race-figures">{figuresOf(page)}</p>
+                )}
+                {details.length === 0 ? null : <p className="lp-p">{details.join(' · ')}</p>}
+                <p className="pp-guide-meta">
+                  <span>Barrières, ravitos, matériel</span>
+                  <Icon name="ArrowRight" size={18} />
+                </p>
+              </li>
+            );
+          })}
+        </ul>
+        <p className="lp-p lp-mt">{copy.disclaimer}</p>
+      </Band>
 
-              return (
-                <li key={page.race.slug} className="rp-format">
-                  <h3 className="rp-format-name">
-                    <Link href={racePath(page)}>{page.race.name}</Link>
-                  </h3>
-                  {details.length === 0 ? null : (
-                    <p className="rp-format-figures">{details.join(' · ')}</p>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-          <p className="rp-disclaimer">{copy.disclaimer}</p>
-        </section>
-
-        <nav className="rp-links" aria-label="Autour de cet événement">
-          <ul>
+      <nav
+        className="lp-section lp-tone-forest lp-topo-glacier"
+        aria-label="Autour de cet événement"
+      >
+        <div className="lp-wrap">
+          <ul className="pp-links pp-links-flush">
             <li>
-              <Link href="/courses">Toutes les courses</Link>
+              <Link href="/courses" className="pp-link">
+                Toutes les courses
+                <Icon name="ArrowRight" size={18} />
+              </Link>
             </li>
             <li>
-              <Link href="/organisateurs">{copy.organizer}</Link>
+              <Link href="/organisateurs" className="pp-link">
+                {copy.organizer}
+                <Icon name="ArrowRight" size={18} />
+              </Link>
             </li>
           </ul>
-        </nav>
-      </main>
-
-      <SiteFooter
-        tagline={home.footerTagline}
-        columns={home.footerColumns}
-        domain="pluka.run"
-        disclaimer={home.footerDisclaimer}
-      />
-    </div>
+        </div>
+      </nav>
+    </ProductShell>
   );
 }

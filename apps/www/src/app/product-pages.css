@@ -515,3 +515,187 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* ── Pages de course ───────────────────────────────────────────────────── */
+
+/* Les chiffres clés de la course, à droite de l'en-tête. */
+.rp-hero-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--lp-on-dark-20);
+  border-radius: var(--radius-sm);
+  background: var(--lp-on-dark-20);
+}
+
+.rp-hero-fact {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-5);
+  background: var(--pk-ink);
+}
+
+.rp-hero-fact dt {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--lp-on-dark-64);
+}
+
+.rp-hero-fact dd {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-variation-settings: 'wdth' 116;
+  font-weight: 700;
+  font-size: clamp(20px, 2.2vw, 26px);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  color: var(--lp-on-dark);
+}
+
+.pp-hero .rp-fictional,
+.pp-hero .rp-warning {
+  margin: 0;
+}
+
+.rp-notices-band {
+  padding-block: var(--space-8);
+}
+
+.rp-notices-band .lp-official:first-child {
+  margin-top: 0;
+}
+
+.rp-notice > svg {
+  flex: none;
+  color: var(--pk-forest);
+}
+
+.rp-missing-note {
+  max-width: 48rem;
+}
+
+.rp-figure-panel {
+  margin: 0;
+}
+
+.pp-equipment .lp-card,
+.pp-kv-cards .lp-card {
+  gap: var(--space-4);
+}
+
+.pp-kv-cards {
+  margin: 0;
+}
+
+.pp-kv-cards dt {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--pk-text-muted);
+}
+
+.pp-kv-cards dd {
+  margin: 0;
+  font-size: 15.5px;
+  line-height: 1.5;
+  color: var(--pk-text);
+}
+
+.pp-sources {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pp-sources .pp-link {
+  min-height: 0;
+}
+
+@media (width <= 760px) {
+  .rp-hero-fact {
+    padding: var(--space-4);
+  }
+}
+
+/* Liste des courses et formats d'un événement : des cartes. */
+.pp-race-cards {
+  margin: var(--space-6) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pp-race-card {
+  gap: var(--space-3);
+}
+
+.pp-race-figures {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--pk-ink);
+}
+
+.pp-race-formats {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 0;
+  padding: var(--space-3) 0 0;
+  border-top: 1px solid var(--lp-rule);
+  list-style: none;
+}
+
+.pp-race-format {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--pk-limestone);
+  color: var(--pk-ink);
+  text-decoration: none;
+}
+
+.pp-race-format:hover .pp-race-format-name {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.pp-race-format-name {
+  font-weight: 600;
+}
+
+.rp-finder .pp-race-cards {
+  margin-top: 0;
+}
+
+.rp-finder-input {
+  max-width: 36rem;
+  min-height: 52px;
+  font-size: 17px;
+}
+
+/* Titre d'une carte à plusieurs liens : pas de carte cliquable entière. */
+.pp-race-title {
+  font-family: var(--font-heading);
+  font-variation-settings: 'wdth' 114;
+  font-weight: 600;
+  font-size: 22px;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+.pp-race-title a {
+  color: var(--pk-ink);
+  text-underline-offset: 0.2em;
+}

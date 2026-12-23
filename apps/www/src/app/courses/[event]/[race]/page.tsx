@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 
-import { RunnerHeader } from '@/components/page-headers';
+import { DetailsFaq } from '@/components/details-faq';
+import { Icon } from '@/components/icon';
+import { CheckList, PageHero, ProductShell, SectionHead } from '@/components/product-page';
 import { RaceProfile } from '@/components/race-profile';
-import { SiteFooter } from '@/components/site-footer';
-import * as home from '@/content/homepage';
 import {
   type Block,
   type FactStatus,
@@ -98,48 +98,59 @@ function Status({ status, edition }: { readonly status: FactStatus; readonly edi
   );
 }
 
+type Tone = 'plain' | 'surface';
+
+const TONE_CLASS: Readonly<Record<Tone, string>> = {
+  plain: 'lp-section',
+  surface: 'lp-section lp-tone-surface',
+};
+
 /**
- * Un bloc de la page et ses absences (brief §3.3). `hideWhenMissing` masque le
- * bloc entier quand il n'y a rien à dire (avis, départ et dossard).
+ * Un bloc de la page et ses absences (brief §3.3), en bande pleine largeur.
+ * Les bandes alternent leurs fonds dans l'ordre où elles s'affichent :
+ * `tone` est calculé par la page, une fois les blocs masqués retirés.
  */
 function Section<T>({
   id,
+  eyebrow,
   title,
   page,
   block,
   none,
-  hideWhenMissing = false,
+  tone,
   children,
 }: {
   readonly id: string;
+  readonly eyebrow: string;
   readonly title: string;
   readonly page: RacePage;
   readonly block: Block<T>;
   readonly none?: string;
-  readonly hideWhenMissing?: boolean;
+  readonly tone: Tone;
   readonly children: (content: T) => ReactNode;
 }) {
-  if (hideWhenMissing && block.state !== 'published') return null;
-
   return (
-    <section className="rp-section" aria-labelledby={id}>
-      <h2 id={id} className="rp-h2">
-        {title}
-      </h2>
-      {block.state === 'published' ? (
-        <>
-          <Status status={block.status} edition={block.edition} />
-          {children(block.content)}
-        </>
-      ) : (
-        <p className="rp-missing">
-          {block.state === 'unverified'
-            ? copy.unverified
-            : block.state === 'not_published'
-              ? copy.notPublished(page.year)
-              : (none ?? copy.notPublished(page.year))}
-        </p>
-      )}
+    <section id={id} className={TONE_CLASS[tone]} aria-labelledby={`${id}-titre`}>
+      <div className="lp-wrap">
+        <SectionHead id={`${id}-titre`} eyebrow={eyebrow} title={title} />
+        {block.state === 'published' ? (
+          <>
+            <Status status={block.status} edition={block.edition} />
+            {children(block.content)}
+          </>
+        ) : (
+          <p className="pp-note rp-missing-note">
+            <Icon name="MinusCircle" size={20} />
+            <span>
+              {block.state === 'unverified'
+                ? copy.unverified
+                : block.state === 'not_published'
+                  ? copy.notPublished(page.year)
+                  : (none ?? copy.notPublished(page.year))}
+            </span>
+          </p>
+        )}
+      </div>
     </section>
   );
 }
@@ -162,28 +173,9 @@ function CtaLink({
       data-umami-event-position={position}
     >
       {RACE_PAGE_CTA_MODE === 'app' ? copy.ctaApp : copy.ctaWaitlist}
+      <Icon name="ArrowRight" size={20} />
     </a>
   );
-}
-
-function breadcrumbJsonLd(page: RacePage): string {
-  const site = publicEnv().NEXT_PUBLIC_SITE_URL.replace(/\/$/, '');
-  const items = [
-    { name: 'Accueil', path: '/' },
-    { name: 'Courses', path: '/courses' },
-    { name: page.event.name, path: `/courses/${page.event.slug}` },
-    { name: `${page.race.name} ${String(page.year)}`, path: racePath(page) },
-  ];
-  return JSON.stringify({
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: items.map((item, index) => ({
-      '@type': 'ListItem',
-      position: index + 1,
-      name: item.name,
-      item: `${site}${item.path}`,
-    })),
-  }).replace(/</g, '\\u003c');
 }
 
 export default async function RacePageRoute({ params }: { readonly params: Promise<Params> }) {
@@ -218,91 +210,36 @@ export default async function RacePageRoute({ params }: { readonly params: Promi
       : [{ label: 'Dénivelé positif', value: `${formatMeters(page.gainM)} D+` }]),
     ...(singleWave === undefined
       ? []
-      : [{ label: 'Départ', value: formatClock(singleWave.startAt, page.timeZone) }]),
+      : [{ label: 'Heure de départ', value: formatClock(singleWave.startAt, page.timeZone) }]),
     ...(page.timeLimitMinutes === undefined
       ? []
       : [{ label: 'Temps limite', value: formatDuration(page.timeLimitMinutes) }]),
   ];
 
-  return (
-    <div className="lp-shell">
-      <RunnerHeader />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: breadcrumbJsonLd(page) }}
-      />
+  /*
+   * Les blocs du brief §3.2, dans l'ordre. Ceux qui se masquent quand rien
+   * n'est publié (parcours, départ et dossard, FAQ) sont retirés avant de
+   * donner les fonds, pour que deux bandes voisines ne se confondent jamais.
+   */
+  type Entry = { readonly key: string; readonly render: (tone: Tone) => ReactNode };
+  const before: Entry[] = [];
+  const after: Entry[] = [];
 
-      <main className="lp-main rp-page">
-        <nav aria-label="Fil d’Ariane" className="rp-crumbs">
-          <ol>
-            <li>
-              <Link href="/">Accueil</Link>
-            </li>
-            <li>
-              <Link href="/courses">Courses</Link>
-            </li>
-            <li>
-              <Link href={`/courses/${page.event.slug}`}>{page.event.name}</Link>
-            </li>
-            <li aria-current="page">{page.race.name}</li>
-          </ol>
-        </nav>
-
-        {page.fictional ? (
-          <p className="rp-fictional" role="note">
-            {copy.fictional}
-          </p>
-        ) : null}
-        {usesPreviousEdition(page) ? (
-          <p className="rp-warning">{copy.previousEdition(page.year)}</p>
-        ) : null}
-
-        {/* 1. En-tête */}
-        <header className="rp-header">
-          <p className="pk-label lp-label-forest">{page.event.name}</p>
-          <h1 className="rp-h1">
-            {page.race.name} {String(page.year)}
-            {'\u00a0'}: barrières, ravitos et parcours
-          </h1>
-          <dl className="rp-facts">
-            {facts.map((fact) => (
-              <div key={fact.label} className="rp-fact">
-                <dt>{fact.label}</dt>
-                <dd>{fact.value}</dd>
-              </div>
-            ))}
-          </dl>
-          {page.checkedOn === undefined ? null : (
-            <p className="rp-checked">Vérifié le {formatDay(page.checkedOn)}</p>
-          )}
-          <div className="lp-actions">
-            <CtaLink page={page} position="entete" className="pk-btn pk-button-primary" />
-          </div>
-        </header>
-
-        {/* 2. Avis officiel */}
-        {page.notices.length === 0 ? null : (
-          <section className="rp-notices" aria-label="Avis officiels">
-            {page.notices.map((notice) => (
-              <div key={notice.title} className="lp-official rp-notice">
-                <div>
-                  <p className="rp-notice-head">
-                    <span className="lp-pill lp-pill-official">Officielle</span>
-                    <span className="rp-edition">Publié le {formatDay(notice.publishedOn)}</span>
-                  </p>
-                  <p className="rp-notice-title">{notice.title}</p>
-                  <p>{notice.body}</p>
-                </div>
-              </div>
-            ))}
-          </section>
-        )}
-
-        {/* 3. Le parcours */}
-        <Section id="parcours" title="Le parcours" page={page} block={page.course} hideWhenMissing>
+  if (page.course.state === 'published') {
+    before.push({
+      key: 'parcours',
+      render: (tone) => (
+        <Section
+          id="parcours"
+          eyebrow="Le terrain"
+          title="Le parcours"
+          page={page}
+          block={page.course}
+          tone={tone}
+        >
           {(course) => (
-            <>
-              <figure className="rp-figure">
+            <div className="lp-split">
+              <figure className="pp-panel rp-figure-panel">
                 <RaceProfile
                   points={course.points}
                   label={`Profil altimétrique du ${page.race.name}, de ${formatMeters(
@@ -310,20 +247,28 @@ export default async function RacePageRoute({ params }: { readonly params: Promi
                   )} à ${formatMeters(Math.max(...course.points.map((point) => point.altitudeM)))}`}
                 />
               </figure>
-              <p className="rp-p">{course.summary}</p>
-            </>
+              <p className="lp-lede">{course.summary}</p>
+            </div>
           )}
         </Section>
+      ),
+    });
+  }
 
-        {/* 4. Barrières horaires */}
-        <Section
-          id="barrieres"
-          title="Barrières horaires"
-          page={page}
-          block={page.cutoffs}
-          none={copy.none.cutoffs}
-        >
-          {() => (
+  before.push({
+    key: 'barrieres',
+    render: (tone) => (
+      <Section
+        id="barrieres"
+        eyebrow="Heures limites"
+        title="Barrières horaires"
+        page={page}
+        block={page.cutoffs}
+        none={copy.none.cutoffs}
+        tone={tone}
+      >
+        {() => (
+          <div className="pp-panel">
             <table className="rp-table">
               <caption className="rp-caption">
                 Heure limite de passage à chaque barrière
@@ -364,18 +309,26 @@ export default async function RacePageRoute({ params }: { readonly params: Promi
                 })}
               </tbody>
             </table>
-          )}
-        </Section>
+          </div>
+        )}
+      </Section>
+    ),
+  });
 
-        {/* 5. Ravitaillements */}
-        <Section
-          id="ravitaillements"
-          title="Ravitaillements"
-          page={page}
-          block={page.aidStations}
-          none={copy.none.aidStations}
-        >
-          {() => (
+  before.push({
+    key: 'ravitaillements',
+    render: (tone) => (
+      <Section
+        id="ravitaillements"
+        eyebrow="Sur le parcours"
+        title="Ravitaillements"
+        page={page}
+        block={page.aidStations}
+        none={copy.none.aidStations}
+        tone={tone}
+      >
+        {() => (
+          <div className="pp-panel">
             <table className="rp-table">
               <caption className="rp-caption">Ravitaillements, dans l’ordre du parcours.</caption>
               <thead>
@@ -399,119 +352,125 @@ export default async function RacePageRoute({ params }: { readonly params: Promi
                 ))}
               </tbody>
             </table>
-          )}
-        </Section>
+          </div>
+        )}
+      </Section>
+    ),
+  });
 
-        {/* 6. Appel à l'action */}
-        <aside className="rp-cta" aria-label="Préparer cette course avec PLUKA">
-          <p className="rp-cta-text">{copy.ctaBand}</p>
-          <CtaLink page={page} position="bande" className="pk-btn pk-button-primary" />
-        </aside>
+  after.push({
+    key: 'materiel',
+    render: (tone) => (
+      <Section
+        id="materiel"
+        eyebrow="Dans ton sac"
+        title="Matériel obligatoire"
+        page={page}
+        block={page.equipment}
+        none={copy.none.equipment}
+        tone={tone}
+      >
+        {(equipment) => (
+          <div className="lp-grid-3 pp-equipment">
+            <div className="lp-card">
+              <h3 className="lp-h3">Obligatoire</h3>
+              <CheckList points={equipment.mandatory} />
+            </div>
+            {equipment.conditional.length === 0 ? null : (
+              <div className="lp-card">
+                <h3 className="lp-h3">Selon les conditions</h3>
+                <CheckList
+                  points={equipment.conditional.map((entry) => `${entry.item}, ${entry.when}`)}
+                />
+              </div>
+            )}
+            {equipment.recommended.length === 0 ? null : (
+              <div className="lp-card lp-card-quiet">
+                <h3 className="lp-h3">Recommandé</h3>
+                <CheckList points={equipment.recommended} />
+              </div>
+            )}
+          </div>
+        )}
+      </Section>
+    ),
+  });
 
-        {/* 7. Matériel obligatoire */}
-        <Section
-          id="materiel"
-          title="Matériel obligatoire"
-          page={page}
-          block={page.equipment}
-          none={copy.none.equipment}
-        >
-          {(equipment) => (
-            <div className="rp-columns">
-              <div>
-                <h3 className="rp-h3">Obligatoire</h3>
-                <ul className="rp-list">
-                  {equipment.mandatory.map((item) => (
-                    <li key={item}>{item}</li>
+  after.push({
+    key: 'assistance',
+    render: (tone) => (
+      <Section
+        id="assistance"
+        eyebrow="Ton équipe"
+        title="Assistance"
+        page={page}
+        block={page.assistance}
+        none={copy.none.assistance}
+        tone={tone}
+      >
+        {(assistance) => (
+          <div className="lp-split">
+            <div className="pp-split-copy">
+              {assistancePoints.length === 0 ? null : (
+                <ul className="lp-grid-2 pp-features">
+                  {assistancePoints.map((point) => (
+                    <li key={point.name} className="lp-card pp-feature">
+                      <span className="pp-feature-icon" aria-hidden="true">
+                        <Icon name="UsersThree" size={22} />
+                      </span>
+                      <span className="pp-feature-text">
+                        <strong>{point.name}</strong>
+                        <br />
+                        <span className="rp-edition">{formatKm(point.km)}</span>
+                      </span>
+                    </li>
                   ))}
                 </ul>
-              </div>
-              {equipment.conditional.length === 0 ? null : (
-                <div>
-                  <h3 className="rp-h3">Selon les conditions</h3>
-                  <ul className="rp-list">
-                    {equipment.conditional.map((entry) => (
-                      <li key={entry.item}>
-                        {entry.item}, {entry.when}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
               )}
-              {equipment.recommended.length === 0 ? null : (
-                <div>
-                  <h3 className="rp-h3">Recommandé</h3>
-                  <ul className="rp-list">
-                    {equipment.recommended.map((item) => (
-                      <li key={item}>{item}</li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </div>
-          )}
-        </Section>
-
-        {/* 8. Assistance */}
-        <Section
-          id="assistance"
-          title="Assistance"
-          page={page}
-          block={page.assistance}
-          none={copy.none.assistance}
-        >
-          {(assistance) => (
-            <>
-              {assistancePoints.length === 0 ? null : (
-                <p className="rp-p">
-                  <strong>
-                    Point{assistancePoints.length > 1 ? 's' : ''} autorisé
-                    {assistancePoints.length > 1 ? 's' : ''}
-                    {'\u00a0'}:
-                  </strong>{' '}
-                  {assistancePoints
-                    .map((point) => `${point.name} (${formatKm(point.km)})`)
-                    .join(', ')}
-                </p>
-              )}
-              <ul className="rp-list">
-                {assistance.rules.map((rule) => (
-                  <li key={rule}>{rule}</li>
-                ))}
-              </ul>
               {assistance.access === undefined ? null : (
-                <p className="rp-p">
+                <p className="lp-p">
                   <strong>Accès{'\u00a0'}:</strong> {assistance.access}
                 </p>
               )}
-            </>
-          )}
-        </Section>
+            </div>
+            <div className="lp-card">
+              <h3 className="lp-h3">Les règles</h3>
+              <CheckList points={assistance.rules} />
+            </div>
+          </div>
+        )}
+      </Section>
+    ),
+  });
 
-        {/* 9. Départ et dossard */}
+  if (page.logistics.state === 'published') {
+    after.push({
+      key: 'depart',
+      render: (tone) => (
         <Section
           id="depart"
+          eyebrow="Le jour J"
           title="Départ et dossard"
           page={page}
           block={page.logistics}
-          hideWhenMissing
+          tone={tone}
         >
           {(logistics) => (
-            <dl className="rp-kv">
+            <dl className="lp-grid-3 pp-kv-cards">
               {page.waves.map((entry) => (
-                <div key={entry.label}>
+                <div key={entry.label} className="lp-card">
                   <dt>{entry.label}</dt>
-                  <dd>{formatClock(entry.startAt, page.timeZone)}</dd>
+                  <dd className="pp-tile-value">{formatClock(entry.startAt, page.timeZone)}</dd>
                 </div>
               ))}
               {logistics.bibPickup === undefined ? null : (
-                <div>
+                <div className="lp-card">
                   <dt>Retrait des dossards</dt>
                   <dd>{logistics.bibPickup}</dd>
                 </div>
               )}
               {logistics.transport === undefined ? null : (
-                <div>
+                <div className="lp-card">
                   <dt>Transports</dt>
                   <dd>{logistics.transport}</dd>
                 </div>
@@ -519,73 +478,189 @@ export default async function RacePageRoute({ params }: { readonly params: Promi
             </dl>
           )}
         </Section>
+      ),
+    });
+  }
 
-        {/* 10. Questions fréquentes — réponses dans le HTML, repliées sans JavaScript */}
-        {page.faq.length === 0 ? null : (
-          <section className="rp-section" aria-labelledby="questions">
-            <h2 id="questions" className="rp-h2">
+  if (page.faq.length > 0) {
+    after.push({
+      key: 'questions',
+      render: (tone) => (
+        <section id="questions" className={TONE_CLASS[tone]} aria-labelledby="questions-titre">
+          <div className="lp-wrap lp-narrow">
+            <h2 id="questions-titre" className="lp-h2 lp-faq-title">
               Questions fréquentes
             </h2>
-            <div className="rp-faq">
-              {page.faq.map((entry) => (
-                <details key={entry.q} className="rp-faq-item">
-                  <summary className="rp-faq-q">{entry.q}</summary>
-                  <p className="rp-faq-a">{entry.a}</p>
-                </details>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {/* 11. Sources */}
-        <section className="rp-section" aria-labelledby="sources">
-          <h2 id="sources" className="rp-h2">
-            Sources
-          </h2>
-          <ul className="rp-sources">
-            {page.sources.map((source) => (
-              <li key={source.title}>
-                {source.url === undefined ? (
-                  source.title
-                ) : (
-                  <a href={source.url} rel="noopener noreferrer" target="_blank">
-                    {source.title}
-                  </a>
-                )}
-                <span className="rp-edition"> · relevé le {formatDay(source.checkedOn)}</span>
-              </li>
-            ))}
-          </ul>
-          <p className="rp-disclaimer">{copy.disclaimer}</p>
-          <p className="rp-p">
-            <Link href="/contact">{copy.report}</Link>
-          </p>
+            <DetailsFaq entries={page.faq} />
+          </div>
         </section>
+      ),
+    });
+  }
 
-        {/* 12. Liens */}
-        <nav className="rp-links" aria-label="Autour de cette course">
-          <ul>
+  after.push({
+    key: 'sources',
+    render: (tone) => (
+      <section id="sources" className={TONE_CLASS[tone]} aria-labelledby="sources-titre">
+        <div className="lp-wrap lp-split">
+          <SectionHead id="sources-titre" eyebrow="Vérification" title="Sources" />
+          <div className="pp-split-copy">
+            <ul className="pp-sources">
+              {page.sources.map((source) => (
+                <li key={source.title} className="lp-card pp-feature">
+                  <span className="pp-feature-icon" aria-hidden="true">
+                    <Icon name="SealCheck" size={22} />
+                  </span>
+                  <span className="pp-feature-text">
+                    {source.url === undefined ? (
+                      source.title
+                    ) : (
+                      <a
+                        href={source.url}
+                        rel="noopener noreferrer"
+                        target="_blank"
+                        className="pp-link"
+                      >
+                        {source.title}
+                        <Icon name="ArrowUpRight" size={16} />
+                      </a>
+                    )}
+                    <br />
+                    <span className="rp-edition">Relevé le {formatDay(source.checkedOn)}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <p className="lp-p">{copy.disclaimer}</p>
+            <p>
+              <Link href="/contact" className="pp-link">
+                {copy.report}
+                <Icon name="ArrowRight" size={18} />
+              </Link>
+            </p>
+          </div>
+        </div>
+      </section>
+    ),
+  });
+
+  // Les bandes avant l'appel à l'action ; l'alternance reprend après la bande sombre.
+  const toneOf = (index: number): Tone => (index % 2 === 0 ? 'plain' : 'surface');
+
+  return (
+    <ProductShell>
+      <PageHero
+        crumbs={[
+          { name: 'Accueil', path: '/' },
+          { name: 'Courses', path: '/courses' },
+          { name: page.event.name, path: `/courses/${page.event.slug}` },
+          { name: `${page.race.name} ${String(page.year)}`, path: racePath(page) },
+        ]}
+        eyebrow={page.event.name}
+        title={`${page.race.name} ${String(page.year)}\u00a0: barrières, ravitos et parcours`}
+        visual={
+          <dl className="rp-hero-facts">
+            {facts.map((fact) => (
+              <div key={fact.label} className="rp-hero-fact">
+                <dt>{fact.label}</dt>
+                <dd>{fact.value}</dd>
+              </div>
+            ))}
+          </dl>
+        }
+      >
+        {page.fictional ? (
+          <p className="rp-fictional" role="note">
+            {copy.fictional}
+          </p>
+        ) : null}
+        {usesPreviousEdition(page) ? (
+          <p className="rp-warning">{copy.previousEdition(page.year)}</p>
+        ) : null}
+        {page.checkedOn === undefined ? null : (
+          <p className="pp-signature">PLUKA · Vérifié le {formatDay(page.checkedOn)}</p>
+        )}
+        <div className="lp-actions">
+          <CtaLink page={page} position="entete" className="pk-btn pk-button-primary" />
+        </div>
+      </PageHero>
+
+      {/* 2. Avis officiel */}
+      {page.notices.length === 0 ? null : (
+        <section className="lp-section rp-notices-band" aria-label="Avis officiels">
+          <div className="lp-wrap">
+            {page.notices.map((notice) => (
+              <div key={notice.title} className="lp-official rp-notice">
+                <Icon name="BellRinging" size={20} />
+                <div>
+                  <p className="rp-notice-head">
+                    <span className="lp-pill lp-pill-official">Officielle</span>
+                    <span className="rp-edition">Publié le {formatDay(notice.publishedOn)}</span>
+                  </p>
+                  <p className="rp-notice-title">{notice.title}</p>
+                  <p>{notice.body}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* 3 à 5. Parcours, barrières, ravitaillements */}
+      {before.map((entry, index) => (
+        <Fragment key={entry.key}>
+          {entry.render(toneOf(index + (page.notices.length === 0 ? 0 : 1)))}
+        </Fragment>
+      ))}
+
+      {/* 6. Appel à l'action */}
+      <section className="lp-section lp-tone-ink lp-topo-dark" aria-labelledby="preparer-titre">
+        <div className="lp-wrap lp-final">
+          <p className="pk-label lp-label-lichen">PLUKA</p>
+          <h2 id="preparer-titre" className="lp-h2">
+            {copy.ctaBand}
+          </h2>
+          <div className="lp-actions lp-actions-center">
+            <CtaLink page={page} position="bande" className="pk-btn pk-button-primary" />
+          </div>
+        </div>
+      </section>
+
+      {/* 7 à 11. Matériel, assistance, départ, FAQ, sources */}
+      {after.map((entry, index) => (
+        <Fragment key={entry.key}>{entry.render(toneOf(index))}</Fragment>
+      ))}
+
+      {/* 12. Liens */}
+      <nav
+        className="lp-section lp-tone-forest lp-topo-glacier"
+        aria-label="Autour de cette course"
+      >
+        <div className="lp-wrap">
+          <ul className="pp-links pp-links-flush">
             {siblings.map((sibling) => (
               <li key={sibling.race.slug}>
-                <Link href={racePath(sibling)}>{sibling.race.name}</Link>
+                <Link href={racePath(sibling)} className="pp-link">
+                  {sibling.race.name}
+                  <Icon name="ArrowRight" size={18} />
+                </Link>
               </li>
             ))}
             <li>
-              <Link href="/courses">Toutes les courses</Link>
+              <Link href="/courses" className="pp-link">
+                Toutes les courses
+                <Icon name="ArrowRight" size={18} />
+              </Link>
             </li>
             <li>
-              <Link href="/organisateurs">{copy.organizer}</Link>
+              <Link href="/organisateurs" className="pp-link">
+                {copy.organizer}
+                <Icon name="ArrowRight" size={18} />
+              </Link>
             </li>
           </ul>
-        </nav>
-      </main>
-
-      <SiteFooter
-        tagline={home.footerTagline}
-        columns={home.footerColumns}
-        domain="pluka.run"
-        disclaimer={home.footerDisclaimer}
-      />
-    </div>
+        </div>
+      </nav>
+    </ProductShell>
   );
 }
