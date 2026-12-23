@@ -189,3 +189,23 @@ export function metaDescription(page: RacePage): string {
       : `${topics.slice(0, -1).join(', ')} et ${topics[topics.length - 1] as string}`;
   return `${intro} ${list.charAt(0).toUpperCase()}${list.slice(1)}, avec la source de chaque info.`;
 }
+
+/** Chemin de la page d'un événement. */
+export function eventPath(eventSlug: string): string {
+  return `/courses/${eventSlug}`;
+}
+
+/** Un événement s'indexe si au moins un de ses formats s'indexe (brief §3.6). */
+export function isEventIndexable(pages: readonly RacePage[]): boolean {
+  return pages.some(isIndexable);
+}
+
+/** « 46,2 km · 2 850 m D+ » : ce qui est connu, rien d'autre. */
+export function figuresOf(page: RacePage): string {
+  return [
+    page.distanceKm === undefined ? null : formatKm(page.distanceKm),
+    page.gainM === undefined ? null : `${formatMeters(page.gainM)} D+`,
+  ]
+    .filter((value) => value !== null)
+    .join(' · ');
+}

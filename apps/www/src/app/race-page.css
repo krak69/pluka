@@ -406,3 +406,69 @@
   display: inline-block;
   min-height: 24px;
 }
+
+/* Événement et liste des courses : des filets, pas de cartes. */
+.rp-lede {
+  margin: 0;
+  max-width: 40rem;
+  font-size: 18px;
+  color: var(--pk-text-secondary);
+}
+
+.rp-formats,
+.rp-events,
+.rp-event-formats {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rp-formats,
+.rp-events {
+  border-top: 1px solid var(--lp-rule);
+}
+
+.rp-format,
+.rp-event {
+  padding: var(--space-5) 0;
+  border-bottom: 1px solid var(--lp-rule);
+}
+
+.rp-format-name,
+.rp-event-name {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 20px;
+  line-height: 1.25;
+}
+
+.rp-format-figures {
+  margin: var(--space-1) 0 0;
+  font-family: var(--font-mono);
+  font-size: 14px;
+}
+
+.rp-event-formats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+  margin-top: var(--space-3);
+}
+
+.rp-finder-label {
+  display: block;
+  margin-bottom: var(--space-2);
+  font-weight: 600;
+}
+
+.rp-finder-input {
+  width: 100%;
+  max-width: 28rem;
+  min-height: 44px;
+}
+
+.rp-finder-count {
+  margin: var(--space-3) 0 var(--space-4);
+  font-size: 14px;
+  color: var(--pk-text-secondary);
+}

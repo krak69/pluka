@@ -14,6 +14,7 @@ import {
   RACE_PAGES,
   type RacePage,
   findRacePage,
+  racePagesOfEvent,
   racePageCopy as copy,
 } from '@/content/race-pages';
 import { publicEnv } from '@/lib/env';
@@ -170,6 +171,7 @@ function breadcrumbJsonLd(page: RacePage): string {
   const items = [
     { name: 'Accueil', path: '/' },
     { name: 'Courses', path: '/courses' },
+    { name: page.event.name, path: `/courses/${page.event.slug}` },
     { name: `${page.race.name} ${String(page.year)}`, path: racePath(page) },
   ];
   return JSON.stringify({
@@ -189,6 +191,9 @@ export default async function RacePageRoute({ params }: { readonly params: Promi
   const [wave] = page.waves;
   const singleWave = page.waves.length === 1 ? wave : undefined;
   const points = pointsOf(page);
+  const siblings = racePagesOfEvent(page.event.slug).filter(
+    (other) => other.race.slug !== page.race.slug,
+  );
   const cutoffs = cutoffPointsOf(page);
   const aids = aidStationsOf(page);
   const assistancePoints = points.filter((point) => point.assistance === true);
@@ -236,7 +241,10 @@ export default async function RacePageRoute({ params }: { readonly params: Promi
             <li>
               <Link href="/courses">Courses</Link>
             </li>
-            <li aria-current="page">{page.event.name}</li>
+            <li>
+              <Link href={`/courses/${page.event.slug}`}>{page.event.name}</Link>
+            </li>
+            <li aria-current="page">{page.race.name}</li>
           </ol>
         </nav>
 
@@ -253,7 +261,8 @@ export default async function RacePageRoute({ params }: { readonly params: Promi
         <header className="rp-header">
           <p className="pk-label lp-label-forest">{page.event.name}</p>
           <h1 className="rp-h1">
-            {page.race.name} {String(page.year)} : barrières, ravitos et parcours
+            {page.race.name} {String(page.year)}
+            {'\u00a0'}: barrières, ravitos et parcours
           </h1>
           <dl className="rp-facts">
             {facts.map((fact) => (
@@ -556,9 +565,9 @@ export default async function RacePageRoute({ params }: { readonly params: Promi
         {/* 12. Liens */}
         <nav className="rp-links" aria-label="Autour de cette course">
           <ul>
-            {page.siblings.map((sibling) => (
-              <li key={sibling.slug}>
-                <Link href={`/courses/${page.event.slug}/${sibling.slug}`}>{sibling.name}</Link>
+            {siblings.map((sibling) => (
+              <li key={sibling.race.slug}>
+                <Link href={racePath(sibling)}>{sibling.race.name}</Link>
               </li>
             ))}
             <li>

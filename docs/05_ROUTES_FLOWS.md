@@ -207,7 +207,8 @@ Règles :
 /a-propos                À propos, provisoire — non indexée (§12.9)
 /cgv                     Conditions générales de vente (2026-12-22)
 /blog                    Bientôt — non indexée
-/courses                 Bientôt — non indexée
+/courses                 Liste des courses avec recherche — non indexée tant qu'aucune course ne l'est (§12.11)
+/courses/[event]         Un événement et ses formats ; un seul format redirige vers la course — même règle
 /courses/[event]/[race]  Page de course, gabarit sur une course fictive — non indexée (§12.11)
 /preparation-trail       Bientôt — non indexée
 ```

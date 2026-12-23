@@ -109,8 +109,6 @@ export type RacePage = {
   }>;
   readonly faq: readonly { readonly q: string; readonly a: string }[];
   readonly sources: readonly RaceSource[];
-  /** Autres formats du même événement, par leur slug de course. */
-  readonly siblings: readonly { readonly slug: string; readonly name: string }[];
 };
 
 /**
@@ -288,12 +286,80 @@ const CIMES_FICTIVES_46K: RacePage = {
       checkedOn: '2026-12-20',
     },
   ],
-  siblings: [],
 };
 
 /** Toutes les pages de course du site, par `event/race`. */
-export const RACE_PAGES: readonly RacePage[] = [CIMES_FICTIVES_46K];
+/**
+ * Deuxième format de la course fictive, volontairement incomplet : il montre
+ * les absences du brief §3.3 (non vérifié, non publié, pas de barrière) et
+ * donne à l'événement plusieurs formats.
+ */
+const CIMES_FICTIVES_18K: RacePage = {
+  fictional: true,
+  event: CIMES_FICTIVES_46K.event,
+  race: { slug: 'petit-tour-18k', name: 'Petit Tour 18 km' },
+  editionSlug: '2027',
+  year: 2027,
+  date: '2027-06-12',
+  timeZone: 'Europe/Paris',
+  startPlace: 'Valfroide',
+  finishPlace: 'Valfroide',
+  distanceKm: 18.4,
+  gainM: 980,
+  timeLimitMinutes: 5 * 60,
+  waves: [{ label: 'Départ unique', startAt: '2027-06-12T09:00:00+02:00' }],
+  checkedOn: '2026-12-20',
+  notices: [],
+  course: {
+    state: 'published',
+    status: 'official',
+    edition: 2027,
+    content: {
+      summary:
+        'Une boucle courte au départ de Valfroide : une seule montée, 870 m jusqu’au Col de la Lauze, puis une longue descente par le Refuge du Lac.',
+      points: [
+        { name: 'Départ — Valfroide', km: 0, altitudeM: 1050, gainM: 0 },
+        { name: 'Col de la Lauze', km: 7.8, altitudeM: 1920, gainM: 900 },
+        {
+          name: 'Refuge du Lac',
+          km: 12.1,
+          altitudeM: 1610,
+          gainM: 960,
+          aid: { kind: 'liquid', content: 'eau, boisson énergétique' },
+        },
+        {
+          name: 'Arrivée — Valfroide',
+          km: 18.4,
+          altitudeM: 1050,
+          gainM: 980,
+          aid: { kind: 'full' },
+        },
+      ],
+    },
+  },
+  cutoffs: { state: 'none' },
+  aidStations: { state: 'published', status: 'validated', edition: 2027, content: null },
+  equipment: { state: 'unverified' },
+  assistance: { state: 'not_published' },
+  logistics: { state: 'unverified' },
+  faq: [],
+  sources: [
+    {
+      title: 'Règlement 2027 du Trail des Cimes Fictives (document inventé)',
+      checkedOn: '2026-12-20',
+    },
+  ],
+};
+
+export const RACE_PAGES: readonly RacePage[] = [CIMES_FICTIVES_46K, CIMES_FICTIVES_18K];
 
 export function findRacePage(eventSlug: string, raceSlug: string): RacePage | undefined {
   return RACE_PAGES.find((page) => page.event.slug === eventSlug && page.race.slug === raceSlug);
+}
+
+/** Les formats d'un événement, du plus long au plus court. */
+export function racePagesOfEvent(eventSlug: string): readonly RacePage[] {
+  return [...RACE_PAGES.filter((page) => page.event.slug === eventSlug)].sort(
+    (a, b) => (b.distanceKm ?? 0) - (a.distanceKm ?? 0),
+  );
 }
