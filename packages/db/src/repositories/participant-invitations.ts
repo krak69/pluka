@@ -66,8 +66,6 @@ export interface ParticipantInvitationRepository {
   editionIncluded(editionId: string): Promise<boolean | null>;
   setEditionIncluded(editionId: string, included: boolean): Promise<void>;
   /** Canal B ouvert (0086). Nul quand l'édition n'est pas lisible par l'acteur. */
-  editionPartnerSales(editionId: string): Promise<boolean | null>;
-  setEditionPartnerSales(editionId: string, enabled: boolean): Promise<void>;
   preview(tokenHash: string): Promise<ParticipantInvitationPreviewRecord>;
   /** Rend la participation à ouvrir. */
   accept(tokenHash: string): Promise<string>;
@@ -203,26 +201,6 @@ export const participantInvitationRepository = defineRepository<ParticipantInvit
       await invoke(context.client, 'admin_set_edition_participants_included', {
         p_edition_id: editionId,
         p_included: included,
-      });
-    },
-
-    async editionPartnerSales(editionId) {
-      const row = unwrapMaybe(
-        await context.client
-          .from('editions')
-          .select('partner_sales_enabled')
-          .eq('id', editionId)
-          .maybeSingle(),
-        'editions.partnerSalesEnabled',
-      );
-
-      return row === null ? null : row.partner_sales_enabled;
-    },
-
-    async setEditionPartnerSales(editionId, enabled) {
-      await invoke(context.client, 'admin_set_edition_partner_sales', {
-        p_edition_id: editionId,
-        p_enabled: enabled,
       });
     },
 

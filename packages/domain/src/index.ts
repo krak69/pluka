@@ -877,7 +877,6 @@ export {
   declineParticipantInvitation,
   getRaceAdoption,
   isEditionParticipantsIncluded,
-  isEditionPartnerSalesOpen,
   listContactOptouts,
   listParticipantInvitations,
   previewParticipantInvitation,
@@ -885,7 +884,6 @@ export {
   countParticipantReminders,
   remindParticipantInvitations,
   setEditionParticipantsIncluded,
-  setEditionPartnerSales,
   type ParticipantInvitationContext,
 } from './participants/invitations.js';
 export {

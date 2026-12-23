@@ -1935,6 +1935,8 @@ Le moteur d’entitlements ignore totalement le canal de vente.
 
 # 73.2 Import des ventes — canal B (option d’inscription)
 
+> **Retiré par la grille du 2026-12-16, en base par 0176.** Le canal ne s’ouvre plus ; ce qui suit décrit 0086, gardé pour l’historique des droits déjà accordés.
+
 Use case :
 
 ```text

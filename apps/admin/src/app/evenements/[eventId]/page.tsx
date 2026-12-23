@@ -15,7 +15,6 @@ import {
   getRaceWaypoints,
   isEditionParticipantsIncluded,
   getEditionReferralCode,
-  isEditionPartnerSalesOpen,
   isRaceVisibleToRunners,
   listAdminOrganizations,
   listEditionDocuments,
@@ -33,7 +32,6 @@ import {
   changeEditionStatusAction,
   changeEventStatusAction,
   setEditionParticipantsIncludedAction,
-  setEditionPartnerSalesAction,
   setEditionReferralCodeActiveAction,
   liftEventSiteSuspensionAction,
   suspendEventSiteAction,
@@ -220,20 +218,6 @@ export default async function EventPage({
           [
             edition.id,
             await isEditionParticipantsIncluded(participantInvitationContext(session), {
-              editionId: edition.id,
-            }).catch(() => false),
-          ] as const,
-      ),
-    ),
-  );
-
-  const partnerSales = new Map(
-    await Promise.all(
-      editionsWithRaces.map(
-        async ({ edition }) =>
-          [
-            edition.id,
-            await isEditionPartnerSalesOpen(participantInvitationContext(session), {
               editionId: edition.id,
             }).catch(() => false),
           ] as const,
@@ -713,17 +697,16 @@ export default async function EventPage({
                 </div>
 
                 {/*
-                  Les trois réglages commerciaux de l'édition — accès inclus, option
-                  vendue, lien — se règlent à la signature d'un contrat, rarement
-                  ensuite : repliés, avec leur état dans le résumé.
+                  Les réglages commerciaux de l'édition — Pass Édition, lien — se règlent
+                  à la signature d'un contrat, rarement ensuite : repliés, avec leur état
+                  dans le résumé. L'option vendue à l'inscription (canal B) est retirée (0176).
                 */}
                 <details className="ad-advanced ad-edition-commerce">
                   <summary>
-                    Accès et ventes
+                    Pass Édition et lien
                     <span className="ad-edition-commerce-state">
                       {[
-                        `accès inclus ${inclusion.get(edition.id) === true ? 'ouvert' : 'fermé'}`,
-                        `option ${partnerSales.get(edition.id) === true ? 'ouverte' : 'fermée'}`,
+                        `Pass Édition ${inclusion.get(edition.id) === true ? 'actif' : 'inactif'}`,
                         ...(referralCodes.get(edition.id) === undefined
                           ? []
                           : [
@@ -734,13 +717,12 @@ export default async function EventPage({
                   </summary>
                   <div className="ad-event-status" id={`edition-${edition.id}-inclus`}>
                     <h4 className="ad-org-subtitle">
-                      Accès inclus des participants —{' '}
-                      {inclusion.get(edition.id) === true ? 'ouvert' : 'fermé'}
+                      Pass Édition — {inclusion.get(edition.id) === true ? 'actif' : 'inactif'}
                     </h4>
                     <p className="ad-org-panel-lede">
-                      Ouvert, les participants déjà sur PLUKA et ceux qui activeront leur invitation
-                      reçoivent l’accès premium à leur course, financé par l’organisation. À régler
-                      selon le contrat.
+                      Actif, les participants déjà sur PLUKA et ceux qui activeront leur invitation
+                      reçoivent la préparation complète de leur course, financée par l’organisation,
+                      sans aucun prix affiché. À régler selon le devis signé.
                     </p>
                     <ConsoleAction
                       action={setEditionParticipantsIncludedAction}
@@ -751,50 +733,14 @@ export default async function EventPage({
                       }}
                       label={
                         inclusion.get(edition.id) === true
-                          ? 'Fermer l’accès inclus'
-                          : 'Ouvrir l’accès inclus'
+                          ? 'Retirer le Pass Édition'
+                          : 'Activer le Pass Édition'
                       }
                       {...(inclusion.get(edition.id) === true
                         ? {}
                         : {
                             confirm:
-                              'L’organisation finance l’accès premium de ses participants : ceux déjà sur PLUKA le reçoivent tout de suite, les suivants à l’activation.',
-                          })}
-                    />
-                  </div>
-
-                  <div className="ad-event-status" id={`edition-${edition.id}-option`}>
-                    <h4 className="ad-org-subtitle">
-                      Option PLUKA vendue à l’inscription —{' '}
-                      {partnerSales.get(edition.id) === true ? 'ouverte' : 'fermée'}
-                    </h4>
-                    <p className="ad-org-panel-lede">
-                      Canal B : l’organisation vend l’option dans son formulaire d’inscription et
-                      transmet ses acheteurs dans son fichier (colonnes Option PLUKA et Référence).
-                      Chaque acheteur reçoit un Race Pass, facturé à l’organisation au prix de
-                      cession du contrat. À ouvrir à la signature ; incompatible avec l’accès
-                      inclus.
-                    </p>
-                    <ConsoleAction
-                      action={setEditionPartnerSalesAction}
-                      fields={{
-                        editionId: edition.id,
-                        eventId: event.id,
-                        enabled: String(partnerSales.get(edition.id) !== true),
-                      }}
-                      label={
-                        partnerSales.get(edition.id) === true
-                          ? 'Fermer la vente de l’option'
-                          : 'Ouvrir la vente de l’option'
-                      }
-                      {...(partnerSales.get(edition.id) === true
-                        ? {
-                            confirm:
-                              'Les ventes déjà importées restent et leurs Race Pass aussi ; les prochains fichiers n’en créeront plus.',
-                          }
-                        : {
-                            confirm:
-                              'Le contrat de l’organisation fixe-t-il le prix de cession ? Les acheteurs importés recevront un Race Pass.',
+                              'L’organisation finance la préparation complète de ses participants : ceux déjà sur PLUKA la reçoivent tout de suite, les suivants à l’activation.',
                           })}
                     />
                   </div>
@@ -808,8 +754,8 @@ export default async function EventPage({
                       <p className="ad-org-panel-lede">
                         Canal A : l’organisation colle ce lien dans sa confirmation d’inscription.
                         Le code se pose sur la participation du coureur qui valide sa course par ce
-                        lien ; un achat lui sera attribué. Couper le lien ne retire rien de ce qui
-                        est déjà attribué.
+                        lien ; un achat lui est attribué pour la mesure, sans effet sur le prix ni
+                        commission. Couper le lien ne retire rien de ce qui est déjà attribué.
                       </p>
                       <ConsoleAction
                         action={setEditionReferralCodeActiveAction}

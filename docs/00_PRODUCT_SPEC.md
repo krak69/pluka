@@ -2270,7 +2270,7 @@ Les éléments suivants ne doivent pas être ajoutés spontanément :
 | Sorties illimitées Pass Saison | **Core premium** |
 | ~~Race Pass early bird~~ | supprimé le 2026-12-22 (§6.5) |
 | Vente via l’organisateur — lien + code (canal A) | **Core commercial** |
-| Vente via l’organisateur — option d’inscription (canal B) | **Core commercial, sur demande** |
+| ~~Vente via l’organisateur — option d’inscription (canal B)~~ | supprimé le 2026-12-22, retiré en base par 0176 |
 | Bibliothèque | **Pass Saison / V1** |
 | Demander à PLUKA | **V1** |
 | Communauté légère | **V1 non bloquante** |

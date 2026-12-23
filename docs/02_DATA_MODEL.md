@@ -1055,7 +1055,13 @@ prestataire, puis applique. `status` : `received`, `processed`, `rejected` ; `re
 la réponse de la base ou le motif du rejet. Le dépôt passe par l'outbox
 (`billing.webhook_received` → file `pluka_billing`).
 
-## 10.3.1 `partner_sale_lines` — canal B
+## 10.3.1 `partner_sale_lines` — canal B (retiré)
+
+> **Retiré par 0176 (grille du 2026-12-16).** `editions.partner_sales_enabled` est toujours
+> faux (contrainte `editions_partner_sales_retired`) et `admin_set_edition_partner_sales`
+> n'existe plus : un fichier qui porte la colonne Option PLUKA n'enregistre aucune vente.
+> La table, la colonne et la source `partner_sale` restent pour l'historique ; un droit déjà
+> accordé ne se retire pas. La description ci-dessous est celle de 0086.
 
 Une vente de l'option « Prépa PLUKA » encaissée par l'organisation dans son formulaire
 d'inscription (`00_PRODUCT_SPEC` §6.5.5, 0086). C'est la trace commerciale d'un Race Pass

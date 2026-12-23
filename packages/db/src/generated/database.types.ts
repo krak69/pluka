@@ -7337,10 +7337,6 @@ export type Database = {
         Args: { p_edition_id: string; p_included: boolean }
         Returns: undefined
       }
-      admin_set_edition_partner_sales: {
-        Args: { p_edition_id: string; p_enabled: boolean }
-        Returns: undefined
-      }
       admin_set_race_intelligence_pilot: {
         Args: { p_enabled: boolean; p_organization_id: string }
         Returns: undefined
