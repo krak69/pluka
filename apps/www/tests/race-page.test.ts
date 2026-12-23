@@ -10,6 +10,7 @@ import {
   formatDuration,
   isIndexable,
   metaDescription,
+  profileGeometry,
   usesPreviousEdition,
 } from '@/lib/race-page';
 
@@ -144,5 +145,25 @@ describe('ce que la page annonce', () => {
   it('trouve une page par son événement et sa course, et rien d’autre', () => {
     expect(findRacePage('cimes-fictives', 'grand-tour-46k')).toBe(fictional);
     expect(findRacePage('cimes-fictives', 'autre')).toBeUndefined();
+  });
+});
+
+describe('image de partage', () => {
+  it('trace le profil dans la boîte, du premier au dernier point, et place les barrières', () => {
+    const geometry = profileGeometry(
+      [
+        { name: 'Départ', km: 0, altitudeM: 1000, gainM: 0 },
+        { name: 'Col', km: 5, altitudeM: 2000, gainM: 1000, cutoffAt: '2027-06-12T09:00:00+02:00' },
+        { name: 'Arrivée', km: 10, altitudeM: 1000, gainM: 1000 },
+      ],
+      { width: 100, height: 50 },
+    );
+
+    expect(geometry?.line).toBe('M0.0 50.0 L50.0 0.0 L100.0 50.0');
+    expect(geometry?.cutoffs).toEqual([{ x: 50, y: 0 }]);
+  });
+
+  it('ne dessine rien sans parcours', () => {
+    expect(profileGeometry([], { width: 100, height: 50 })).toBeNull();
   });
 });

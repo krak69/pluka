@@ -209,3 +209,42 @@ export function figuresOf(page: RacePage): string {
     .filter((value) => value !== null)
     .join(' · ');
 }
+
+/**
+ * Tracé du profil dans une boîte donnée, depuis les points publiés : une ligne
+ * droite entre deux points, sans altitude supposée entre eux. Sert à l'image
+ * de partage, qui ne peut pas lire le CSS du profil de la page.
+ */
+export function profileGeometry(
+  points: readonly RacePoint[],
+  box: { readonly width: number; readonly height: number },
+): {
+  readonly line: string;
+  readonly area: string;
+  readonly cutoffs: readonly { readonly x: number; readonly y: number }[];
+} | null {
+  const first = points[0];
+  const last = points[points.length - 1];
+  if (first === undefined || last === undefined || last.km <= first.km) return null;
+
+  const altitudes = points.map((point) => point.altitudeM);
+  const low = Math.min(...altitudes);
+  const span = Math.max(Math.max(...altitudes) - low, 1);
+  const x = (km: number) => ((km - first.km) / (last.km - first.km)) * box.width;
+  const y = (altitude: number) => box.height - ((altitude - low) / span) * box.height;
+
+  const line = points
+    .map(
+      (point, index) =>
+        `${index === 0 ? 'M' : 'L'}${x(point.km).toFixed(1)} ${y(point.altitudeM).toFixed(1)}`,
+    )
+    .join(' ');
+
+  return {
+    line,
+    area: `${line} L${box.width} ${box.height} L0 ${box.height} Z`,
+    cutoffs: points
+      .filter((point) => point.cutoffAt !== undefined)
+      .map((point) => ({ x: x(point.km), y: y(point.altitudeM) })),
+  };
+}
