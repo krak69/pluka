@@ -3,8 +3,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { ComponentType } from 'react';
 
-import { Breadcrumbs } from '@/components/breadcrumbs';
-import { ProductCta, ProductShell } from '@/components/product-page';
+import { Icon } from '@/components/icon';
+import { Band, PageHero, ProductCta, ProductShell } from '@/components/product-page';
 import { type Guide, GUIDES, findGuide, guidePath, isPublished } from '@/content/guides';
 import { publicEnv } from '@/lib/env';
 import { formatDay } from '@/lib/race-page';
@@ -87,39 +87,57 @@ export default async function GuidePage({ params }: { readonly params: Promise<P
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: articleJsonLd(guide) }}
       />
-      <Breadcrumbs
-        items={[
-          { name: 'Accueil', path: '/' },
-          { name: 'Guides', path: '/guides' },
-          { name: guide.h1, path: guidePath(guide) },
-        ]}
-      />
-
-      {isPublished(guide) ? null : (
-        <p className="rp-warning" role="note">
-          Brouillon en relecture : ce guide n’est pas encore publié ni indexé.
-        </p>
-      )}
-
-      <article className="rp-section">
-        <header className="rp-header">
-          <p className="pk-label lp-label-forest">Guide</p>
-          <h1 className="rp-h1">{guide.h1}</h1>
-          <p className="rp-checked">
+      <article>
+        <PageHero
+          crumbs={[
+            { name: 'Accueil', path: '/' },
+            { name: 'Guides', path: '/guides' },
+            { name: guide.h1, path: guidePath(guide) },
+          ]}
+          eyebrow="Guide"
+          title={guide.h1}
+          lede={guide.description}
+        >
+          <p className="pp-signature">
             {guide.reviewedOn === null
               ? 'PLUKA · brouillon'
               : `PLUKA · Mis à jour le ${formatDay(guide.reviewedOn)}`}
           </p>
-        </header>
+        </PageHero>
 
-        <Body />
+        {isPublished(guide) ? null : (
+          <div className="lp-wrap lp-narrow">
+            <p className="rp-warning" role="note">
+              Brouillon en relecture : ce guide n’est pas encore publié ni indexé.
+            </p>
+          </div>
+        )}
+
+        <div className="lp-section">
+          <div className="lp-wrap lp-narrow">
+            <div className="rp-section pp-article">
+              <Body />
+            </div>
+          </div>
+        </div>
       </article>
 
-      <section className="rp-section" aria-label="Pour aller plus loin">
-        <p className="rp-p">
-          <Link href={guide.related.href}>{guide.related.label}</Link>
-        </p>
-      </section>
+      <Band label="Pour aller plus loin" tone="surface" narrow>
+        <ul className="pp-links pp-links-flush">
+          <li>
+            <Link href={guide.related.href} className="pp-link">
+              {guide.related.label}
+              <Icon name="ArrowRight" size={18} />
+            </Link>
+          </li>
+          <li>
+            <Link href="/guides" className="pp-link">
+              Tous les guides
+              <Icon name="ArrowRight" size={18} />
+            </Link>
+          </li>
+        </ul>
+      </Band>
 
       <ProductCta
         text="Prépare ta prochaine course avec PLUKA."

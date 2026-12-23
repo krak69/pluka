@@ -1,12 +1,20 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
-import { Breadcrumbs } from '@/components/breadcrumbs';
-import { DetailsFaq } from '@/components/details-faq';
+import { Icon } from '@/components/icon';
 import { PricingCards } from '@/components/pricing-cards';
-import { ProductCta, ProductShell } from '@/components/product-page';
+import {
+  Band,
+  CheckList,
+  FaqBand,
+  PageHero,
+  ProductCta,
+  ProductShell,
+  SectionHead,
+} from '@/components/product-page';
 import { RelatedGuides } from '@/components/related-guides';
 import { pricing } from '@/content/homepage';
+import { OFFERS } from '@/content/offers';
 import { pricingPage as c } from '@/content/product-pages';
 
 import '../race-page.css';
@@ -26,71 +34,78 @@ export const metadata: Metadata = {
 
 export default function PricingPage() {
   return (
-    <ProductShell wide>
-      <Breadcrumbs
-        items={[
+    <ProductShell>
+      <PageHero
+        crumbs={[
           { name: 'Accueil', path: '/' },
           { name: c.crumb, path: '/tarifs' },
         ]}
+        eyebrow={c.eyebrow}
+        title={c.h1}
+        lede={c.lede}
       />
 
-      <header className="rp-header">
-        <p className="pk-label lp-label-forest">{c.eyebrow}</p>
-        <h1 className="rp-h1">{c.h1}</h1>
-        <p className="rp-lede">{c.lede}</p>
-      </header>
-
-      <p className="lp-beta-banner">
-        <span className="pk-label lp-label-lichen">Bêta</span>
-        {pricing.beta}
-      </p>
-
-      <section className="rp-section" aria-label="Les offres">
+      <Band id="offres" tone="surface">
+        {/* Titre pour les lecteurs d'écran : les cartes portent des h3. */}
+        <h2 id="offres" className="pk-visually-hidden">
+          Les offres
+        </h2>
+        <p className="lp-beta-banner">
+          <span className="pk-label lp-label-lichen">Bêta</span>
+          {pricing.beta}
+        </p>
         <PricingCards placement="page_tarifs" />
-      </section>
+      </Band>
 
-      <section className="rp-section" aria-labelledby="gratuit">
-        <h2 id="gratuit" className="rp-h2">
-          {c.alwaysFree.title}
-        </h2>
-        <p className="rp-p">{c.alwaysFree.text}</p>
-        <ul className="rp-list">
-          {c.alwaysFree.points.map((point) => (
-            <li key={point}>{point}</li>
-          ))}
+      <Band id="gratuit">
+        <div className="lp-split lp-split-center">
+          <SectionHead
+            id="gratuit"
+            eyebrow="Toujours gratuit"
+            title={c.alwaysFree.title}
+            lede={c.alwaysFree.text}
+          />
+          <div className="lp-card pp-card-accent">
+            <p className="lp-card-kicker">
+              <Icon name="ShieldCheck" size={18} className="lp-ico-forest" />
+              {OFFERS.free.name}, et pour tous
+            </p>
+            <CheckList points={c.alwaysFree.points} />
+          </div>
+        </div>
+      </Band>
+
+      <Band id="pass-edition" tone="forest">
+        <div className="lp-split lp-split-center">
+          <SectionHead id="pass-edition" eyebrow="Organisateurs" title={c.edition.title} onDark />
+          <div className="pp-split-copy">
+            <p className="lp-lede">{c.edition.text}</p>
+            <p>
+              <Link href={c.edition.link.href} className="pp-link">
+                {c.edition.link.label}
+                <Icon name="ArrowRight" size={18} />
+              </Link>
+            </p>
+          </div>
+        </div>
+      </Band>
+
+      <Band id="bon-a-savoir" tone="surface">
+        <SectionHead id="bon-a-savoir" eyebrow="Conditions" title={c.terms.title} />
+        <div className="lp-card pp-terms">
+          <CheckList points={c.terms.points} />
+        </div>
+        <ul className="pp-links">
+          <li>
+            <Link href={c.terms.cgv.href} className="pp-link">
+              {c.terms.cgv.label}
+              <Icon name="ArrowRight" size={18} />
+            </Link>
+          </li>
         </ul>
-      </section>
+      </Band>
 
-      <section className="rp-section" aria-labelledby="pass-edition">
-        <h2 id="pass-edition" className="rp-h2">
-          {c.edition.title}
-        </h2>
-        <p className="rp-p">{c.edition.text}</p>
-        <p className="rp-p">
-          <Link href={c.edition.link.href}>{c.edition.link.label}</Link>
-        </p>
-      </section>
-
-      <section className="rp-section" aria-labelledby="bon-a-savoir">
-        <h2 id="bon-a-savoir" className="rp-h2">
-          {c.terms.title}
-        </h2>
-        <ul className="rp-list">
-          {c.terms.points.map((point) => (
-            <li key={point}>{point}</li>
-          ))}
-        </ul>
-        <p className="rp-p">
-          <Link href={c.terms.cgv.href}>{c.terms.cgv.label}</Link>
-        </p>
-      </section>
-
-      <section className="rp-section" aria-labelledby="questions">
-        <h2 id="questions" className="rp-h2">
-          Questions fréquentes
-        </h2>
-        <DetailsFaq entries={c.faq} />
-      </section>
+      <FaqBand entries={c.faq} tone="plain" />
 
       <RelatedGuides path="/tarifs" />
 

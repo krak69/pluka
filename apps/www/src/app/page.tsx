@@ -4,11 +4,13 @@ import Link from 'next/link';
 import { FaqList } from '@/components/faq-list';
 import { Icon } from '@/components/icon';
 import { RunnerHeader } from '@/components/page-headers';
+import { GuideCards } from '@/components/guide-cards';
+import { PlanTimeline } from '@/components/plan-timeline';
 import { PricingCards } from '@/components/pricing-cards';
 import { Profile } from '@/components/profile';
 import { SectionHead } from '@/components/section-head';
 import { SiteFooter } from '@/components/site-footer';
-import { guidePath, publishedGuides } from '@/content/guides';
+import { publishedGuides } from '@/content/guides';
 import * as c from '@/content/homepage';
 import { publicEnv } from '@/lib/env';
 
@@ -89,12 +91,6 @@ function StructuredData({ site, app }: { readonly site: string; readonly app: st
     />
   );
 }
-
-const TIMELINE_TONE = {
-  plain: 'lp-tl-row',
-  glacier: 'lp-tl-row lp-tl-row-glacier',
-  warning: 'lp-tl-row lp-tl-row-warning',
-} as const;
 
 const STATUS_TONE = {
   official: 'lp-pill lp-pill-official',
@@ -345,37 +341,7 @@ export default function HomePage() {
               </div>
             </div>
 
-            <figure className="lp-mock">
-              <div className="lp-mock-bar">
-                <span className="pk-label">Mon plan</span>
-                <span className="lp-mock-bar-value">{c.plan.timelineTitle}</span>
-                <span className="lp-mock-bar-meta">{c.plan.timelineMeta}</span>
-              </div>
-              <ol className="lp-tl">
-                {c.plan.timeline.map((step) => (
-                  <li key={step.name} className={TIMELINE_TONE[step.tone]}>
-                    <Icon
-                      name={step.icon}
-                      size={18}
-                      className={step.tone === 'warning' ? 'lp-ico-dawn' : 'lp-ico-forest'}
-                    />
-                    <span className="lp-row-main">
-                      <span className="lp-row-label">{step.name}</span>
-                      <span className="lp-row-meta">{step.meta}</span>
-                    </span>
-                    <span className="lp-mono-value">{step.eta}</span>
-                  </li>
-                ))}
-              </ol>
-              <ul className="lp-chips lp-mock-chips">
-                {c.plan.chips.map((chip) => (
-                  <li key={chip} className="lp-chip">
-                    {chip}
-                  </li>
-                ))}
-              </ul>
-              <figcaption className="lp-mock-caption">{c.demoNote}</figcaption>
-            </figure>
+            <PlanTimeline />
           </div>
         </section>
 
@@ -562,20 +528,7 @@ export default function HomePage() {
                 title={c.guides.title}
                 lede={c.guides.lede}
               />
-              <div className="lp-grid-3">
-                {publishedGuides()
-                  .slice(0, 3)
-                  .map((guide) => (
-                    <article key={guide.slug} className="lp-card">
-                      <h3 className="lp-h3">
-                        <Link href={guidePath(guide)} className="lp-guide-link">
-                          {guide.h1}
-                        </Link>
-                      </h3>
-                      <p className="lp-p">{guide.description}</p>
-                    </article>
-                  ))}
-              </div>
+              <GuideCards guides={publishedGuides().slice(0, 3)} />
               <p className="lp-guides-more">
                 <Link href="/guides" className="lp-guide-link">
                   {c.guides.more}

@@ -1,10 +1,7 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
-
-import { Breadcrumbs } from '@/components/breadcrumbs';
-import { ProductShell } from '@/components/product-page';
-import { guidePath, publishedGuides } from '@/content/guides';
-import { formatDay } from '@/lib/race-page';
+import { GuideCards } from '@/components/guide-cards';
+import { Band, PageHero, ProductCta, ProductShell } from '@/components/product-page';
+import { publishedGuides } from '@/content/guides';
 
 import '../race-page.css';
 
@@ -36,41 +33,29 @@ export default function GuidesPage() {
 
   return (
     <ProductShell>
-      <Breadcrumbs
-        items={[
+      <PageHero
+        crumbs={[
           { name: 'Accueil', path: '/' },
           { name: 'Guides', path: '/guides' },
         ]}
+        eyebrow="Guides"
+        title="Guides pour préparer sa course de trail"
+        lede="Des méthodes concrètes, chacune avec un exemple chiffré complet, pour préparer la course que tu vas courir."
       />
 
-      <header className="rp-header">
-        <p className="pk-label lp-label-forest">Guides</p>
-        <h1 className="rp-h1">Guides pour préparer sa course de trail</h1>
-        <p className="rp-lede">
-          Des méthodes concrètes, chacune avec un exemple chiffré complet, pour préparer la course
-          que tu vas courir.
-        </p>
-      </header>
+      <Band label="Les guides">
+        {guides.length === 0 ? (
+          <p className="lp-lede">Les premiers guides arrivent bientôt.</p>
+        ) : (
+          <GuideCards guides={guides} headingLevel="h2" />
+        )}
+      </Band>
 
-      {guides.length === 0 ? (
-        <p className="rp-p">Les premiers guides arrivent bientôt.</p>
-      ) : (
-        <section className="rp-section" aria-label="Les guides">
-          <ul className="rp-events">
-            {guides.map((guide) => (
-              <li key={guide.slug} className="rp-event">
-                <Link href={guidePath(guide)} className="rp-event-name">
-                  {guide.h1}
-                </Link>
-                <p className="rp-p">{guide.description}</p>
-                {guide.reviewedOn === null ? null : (
-                  <p className="rp-checked">Mis à jour le {formatDay(guide.reviewedOn)}</p>
-                )}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      <ProductCta
+        text="Prépare ta prochaine course avec PLUKA."
+        label="Devenir bêta-testeur"
+        placement="guides_bande"
+      />
     </ProductShell>
   );
 }

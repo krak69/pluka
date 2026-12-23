@@ -1,9 +1,18 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
-import { Breadcrumbs } from '@/components/breadcrumbs';
-import { DetailsFaq } from '@/components/details-faq';
-import { ProductCta, ProductShell } from '@/components/product-page';
+import { Icon } from '@/components/icon';
+import { PlanTimeline } from '@/components/plan-timeline';
+import {
+  Band,
+  CheckList,
+  FaqBand,
+  FeatureCards,
+  PageHero,
+  ProductCta,
+  ProductShell,
+  SectionHead,
+} from '@/components/product-page';
 import { RelatedGuides } from '@/components/related-guides';
 import { betaSignupUrl, faq } from '@/content/homepage';
 import { planPage as c } from '@/content/product-pages';
@@ -31,114 +40,135 @@ export const metadata: Metadata = {
 export default function PlanPage() {
   return (
     <ProductShell>
-      <Breadcrumbs
-        items={[
+      <PageHero
+        crumbs={[
           { name: 'Accueil', path: '/' },
           { name: c.crumb, path: '/plan-de-course' },
         ]}
-      />
-
-      <header className="rp-header">
-        <p className="pk-label lp-label-forest">{c.eyebrow}</p>
-        <h1 className="rp-h1">{c.h1}</h1>
-        <p className="rp-lede">{c.lede}</p>
+        eyebrow={c.eyebrow}
+        title={c.h1}
+        lede={c.lede}
+        visual={<PlanTimeline />}
+      >
         <div className="lp-actions">
           <a className="pk-btn pk-button-primary" href={betaSignupUrl('plan_de_course_entete')}>
             {c.cta.label}
+            <Icon name="ArrowRight" size={20} />
+          </a>
+          <a className="pk-btn pk-button-ghost-dark" href="#exemple">
+            Voir l’exemple détaillé
           </a>
         </div>
-      </header>
+      </PageHero>
 
-      <section className="rp-section" aria-labelledby="contenu">
-        <h2 id="contenu" className="rp-h2">
-          {c.contains.title}
-        </h2>
-        <ul className="rp-list">
-          {c.contains.points.map((point) => (
-            <li key={point}>{point}</li>
-          ))}
-        </ul>
-      </section>
+      <Band id="contenu">
+        <SectionHead id="contenu" eyebrow={c.contains.eyebrow} title={c.contains.title} />
+        <FeatureCards items={c.contains.points} />
+      </Band>
 
-      <section className="rp-section" aria-labelledby="exemple">
-        <h2 id="exemple" className="rp-h2">
-          {c.example.title}
-        </h2>
-        <p className="rp-fictional" role="note">
-          {c.example.note}
-        </p>
-        <table className="rp-table">
-          <caption className="rp-caption">{c.example.caption}</caption>
-          <thead>
-            <tr>
-              <th scope="col">Point</th>
-              <th scope="col">Km</th>
-              <th scope="col">Passage prévu</th>
-              <th scope="col">Barrière</th>
-              <th scope="col">Marge</th>
-            </tr>
-          </thead>
-          <tbody>
-            {c.example.rows.map((row) => (
-              <tr key={row.point}>
-                <th scope="row">{row.point}</th>
-                <td data-label="Km">{row.km}</td>
-                <td data-label="Passage prévu">{row.eta}</td>
-                <td data-label="Barrière">{row.cutoff ?? '—'}</td>
-                <td data-label="Marge">{row.margin ?? '—'}</td>
+      <Band id="exemple" tone="surface">
+        <SectionHead id="exemple" eyebrow={c.example.eyebrow} title={c.example.title} />
+        <div className="pp-panel">
+          <table className="rp-table">
+            <caption className="rp-caption">{c.example.caption}</caption>
+            <thead>
+              <tr>
+                <th scope="col">Point</th>
+                <th scope="col">Km</th>
+                <th scope="col">Passage prévu</th>
+                <th scope="col">Barrière</th>
+                <th scope="col">Marge</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-        <p className="rp-p">{c.example.summary}</p>
-      </section>
-
-      <section className="rp-section" aria-labelledby="calcul">
-        <h2 id="calcul" className="rp-h2">
-          {c.method.title}
-        </h2>
-        {c.method.paragraphs.map((paragraph) => (
-          <p key={paragraph} className="rp-p">
-            {paragraph}
-          </p>
-        ))}
-      </section>
-
-      <section className="rp-section" aria-labelledby="barrieres">
-        <h2 id="barrieres" className="rp-h2">
-          {c.cutoffs.title}
-        </h2>
-        <p className="rp-p">{c.cutoffs.text}</p>
-      </section>
-
-      <section className="rp-section" aria-labelledby="acces">
-        <h2 id="acces" className="rp-h2">
-          {c.access.title}
-        </h2>
-        <div className="rp-columns">
-          {[c.access.free, c.access.paid].map((group) => (
-            <div key={group.label}>
-              <h3 className="rp-h3">{group.label}</h3>
-              <ul className="rp-list">
-                {group.points.map((point) => (
-                  <li key={point}>{point}</li>
-                ))}
-              </ul>
-            </div>
-          ))}
+            </thead>
+            <tbody>
+              {c.example.rows.map((row) => (
+                <tr key={row.point}>
+                  <th scope="row">{row.point}</th>
+                  <td data-label="Km">{row.km}</td>
+                  <td data-label="Passage prévu">{row.eta}</td>
+                  <td data-label="Barrière">{row.cutoff ?? '—'}</td>
+                  <td data-label="Marge">{row.margin ?? '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <div className="pp-panel-foot">
+            <p>{c.example.summary}</p>
+            <p className="pp-fictional" role="note">
+              {c.example.note}
+            </p>
+          </div>
         </div>
-        <p className="rp-p">
-          <Link href="/tarifs">Voir les tarifs</Link> ·{' '}
-          <Link href="/nutrition">La nutrition calée sur ton plan</Link>
-        </p>
-      </section>
+      </Band>
 
-      <section className="rp-section" aria-labelledby="questions">
-        <h2 id="questions" className="rp-h2">
-          Questions fréquentes
-        </h2>
-        <DetailsFaq entries={pickFaq(faq, c.faqQuestions)} />
-      </section>
+      <Band id="calcul" tone="ink">
+        <SectionHead id="calcul" eyebrow={c.method.eyebrow} title={c.method.title} onDark />
+        <ol className="lp-grid-3 pp-steps">
+          {c.method.steps.map((step, index) => (
+            <li key={step.title} className="lp-card pp-step">
+              <span className="lp-step-num" aria-hidden="true">
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              <h3 className="lp-h3">{step.title}</h3>
+              <p className="lp-p">{step.text}</p>
+            </li>
+          ))}
+        </ol>
+      </Band>
+
+      <Band id="barrieres">
+        <div className="lp-split lp-split-center">
+          <div className="pp-split-copy">
+            <SectionHead id="barrieres" eyebrow={c.cutoffs.eyebrow} title={c.cutoffs.title} />
+            <p className="lp-lede">{c.cutoffs.text}</p>
+          </div>
+          <figure className="lp-mock">
+            <div className="lp-mock-bar">
+              <Icon name="ClockCountdown" size={18} className="lp-ico-dawn" />
+              <span className="lp-mock-bar-value">{c.cutoffs.example.place}</span>
+            </div>
+            <dl className="lp-mock-body pp-facts">
+              {c.cutoffs.example.facts.map((fact) => (
+                <div key={fact.label} className="lp-kv">
+                  <dt>{fact.label}</dt>
+                  <dd className="lp-mono-value">{fact.value}</dd>
+                </div>
+              ))}
+            </dl>
+            <figcaption className="lp-mock-caption">{c.example.note}</figcaption>
+          </figure>
+        </div>
+      </Band>
+
+      <Band id="acces" tone="surface">
+        <SectionHead id="acces" eyebrow={c.access.eyebrow} title={c.access.title} />
+        <div className="lp-grid-2 pp-access">
+          <div className="lp-card">
+            <h3 className="lp-h3">{c.access.free.label}</h3>
+            <CheckList points={c.access.free.points} />
+          </div>
+          <div className="lp-card pp-card-accent">
+            <h3 className="lp-h3">{c.access.paid.label}</h3>
+            <CheckList points={c.access.paid.points} />
+          </div>
+        </div>
+        <ul className="pp-links">
+          <li>
+            <Link href="/tarifs" className="pp-link">
+              Voir les tarifs
+              <Icon name="ArrowRight" size={18} />
+            </Link>
+          </li>
+          <li>
+            <Link href="/nutrition" className="pp-link">
+              La nutrition calée sur ton plan
+              <Icon name="ArrowRight" size={18} />
+            </Link>
+          </li>
+        </ul>
+      </Band>
+
+      <FaqBand entries={pickFaq(faq, c.faqQuestions)} tone="plain" />
 
       <RelatedGuides path="/plan-de-course" />
 

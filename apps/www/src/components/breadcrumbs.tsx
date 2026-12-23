@@ -24,14 +24,21 @@ export function breadcrumbJsonLd(items: readonly Crumb[]): string {
   }).replace(/</g, '\\u003c');
 }
 
-export function Breadcrumbs({ items }: { readonly items: readonly Crumb[] }) {
+export function Breadcrumbs({
+  items,
+  onDark = false,
+}: {
+  readonly items: readonly Crumb[];
+  /** Sur une bande sombre (en-tête des pages secondaires). */
+  readonly onDark?: boolean;
+}) {
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: breadcrumbJsonLd(items) }}
       />
-      <nav aria-label="Fil d’Ariane" className="rp-crumbs">
+      <nav aria-label="Fil d’Ariane" className={onDark ? 'rp-crumbs rp-crumbs-dark' : 'rp-crumbs'}>
         <ol>
           {items.map((item, index) =>
             index === items.length - 1 ? (

@@ -26,16 +26,24 @@ export const planPage = {
   h1: 'Plan de course trail : tes temps de passage et tes marges aux barrières',
   lede: `Tu choisis ton objectif. PLUKA le répartit sur le parcours de ta course${NB}: relief, sections, ravitaillements, arrêts et barrières horaires. Tu sais à quelle heure tu passes à chaque point, et ce qu’il te reste de marge.`,
   contains: {
+    eyebrow: 'Ton plan',
     title: 'Ce que contient ton plan',
     points: [
-      'L’heure de passage prévue à chaque point du parcours, arrêts compris',
-      'La durée de chaque section et de chaque arrêt',
-      'La marge restante à chaque barrière horaire, sur la base exacte du règlement',
-      'L’heure d’arrivée qui découle de tout cela',
+      {
+        icon: 'Flag',
+        text: 'L’heure de passage prévue à chaque point du parcours, arrêts compris',
+      },
+      { icon: 'Path', text: 'La durée de chaque section et de chaque arrêt' },
+      {
+        icon: 'ClockCountdown',
+        text: 'La marge restante à chaque barrière horaire, sur la base exacte du règlement',
+      },
+      { icon: 'FlagCheckered', text: 'L’heure d’arrivée qui découle de tout cela' },
     ],
   },
   example: {
-    title: 'Un exemple',
+    eyebrow: 'Exemple',
+    title: 'Un plan, point par point',
     note: `Exemple${NB}: course fictive, données simulées.`,
     caption: 'Plan du Grand Trail des Crêtes (72 km, D+ 4 600 m), objectif 12 h 30',
     summary: 'Départ 06:00, arrivée prévue 18:37 : 12 h 37 avec les arrêts.',
@@ -66,18 +74,38 @@ export const planPage = {
     ],
   },
   method: {
+    eyebrow: 'Le calcul',
     title: 'Comment PLUKA calcule tes temps de passage',
-    paragraphs: [
-      'PLUKA part du parcours plutôt que d’une vitesse moyenne : la distance et le dénivelé de chaque section, la durée de tes arrêts, puis la répartition de ton objectif sur ces sections. Une montée raide prend plus de temps qu’un faux plat de même longueur.',
-      'Le calcul est déterministe : les mêmes choix donnent le même plan. Il se refait dès que tu modifies une section ou un arrêt, ou que tu verrouilles un horaire que tu connais déjà.',
-      'PLUKA ne prédit pas ta performance : c’est toi qui choisis l’objectif. Et la météo ne modifie jamais ton allure toute seule.',
+    steps: [
+      {
+        title: 'Le parcours d’abord',
+        text: 'PLUKA part du parcours plutôt que d’une vitesse moyenne : la distance et le dénivelé de chaque section, la durée de tes arrêts, puis la répartition de ton objectif sur ces sections. Une montée raide prend plus de temps qu’un faux plat de même longueur.',
+      },
+      {
+        title: 'Les mêmes choix, le même plan',
+        text: 'Le calcul est déterministe : les mêmes choix donnent le même plan. Il se refait dès que tu modifies une section ou un arrêt, ou que tu verrouilles un horaire que tu connais déjà.',
+      },
+      {
+        title: 'Ton objectif, pas une prédiction',
+        text: 'PLUKA ne prédit pas ta performance : c’est toi qui choisis l’objectif. Et la météo ne modifie jamais ton allure toute seule.',
+      },
     ],
   },
   cutoffs: {
+    eyebrow: 'Barrières horaires',
     title: 'Ta marge aux barrières horaires',
+    example: {
+      place: 'Refuge du Lac · km 58,3',
+      facts: [
+        { label: 'Passage prévu', value: '15:54' },
+        { label: 'Barrière', value: '16:31' },
+        { label: 'Marge', value: '37 min' },
+      ],
+    },
     text: `Un règlement fixe une heure limite d’arrivée ou de départ à certains points. PLUKA la lit telle qu’elle est écrite, la compare à ton heure de passage prévue et t’affiche la marge${NB}: tu vois avant le départ où ton plan est juste. Si l’organisation change une barrière, tu es prévenu et ton plan le signale en tête.`,
   },
   access: {
+    eyebrow: 'Accès',
     title: 'Gratuit, puis complet si tu en as besoin',
     free: {
       label: OFFERS.free.name,
@@ -121,16 +149,18 @@ export const nutritionPage = {
   h1: 'Plan nutrition trail : ta stratégie, ravito par ravito',
   lede: `Tu fixes tes cibles. PLUKA les répartit sur ton plan de course, avec tes produits et les ravitaillements de l’organisation${NB}: quoi prendre, quand, et quoi récupérer au prochain ravito.`,
   targets: {
+    eyebrow: 'Tes cibles',
     title: 'Tes cibles, pas celles de PLUKA',
     text: `Tu indiques ce que tu vises par heure — glucides, eau, sodium — et, si tu veux, une quantité totale de caféine. PLUKA ne choisit pas ces cibles à ta place et ne les change jamais sans toi.`,
-    points: [
-      'Glucides, en g/h',
-      'Eau, en ml/h',
-      'Sodium, en mg/h',
-      'Caféine, au total, facultative',
+    tiles: [
+      { unit: 'g/h', label: 'Glucides' },
+      { unit: 'ml/h', label: 'Eau' },
+      { unit: 'mg/h', label: 'Sodium' },
+      { unit: 'mg', label: 'Caféine, au total, facultative' },
     ],
   },
   sections: {
+    eyebrow: 'Sur ton parcours',
     title: 'Section par section, avec tes produits',
     points: [
       'Tes besoins sont calculés sur le temps que tu passes réellement dans chaque section, d’après ton plan',
@@ -141,17 +171,34 @@ export const nutritionPage = {
     ],
   },
   example: {
-    title: 'Un exemple',
+    label: 'Ravito par ravito',
     note: `Exemple${NB}: course fictive, cibles choisies par le coureur de l’exemple. Ce ne sont pas des recommandations.`,
     section: 'Les Granges → Col de Bise',
-    targets: '75 g/h · 550 ml/h · 500 mg/h',
+    targets: `75${NB}g/h · 550${NB}ml/h · 500${NB}mg/h`,
     plan: '2 gels, 1 barre salée, 1 flasque à remplir',
   },
   conditions: {
+    eyebrow: 'Conditions',
     title: 'Chaud, froid, nuit',
+    cards: [
+      {
+        title: 'Chaud',
+        text: 'Ton profil chaud, proposé à partir de J-14 si la prévision l’annonce.',
+      },
+      {
+        title: 'Froid',
+        text: 'Ton profil froid, proposé de la même façon, sur la seule période concernée.',
+      },
+      {
+        title: 'Nuit',
+        text: 'Ta caféine répartie dans le temps, sans changer sa quantité totale.',
+      },
+    ],
+    confirm: 'Rien ne change sans ta confirmation.',
     text: `Tu peux définir à l’avance ce qui change pour toi quand il fait chaud ou froid. À partir de J-14, si la prévision annonce du chaud ou du froid sur une partie de ton parcours, PLUKA te propose d’appliquer ton profil sur cette période${NB}: tu confirmes, ou pas. La nuit répartit ta caféine dans le temps, sans en changer la quantité totale.`,
   },
   prepare: {
+    eyebrow: 'Avant le départ',
     title: 'Ce qu’il faut préparer',
     points: [
       'La liste de tes produits, avec ce qui part au départ, dans tes sacs et chez ton assistance',
@@ -160,6 +207,7 @@ export const nutritionPage = {
     ],
   },
   recalc: {
+    eyebrow: 'Recalcul',
     title: 'Ton plan change, ta nutrition suit',
     text: 'Tu modifies un horaire ou un arrêt : les besoins de chaque section se recalculent. Les prises que tu as placées toi-même ne bougent pas sans toi.',
   },
