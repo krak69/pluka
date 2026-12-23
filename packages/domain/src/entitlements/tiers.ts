@@ -97,15 +97,15 @@ const RACE_PASS_CAPABILITIES: readonly Capability[] = [
 ];
 
 /**
- * Organizer Included — §60.
+ * Pass Édition — §60.
  *
  * Même liste que Race Pass sur la participation couverte. §12 en nomme les
  * exclusions : « il ne donne pas : sorties personnelles illimitées ; premium
- * sur les autres courses ; toute la mémoire PLUKA+ ».
+ * sur les autres courses ; toute la mémoire Pass Saison ».
  */
 const ORGANIZER_INCLUDED_CAPABILITIES = RACE_PASS_CAPABILITIES;
 
-/** PLUKA+ — §59 : tout, sur tous les scopes compatibles. */
+/** Pass Saison — §59 : tout, sur tous les scopes compatibles. */
 const PLUS_CAPABILITIES: readonly Capability[] = [
   ...RACE_PASS_CAPABILITIES,
   'outing.create_personal',
@@ -117,8 +117,8 @@ const PLUS_CAPABILITIES: readonly Capability[] = [
 /**
  * Beta Full Access — §61.
  *
- * « Si global : équivalent fonctionnel temporaire à PLUKA+. Si scoped à une
- * Race : équivalent temporaire à Race Pass / Organizer Included selon config. »
+ * « Si global : équivalent fonctionnel temporaire au Pass Saison. Si scoped à une
+ * Race : équivalent temporaire à Race Pass / Pass Édition selon config. »
  * Les deux portées ont donc deux jeux distincts, et c'est le scope du grant qui
  * choisit — pas un booléen « beta » unique.
  */
@@ -130,7 +130,7 @@ const CAPABILITIES_BY_TIER: Readonly<Record<AccessTier, ReadonlySet<Capability>>
   beta: new Set(PLUS_CAPABILITIES),
 };
 
-/** Beta limité à une course : équivalent Race Pass, pas PLUKA+ (§61). */
+/** Beta limité à une course : équivalent Race Pass, pas Pass Saison (§61). */
 const RACE_SCOPED_BETA_CAPABILITIES: ReadonlySet<Capability> = new Set(RACE_PASS_CAPABILITIES);
 
 export function capabilitiesForTier(tier: AccessTier): ReadonlySet<Capability> {
@@ -144,7 +144,7 @@ export function capabilitiesForRaceScopedBeta(): ReadonlySet<Capability> {
 /**
  * Garde de complétude, vérifiée à la compilation et à l'exécution.
  *
- * PLUKA+ possède tout §56 : c'est le tier le plus large, et §59 le dit sans
+ * Pass Saison possède tout §56 : c'est le tier le plus large, et §59 le dit sans
  * réserve. Une capability ajoutée à §56 sans être placée dans la matrice
  * tomberait ici plutôt que d'être silencieusement refusée à tout le monde.
  */

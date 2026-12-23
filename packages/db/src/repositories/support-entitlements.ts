@@ -14,7 +14,7 @@ export type SupportEntitlementKind = 'race_pass' | 'plus';
 export interface SupportEntitlementGrant {
   readonly userId: string;
   readonly kind: SupportEntitlementKind;
-  /** La participation visée par un Race Pass ; nulle pour PLUKA+. */
+  /** La participation visée par un Race Pass ; nulle pour le Pass Saison. */
   readonly participantRaceId: string | null;
   readonly endsAt: string;
   readonly reason: string;

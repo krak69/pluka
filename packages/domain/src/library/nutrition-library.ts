@@ -29,8 +29,8 @@ import {
  * du prototype, favoris en premier, où sert chaque produit — et permet de
  * l'enrichir et de la ranger.
  *
- * Comme « Mon matériel » : la lire est gratuit (un PLUKA+ expiré garde ses
- * produits), la modifier depuis la bibliothèque est PLUKA+ (`library.edit`).
+ * Comme « Mon matériel » : la lire est gratuit (un Pass Saison expiré garde ses
+ * produits), la modifier depuis la bibliothèque relève du Pass Saison (`library.edit`).
  * Un Race Pass ajoute toujours ses produits depuis la Nutrition de sa course.
  */
 
@@ -69,7 +69,7 @@ export interface MyNutritionProducts {
   /** Le nombre de produits de chaque filtre, sur toute la banque. */
   readonly counts: Readonly<Record<NutritionProductFilter, number>>;
   readonly total: number;
-  /** Peut ajouter, créer, mettre en favori et retirer (PLUKA+). */
+  /** Peut ajouter, créer, mettre en favori et retirer (Pass Saison). */
   readonly canEdit: boolean;
 }
 

@@ -8,7 +8,7 @@ import type { Enum } from '../types.js';
  *
  * Sous la session du coureur : la RLS borne chaque pièce à son propriétaire,
  * l'index unique refuse un doublon à la casse près, un trigger vérifie la
- * forme des tags. Le droit d'écrire (PLUKA+, `library.edit`) se décide dans le
+ * forme des tags. Le droit d'écrire (Pass Saison, `library.edit`) se décide dans le
  * domaine, comme la catégorie devinée à l'ajout.
  */
 

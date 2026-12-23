@@ -122,7 +122,7 @@ export function RenameBagForm({
 
 /**
  * « Garder comme modèle » : une copie du contenu du sac dans Ma bibliothèque ›
- * Sacs, sous le nom donné (PLUKA+, 0147). Sans coches, sans point.
+ * Sacs, sous le nom donné (Pass Saison, 0147). Sans coches, sans point.
  */
 export function SaveBagAsTemplateForm({
   participantRaceId,

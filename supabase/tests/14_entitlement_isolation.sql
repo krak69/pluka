@@ -165,7 +165,7 @@ select is_empty($$ select id from public.beta_access_grants $$,
 
 reset role;
 
--- Un Organizer Included financé par Org A n'ouvre toujours rien : le droit
+-- Un Pass Édition financé par Org A n'ouvre toujours rien : le droit
 -- commercial et la confidentialité sont deux systèmes séparés (AGENTS §24).
 insert into public.entitlements
   (id, kind, source, status, scope_type, user_id, participant_race_id, organization_id)
@@ -192,7 +192,7 @@ reset role;
 -- ============================================================
 -- Aucun verbe d'écriture n'est accordé à `authenticated` sur ces tables : les
 -- grants viennent du serveur, du webhook ou de l'admin. Un coureur qui pourrait
--- s'accorder un PLUKA+ rendrait tout le reste décoratif.
+-- s'accorder un Pass Saison rendrait tout le reste décoratif.
 
 select pg_temp.act_as('11111111-1111-4111-8111-111111111111');
 
@@ -200,7 +200,7 @@ select throws_ok(
   $$ insert into public.entitlements (kind, source, scope_type, user_id)
      values ('plus', 'checkout', 'global', '11111111-1111-4111-8111-111111111111') $$,
   '42501', null,
-  'ÉCRITURE — un coureur ne s''accorde pas un PLUKA+ (§93)'
+  'ÉCRITURE — un coureur ne s''accorde pas un Pass Saison (§93)'
 );
 
 select throws_ok(
@@ -242,7 +242,7 @@ select throws_ok(
      values ('plus', 'checkout', 'global', '11111111-1111-4111-8111-111111111111',
              'aaaaaaaa-0000-4000-8000-000000000031') $$,
   '23514', null,
-  'SCOPE — un PLUKA+ est global, jamais lié à une participation (§11, §69)'
+  'SCOPE — un Pass Saison est global, jamais lié à une participation (§11, §69)'
 );
 
 select throws_ok(
@@ -260,7 +260,7 @@ select throws_ok(
              '11111111-1111-4111-8111-111111111111',
              'aaaaaaaa-0000-4000-8000-000000000031') $$,
   '23514', null,
-  'SCOPE — un Organizer Included nomme l''organisation qui finance (§12, §69)'
+  'SCOPE — un Pass Édition nomme l''organisation qui finance (§12, §69)'
 );
 
 -- §24 : une révocation est auditée. Une ligne révoquée sans date ne dit pas
@@ -284,7 +284,7 @@ select throws_ok(
   $$ insert into public.entitlements (kind, source, scope_type, user_id)
      values ('plus', 'checkout', 'global', '22222222-2222-4222-8222-222222222222') $$,
   '23505', null,
-  'DOUBLON — un seul PLUKA+ actif par utilisateur (§70)'
+  'DOUBLON — un seul Pass Saison actif par utilisateur (§70)'
 );
 
 select throws_ok(

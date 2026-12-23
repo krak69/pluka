@@ -23,7 +23,7 @@ import { invalidStateError, notFoundError, parseCommand } from '../errors.js';
  * 2026-12-04.
  *
  * Les courses du coureur par année civile de départ, la plus récente en haut.
- * Pour tous : leur état, leur résultat, et où reprendre. Avec PLUKA+
+ * Pour tous : leur état, leur résultat, et où reprendre. Avec le Pass Saison
  * (`season.memory`) : sous chaque course passée, ce qu'il en a retenu — ce
  * qu'il changerait (à défaut, ce qu'il referait) et les cibles de sa
  * stratégie Nutrition. Jamais la note privée, qui reste dans le bilan.
@@ -76,7 +76,7 @@ export interface SeasonRace {
     readonly durationSeconds: number | null;
   } | null;
   /**
-   * Ce que le coureur en a retenu ; `locked` sans PLUKA+, quand il y aurait
+   * Ce que le coureur en a retenu ; `locked` sans Pass Saison, quand il y aurait
    * quelque chose à retenir ; nul sinon.
    */
   readonly memory: SeasonMemory | 'locked' | null;

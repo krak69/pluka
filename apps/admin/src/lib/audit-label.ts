@@ -94,7 +94,7 @@ const ACTIONS: Readonly<Record<string, string>> = {
   'staff.remove': 'a retiré un membre de l’équipe PLUKA',
   'staff.revoke_invitation': 'a révoqué une invitation à l’équipe PLUKA',
   'beta_access.grant': 'a ouvert un accès bêta',
-  'entitlement.support_grant': 'a accordé un droit (Race Pass ou PLUKA+)',
+  'entitlement.support_grant': 'a accordé un droit (Race Pass ou Pass Saison)',
   'entitlement.support_end': 'a changé la fin d’un droit accordé par PLUKA',
   'entitlement.support_revoke': 'a révoqué un droit accordé par PLUKA',
   'beta_access.revoke': 'a retiré un accès bêta',

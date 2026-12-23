@@ -26,7 +26,7 @@ import type { Session } from '@/lib/session';
  * page ou l'article, la date. Une réponse non trouvée ou indisponible le dit,
  * sans rien inventer.
  *
- * Tranche 2 (0144) : avec le Race Pass, PLUKA+ ou Organizer Included, une
+ * Tranche 2 (0144) : avec le Race Pass, Pass Saison ou Pass Édition, une
  * réponse peut citer le Plan du coureur, sa nutrition, ses sacs, son
  * assistance ou ses Conditions ; la citation dit de quelle version ou de
  * quelle prévision il s'agit. Le Free le découvre par une ligne discrète.

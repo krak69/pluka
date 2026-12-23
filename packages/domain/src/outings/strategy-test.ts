@@ -43,11 +43,11 @@ export interface RaceOutingTest {
   readonly past: boolean;
   /**
    * `open` : une sortie test se prépare ; `quota_exceeded` : les sorties
-   * incluses avec la course sont utilisées (PLUKA+ les rend illimitées) ;
-   * `locked` : sans Race Pass, accès offert ni PLUKA+.
+   * incluses avec la course sont utilisées (Pass Saison les rend illimitées) ;
+   * `locked` : sans Race Pass, Pass Édition ni Pass Saison.
    */
   readonly access: 'open' | 'quota_exceeded' | 'locked';
-  /** Le quota de la course ; nul quand rien ne se compte (PLUKA+, bêta). */
+  /** Le quota de la course ; nul quand rien ne se compte (Pass Saison, bêta). */
   readonly quota: {
     readonly max: number;
     readonly used: number;

@@ -136,7 +136,7 @@ describe('capabilities (§56)', () => {
     }
   });
 
-  it('donne tout §56 à PLUKA+ (§59)', () => {
+  it('donne tout §56 au Pass Saison (§59)', () => {
     expect(capabilitiesMissingFromPlus()).toEqual([]);
   });
 
@@ -150,15 +150,15 @@ describe('capabilities (§56)', () => {
     ]);
   });
 
-  it('donne à Organizer Included le même socle que Race Pass (§60)', () => {
+  it('donne au Pass Édition le même socle que Race Pass (§60)', () => {
     expect([...capabilitiesForTier('organizer_included')].sort()).toEqual(
       [...capabilitiesForTier('race_pass')].sort(),
     );
   });
 
-  it('réserve à PLUKA+ ce que §12 exclut d’Organizer Included', () => {
+  it('réserve au Pass Saison ce que §12 exclut du Pass Édition', () => {
     // « Il ne donne pas : sorties personnelles illimitées ; premium sur les
-    // autres courses ; toute la mémoire PLUKA+. »
+    // autres courses ; toute la mémoire Pass Saison. »
     for (const capability of [
       'outing.create_personal',
       'season.memory',
@@ -275,7 +275,7 @@ describe('E02 / E03 — Race Pass et son scope', () => {
     });
   });
 
-  it('n’ouvre pas les capacités réservées à PLUKA+ (§58)', async () => {
+  it('n’ouvre pas les capacités réservées au Pass Saison (§58)', async () => {
     for (const capability of [
       'outing.create_personal',
       'strategy.reuse',
@@ -293,7 +293,7 @@ describe('E02 / E03 — Race Pass et son scope', () => {
   });
 });
 
-describe('E04 — PLUKA+', () => {
+describe('E04 — Pass Saison', () => {
   beforeEach(() => {
     grantEntitlement(state, { kind: 'plus', userId: RUNNER_A });
   });
@@ -325,7 +325,7 @@ describe('E04 — PLUKA+', () => {
   });
 });
 
-describe('E05 / E20 — Organizer Included', () => {
+describe('E05 / E20 — Pass Édition', () => {
   beforeEach(() => {
     grantEntitlement(state, {
       kind: 'organizer_included',
@@ -362,7 +362,7 @@ describe('E05 / E20 — Organizer Included', () => {
 // ============================================================
 
 describe('cumul de droits (§20, §21)', () => {
-  it('E06 — Race Pass + PLUKA+ : le tier effectif est PLUS', async () => {
+  it('E06 — Race Pass + Pass Saison : le tier effectif est PLUS', async () => {
     grantEntitlement(state, {
       kind: 'race_pass',
       userId: RUNNER_A,
@@ -381,7 +381,7 @@ describe('cumul de droits (§20, §21)', () => {
     expect(resolved.sourceEntitlements).toHaveLength(2);
   });
 
-  it('E07 — Organizer Included + PLUKA+ : PLUS ne perd rien (§20)', async () => {
+  it('E07 — Pass Édition + Pass Saison : PLUS ne perd rien (§20)', async () => {
     grantEntitlement(state, {
       kind: 'organizer_included',
       userId: RUNNER_A,
@@ -398,7 +398,7 @@ describe('cumul de droits (§20, §21)', () => {
     expect(can(resolved, 'outing.create_personal').allowed).toBe(true);
   });
 
-  it('E08 — bêta global vaut PLUKA+ le temps du test (§61)', async () => {
+  it('E08 — bêta global vaut Pass Saison le temps du test (§61)', async () => {
     grantBeta(state, { userId: RUNNER_A, scopeType: 'global' });
 
     const resolved = await resolveEntitlements(contextFor(RUNNER_A), {
@@ -412,7 +412,7 @@ describe('cumul de droits (§20, §21)', () => {
     });
   });
 
-  it('E08 — bêta limité à une course vaut Race Pass, pas PLUKA+ (§61)', async () => {
+  it('E08 — bêta limité à une course vaut Race Pass, pas Pass Saison (§61)', async () => {
     grantBeta(state, {
       userId: RUNNER_A,
       scopeType: 'participant_race',
@@ -443,7 +443,7 @@ describe('cumul de droits (§20, §21)', () => {
 // ============================================================
 
 describe('validité (§22, §23, §24)', () => {
-  it('E09 — un PLUKA+ expiré refuse les nouvelles actions premium', async () => {
+  it('E09 — un Pass Saison expiré refuse les nouvelles actions premium', async () => {
     grantEntitlement(state, {
       kind: 'plus',
       userId: RUNNER_A,
@@ -658,7 +658,7 @@ describe('quota de sorties liées (§27 à §34)', () => {
   });
 });
 
-describe('E15 — PLUKA+ n’a pas de quota commercial (§29)', () => {
+describe('E15 — Pass Saison n’a pas de quota commercial (§29)', () => {
   beforeEach(() => {
     grantEntitlement(state, { kind: 'plus', userId: RUNNER_A });
   });

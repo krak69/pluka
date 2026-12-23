@@ -14,7 +14,7 @@ import { requireSession } from '@/lib/session';
  * §50 ; décisions du 2026-12-04.
  *
  * La liste et l'état des courses sont pour tous ; ce que le coureur a retenu
- * de chaque course passée est PLUKA+ (`season.memory`).
+ * de chaque course passée relève du Pass Saison (`season.memory`).
  *
  * Les courses demandées (0166) attendent leur fiche : elles s'affichent à
  * part, sans date ni Plan, et sans délai promis — 00_PRODUCT_SPEC §4.2.

@@ -33,7 +33,7 @@ import {
  * une lecture directe ».
  *
  * Droits support (0161, 04_ENTITLEMENTS §95-96) : un admin PLUKA accorde un
- * Race Pass sur une course du compte ou PLUKA+ temporaire, change sa date de
+ * Race Pass sur une course du compte ou le Pass Saison temporaire, change sa date de
  * fin, le révoque. Support lit, n'écrit pas.
  *
  * Parcours bêta (0163) : pour un testeur, les étapes franchies et leurs dates,
@@ -44,15 +44,15 @@ export const metadata = { title: 'Utilisateur' };
 
 const KIND: Readonly<Record<string, string>> = {
   race_pass: 'Race Pass',
-  plus: 'PLUKA+',
-  organizer_included: 'Inclus par l’organisation',
+  plus: 'Pass Saison',
+  organizer_included: 'Pass Édition',
 };
 
 const SOURCE: Readonly<Record<string, string>> = {
   purchase: 'acheté',
   subscription: 'abonnement',
   partner_sale: 'vendu par l’organisation',
-  organization: 'offert par l’organisation',
+  organization: 'Pass Édition de l’organisation',
   beta: 'bêta',
   support: 'accordé par PLUKA',
   migration: 'repris',
@@ -192,10 +192,7 @@ export default async function UserPage({
             title="Aucun droit enregistré."
             detail="Ce compte est au niveau gratuit : rien n’a été acheté ni offert."
           >
-            <p>
-              Un achat, un accès inclus par l’organisation ou un geste du support créerait une ligne
-              ici.
-            </p>
+            <p>Un achat, un Pass Édition ou un geste du support créerait une ligne ici.</p>
           </EmptyState>
         ) : (
           <ul className="ad-rows">

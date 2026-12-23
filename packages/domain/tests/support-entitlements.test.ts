@@ -77,7 +77,7 @@ describe('grantSupportEntitlement', () => {
     ]);
   });
 
-  it('PLUKA+ ne vise aucune course, même si le formulaire en envoie une', async () => {
+  it('Pass Saison ne vise aucune course, même si le formulaire en envoie une', async () => {
     const { context, calls } = contextWith();
 
     await grantSupportEntitlement(context, {

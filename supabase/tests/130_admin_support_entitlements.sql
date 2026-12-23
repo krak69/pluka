@@ -1,11 +1,11 @@
 -- PLUKA — Droits accordés par le support
 -- Référence : migration 0161 · docs/04_ENTITLEMENTS.md §22, §69, §70, §95, §96
--- Décision produit du 2026-12-16 : Race Pass d'une course ou PLUKA+ temporaire,
+-- Décision produit du 2026-12-16 : Race Pass d'une course ou le Pass Saison temporaire,
 -- toujours avec une date de fin et une raison interne.
 --
 -- 1. Seul un admin PLUKA accorde, change la fin, révoque ; ni le coureur ni Support.
 -- 2. Raison et date future obligatoires ; la course doit être celle du compte.
--- 3. Pas de doublon : une course couverte, un PLUKA+ en cours refusent.
+-- 3. Pas de doublon : une course couverte, un Pass Saison en cours refusent.
 -- 4. Seuls les droits `support` se modifient ici.
 -- 5. Un droit échu ne bloque plus l'achat suivant : il se clôt à l'insertion.
 -- 6. Support relit les courses d'un utilisateur (fiche utilisateur).
@@ -63,14 +63,14 @@ select throws_ok(
 select throws_ok(
   $$ select public.admin_grant_support_entitlement('11111111-1111-4111-8111-111111111111', 'plus',
        'aaaaaaaa-0000-4000-8000-000000000031', now() + interval '30 days', 'geste commercial') $$,
-  '22023', null, 'SUPPORT-07 — PLUKA+ ne vise pas de course');
+  '22023', null, 'SUPPORT-07 — Pass Saison ne vise pas de course');
 select throws_ok(
   $$ select public.admin_grant_support_entitlement('11111111-1111-4111-8111-111111111111', 'organizer_included',
        'aaaaaaaa-0000-4000-8000-000000000031', now() + interval '30 days', 'geste commercial') $$,
-  '22023', null, 'SUPPORT-08 — seules deux natures : Race Pass ou PLUKA+');
+  '22023', null, 'SUPPORT-08 — seules deux natures : Race Pass ou le Pass Saison');
 
 -- ============================================================
--- Accorder : Race Pass, puis PLUKA+
+-- Accorder : Race Pass, puis Pass Saison
 -- ============================================================
 
 select lives_ok(
@@ -84,11 +84,11 @@ select throws_ok(
 select lives_ok(
   $$ select public.admin_grant_support_entitlement('11111111-1111-4111-8111-111111111111', 'plus',
        null, now() + interval '60 days', 'testeur partenaire') $$,
-  'SUPPORT-11 — admin : PLUKA+ temporaire accordé');
+  'SUPPORT-11 — admin : Pass Saison temporaire accordé');
 select throws_ok(
   $$ select public.admin_grant_support_entitlement('11111111-1111-4111-8111-111111111111', 'plus',
        null, now() + interval '60 days', 'doublon') $$,
-  '23505', null, 'SUPPORT-12 — PLUKA+ déjà en cours : refusé');
+  '23505', null, 'SUPPORT-12 — Pass Saison déjà en cours : refusé');
 reset role;
 
 select is(

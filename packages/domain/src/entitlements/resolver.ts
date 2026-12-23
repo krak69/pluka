@@ -115,7 +115,7 @@ export interface EntitlementDecision {
  * Quota de sorties liées — §27, §28.
  *
  * « Race Pass autorise jusqu'à 2 sorties de préparation liées à la course »,
- * et « Organizer Included suit la même logique ». PLUKA+ n'en a pas (§29).
+ * et « Pass Édition suit la même logique ». Pass Saison n'en a pas (§29).
  */
 export const LINKED_OUTING_QUOTA = 2;
 
@@ -242,7 +242,7 @@ export function resolveEntitlementContext(input: ResolveContextInput): Entitleme
 
   for (const beta of input.betaGrants) {
     const validity = checkValidity(beta, input.now);
-    // §61 : bêta global vaut PLUKA+, bêta limité à une course vaut Race Pass.
+    // §61 : bêta global vaut Pass Saison, bêta limité à une course vaut Race Pass.
     const capabilities =
       beta.scopeType === 'global' ? capabilitiesForTier('beta') : capabilitiesForRaceScopedBeta();
 
@@ -326,8 +326,8 @@ function deny(reason: DecisionReason): EntitlementDecision {
 /**
  * Refus expliqué par un droit qui existe ailleurs — §18.
  *
- * Parcouru dans l'ordre de priorité : si l'utilisateur possède un PLUKA+
- * expiré et un Race Pass sur une autre course, c'est le PLUKA+ qu'on lui
+ * Parcouru dans l'ordre de priorité : si l'utilisateur possède un Pass Saison
+ * expiré et un Race Pass sur une autre course, c'est le Pass Saison qu'on lui
  * nomme, parce que c'est le droit le plus large qui aurait couvert son geste.
  */
 function explainAbsence(context: EntitlementContext, capability: Capability): EntitlementDecision {
@@ -339,7 +339,7 @@ function explainAbsence(context: EntitlementContext, capability: Capability): En
 /**
  * Quota de sorties liées — §27 à §34, §110.
  *
- * PLUKA+ n'a pas de quota commercial (§29) : la décision n'expose alors aucune
+ * Pass Saison n'a pas de quota commercial (§29) : la décision n'expose alors aucune
  * limite, parce qu'il n'y en a pas à afficher.
  *
  * L'accès bêta non plus — §57, « Décisions de complétion » : §29 pose le quota

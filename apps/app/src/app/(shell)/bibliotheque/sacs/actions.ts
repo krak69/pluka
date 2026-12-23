@@ -16,7 +16,7 @@ import { requireSession } from '@/lib/session';
 
 /**
  * Gestes de « Mes sacs » (0147). Le domaine nettoie les pièces (vides,
- * doublons) et décide du droit (PLUKA+) ; la RLS borne chaque modèle à son
+ * doublons) et décide du droit (Pass Saison) ; la RLS borne chaque modèle à son
  * propriétaire.
  */
 
@@ -37,7 +37,7 @@ function lines(value: string): string[] {
 
 function messageOf(error: unknown): string {
   if (error instanceof EntitlementError) {
-    return 'Tes modèles de sacs font partie de PLUKA+.';
+    return 'Tes modèles de sacs font partie du Pass Saison.';
   }
   if (error instanceof DomainError && error.code === 'validation') {
     return 'Donne un nom au modèle (80 caractères au plus) et une pièce par ligne.';

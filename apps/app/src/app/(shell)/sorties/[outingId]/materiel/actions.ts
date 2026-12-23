@@ -33,8 +33,8 @@ function pathOf(outingId: string): string {
 function messageOf(error: unknown): string {
   if (error instanceof EntitlementError) {
     return error.code === 'QUOTA_EXCEEDED'
-      ? 'Cette sortie ne fait pas partie des deux incluses avec ta course : PLUKA+ ouvre le matériel de toutes tes sorties.'
-      : 'Modifier le matériel de cette sortie demande le Race Pass de sa course, ou PLUKA+.';
+      ? 'Cette sortie ne fait pas partie des deux incluses avec ta course : le Pass Saison ouvre le matériel de toutes tes sorties.'
+      : 'Modifier le matériel de cette sortie demande le Race Pass de sa course, ou le Pass Saison.';
   }
   if (error instanceof DomainError && error.code === 'validation') {
     return 'Donne un nom à cette pièce (120 caractères au plus).';
@@ -55,7 +55,7 @@ export async function addOutingEquipmentAction(
     const added = await addOutingEquipment(outingEquipmentContext(session), {
       outingId,
       label: field(form, 'label'),
-      // Case absente (sans PLUKA+) ou décochée : rien ne rejoint la bibliothèque.
+      // Case absente (sans Pass Saison) ou décochée : rien ne rejoint la bibliothèque.
       saveToLibrary: form.get('saveToLibrary') === 'on',
     });
     if (!added) return { error: 'Cette pièce est déjà dans ta liste.' };

@@ -60,8 +60,8 @@ export async function saveOutingNutritionAction(
       return {
         error:
           error.code === 'QUOTA_EXCEEDED'
-            ? 'Cette sortie ne fait pas partie des deux incluses avec ta course : PLUKA+ ouvre la Nutrition de toutes tes sorties.'
-            : 'Régler la Nutrition d’une sortie demande le Race Pass de sa course, ou PLUKA+.',
+            ? 'Cette sortie ne fait pas partie des deux incluses avec ta course : le Pass Saison ouvre la Nutrition de toutes tes sorties.'
+            : 'Régler la Nutrition d’une sortie demande le Race Pass de sa course, ou le Pass Saison.',
       };
     }
     if (error instanceof DomainError && error.code === 'validation') {

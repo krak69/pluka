@@ -42,7 +42,7 @@ import { createDataClient } from '@/lib/supabase/data';
 /**
  * Contexte des use cases de « Mes sorties », sous la session du coureur. La RLS
  * borne chaque sortie à son propriétaire (03_PRIVACY_RLS §39) ; le droit de
- * créer ou de modifier (Race Pass, accès offert, PLUKA+) se décide dans le
+ * créer ou de modifier (Race Pass, Pass Édition, Pass Saison) se décide dans le
  * domaine ; le quota s'écrit avec la sortie (0120).
  */
 export function outingContext(session: Session): OutingContext {

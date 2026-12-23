@@ -130,7 +130,7 @@ export interface EntitlementRepository {
    * Nombre de consommations déjà inscrites au ledger pour ce scope.
    *
    * Un décompte, pas un verdict : le quota lui-même — 2 pour Race Pass et
-   * Organizer Included, aucun pour PLUKA+ — appartient au domaine (§27 à §29).
+   * Pass Édition, aucun pour le Pass Saison — appartient au domaine (§27 à §29).
    *
    * Compté sur le ledger et non sur les sorties existantes : §32 veut qu'une
    * sortie supprimée ne rende pas le quota, sans quoi le cycle
@@ -140,8 +140,8 @@ export interface EntitlementRepository {
   countUsage(userId: string, capability: string, participantRaceId: string): Promise<number>;
   /**
    * Cette consommation est-elle inscrite ? Par sa clé d'usage (§34) : une
-   * sortie liée créée sous Race Pass ou accès offert y figure, une sortie créée
-   * sous PLUKA+ ou la bêta non (§88). C'est ce qui fait d'elle l'une des deux
+   * sortie liée créée sous Race Pass ou Pass Édition y figure, une sortie créée
+   * sous le Pass Saison ou la bêta non (§88). C'est ce qui fait d'elle l'une des deux
    * sorties incluses (§36, §38).
    */
   hasUsage(userId: string, capability: string, usageKey: string): Promise<boolean>;

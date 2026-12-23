@@ -40,14 +40,14 @@ import {
  * contrôle du Plan. Une modification ultérieure de la stratégie ne change pas
  * la course (§71).
  *
- * Garder, renommer, appliquer : PLUKA+ (`strategy.reuse`). Lister et retirer
- * restent permis sans PLUKA+ : une stratégie gardée n'est pas prise en otage.
+ * Garder, renommer, appliquer : Pass Saison (`strategy.reuse`). Lister et retirer
+ * restent permis sans Pass Saison : une stratégie gardée n'est pas prise en otage.
  *
  * Créer, dupliquer, modifier (décisions du 2026-12-05) : un éditeur règle ce
  * qu'une stratégie garde, sans course. Créer part des réglages de la dernière
  * course qui a une Nutrition, sinon de cibles vides — aucune valeur proposée,
  * ce sont ses objectifs (NUTRITION_ENGINE §1). Dupliquer crée « <nom>
- * (copie) ». Modifier une stratégie ne change aucune course. PLUKA+.
+ * (copie) ». Modifier une stratégie ne change aucune course. Pass Saison.
  */
 
 /** Ce qu'il faut pour lire une stratégie gardée et ses produits. */
@@ -127,7 +127,7 @@ export interface StrategyTemplateView {
 }
 
 export interface StrategyLibrary {
-  /** PLUKA+ : garder, renommer, appliquer. */
+  /** Pass Saison : garder, renommer, appliquer. */
   readonly canReuse: boolean;
   readonly strategies: readonly StrategyTemplateView[];
 }
@@ -310,7 +310,7 @@ export async function renameStrategyTemplate(
 
 const removeCommand = z.object({ templateId: z.uuid() }).strict();
 
-/** Retirer une stratégie : toujours permis, même sans PLUKA+. Les courses déjà réglées ne changent pas. */
+/** Retirer une stratégie : toujours permis, même sans Pass Saison. Les courses déjà réglées ne changent pas. */
 export async function removeStrategyTemplate(
   context: StrategyTemplateContext,
   input: unknown,
@@ -561,7 +561,7 @@ export interface StrategyEditorContent extends Omit<
 }
 
 export interface StrategyEditor {
-  /** PLUKA+ : créer, dupliquer, modifier. */
+  /** Pass Saison : créer, dupliquer, modifier. */
   readonly canEdit: boolean;
   /** Nul pour une nouvelle stratégie. */
   readonly templateId: string | null;

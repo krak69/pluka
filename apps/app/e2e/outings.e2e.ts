@@ -117,7 +117,7 @@ test('E2E-C12 — deux sorties incluses avec le Race Pass ; une suppression ne r
   await expect(
     quota.getByText('Tu as utilisé les 2 sorties incluses avec ta course.'),
   ).toBeVisible();
-  await expect(quota.getByRole('link', { name: 'Découvrir PLUKA+' })).toBeVisible();
+  await expect(quota.getByRole('link', { name: 'Découvrir le Pass Saison' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Préparer une sortie' })).toHaveCount(0);
   await page.goto('/sorties?nouvelle');
   await expect(page.getByRole('button', { name: 'Préparer cette sortie' })).toHaveCount(0);

@@ -59,7 +59,7 @@ function pathOf(participantRaceId: string): string {
  * D'où l'on enrichit « Mes produits nutrition » : la modale d'une course ou
  * d'une sortie (00 §19.3), ou la bibliothèque (00 §20). La banque est la même ;
  * le droit d'y ajouter vient du contexte — le Race Pass de la course, le droit
- * de modifier la sortie, ou PLUKA+ dans la bibliothèque (04 §48).
+ * de modifier la sortie, ou le Pass Saison dans la bibliothèque (04 §48).
  */
 export type NutritionScope = StrategyScope | { readonly library: true };
 
@@ -78,10 +78,10 @@ function scopePath(scope: NutritionScope): string {
 /** Ce qu'un refus de droit dit au coureur, selon d'où il ajoute. */
 function productRightMessage(scope: NutritionScope, verb: 'Ajouter' | 'Créer'): string {
   if ('library' in scope) {
-    return `${verb} des produits depuis ta bibliothèque fait partie de PLUKA+. Avec le Race Pass, fais-le depuis la Nutrition de ta course.`;
+    return `${verb} des produits depuis ta bibliothèque fait partie du Pass Saison. Avec le Race Pass, fais-le depuis la Nutrition de ta course.`;
   }
   return 'outingId' in scope
-    ? `${verb} des produits sur une sortie demande le Race Pass de sa course, ou PLUKA+.`
+    ? `${verb} des produits sur une sortie demande le Race Pass de sa course, ou le Pass Saison.`
     : `${verb} des produits fait partie de la stratégie Nutrition, avec le Race Pass.`;
 }
 

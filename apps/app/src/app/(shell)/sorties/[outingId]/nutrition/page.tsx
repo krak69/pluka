@@ -94,16 +94,16 @@ function SettingsDialog({
 /** Sans le droit de modifier la sortie : ce qui l'ouvre, sans rien cacher de ce qui est déjà là. */
 function Unlock({ detail }: { readonly detail: OutingDetail }) {
   const race = detail.outing.linkedRace;
-  // 04 §36 : le droit de la course ne couvre que ses deux sorties incluses ; seul PLUKA+ ouvre celle-ci.
+  // 04 §36 : le droit de la course ne couvre que ses deux sorties incluses ; seul le Pass Saison ouvre celle-ci.
   if (detail.notIncluded && race !== null) {
     return (
       <div className="onu-unlock">
         <p className="so-note">
           <Icon name="LockSimple" size={16} />{' '}
-          {`Ton accès à ${race.name} couvre deux sorties rattachées, et celle-ci n’en fait pas partie : PLUKA+ ouvre la Nutrition de toutes tes sorties.`}
+          {`Ton accès à ${race.name} couvre deux sorties rattachées, et celle-ci n’en fait pas partie : le Pass Saison ouvre la Nutrition de toutes tes sorties.`}
         </p>
         <Link href="/offre" className="pk-btn pk-button-secondary">
-          Découvrir PLUKA+
+          Découvrir le Pass Saison
         </Link>
       </div>
     );
@@ -113,14 +113,14 @@ function Unlock({ detail }: { readonly detail: OutingDetail }) {
       <p className="so-note">
         <Icon name="LockSimple" size={16} />{' '}
         {race === null
-          ? 'Régler la Nutrition de tes sorties fait partie de PLUKA+.'
-          : `Régler la Nutrition de cette sortie fait partie du Race Pass de ${race.name}, ou de PLUKA+.`}
+          ? 'Régler la Nutrition de tes sorties fait partie du Pass Saison.'
+          : `Régler la Nutrition de cette sortie fait partie du Race Pass de ${race.name}, ou du Pass Saison.`}
       </p>
       <Link
         href={race === null ? '/offre' : `/offre?course=${race.participantRaceId}`}
         className="pk-btn pk-button-secondary"
       >
-        {race === null ? 'Découvrir PLUKA+' : 'Débloquer avec le Race Pass'}
+        {race === null ? 'Découvrir le Pass Saison' : 'Débloquer avec le Race Pass'}
       </Link>
     </div>
   );
@@ -129,7 +129,7 @@ function Unlock({ detail }: { readonly detail: OutingDetail }) {
 /**
  * « Partir d'une de mes stratégies » (04 §49, décisions du 2026-12-04) : ses
  * stratégies gardées, chacune vers son avant / après sur cette sortie. Avec
- * PLUKA+ et le droit de modifier la sortie seulement.
+ * Pass Saison et le droit de modifier la sortie seulement.
  */
 function FromMyStrategies({
   outingId,

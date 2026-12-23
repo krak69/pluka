@@ -134,7 +134,7 @@ export interface BagsOverview {
   readonly assistancePoints: readonly BagPoint[];
   /** Créer, remplir, cocher : Race Pass. */
   readonly canEdit: boolean;
-  /** « Garder comme modèle » : PLUKA+ (`library.edit`, 0147). */
+  /** « Garder comme modèle » : Pass Saison (`library.edit`, 0147). */
   readonly canSaveTemplates: boolean;
 }
 

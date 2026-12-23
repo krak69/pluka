@@ -11,7 +11,7 @@ import type { Enum, Json } from '../types.js';
  * sortie, même liée à sa course. Écriture par `create_outing` et
  * `update_outing`, qui tiennent la propriété, le ledger du quota et
  * l'idempotence ; la suppression reste directe. Le droit (Race Pass, accès
- * offert, PLUKA+) se décide dans le domaine.
+ * offert, Pass Saison) se décide dans le domaine.
  */
 
 export type OutingStatus = Enum<'outing_status'>;

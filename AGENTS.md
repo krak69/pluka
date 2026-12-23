@@ -436,8 +436,8 @@ Nutrition proposal
 ```
 
 ```text
-Organizer Included
-→ PLUKA+ equivalent globally
+Pass Édition
+→ Pass Saison equivalent globally
 ```
 
 ```text
@@ -681,7 +681,7 @@ organization owner
 and even when access is:
 
 ```text
-Organizer Included
+Pass Édition
 ```
 
 \---
@@ -762,13 +762,13 @@ Race Pass includes:
 2 linked preparation outings
 ```
 
-Organizer Included follows the same V1 rule.
+Pass Édition follows the same V1 rule.
 
 Deletion of an outing does not automatically restore consumed quota.
 
 Use an idempotent usage ledger.
 
-PLUKA+ is not constrained by this commercial quota.
+Pass Saison is not constrained by this commercial quota.
 
 \---
 
@@ -1437,7 +1437,7 @@ Always test:
 * owner vs viewer/editor/admin;
 * private schema;
 * token flow;
-* Organizer Included privacy.
+* Pass Édition privacy.
 
 \---
 

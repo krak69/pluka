@@ -147,7 +147,7 @@ describe('l’écran Ma saison', () => {
     expect(markup).toContain('Tu referais : « Bâtons indispensables »');
   });
 
-  it('une stratégie Nutrition retenue : la réutiliser (PLUKA+, 04 §49)', () => {
+  it('une stratégie Nutrition retenue : la réutiliser (Pass Saison, 04 §49)', () => {
     const markup = render([
       race({
         state: 'finished',
@@ -167,9 +167,9 @@ describe('l’écran Ma saison', () => {
     );
   });
 
-  it('sans PLUKA+ : la mémoire verrouillée', () => {
+  it('sans Pass Saison : la mémoire verrouillée', () => {
     const markup = render([race({ state: 'dnf', raceDayReached: true, memory: 'locked' })]);
-    expect(markup).toContain('fait partie de PLUKA+');
+    expect(markup).toContain('fait partie du Pass Saison');
     expect(markup).toContain('href="/offre"');
   });
 });

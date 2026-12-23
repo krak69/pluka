@@ -48,7 +48,7 @@ describe('GrantSupportForm', () => {
     expect(markup).toContain('value="2027-01-31"');
   });
 
-  it('sans course libre, PLUKA+ est le choix ; PLUKA+ en cours, rien à accorder', () => {
+  it('sans course libre, Pass Saison est le choix ; Pass Saison en cours, rien à accorder', () => {
     const plusOnly = renderToStaticMarkup(
       <GrantSupportForm userId={USER} plusOpen={false} defaultEndsOn="2027-01-31" races={[]} />,
     );
@@ -59,7 +59,7 @@ describe('GrantSupportForm', () => {
     const nothing = renderToStaticMarkup(
       <GrantSupportForm userId={USER} plusOpen defaultEndsOn="2027-01-31" races={[]} />,
     );
-    expect(nothing).toContain('Ce compte a déjà PLUKA+ en cours.');
+    expect(nothing).toContain('Ce compte a déjà un Pass Saison en cours.');
     expect(tag(nothing, 'type="submit"')).toContain('disabled');
   });
 });

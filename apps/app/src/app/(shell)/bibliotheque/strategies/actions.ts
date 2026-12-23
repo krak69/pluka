@@ -28,7 +28,7 @@ import {
 /**
  * Gestes de « Mes stratégies » — 04_ENTITLEMENTS §49 ; NUTRITION_ENGINE §71 ;
  * décisions produit du 2026-12-04. Formulaires sans JavaScript : le droit
- * (PLUKA+) et la propriété se décident dans le domaine ; un refus revient sur
+ * (Pass Saison) et la propriété se décident dans le domaine ; un refus revient sur
  * l'écran avec son code, jamais avec le détail technique.
  */
 
@@ -176,7 +176,7 @@ export async function saveStrategyTemplateAction(
     });
   } catch (error) {
     if (error instanceof EntitlementError) {
-      return { error: 'Créer et modifier une stratégie fait partie de PLUKA+.' };
+      return { error: 'Créer et modifier une stratégie fait partie du Pass Saison.' };
     }
     if (error instanceof DomainError && error.code === 'validation') {
       return {

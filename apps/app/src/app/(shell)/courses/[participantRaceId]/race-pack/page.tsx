@@ -54,7 +54,7 @@ export const metadata = { title: 'Race Pack' };
  * chaque ouverture, et dit l'heure à laquelle elle l'a été. Les Conditions n'y
  * sont pas : imprimées, elles vieilliraient sans le dire (AC-OFF-03).
  *
- * Droit : `racepack.export` (Race Pass, Organizer Included, PLUKA+). Le Free
+ * Droit : `racepack.export` (Race Pass, Pass Édition, Pass Saison). Le Free
  * garde toutes ces informations dans l'app ; seule la compilation est premium.
  */
 export default async function RacePackPage({

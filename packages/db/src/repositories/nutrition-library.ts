@@ -8,7 +8,7 @@ import { unwrapMaybe } from '../results.js';
  * Les produits eux-mêmes se lisent par `myProductsRepository` (0104). Ce dépôt
  * ajoute ce que seule la bibliothèque montre : les favoris, où sert chaque
  * produit, et le retrait. Sous la session du coureur : la RLS de 0005 borne
- * chaque ligne à son propriétaire ; le droit de modifier (PLUKA+) se décide
+ * chaque ligne à son propriétaire ; le droit de modifier (Pass Saison) se décide
  * dans le domaine.
  */
 

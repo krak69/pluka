@@ -93,7 +93,7 @@ export async function addPersonalEquipmentAction(
     await addPersonalEquipment(preparationContext(session), {
       participantRaceId,
       label: field(form, 'label'),
-      // Case absente (sans PLUKA+) ou décochée : rien ne rejoint la bibliothèque.
+      // Case absente (sans Pass Saison) ou décochée : rien ne rejoint la bibliothèque.
       saveToLibrary: form.get('saveToLibrary') === 'on',
     });
   } catch (error) {

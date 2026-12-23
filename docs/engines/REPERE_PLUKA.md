@@ -171,7 +171,7 @@ Avant la production :
 
 # 6. Confidentialité
 
-Le Repère et ses entrées sont des données de préparation du coureur. Lecture et écriture par le coureur seul. L'organisation n'y accède jamais, même avec Organizer Included (AGENTS §19). Les journaux n'en portent ni valeur ni temps.
+Le Repère et ses entrées sont des données de préparation du coureur. Lecture et écriture par le coureur seul. L'organisation n'y accède jamais, même avec Pass Édition (AGENTS §19). Les journaux n'en portent ni valeur ni temps.
 
 ---
 

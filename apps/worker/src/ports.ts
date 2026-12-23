@@ -829,8 +829,8 @@ export interface WeatherPorts {
    */
   entitled(userId: string, participantRaceId: string): Promise<boolean>;
   /**
-   * Et aux Conditions de cette sortie ? Le Race Pass ou l'accès offert de sa
-   * course liée sur ses deux sorties incluses, ou PLUKA+ (04 §36 à §38) —
+   * Et aux Conditions de cette sortie ? Le Race Pass ou le Pass Édition de sa
+   * course liée sur ses deux sorties incluses, ou le Pass Saison (04 §36 à §38) —
    * décidé par le domaine.
    */
   outingEntitled(

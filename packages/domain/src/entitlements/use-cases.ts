@@ -184,7 +184,7 @@ export async function authorizeCapability(
  * (§34), et l'unicité en base fait foi — deux appels pour la même sortie ne
  * consomment qu'une fois (E14 en dépend, tout comme un rejeu de worker).
  *
- * Sans quota applicable — PLUKA+, bêta — rien n'est inscrit : il n'y a pas de
+ * Sans quota applicable — Pass Saison, bêta — rien n'est inscrit : il n'y a pas de
  * compteur commercial à tenir (§29).
  *
  * La création de la sortie elle-même appartient au lot Sorties. Ce use case est

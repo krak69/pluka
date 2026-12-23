@@ -154,7 +154,7 @@ select is(pg_temp.line_status('CMD-B'), 'granted', 'PS-16 — l''activation acco
 select is(
   (select format('%s/%s', kind, source) from public.entitlements
    where participant_race_id = :'buyer_race' and status = 'active'),
-  'race_pass/partner_sale', 'PS-17 — E48 : un Race Pass, jamais un Organizer Included');
+  'race_pass/partner_sale', 'PS-17 — E48 : un Race Pass, jamais un Pass Édition');
 
 -- ============================================================
 -- 5. La fusion

@@ -982,11 +982,11 @@ Le resolver serveur reste la source de vérité fonctionnelle.
 - `grant_reason` : raison interne d'un droit `source = support`, obligatoire pour cette source (contrainte `entitlements_support_reason_check`, 1 à 500 caractères). Lue par l'équipe PLUKA, jamais par le résolveur ni par le coureur.
 - `granted_by_user_id` : membre de l'équipe qui a accordé le droit (`on delete set null`).
 
-Écritures, réservées à un admin PLUKA (Support exclu), chacune au journal sans le texte de la raison : `admin_grant_support_entitlement` (Race Pass sur une participation du compte, ou PLUKA+ global ; date de fin future obligatoire ; refusé si la course ou le compte est déjà couvert), `admin_set_support_entitlement_end` (prolonger ou avancer la fin d'un droit `support` en cours), `admin_revoke_support_entitlement` (raison obligatoire, dans `revoke_reason`). Un droit d'une autre source ne se modifie pas par ces fonctions.
+Écritures, réservées à un admin PLUKA (Support exclu), chacune au journal sans le texte de la raison : `admin_grant_support_entitlement` (Race Pass sur une participation du compte, ou le Pass Saison global ; date de fin future obligatoire ; refusé si la course ou le compte est déjà couvert), `admin_set_support_entitlement_end` (prolonger ou avancer la fin d'un droit `support` en cours), `admin_revoke_support_entitlement` (raison obligatoire, dans `revoke_reason`). Un droit d'une autre source ne se modifie pas par ces fonctions.
 
 ### Échéance
 
-Un droit dont `ends_at` est passé reste `active` en base ; le résolveur l'ignore (04_ENTITLEMENTS §22) et la fiche admin le rend `expired`. Depuis 0161, le déclencheur `trg_entitlements_close_lapsed` le passe à `expired` juste avant l'insertion d'un droit de même nature et de même portée (même compte pour PLUKA+, même participation sinon) : les index uniques d'un droit actif ne bloquent plus l'achat qui suit un droit échu.
+Un droit dont `ends_at` est passé reste `active` en base ; le résolveur l'ignore (04_ENTITLEMENTS §22) et la fiche admin le rend `expired`. Depuis 0161, le déclencheur `trg_entitlements_close_lapsed` le passe à `expired` juste avant l'insertion d'un droit de même nature et de même portée (même compte pour le Pass Saison, même participation sinon) : les index uniques d'un droit actif ne bloquent plus l'achat qui suit un droit échu.
 
 ## 10.2 `beta_access_grants`
 
@@ -1097,7 +1097,7 @@ l'édition ; jamais exposée au client. L'achat la reportera sur le `purchase`
 
 Ledger idempotent des usages consommant un quota.
 
-V1 l'utilise notamment pour les **2 sorties liées** Race Pass / Organizer Included.
+V1 l'utilise notamment pour les **2 sorties liées** Race Pass / Pass Édition.
 
 Règle importante :
 
@@ -1279,7 +1279,7 @@ Il contient :
 - conditions manuelles ;
 - lien facultatif vers une course.
 
-Le lien vers `participant_races` permet de représenter les sorties test Race Pass / Organizer Included.
+Le lien vers `participant_races` permet de représenter les sorties test Race Pass / Pass Édition.
 
 Précisé le 2026-12-02 (migration 0120) :
 
@@ -1317,7 +1317,7 @@ Décidé le 2026-12-03 (0125 ; 00_PRODUCT_SPEC §19.5) : le retour pose les ques
 
 ## 14.5 Quota des sorties liées
 
-Décidé le 2026-12-02 (0120 ; 04_ENTITLEMENTS §31 et §32) : une sortie liée créée avec un Race Pass ou un accès offert écrit une ligne dans `entitlement_usage`, de clé `linked-outing:<outing_id>`. Le domaine décide du droit et passe le quota à `create_outing` ; la fonction compte les lignes sous un verrou propre au coureur et à la participation, refuse au-delà (`QUOTA_EXCEEDED`) et écrit la sortie et la ligne ensemble. L'identifiant de la sortie vient du formulaire : un double envoi retrouve la même sortie sans consommer deux fois. Supprimer la sortie met `outing_id` à null et garde la ligne : la place n'est pas rendue. PLUKA+ et l'accès bêta n'écrivent pas de ligne.
+Décidé le 2026-12-02 (0120 ; 04_ENTITLEMENTS §31 et §32) : une sortie liée créée avec un Race Pass ou un Pass Édition écrit une ligne dans `entitlement_usage`, de clé `linked-outing:<outing_id>`. Le domaine décide du droit et passe le quota à `create_outing` ; la fonction compte les lignes sous un verrou propre au coureur et à la participation, refuse au-delà (`QUOTA_EXCEEDED`) et écrit la sortie et la ligne ensemble. L'identifiant de la sortie vient du formulaire : un double envoi retrouve la même sortie sans consommer deux fois. Supprimer la sortie met `outing_id` à null et garde la ligne : la place n'est pas rendue. Pass Saison et l'accès bêta n'écrivent pas de ligne.
 
 ---
 
@@ -1548,7 +1548,7 @@ Préparation d'une course d'un clic, sans la retaper : l'ajout est une copie dan
 `participant_equipment`, retirer la pièce de la course ne la retire pas de l'inventaire.
 
 Une pièce saisie dans une course rejoint aussi l'inventaire quand le coureur a `library.edit`
-(PLUKA+) et laisse cochée « Garder dans mon matériel ». Propriétaire strict, aucune policy
+(Pass Saison) et laisse cochée « Garder dans mon matériel ». Propriétaire strict, aucune policy
 organisation ; supprimé avec le compte et inclus dans `export_my_data` (`equipmentLibrary`).
 Une table plutôt qu'un modèle dans `library_templates` : on ajoute et retire une pièce, et le
 doublon se refuse en base.
@@ -1827,7 +1827,7 @@ L'activation exige l'adresse invitée. Si le compte a déjà sa participation su
 
 Refus d'être contacté (0075) : `private.participant_contact_optouts` garde le couple (organisation, adresse) ; `decline_participant_invitation` l'écrit depuis le lien de l'e-mail, sans compte, et révoque l'invitation ouverte ; `org_send_participant_invitations` saute ces adresses ; `org_list_contact_optouts` dit à l'organisation quelles lignes ont refusé, sans adresse.
 
-`editions.participants_included` (0069) ouvre un Organizer Included à l'activation, et, au moment où PLUKA l'ouvre, à chaque participation active de l'édition rattachée à un compte et venue de la liste de l'organisation (`invite_email` renseigné, 0072). Le fermer ne révoque rien. L'Organizer Included porte `source = organization`, l'organisation de l'événement, et son origine en `metadata` (invitation ou ouverture de l'édition). Un trigger refuse son changement à tout autre qu'un `pluka_admin` : la policy d'écriture des éditions ne suffit pas à le poser.
+`editions.participants_included` (0069) ouvre un Pass Édition à l'activation, et, au moment où PLUKA l'ouvre, à chaque participation active de l'édition rattachée à un compte et venue de la liste de l'organisation (`invite_email` renseigné, 0072). Le fermer ne révoque rien. Le Pass Édition porte `source = organization`, l'organisation de l'événement, et son origine en `metadata` (invitation ou ouverture de l'édition). Un trigger refuse son changement à tout autre qu'un `pluka_admin` : la policy d'écriture des éditions ne suffit pas à le poser.
 
 ---
 
@@ -2330,7 +2330,7 @@ Le fait qu'une table existe ne signifie pas que son moteur doit être livré au 
 | Assistance | Core premium |
 | Conditions participant / sortie | Core premium |
 | Outings | Core premium |
-| Bibliothèque | V1 PLUKA+ |
+| Bibliothèque | V1 Pass Saison |
 | Community | V1 non bloquante |
 | Après-course | V1 |
 | Import / invitations B2B | Core B2B |
@@ -2466,10 +2466,10 @@ Le modèle est considéré aligné avec les specs V1 si :
 15. Un WeatherRun conserve ses versions moteur/config/provider/sampling et sa complétude.
 16. Une proposition Conditions doit être confirmée avant application.
 17. Assistance est privée et partageable par token limité.
-18. Race Pass / PLUKA+ / Organizer Included sont représentables sans booléens métier dispersés.
+18. Race Pass / Pass Saison / Pass Édition sont représentables sans booléens métier dispersés.
 19. L'accès bêta est représenté séparément du produit commercial.
 20. Les achats sont distincts des entitlements résultants.
-21. Les 2 sorties liées Race Pass / Organizer Included sont protégées par un ledger idempotent.
+21. Les 2 sorties liées Race Pass / Pass Édition sont protégées par un ledger idempotent.
 22. Supprimer une sortie ne restitue pas automatiquement le quota consommé.
 23. L'organisation ne nécessite aucune lecture des Plans individuels pour Race Intelligence.
 24. Les inputs individuels Race Intelligence nécessaires à l'audit restent dans `private`.

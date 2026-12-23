@@ -13,7 +13,7 @@ import { createDataClient } from '@/lib/supabase/data';
 
 /**
  * Contexte des use cases de la bibliothèque, sous la session du coureur. Le
- * droit d'écrire (PLUKA+, `library.edit`) est résolu par le domaine ; la RLS
+ * droit d'écrire (Pass Saison, `library.edit`) est résolu par le domaine ; la RLS
  * borne chaque modèle à son propriétaire (0005).
  */
 export function libraryContext(session: Session): LibraryContext {
@@ -32,7 +32,7 @@ export function libraryContext(session: Session): LibraryContext {
 /**
  * « Mes produits nutrition » (0122) : la banque où puise la Nutrition d'une
  * course ou d'une sortie. Lire est gratuit ; la modifier depuis la
- * bibliothèque est PLUKA+, résolu par le domaine.
+ * bibliothèque relève du Pass Saison, résolu par le domaine.
  */
 export function nutritionLibraryContext(session: Session): NutritionLibraryContext {
   const client = createDataClient(session.accessToken);
@@ -50,7 +50,7 @@ export function nutritionLibraryContext(session: Session): NutritionLibraryConte
 
 /**
  * Modèles de sacs (0147). Lire est gratuit ; créer, modifier, retirer et
- * garder un sac de course comme modèle est PLUKA+, résolu par le domaine. Les
+ * garder un sac de course comme modèle relève du Pass Saison, résolu par le domaine. Les
  * sacs de course servent à « Garder comme modèle » ; la RLS les borne au coureur.
  */
 export function bagTemplatesContext(session: Session): BagTemplatesContext {

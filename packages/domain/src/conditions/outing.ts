@@ -33,8 +33,8 @@ import type { ConditionsRefreshOutcome } from './race.js';
  *
  * La prévision projetée sur les passages de la sortie : ses points, et ceux
  * que le moteur pose sur la trace environ toutes les heures. Disponible
- * seulement avec le droit (Race Pass ou accès offert de la course liée, sur
- * ses deux sorties incluses ; PLUKA+ pour toutes), un jour, une heure de
+ * seulement avec le droit (Race Pass ou Pass Édition de la course liée, sur
+ * ses deux sorties incluses ; Pass Saison pour toutes), un jour, une heure de
  * départ, une durée, et à J-14 ou moins. Sans le droit, rien d'autre n'est
  * demandé au coureur : compléter sa sortie ne lui ouvrirait pas les
  * Conditions.
@@ -63,8 +63,8 @@ export interface OutingConditionsView {
   /** §6, §12 : pourquoi la prévision est, ou non, disponible. */
   readonly status: WeatherEligibilityStatus;
   /**
-   * Sans droit, mais avec le Race Pass ou l'accès offert de la course liée :
-   * la sortie n'est pas l'une des deux incluses (04 §36). PLUKA+ l'ouvrirait.
+   * Sans droit, mais avec le Race Pass ou le Pass Édition de la course liée :
+   * la sortie n'est pas l'une des deux incluses (04 §36). Le Pass Saison l'ouvrirait.
    */
   readonly notIncluded: boolean;
   readonly daysToStart: number | null;

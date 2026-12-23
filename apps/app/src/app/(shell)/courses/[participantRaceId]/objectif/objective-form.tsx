@@ -45,7 +45,7 @@ export function ObjectiveForm({
   readonly participantRaceId: string;
   readonly currentTargetSeconds: number | null;
   readonly hasPlan: boolean;
-  /** Le droit de recaler l'objectif plus tard : Race Pass, PLUKA+ ou accès inclus. */
+  /** Le droit de recaler l'objectif plus tard : Race Pass, Pass Saison ou accès inclus. */
   readonly canChangeTarget: boolean;
   readonly race: RaceFigures | null;
   /** « Estime-le pour moi », hors du formulaire : une plage ne part jamais sans être reprise. */

@@ -31,7 +31,7 @@ import { requireSession } from '@/lib/session';
  * dans quelles stratégies le produit sert. Les filtres sont des liens.
  *
  * Le lire est gratuit ; l'enrichir, le ranger et retirer un produit depuis la
- * bibliothèque est PLUKA+. Avec le Race Pass, on ajoute ses produits depuis la
+ * bibliothèque relève du Pass Saison. Avec le Race Pass, on ajoute ses produits depuis la
  * Nutrition de sa course : ils arrivent ici.
  */
 export const metadata = { title: 'Produits nutrition · Bibliothèque' };
@@ -275,14 +275,14 @@ export default async function NutritionLibraryPage({
       </section>
 
       {mine.canEdit ? null : (
-        <section className="eq-locked" aria-label="Mes produits nutrition avec PLUKA+">
+        <section className="eq-locked" aria-label="Mes produits nutrition avec le Pass Saison">
           <p>
-            Avec PLUKA+, ta banque de produits se gère ici : ajouter, créer, mettre en favori,
-            retirer. Avec le Race Pass, ajoute tes produits depuis la Nutrition de ta course : ils
-            arrivent ici.
+            Avec le Pass Saison, ta banque de produits se gère ici : ajouter, créer, mettre en
+            favori, retirer. Avec le Race Pass, ajoute tes produits depuis la Nutrition de ta course
+            : ils arrivent ici.
           </p>
           <Link href="/offre" className="pk-btn pk-button-secondary">
-            Découvrir PLUKA+
+            Découvrir le Pass Saison
           </Link>
         </section>
       )}

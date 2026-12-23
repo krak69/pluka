@@ -23,7 +23,7 @@ select pg_temp.act_as('11111111-1111-4111-8111-111111111111');
 select is(
   (select amount_minor from public.get_plus_offer()),
   :plus_price,
-  'le prix de PLUKA+ est celui du catalogue'
+  'le prix du Pass Saison est celui du catalogue'
 );
 select is((select currency from public.get_plus_offer()), 'EUR', 'la devise suit le catalogue');
 reset role;
@@ -57,7 +57,7 @@ update public.billing_products set active = true where product_key = 'plus_annua
 -- ============================================================
 
 select pg_temp.act_as('11111111-1111-4111-8111-111111111111');
-select is((select active from public.get_plus_offer()), false, 'sans PLUKA+, rien n''est actif');
+select is((select active from public.get_plus_offer()), false, 'sans Pass Saison, rien n''est actif');
 reset role;
 
 insert into public.entitlements (user_id, kind, scope_type, source, status, starts_at)
@@ -67,12 +67,12 @@ select pg_temp.act_as('11111111-1111-4111-8111-111111111111');
 select is(
   (select active from public.get_plus_offer()),
   false,
-  'le PLUKA+ d''un autre coureur ne compte pas'
+  'le Pass Saison d''un autre coureur ne compte pas'
 );
 reset role;
 
 select pg_temp.act_as('22222222-2222-4222-8222-222222222222');
-select is((select active from public.get_plus_offer()), true, 'son propre PLUKA+ est actif');
+select is((select active from public.get_plus_offer()), true, 'son propre Pass Saison est actif');
 reset role;
 
 -- ============================================================

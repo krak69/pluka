@@ -291,7 +291,7 @@ describe('Matériel d’une sortie — modifier', () => {
     expect(labels(items.get(LINKED_OUTING))).toEqual(['Frontale ✓']);
   });
 
-  it('avec PLUKA+ : ajouter, cocher, retirer, et garder la pièce dans « Mon matériel »', async () => {
+  it('avec le Pass Saison : ajouter, cocher, retirer, et garder la pièce dans « Mon matériel »', async () => {
     const { context, state, items, savedToLibrary } = setup();
     grantEntitlement(state, { kind: 'plus', userId: RUNNER_A });
 

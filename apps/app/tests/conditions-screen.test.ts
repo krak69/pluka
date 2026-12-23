@@ -194,7 +194,7 @@ describe('l’écran Conditions', () => {
   it('Accueil — « Conditions disponibles » seulement une fois J-14 ouvert', () => {
     expect(conditionsTeaser(view())).toBe('Prévision rapprochée');
     expect(conditionsTeaser(view({ status: 'not_entitled', forecast: null }))).toBe(
-      'Race Pass · PLUKA+',
+      'Race Pass · Pass Saison',
     );
     expect(conditionsTeaser(view({ status: 'too_early', forecast: null, horizon: null }))).toBe(
       null,

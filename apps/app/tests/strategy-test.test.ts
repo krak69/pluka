@@ -45,7 +45,7 @@ describe('Tester ma stratégie — la bande « Sorties de préparation »', () =
     );
   });
 
-  it('PLUKA+ : rien ne se compte', () => {
+  it('Pass Saison : rien ne se compte', () => {
     expect(strategyTestBand(test({ quota: null }))).toMatchObject({
       badge: null,
       action: { href: HREF, primary: true },
@@ -59,8 +59,8 @@ describe('Tester ma stratégie — la bande « Sorties de préparation »', () =
       ),
     ).toEqual({
       badge: '2 / 2',
-      text: 'Tes 2 sorties incluses sont utilisées. PLUKA+ les rend illimitées.',
-      action: { label: 'Découvrir PLUKA+', href: '/offre', primary: false },
+      text: 'Tes 2 sorties incluses sont utilisées. Pass Saison les rend illimitées.',
+      action: { label: 'Découvrir le Pass Saison', href: '/offre', primary: false },
     });
     expect(strategyTestBand(test({ access: 'locked', quota: null }))).toMatchObject({
       badge: null,

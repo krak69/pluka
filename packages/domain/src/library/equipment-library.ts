@@ -23,8 +23,8 @@ import {
  * devinée à l'ajout, corrigeable) et des tags libres ; la bibliothèque se
  * filtre par l'une et les autres.
  *
- * Le lire est gratuit (`library.read`) : un PLUKA+ expiré garde son matériel.
- * L'écrire est PLUKA+ (`library.edit`).
+ * Le lire est gratuit (`library.read`) : un Pass Saison expiré garde son matériel.
+ * L'écrire relève du Pass Saison (`library.edit`).
  */
 
 export interface LibraryContext {
@@ -49,7 +49,7 @@ export interface MyEquipment {
   /** Tous ses tags, triés, pour filtrer et pour les suggérer à la saisie. */
   readonly tags: readonly string[];
   readonly total: number;
-  /** Peut ajouter, classer et retirer des pièces (PLUKA+). */
+  /** Peut ajouter, classer et retirer des pièces (Pass Saison). */
   readonly canEdit: boolean;
 }
 

@@ -46,7 +46,7 @@ export interface GrantableRace {
 
 /**
  * Accorder un droit — 04_ENTITLEMENTS §95-96, décision du 2026-12-16 : un
- * Race Pass sur une course du compte, ou PLUKA+ temporaire. Toujours une date
+ * Race Pass sur une course du compte, ou le Pass Saison temporaire. Toujours une date
  * de fin et une raison interne.
  */
 export function GrantSupportForm({
@@ -57,7 +57,7 @@ export function GrantSupportForm({
 }: {
   readonly userId: string;
   readonly races: readonly GrantableRace[];
-  /** PLUKA+ déjà en cours : on le prolonge plutôt qu'en accorder un second. */
+  /** Pass Saison déjà en cours : on le prolonge plutôt qu'en accorder un second. */
   readonly plusOpen: boolean;
   readonly defaultEndsOn: string;
 }) {
@@ -103,10 +103,10 @@ export function GrantSupportForm({
             onChange={() => setKind('plus')}
           />
           <span className="ad-role-choice-text">
-            <span className="ad-role-choice-label">PLUKA+ temporaire</span>
+            <span className="ad-role-choice-label">Pass Saison temporaire</span>
             <span className="ad-role-choice-description">
               {plusOpen
-                ? 'Ce compte a déjà PLUKA+ en cours.'
+                ? 'Ce compte a déjà un Pass Saison en cours.'
                 : 'Tout PLUKA, sur toutes ses courses, jusqu’à la date de fin.'}
             </span>
           </span>

@@ -20,8 +20,8 @@ import { requireSession } from '@/lib/session';
  * dans les sacs d'une course (« Depuis mes modèles »). On les crée ici, ou
  * depuis un sac de course (« Garder comme modèle »).
  *
- * Les lire est gratuit : un PLUKA+ expiré garde ses modèles ; les créer et les
- * modifier est PLUKA+. Les formulaires marchent sans JavaScript.
+ * Les lire est gratuit : un Pass Saison expiré garde ses modèles ; les créer et les
+ * modifier relève du Pass Saison. Les formulaires marchent sans JavaScript.
  */
 export const metadata = { title: 'Sacs · Bibliothèque' };
 
@@ -189,13 +189,13 @@ export default async function BagTemplatesPage() {
           <NewBagTemplateForm />
         </section>
       ) : (
-        <section className="eq-locked" aria-label="Mes sacs avec PLUKA+">
+        <section className="eq-locked" aria-label="Mes sacs avec le Pass Saison">
           <p>
-            Avec PLUKA+, garde tes sacs d’une course à l’autre : ton sac d’assistance de nuit, ton
-            drop bag de base vie… et remplis le prochain d’un clic.
+            Avec le Pass Saison, garde tes sacs d’une course à l’autre : ton sac d’assistance de
+            nuit, ton drop bag de base vie… et remplis le prochain d’un clic.
           </p>
           <Link href="/offre" className="pk-btn pk-button-secondary">
-            Découvrir PLUKA+
+            Découvrir le Pass Saison
           </Link>
         </section>
       )}

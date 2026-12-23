@@ -234,8 +234,8 @@ export function productCategoryLabel(category: string): string {
 const ENTITLEMENT_LEVELS: Readonly<Record<string, string>> = {
   free: 'Gratuit',
   race_pass: 'Race Pass',
-  organizer_included: 'Inclus par l’organisation',
-  plus: 'PLUKA+',
+  organizer_included: 'Pass Édition',
+  plus: 'Pass Saison',
 };
 
 export function entitlementLabel(level: string): string {

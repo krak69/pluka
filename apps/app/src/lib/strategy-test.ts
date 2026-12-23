@@ -58,8 +58,8 @@ export function strategyTestBand(test: RaceOutingTest): StrategyTestBand | null 
     case 'quota_exceeded':
       return {
         badge,
-        text: `Tes ${String(quota?.max ?? 2)} sorties incluses sont utilisées. PLUKA+ les rend illimitées.`,
-        action: { label: 'Découvrir PLUKA+', href: '/offre', primary: false },
+        text: `Tes ${String(quota?.max ?? 2)} sorties incluses sont utilisées. Pass Saison les rend illimitées.`,
+        action: { label: 'Découvrir le Pass Saison', href: '/offre', primary: false },
       };
     case 'locked':
       return {

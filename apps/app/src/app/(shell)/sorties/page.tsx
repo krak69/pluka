@@ -28,7 +28,7 @@ import { strategyTargetsLine, strategyTestHref } from '@/lib/strategy-test';
  * un formulaire, pas une route).
  *
  * Lire ses sorties est gratuit ; en préparer une demande le droit de sa course
- * (Race Pass, accès offert : deux sorties liées) ou PLUKA+.
+ * (Race Pass, Pass Édition : deux sorties liées) ou le Pass Saison.
  */
 export const metadata = { title: 'Mes sorties' };
 
@@ -79,7 +79,7 @@ function QuotaCard({ option }: { readonly option: OutingLinkOption }) {
       <p className="so-side-note">Une sortie supprimée ne rend pas sa place.</p>
       {option.allowed ? null : (
         <Link href="/offre" className="pk-btn pk-button-secondary so-side-button">
-          Découvrir PLUKA+
+          Découvrir le Pass Saison
         </Link>
       )}
     </section>
@@ -214,8 +214,8 @@ export default async function OutingsPage({
   }
 
   const counted = access.linkOptions.filter((option) => option.quota !== null);
-  // Un seul renvoi vers PLUKA+ par écran : celui du quota épuisé, sinon la carte
-  // PLUKA+, sinon celui de l'état vide (Free).
+  // Un seul renvoi vers le Pass Saison par écran : celui du quota épuisé, sinon la carte
+  // Pass Saison, sinon celui de l'état vide (Free).
   const exhausted = counted.some((option) => !option.allowed);
   const showUpsell =
     !access.canCreatePersonal && !exhausted && (access.canCreate || mine.outings.length > 0);
@@ -272,8 +272,8 @@ export default async function OutingsPage({
                     Tes sorties, préparées comme une course
                   </h2>
                   <p className="so-card-sub">
-                    Elles sont incluses avec le Race Pass ou l’accès offert par l’organisation —
-                    deux sorties liées à ta course — et illimitées avec PLUKA+.
+                    Elles sont incluses avec le Race Pass ou un Pass Édition — deux sorties liées à
+                    ta course — et illimitées avec le Pass Saison.
                   </p>
                   <Link href="/offre" className="pk-btn pk-button-secondary">
                     Voir les offres
@@ -315,15 +315,16 @@ export default async function OutingsPage({
 
           {showUpsell ? (
             <section className="so-card so-side" aria-labelledby="so-plus-title">
-              <p className="pk-label">PLUKA+</p>
+              <p className="pk-label">Pass Saison</p>
               <h2 id="so-plus-title" className="so-side-title">
                 Des sorties sans course associée
               </h2>
               <p className="so-side-text">
-                PLUKA+ rend tes sorties illimitées, liées ou non à une course, toute l’année.
+                Le Pass Saison rend tes sorties illimitées, liées ou non à une course, toute
+                l’année.
               </p>
               <Link href="/offre" className="pk-link">
-                Découvrir PLUKA+
+                Découvrir le Pass Saison
               </Link>
             </section>
           ) : null}

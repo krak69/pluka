@@ -23,7 +23,7 @@ export function AddEquipmentForm({
     form: FormData,
   ) => Promise<EquipmentActionState>;
   readonly fields: Readonly<Record<string, string>>;
-  /** Avec PLUKA+ : une case décide si la pièce rejoint aussi « Mon matériel ». */
+  /** Avec le Pass Saison : une case décide si la pièce rejoint aussi « Mon matériel ». */
   readonly savesToLibrary: boolean;
   readonly saveLabel: string;
   /** Ce que le champ propose d'ajouter : à « mon matériel » d'une course, à une sortie. */

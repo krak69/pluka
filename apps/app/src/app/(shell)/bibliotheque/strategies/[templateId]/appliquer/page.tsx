@@ -71,10 +71,10 @@ export default async function ApplyStrategyPage({
       )}
 
       {!application.canReuse ? (
-        <section className="eq-locked" aria-label="Appliquer une stratégie avec PLUKA+">
-          <p>Appliquer une stratégie gardée à une autre course fait partie de PLUKA+.</p>
+        <section className="eq-locked" aria-label="Appliquer une stratégie avec le Pass Saison">
+          <p>Appliquer une stratégie gardée à une autre course fait partie du Pass Saison.</p>
           <Link href="/offre" className="pk-btn pk-button-secondary">
-            Découvrir PLUKA+
+            Découvrir le Pass Saison
           </Link>
         </section>
       ) : courses.length === 0 ? (

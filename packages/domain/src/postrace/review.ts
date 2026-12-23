@@ -27,7 +27,7 @@ import { invalidStateError, notFoundError, parseCommand } from '../errors.js';
  * Il s'ouvre le jour du départ, dans le fuseau de la course. Tout coureur
  * enregistre son statut de fin et son temps ; le reste — ressenti, Plan,
  * Nutrition, Assistance, matériel, à refaire, à changer, note privée — est le
- * module complet, `postrace.edit_advanced` (Race Pass, PLUKA+). Un accès
+ * module complet, `postrace.edit_advanced` (Race Pass, Pass Saison). Un accès
  * terminé garde ce qu'il a écrit, en lecture (§54). « Qu'est-ce qui t'a le
  * plus aidé ? » est posé à tous (0130, décisions du 2026-12-05).
  *

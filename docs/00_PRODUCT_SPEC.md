@@ -119,7 +119,7 @@ Il reste propriétaire de ses données personnelles de préparation.
 
 Coureur ayant reçu une invitation PLUKA liée à une course financée ou activée par l’organisation.
 
-Il bénéficie des droits prévus par l’offre **Organizer Included** sur la course concernée.
+Il bénéficie des droits prévus par l’offre **Pass Édition** sur la course concernée.
 
 Son onboarding doit être plus court, car les informations de course sont déjà connues.
 
@@ -701,7 +701,7 @@ Ma saison sert à :
 - *Saisons* : une section par année civile de départ, la plus récente en haut, avec ses chiffres (courses, terminées, en préparation, à préparer) ; dans une année, les courses par date.
 - *État* : une course close affiche Terminée, DNF ou DNS (statut du bilan, §23). Une course active affiche « Prête » si le coureur l'a déclaré (« Ma préparation est prête » / « Pas encore prête », proposé avec un Plan, avant le jour du départ), sinon « En préparation » avec un Plan, sinon « À préparer ». PLUKA ne décide pas qu'un coureur est prêt.
 - *Reprendre* : Démarrer la préparation (sans Plan), Continuer ma préparation, Faire mon bilan (le jour venu), Voir mon bilan (course close).
-- *Accès* : la liste, l'état et le résultat sont pour tous (`season.read`). La mémoire — sous une course passée, ce que le coureur changerait (à défaut, ce qu'il referait) et les cibles de sa stratégie Nutrition — est PLUKA+ (`season.memory`) ; sans PLUKA+, une ligne verrouillée là où un bilan existe. La note privée n'y apparaît jamais.
+- *Accès* : la liste, l'état et le résultat sont pour tous (`season.read`). La mémoire — sous une course passée, ce que le coureur changerait (à défaut, ce qu'il referait) et les cibles de sa stratégie Nutrition — relève du Pass Saison (`season.memory`) ; sans Pass Saison, une ligne verrouillée là où un bilan existe. La note privée n'y apparaît jamais.
 - *Réutiliser cette stratégie* : sous une course passée dont la mémoire montre une stratégie Nutrition, ce bouton la garde dans « Mes stratégies » puis ouvre le choix de la course où l'appliquer (§20).
 
 ---
@@ -1264,7 +1264,7 @@ L’utilisateur peut ajouter des points simples :
 
 - Où : dans le Plan, sans nouvel onglet. Celui de la sortie, sous les heures de passage ; celui de la course, sous la frise des passages et la Nutrition. Sur une course, les points nommés sont ceux du parcours ; un arrêt prévu compte dans le kilomètre où le coureur repart, dans le temps écoulé, jamais dans l'allure. Quand le parcours a changé depuis le calcul du Plan, les PaceNotes attendent sa mise à jour.
 - Vers la montre, première version : un tableau, et un bracelet à imprimer, en bandes à découper, que le coureur garde sur lui ou recopie dans sa montre. Aucun fichier pour la montre : ni Garmin, ni COROS, ni Suunto ne documentent l'import d'un plan d'allure fait ailleurs.
-- Droits : ceux du Plan qui les porte. Sur une sortie, lisibles avec elle. Sur une course, ceux de `plan.edit` (Race Pass, accès offert par l'organisation, PLUKA+) ; Free voit le premier kilomètre en aperçu (04_ENTITLEMENTS §42.2).
+- Droits : ceux du Plan qui les porte. Sur une sortie, lisibles avec elle. Sur une course, ceux de `plan.edit` (Race Pass, Pass Édition par l'organisation, Pass Saison) ; Free voit le premier kilomètre en aperçu (04_ENTITLEMENTS §42.2).
 
 ## 19.3 Nutrition
 
@@ -1274,16 +1274,16 @@ Décision du 2026-12-03 (migration 0121) :
 
 - **Contenu**, comme le prototype : les cibles du coureur, les « Moments nutrition » le long de la sortie (heure ou temps écoulé, km, produits, et ce qu'il faut faire de chaque flasque au départ et aux points d'eau ou ravitos de la sortie), et « À emporter » (produits, doses de boisson, flasques et poche). Sous les moments, « Ce que prévoit ta stratégie » donne, comme pour une course, ce que les produits placés font réellement consommer, en moyenne par heure et au total, à comparer aux cibles. Réglages : glucides, hydratation, sodium, caféine, produits de « Mes produits nutrition », flasques et poche. Placement intelligent, sans choix de densité ni d'intervalle ; pas de prise modifiable à la main, pas de réserve, pas de sacs.
 - **Point de départ** : une sortie liée à une course qui a une stratégie en reprend les cibles, les produits et les contenants au premier réglage, pour être ajustés. La course n'est jamais modifiée (NUTRITION_ENGINE §70). Sinon, les mêmes valeurs par défaut qu'une course.
-- **Droits** : la Nutrition se lit avec la sortie ; la régler demande le droit de modifier la sortie (`outing.edit` : Race Pass ou accès offert sur les deux sorties liées incluses avec la course, PLUKA+ sur toutes ; 04_ENTITLEMENTS, « `outing.edit` suit `outing.create_linked` »). Un droit échu laisse la stratégie lisible, sans réglage ; la désactiver reste toujours possible.
+- **Droits** : la Nutrition se lit avec la sortie ; la régler demande le droit de modifier la sortie (`outing.edit` : Race Pass ou Pass Édition sur les deux sorties liées incluses avec la course, Pass Saison sur toutes ; 04_ENTITLEMENTS, « `outing.edit` suit `outing.create_linked` »). Un droit échu laisse la stratégie lisible, sans réglage ; la désactiver reste toujours possible.
 - **Conditions** : pas dans cette version. Les cibles s'appliquent sur toute la sortie ; les cases chaud, froid et nuit de la sortie restent indicatives.
 
 ## 19.3 bis Matériel
 
 Décision du 2026-12-03 (migration 0123) :
 
-- **Contenu**, comme le matériel personnel d'une course (§14) : une checklist de pièces à cocher « prêtes », avec le nombre de pièces prêtes ; ajouter une pièce par son nom (avec PLUKA+, elle rejoint aussi « Mon matériel » si le coureur laisse cochée « Garder dans mon matériel », cochée par défaut) ; « Depuis mon matériel » ajoute une pièce, ou toutes, d'un clic ; retirer une pièce. Une sortie ne porte pas deux fois la même pièce. Pas de modèles de matériel dans cette version : le prototype en montre, la Bibliothèque ne les a pas encore.
+- **Contenu**, comme le matériel personnel d'une course (§14) : une checklist de pièces à cocher « prêtes », avec le nombre de pièces prêtes ; ajouter une pièce par son nom (avec le Pass Saison, elle rejoint aussi « Mon matériel » si le coureur laisse cochée « Garder dans mon matériel », cochée par défaut) ; « Depuis mon matériel » ajoute une pièce, ou toutes, d'un clic ; retirer une pièce. Une sortie ne porte pas deux fois la même pièce. Pas de modèles de matériel dans cette version : le prototype en montre, la Bibliothèque ne les a pas encore.
 - **Sortie liée** : un bouton « Reprendre le matériel de ma course » copie, d'un geste, le matériel de la course — celui de l'organisation et celui du coureur — dans la sortie, décoché, sans les pièces déjà présentes. La course n'est jamais modifiée (§19.5). Rien n'est copié sans ce geste.
-- **Droits** : ceux de la Nutrition de la sortie. Le matériel se lit avec la sortie ; ajouter, cocher et retirer demandent le droit de modifier la sortie (`outing.edit` : Race Pass ou accès offert sur les deux sorties liées incluses avec la course, PLUKA+ sur toutes). Un droit échu laisse la liste lisible, et l'écran dit ce qui l'ouvre.
+- **Droits** : ceux de la Nutrition de la sortie. Le matériel se lit avec la sortie ; ajouter, cocher et retirer demandent le droit de modifier la sortie (`outing.edit` : Race Pass ou Pass Édition sur les deux sorties liées incluses avec la course, Pass Saison sur toutes). Un droit échu laisse la liste lisible, et l'écran dit ce qui l'ouvre.
 
 ## 19.4 Conditions
 
@@ -1301,7 +1301,7 @@ Décision du 2026-12-03 (migration 0124) :
 
 - **Emplacement**, comme le prototype : un bloc « Conditions » dans la Vue d'ensemble de la sortie, sans onglet. En tête, les horaires de la sortie, la température mini → maxi, la pluie (la probabilité la plus haute, sans seuil) et les rafales les plus fortes ; « Voir sur le parcours » déplie chaque point : heure de passage, ciel, température, ressenti, pluie, vent. La source et l'heure de la prévision sont citées sous le bloc.
 - **Points** : tous les points géolocalisés de la sortie (départ, eau, ravito, sommet, col, autre, arrivée), et un point posé sur la vraie trace environ toutes les heures entre deux points (`outing-route-points-1.0.0`, WEATHER_CONDITIONS §20). Un point que la trace ne permet pas de placer est écarté, jamais inventé.
-- **Ordre des messages** : sans le droit, le bloc le dit d'abord (Race Pass ou accès offert de la course liée sur ses deux sorties incluses, PLUKA+ sur toutes les sorties ; 04_ENTITLEMENTS §36 à §38). Une sortie liée hors des deux incluses — créée sous PLUKA+ ou la bêta — renvoie vers PLUKA+. Comme la sortie ne se modifie pas non plus sans ce droit, la Vue d'ensemble ne le dit qu'une fois : un seul message, à la place du bloc, nomme la modification et les Conditions et propose l'offre qui les ouvre. Puis la date, l'heure de départ et la durée visée manquantes, chacune avec un lien vers « Modifier la sortie » ; la fenêtre J-14, avec son jour d'ouverture ; la sortie passée, sans prévision rétroactive.
+- **Ordre des messages** : sans le droit, le bloc le dit d'abord (Race Pass ou Pass Édition de la course liée sur ses deux sorties incluses, Pass Saison sur toutes les sorties ; 04_ENTITLEMENTS §36 à §38). Une sortie liée hors des deux incluses — créée sous le Pass Saison ou la bêta — renvoie vers le Pass Saison. Comme la sortie ne se modifie pas non plus sans ce droit, la Vue d'ensemble ne le dit qu'une fois : un seul message, à la place du bloc, nomme la modification et les Conditions et propose l'offre qui les ouvre. Puis la date, l'heure de départ et la durée visée manquantes, chacune avec un lien vers « Modifier la sortie » ; la fenêtre J-14, avec son jour d'ouverture ; la sortie passée, sans prévision rétroactive.
 - **Sortie modifiée** : une prévision calculée pour un autre départ, une autre durée ou d'autres points n'est plus montrée ; une nouvelle est demandée (WEATHER_CONDITIONS §103).
 - **Sans effet ailleurs** : les Conditions ne changent ni le Plan ni la Nutrition de la sortie ; les cases chaud, froid et nuit restent celles du coureur.
 
@@ -1321,7 +1321,7 @@ Aucun changement ne doit être réappliqué automatiquement à la course sans co
 
 **Décisions du 2026-12-03.**
 
-- *Entrées.* La Préparation de la course porte, au-dessus de ses onglets, une bande « Sorties de préparation » : les sorties incluses utilisées (« 1 / 2 », absentes avec PLUKA+), « Mes sorties » et « Préparer une sortie test ». Quota épuisé, elle renvoie vers PLUKA+ ; sans droit, vers Race Pass. La Nutrition de la course (« Tester cette stratégie sur une sortie », sous la frise) et l'Accueil (« Tester ma stratégie {course} sur une sortie ») ne montrent leur bouton que lorsqu'une sortie test peut se préparer. Rien de tout cela une fois la course partie.
+- *Entrées.* La Préparation de la course porte, au-dessus de ses onglets, une bande « Sorties de préparation » : les sorties incluses utilisées (« 1 / 2 », absentes avec le Pass Saison), « Mes sorties » et « Préparer une sortie test ». Quota épuisé, elle renvoie vers le Pass Saison ; sans droit, vers Race Pass. La Nutrition de la course (« Tester cette stratégie sur une sortie », sous la frise) et l'Accueil (« Tester ma stratégie {course} sur une sortie ») ne montrent leur bouton que lorsqu'une sortie test peut se préparer. Rien de tout cela une fois la course partie.
 - *La sortie test.* Les trois mènent au formulaire de sortie (`/sorties?nouvelle&course={participantRaceId}`), la course déjà choisie et le nom proposé « Test stratégie {course} ». Un encart rappelle les cibles de la stratégie Nutrition active de la course, reprises par la sortie à sa propre durée ; la course n'est pas modifiée. C'est une sortie liée ordinaire : même quota, mêmes droits (§19.3).
 - *Le retour* (0125) : sur une sortie liée, à partir de son jour — le soir même de la sortie — (sans jour, à tout moment), avec le droit de modifier la sortie ; les questions du prototype (stratégie facile à suivre, assez mangé, assez bu, digestion, « Que changerais-tu ? ») ; les ajustements proposés sont les écarts entre la sortie et la course (glucides, hydratation, sodium par heure, produits) et, pour un « Pas assez » ou un « Trop », la cible actuelle à modifier par le coureur lui-même — PLUKA n'invente aucun chiffre. Rien n'est appliqué sans « Appliquer à {course} », qui règle la Nutrition de la course comme un réglage à la main (Race Pass, `nutrition.edit`) sans toucher au reste de sa stratégie ; « Garder ma stratégie telle quelle » ne change rien. Sans stratégie Nutrition active sur la course, le retour est seulement enregistré.
 
@@ -1329,7 +1329,7 @@ Aucun changement ne doit être réappliqué automatiquement à la course sans co
 
 # 20. Bibliothèque
 
-La Bibliothèque sert principalement à PLUKA+ pour capitaliser sur les éléments réutilisables.
+La Bibliothèque sert principalement au Pass Saison pour capitaliser sur les éléments réutilisables.
 
 Elle peut contenir notamment :
 
@@ -1347,8 +1347,8 @@ L’objectif est de réduire la re-saisie d’une préparation à l’autre.
 - *Garder* : « Garder dans ma bibliothèque » sous la stratégie Nutrition d'une course, ou « Réutiliser cette stratégie » dans Ma saison (§11). Le coureur la nomme ; sans nom, elle prend celui de la course. C'est une copie : une stratégie gardée ne suit pas la course, et l'inverse.
 - *Appliquer* : choisir une course active, avec un Plan, dont le départ n'est pas passé ; voir l'avant / après ; confirmer. Les réglages portables remplacent ceux de la course ; ses choix aux ravitaillements et les plages de ses conditions restent. Un produit retiré depuis de « Mes produits nutrition » n'est pas appliqué, et l'écran le dit. Jamais d'application sans confirmation. Décidé le 2026-12-05 : les plages ne sont jamais copiées. Une condition que la stratégie active et qui n'a aucune plage sur la course est signalée dans l'avant / après ; après application, la bande Nutrition du Plan dit qu'elle ne s'applique nulle part, et « Conditions particulières » s'ouvre dessus, avec une plage à remplir.
 - *Renommer, retirer* : retirer une stratégie ne change aucune course.
-- *Tester sur une sortie* (décisions du 2026-12-04) : depuis une stratégie de « Mes stratégies », ou « Partir d'une de mes stratégies » dans la Nutrition d'une sortie. Les sorties proposées sont celles à venir ou sans date, ni terminées, ni annulées ; une sortie dont les heures de passage ne se calculent pas se lit sans se choisir, avec ce qui manque. Même avant / après, même confirmation que pour une course. Une sortie prend de la stratégie ses cibles, sa caféine, sa part d'eau, ses produits encore présents et ses contenants ; réserve, placement et conditions n'existent pas sur une sortie (§19.3). La course liée n'est pas modifiée : le retour de sortie test la compare toujours à la sortie (§19.5). PLUKA+ (`strategy.reuse`), plus le droit de modifier la sortie.
-- *Créer, modifier, dupliquer* (décisions du 2026-12-05) : « Créer une stratégie » ouvre la modale des objectifs Nutrition, sans course : nom, cibles, eau et boisson, contenants, placement, réserve, conditions chaud / froid / nuit avec leurs cibles — sans plages —, puis les produits de « Mes produits nutrition ». Elle part des réglages de la dernière course qui a une Nutrition activée ; sans elle, les cibles sont vides, à remplir (aucune valeur proposée, NUTRITION_ENGINE §1). « Modifier » ouvre la même modale sur une stratégie gardée ; la course d'où elle vient reste dite, et aucune course déjà réglée ne change. « Dupliquer » crée aussitôt « <nom> (copie) » et l'ouvre, pour la renommer ou la modifier. PLUKA+ (`strategy.reuse`) ; sans PLUKA+, les stratégies se lisent et se retirent, et l'écran propose PLUKA+.
+- *Tester sur une sortie* (décisions du 2026-12-04) : depuis une stratégie de « Mes stratégies », ou « Partir d'une de mes stratégies » dans la Nutrition d'une sortie. Les sorties proposées sont celles à venir ou sans date, ni terminées, ni annulées ; une sortie dont les heures de passage ne se calculent pas se lit sans se choisir, avec ce qui manque. Même avant / après, même confirmation que pour une course. Une sortie prend de la stratégie ses cibles, sa caféine, sa part d'eau, ses produits encore présents et ses contenants ; réserve, placement et conditions n'existent pas sur une sortie (§19.3). La course liée n'est pas modifiée : le retour de sortie test la compare toujours à la sortie (§19.5). Pass Saison (`strategy.reuse`), plus le droit de modifier la sortie.
+- *Créer, modifier, dupliquer* (décisions du 2026-12-05) : « Créer une stratégie » ouvre la modale des objectifs Nutrition, sans course : nom, cibles, eau et boisson, contenants, placement, réserve, conditions chaud / froid / nuit avec leurs cibles — sans plages —, puis les produits de « Mes produits nutrition ». Elle part des réglages de la dernière course qui a une Nutrition activée ; sans elle, les cibles sont vides, à remplir (aucune valeur proposée, NUTRITION_ENGINE §1). « Modifier » ouvre la même modale sur une stratégie gardée ; la course d'où elle vient reste dite, et aucune course déjà réglée ne change. « Dupliquer » crée aussitôt « <nom> (copie) » et l'ouvre, pour la renommer ou la modifier. Pass Saison (`strategy.reuse`) ; sans Pass Saison, les stratégies se lisent et se retirent, et l'écran propose le Pass Saison.
 
 **« Mes sacs » (décisions produit du 2026-12-11, 0147).**
 
@@ -1392,7 +1392,7 @@ Bibliothèque ; un produit ajouté dans la Bibliothèque se choisit dans la Nutr
   libre ; une prise modifiée garde son libellé et ne peut plus que revenir à PLUKA
   (NUTRITION_ENGINE §58).
 - **Droits**, comme « Mon matériel » (04 §48) : la lire est gratuit ; l'enrichir, mettre en
-  favori et retirer depuis la Bibliothèque est PLUKA+. Le Race Pass ajoute toujours ses produits
+  favori et retirer depuis la Bibliothèque relève du Pass Saison. Le Race Pass ajoute toujours ses produits
   depuis la Nutrition de sa course.
 - La fenêtre Nutrition renvoie à « Mes produits nutrition » ; l'ancienne adresse `/produits`
   mène à l'onglet de la Bibliothèque (05 §5.1).
@@ -1760,7 +1760,7 @@ Règles décidées le 2026-11-09 (migration 0069) :
 - le lien vaut jusqu’au départ de l’épreuve ;
 - il s’active avec un compte dont l’adresse est celle de l’invitation : un lien transféré ne suffit pas (03_PRIVACY_RLS §117). Avant connexion, la page ne montre que l’événement, l’épreuve et l’adresse masquée ;
 - un coureur déjà inscrit seul à la course garde sa participation et sa préparation : le dossard, la vague et l’adresse du fichier la rejoignent, et la ligne importée disparaît ;
-- l’accès « Inclus par l’organisation » s’ouvre seulement si l’édition le prévoit. Ce réglage est contractuel : PLUKA le pose, l’organisation ne le change pas. L’ouvrir l’accorde aux participants de la liste déjà sur PLUKA, puis à chaque activation ; le fermer ne retire rien de ce qui a été donné (0072) ;
+- l’accès « Pass Édition » s’ouvre seulement si l’édition le prévoit. Ce réglage est contractuel : PLUKA le pose, l’organisation ne le change pas. L’ouvrir l’accorde aux participants de la liste déjà sur PLUKA, puis à chaque activation ; le fermer ne retire rien de ce qui a été donné (0072) ;
 - l’organisation voit l’état de chaque invitation (envoyée, en échec, expirée), jamais le lien ;
 - l’e-mail dit d’où vient l’adresse (l’organisation l’a transmise à PLUKA) et porte un lien pour refuser d’être contacté. Refuser se fait par un bouton, sans compte : l’invitation est révoquée et l’adresse n’est plus recontactée par cette organisation, ni par un renvoi ni par un nouvel import (0075). L’organisation voit seulement « A refusé d’être contacté ».
 
@@ -2138,7 +2138,7 @@ sur un document à imprimer ou à enregistrer en PDF depuis le navigateur :
 Le document dit l’heure à laquelle il a été produit et la version du Plan, et rappelle qu’il ne se
 met pas à jour. Les Conditions n’y figurent pas : imprimées, elles vieilliraient sans le dire. Rien
 n’est stocké chez PLUKA (pas de fichier, pas de lien signé). Droit : `racepack.export` (Race Pass,
-Organizer Included, PLUKA+ ; 04 §56).
+Pass Édition, Pass Saison ; 04 §56).
 
 **Hors ligne (2026-12-07), derrière le flag `advanced_offline`.** Depuis son Race Pack, le coureur
 peut « Garder hors ligne sur cet appareil » : une copie refaite à l’instant y est gardée, avec sa
@@ -2267,11 +2267,11 @@ Les éléments suivants ne doivent pas être ajoutés spontanément :
 | Conditions J-14 | **Core premium** |
 | Ma saison | **Core** |
 | Sorties liées Race Pass | **Core premium** |
-| Sorties illimitées PLUKA+ | **Core premium** |
+| Sorties illimitées Pass Saison | **Core premium** |
 | ~~Race Pass early bird~~ | supprimé le 2026-12-22 (§6.5) |
 | Vente via l’organisateur — lien + code (canal A) | **Core commercial** |
 | Vente via l’organisateur — option d’inscription (canal B) | **Core commercial, sur demande** |
-| Bibliothèque | **PLUKA+ / V1** |
+| Bibliothèque | **Pass Saison / V1** |
 | Demander à PLUKA | **V1** |
 | Communauté légère | **V1 non bloquante** |
 | Après-course | **V1** |

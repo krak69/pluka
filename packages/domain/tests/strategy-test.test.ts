@@ -19,7 +19,7 @@ import {
 /**
  * « Tester ma stratégie » — 00_PRODUCT_SPEC §19.5 ; 04_ENTITLEMENTS §31 ;
  * décisions du 2026-12-03. Ce que la course permet : préparer une sortie test
- * liée, dans la limite de ses deux sorties incluses, ou avec PLUKA+. La course
+ * liée, dans la limite de ses deux sorties incluses, ou avec le Pass Saison. La course
  * (« publique ») part le 20 juin 2026 ; nous sommes le 1er mars.
  */
 
@@ -97,7 +97,7 @@ describe('Tester ma stratégie — ce que la course permet', () => {
     });
   });
 
-  it('les deux sorties incluses utilisées : plus de sortie test, PLUKA+ les rend illimitées', async () => {
+  it('les deux sorties incluses utilisées : plus de sortie test, Pass Saison les rend illimitées', async () => {
     const { context, race, racePass, useSlot } = setup();
     racePass();
     useSlot('outing-1');
@@ -109,7 +109,7 @@ describe('Tester ma stratégie — ce que la course permet', () => {
     });
   });
 
-  it('PLUKA+ : rien ne se compte', async () => {
+  it('Pass Saison : rien ne se compte', async () => {
     const { context, race, plus } = setup();
     plus();
 

@@ -30,7 +30,7 @@ import {
 
 /**
  * Modèles de sacs — 00_PRODUCT_SPEC §20 ; 04_ENTITLEMENTS §48 ; migration
- * 0147 ; décisions produit du 2026-12-11 : lire gratuit, écrire PLUKA+, un
+ * 0147 ; décisions produit du 2026-12-11 : lire gratuit, écrire Pass Saison, un
  * modèle est une copie sans point ni Nutrition.
  */
 
@@ -202,13 +202,13 @@ describe('lecture — gratuite', () => {
     expect((await listMyBagTemplates(context())).templates).toEqual([]);
   });
 
-  it('PLUKA+ peut écrire', async () => {
+  it('Pass Saison peut écrire', async () => {
     plus();
     expect((await listMyBagTemplates(context())).canEdit).toBe(true);
   });
 });
 
-describe('créer — PLUKA+', () => {
+describe('créer — Pass Saison', () => {
   it('crée un modèle avec ses pièces, une par ligne', async () => {
     plus();
 
@@ -225,7 +225,7 @@ describe('créer — PLUKA+', () => {
     ]);
   });
 
-  it('refuse sans PLUKA+, même avec un Race Pass', async () => {
+  it('refuse sans Pass Saison, même avec un Race Pass', async () => {
     grantEntitlement(entitlements, { kind: 'race_pass', userId: RUNNER_A, participantRaceId: own });
 
     await expect(createBagTemplate(context(), { name: 'Nuit', labels: [] })).rejects.toBeInstanceOf(
@@ -296,7 +296,7 @@ describe('garder un sac de course comme modèle', () => {
     expect(templates).toEqual([]);
   });
 
-  it('refuse sans PLUKA+', async () => {
+  it('refuse sans Pass Saison', async () => {
     grantEntitlement(entitlements, { kind: 'race_pass', userId: RUNNER_A, participantRaceId: own });
 
     await expect(
@@ -308,7 +308,7 @@ describe('garder un sac de course comme modèle', () => {
   });
 });
 
-describe('modifier — PLUKA+', () => {
+describe('modifier — Pass Saison', () => {
   it('renomme en gardant les pièces', async () => {
     plus();
     const templateId = seedTemplate(RUNNER_A, 'Nuit', ['Frontale']);
@@ -366,7 +366,7 @@ describe('modifier — PLUKA+', () => {
     expect(templates.map((template) => template.id)).toEqual([theirs]);
   });
 
-  it('un PLUKA+ expiré lit ses modèles mais ne les modifie plus', async () => {
+  it('un Pass Saison expiré lit ses modèles mais ne les modifie plus', async () => {
     const templateId = seedTemplate(RUNNER_A, 'Nuit', ['Frontale']);
 
     expect((await listMyBagTemplates(context())).templates).toHaveLength(1);

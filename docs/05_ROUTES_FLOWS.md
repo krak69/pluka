@@ -110,7 +110,7 @@ Tout ce qui suit dans l'entonnoir est donc scopé : **l'objectif de course est `
 Deux écrans de l'entonnoir restent globaux, et c'est cohérent avec la même règle :
 
 - `/profil` — le profil trailer est une donnée d'utilisateur, pas de participation. `trail_profiles` est unique par personne, et le prototype le dit lui-même : « Il a servi à préparer tes courses précédentes. » Un seul profil sert toutes les courses.
-- `/offre` — le choix d'offre n'est pas un écran de participation. Un Race Pass a une portée `participant_race`, un PLUKA+ une portée `global` ; cette distinction appartient à `04_ENTITLEMENTS.md` §7 et ne change pas la forme de la route. L'entonnoir y entre en portant la participation comme contexte.
+- `/offre` — le choix d'offre n'est pas un écran de participation. Un Race Pass a une portée `participant_race`, un Pass Saison une portée `global` ; cette distinction appartient à `04_ENTITLEMENTS.md` §7 et ne change pas la forme de la route. L'entonnoir y entre en portant la participation comme contexte.
 
 La validation passe par `attach_participant_race` (0087) : la base pose elle-même le coureur de la session, la date d'arrivée et l'attribution du canal A. Aucun client n'écrit une participation directement.
 
@@ -808,7 +808,7 @@ La forme de la route de paiement dépend du contrat du prestataire retenu : page
 
 **Parcours retenu en attendant le prestataire (0088, 0089) :** page hébergée, le modèle commun à Stripe, Paddle et Lemon Squeezy.
 
-1. `/offre?course={participantRaceId}` (ou `/offre` quand le coureur n'a qu'une course ; sinon l'écran lui demande laquelle) : les trois formules du prototype côte à côte. Free mène au plan, le Race Pass s'affiche au prix que la base appliquera — tarif inscrit en grand, prix standard barré et « tarif inscrit jusqu'au … » —, PLUKA+ se montre à son prix du catalogue (0090) avec « Bientôt disponible », sans achat. « Choisir Race Pass » envoie la participation seule.
+1. `/offre?course={participantRaceId}` (ou `/offre` quand le coureur n'a qu'une course ; sinon l'écran lui demande laquelle) : les trois formules du prototype côte à côte. Free mène au plan, le Race Pass s'affiche au prix que la base appliquera — tarif inscrit en grand, prix standard barré et « tarif inscrit jusqu'au … » —, Pass Saison se montre à son prix du catalogue (0090) avec « Bientôt disponible », sans achat. « Choisir Race Pass » envoie la participation seule.
 2. Le serveur crée l'achat, ouvre la session du prestataire et redirige vers sa page.
 3. Le prestataire renvoie sur `/offre/merci?achat={id}` (succès) ou `/offre?course=…` (abandon). L'écran de retour lit l'état en base, jamais l'adresse : tant que le webhook n'est pas arrivé, il dit « Confirmation en cours ».
 4. Le webhook arrive sur `/api/billing/webhook`, est déposé tel quel, puis vérifié et appliqué par le worker.

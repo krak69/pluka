@@ -29,7 +29,7 @@ import { notFoundError, parseCommand } from '../errors.js';
  *
  * Le coureur lit la prévision projetée sur son Plan actif, et demande un
  * rafraîchissement quand elle a vieilli. Pas de prévision avant J-14, ni sans
- * Race Pass ou PLUKA+ (§10) ; une prévision n'est jamais inventée (§54). Le
+ * Race Pass ou le Pass Saison (§10) ; une prévision n'est jamais inventée (§54). Le
  * fournisseur n'est appelé que par le worker, qui revérifie tout (0113).
  */
 

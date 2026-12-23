@@ -2748,7 +2748,7 @@ a.st-tab {
   box-shadow: 0 0 0 1px var(--pk-hairline);
 }
 
-/* PLUKA+ : le cadre du prototype — filet forêt, liseré lichen en tête. */
+/* Pass Saison : le cadre du prototype — filet forêt, liseré lichen en tête. */
 .of-card-plus {
   box-shadow:
     inset 0 3px 0 var(--pk-lichen),
@@ -2860,7 +2860,7 @@ a.st-tab {
   color: var(--pk-text-secondary);
 }
 
-/* PLUKA+ n'est pas en vente : un état, pas un bouton. */
+/* Pass Saison n'est pas en vente : un état, pas un bouton. */
 .of-soon {
   display: flex;
   align-items: center;

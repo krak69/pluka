@@ -70,10 +70,11 @@ En cas de contradiction :
 
 > **Décision du 2026-12-22 : la grille commerciale du 2026-12-16 est officielle**
 > (`GRILLE_COMMERCIALE_2026-12-16.md`, `00_PRODUCT_SPEC.md` §6). Elle fait foi partout où la
-> suite de ce document cite encore l'ancienne grille — noms PLUKA Free, PLUKA+ et Organizer
-> Included, prix 14,90 € et 44,90 €, early bird, commission, canal B, prix de cession, absence
-> d'abonnement mensuel — et sur sa matrice des droits (grille §2), jusqu'à la réécriture de ce
-> document. Les clés techniques ci-dessous ne changent pas.
+> suite de ce document cite encore l'ancienne grille — prix 14,90 € et 44,90 €, early bird,
+> commission, canal B, prix de cession, absence d'abonnement mensuel — et sur sa matrice des
+> droits (grille §2), jusqu'à la réécriture de ce document. Les noms PLUKA+ et Organizer
+> Included y sont remplacés par Pass Saison et Pass Édition depuis le 2026-12-23. Les clés
+> techniques ci-dessous ne changent pas.
 
 PLUKA V1 possède quatre états commerciaux principaux côté participant :
 
@@ -174,7 +175,7 @@ droit bêta temporaire
 7. Un entitlement révoqué ne reste pas actif via cache UI.
 8. Les accès inclus par l’organisation ne donnent pas automatiquement accès à toute la saison.
 9. Les sorties Race Pass sont limitées.
-10. PLUKA+ autorise les sorties personnelles illimitées selon le scope produit.
+10. Le Pass Saison autorise les sorties personnelles illimitées selon le scope produit.
 11. Les alertes officielles restent accessibles même sans entitlement premium.
 12. Les droits commerciaux ne doivent jamais modifier les règles de confidentialité.
 13. Le serveur revérifie l’entitlement à chaque mutation premium.
@@ -185,7 +186,7 @@ droit bêta temporaire
 
 # 6. Matrice fonctionnelle principale
 
-| Fonction | Free | Race Pass | PLUKA+ | Organizer Included |
+| Fonction | Free | Race Pass | Pass Saison | Pass Édition |
 |---|---:|---:|---:|---:|
 | Informations de course | ✓ | ✓ | ✓ | ✓ |
 | Sources / provenance | ✓ | ✓ | ✓ | ✓ |
@@ -293,9 +294,9 @@ Il ne doit pas automatiquement s’appliquer :
 
 ---
 
-# 11. PLUKA+
+# 11. Pass Saison
 
-PLUKA+ est un entitlement global utilisateur.
+Pass Saison est un entitlement global utilisateur.
 
 Il donne accès aux fonctionnalités PLUS sur tous les scopes compatibles pendant sa période de validité.
 
@@ -309,9 +310,9 @@ type = plus
 
 ---
 
-# 12. Organizer Included
+# 12. Pass Édition
 
-Organizer Included est accordé dans le cadre d’une Race ou d’une participation financée / couverte par une organisation.
+Pass Édition est accordé dans le cadre d’une Race ou d’une participation financée / couverte par une organisation.
 
 Scope :
 
@@ -327,11 +328,11 @@ Il ne donne pas :
 
 - sorties personnelles illimitées ;
 - premium sur les autres courses ;
-- toute la mémoire PLUKA+.
+- toute la mémoire Pass Saison.
 
 ---
 
-# 13. Organizer Included et onboarding
+# 13. Pass Édition et onboarding
 
 Un participant invité sur une course incluse ne voit pas de pricing dans le tunnel.
 
@@ -527,12 +528,12 @@ Si plusieurs entitlements sont actifs :
 Exemple :
 
 ```text
-PLUKA+
+Pass Saison
 +
-Organizer Included
+Pass Édition
 ```
 
-ne réduit jamais les droits PLUKA+.
+ne réduit jamais les droits Pass Saison.
 
 ---
 
@@ -545,7 +546,7 @@ User possède :
 ```text
 Race Pass Wild 70
 +
-PLUKA+
+Pass Saison
 ```
 
 Sur Wild 70 :
@@ -646,7 +647,7 @@ PLUKA stocke le droit applicatif.
 Le même event provider reçu deux fois ne doit pas créer :
 
 - deux Race Pass ;
-- deux PLUKA+ ;
+- deux Pass Saison ;
 - deux grants.
 
 Utiliser :
@@ -673,9 +674,9 @@ linked_participant_race_id = participantRace
 
 ---
 
-# 28. Organizer Included — quota sorties
+# 28. Pass Édition — quota sorties
 
-Organizer Included suit la même logique :
+Pass Édition suit la même logique :
 
 ```text
 2 sorties liées maximum
@@ -685,9 +686,9 @@ sauf changement explicite futur de l’offre.
 
 ---
 
-# 29. PLUKA+ — sorties
+# 29. Pass Saison — sorties
 
-PLUKA+ autorise :
+Pass Saison autorise :
 
 - sorties liées ;
 - sorties personnelles non liées ;
@@ -703,7 +704,7 @@ Cela n’empêche pas des limites techniques raisonnables contre l’abus.
 
 # 30. Free — sorties
 
-Free ne permet pas de créer un usage illimité de Sorties comme substitut à PLUKA+.
+Free ne permet pas de créer un usage illimité de Sorties comme substitut au Pass Saison.
 
 Une éventuelle preview marketing ne doit pas devenir un droit fonctionnel implicite.
 
@@ -838,9 +839,9 @@ Une sortie hors lien Race Pass n’est pas autorisée.
 
 ---
 
-# 37. PLUKA+ et Conditions sorties
+# 37. Pass Saison et Conditions sorties
 
-PLUKA+ autorise Conditions sur toutes les Outings éligibles du user.
+Pass Saison autorise Conditions sur toutes les Outings éligibles du user.
 
 Toujours avec :
 
@@ -851,27 +852,27 @@ Toujours avec :
 
 ---
 
-# 38. Organizer Included et Conditions sorties
+# 38. Pass Édition et Conditions sorties
 
 Même règle que Race Pass pour les sorties liées incluses.
 
 Ne pas donner accès aux sorties indépendantes.
 
 > **Implémentation (2026-12-03)** : `conditions.outing.read` se décide sur la
-> course liée quand la sortie en a une, et globalement sinon : PLUKA+ l'ouvre
+> course liée quand la sortie en a une, et globalement sinon : Pass Saison l'ouvre
 > sur toutes les sorties (`decideOutingConditions`). Il n'est donc pas une
 > capacité jugée seulement sur une participation. Le worker refait la même
 > décision avant d'appeler le fournisseur.
 >
 > **Décision du 2026-12-03 — « ses deux sorties liées »** : Race Pass et
-> Organizer Included n'ouvrent les Conditions que des sorties liées dont la
+> Pass Édition n'ouvrent les Conditions que des sorties liées dont la
 > création a consommé leur quota, c'est-à-dire celles qui ont une ligne
 > `entitlement_usage` (`linked-outing:<outing_id>`, §33, §34). Une sortie liée
-> créée sous PLUKA+ ou pendant la bêta n'en a pas (§88) : quand ce droit
+> créée sous le Pass Saison ou pendant la bêta n'en a pas (§88) : quand ce droit
 > s'achève, le Race Pass ne l'ouvre pas, même s'il lui reste du quota. Le refus
 > porte la raison `quota_exceeded` ; l'écran dit que les Conditions sont
-> incluses sur les deux sorties rattachées à la course, et que PLUKA+ les ouvre
-> sur toutes. PLUKA+ et la bêta ne sont pas concernés. La même règle vaut pour
+> incluses sur les deux sorties rattachées à la course, et que Pass Saison les ouvre
+> sur toutes. Pass Saison et la bêta ne sont pas concernés. La même règle vaut pour
 > `outing.edit` (décision suivante du même jour, voir « `outing.edit` suit
 > `outing.create_linked` »).
 
@@ -940,7 +941,7 @@ plan.edit
 
 # 42. Plan éditable
 
-Race Pass / PLUKA+ / Organizer Included possèdent :
+Race Pass / Pass Saison / Pass Édition possèdent :
 
 ```text
 plan.edit
@@ -959,7 +960,7 @@ Cela inclut selon la Product Spec :
 
 ## 42.2 PaceNotes
 
-Décision du 2026-12-03 (00_PRODUCT_SPEC §19.2). Les PaceNotes d'une course — l'allure kilomètre par kilomètre et son bracelet à imprimer — suivent `plan.edit` : Race Pass, Organizer Included et PLUKA+. Free voit le premier kilomètre en aperçu, avec ce que l'accès débloque. Les PaceNotes d'une sortie se lisent avec elle, comme son Plan (§57).
+Décision du 2026-12-03 (00_PRODUCT_SPEC §19.2). Les PaceNotes d'une course — l'allure kilomètre par kilomètre et son bracelet à imprimer — suivent `plan.edit` : Race Pass, Pass Édition et Pass Saison. Free voit le premier kilomètre en aperçu, avec ce que l'accès débloque. Les PaceNotes d'une sortie se lisent avec elle, comme son Plan (§57).
 
 ## 42.1 Exception : l'heure de départ déplacée par l'organisation
 
@@ -996,8 +997,8 @@ nutrition.use
 autorisée pour :
 
 - Race Pass sur sa Race ;
-- PLUKA+ ;
-- Organizer Included sur sa Race ;
+- Pass Saison ;
+- Pass Édition sur sa Race ;
 - Beta Full Access.
 
 Free :
@@ -1086,8 +1087,8 @@ postrace.advanced
 
 **Décision du 2026-12-04.** Le statut de fin et le temps réel s'enregistrent pour tous, Free
 compris. Le reste du bilan — ressenti, Plan, Nutrition, Assistance, matériel, à refaire, à
-changer, note privée — demande `postrace.edit_advanced` (Race Pass de la course, accès offert,
-PLUKA+). Sans ce droit, l'écran montre ce que le bilan complet contient, verrouillé ; un
+changer, note privée — demande `postrace.edit_advanced` (Race Pass de la course, Pass Édition,
+Pass Saison). Sans ce droit, l'écran montre ce que le bilan complet contient, verrouillé ; un
 enregistrement ne touche que le statut et le temps, et garde les réponses écrites pendant un
 accès terminé (§54).
 
@@ -1095,7 +1096,7 @@ accès terminé (§54).
 
 # 48. Bibliothèque
 
-PLUKA+ donne accès à la Bibliothèque personnelle complète :
+Pass Saison donne accès à la Bibliothèque personnelle complète :
 
 - produits ;
 - stratégies ;
@@ -1105,24 +1106,24 @@ PLUKA+ donne accès à la Bibliothèque personnelle complète :
 Race Pass peut utiliser les produits nécessaires à la course courante sans nécessairement bénéficier de toute l’expérience Bibliothèque annuelle.
 
 **« Mon matériel » (décisions produit du 2026-11-13).** L'inventaire de matériel se lit avec
-`library.read` (Free : un PLUKA+ expiré garde son matériel) et s'écrit avec `library.edit`
-(PLUKA+). Ajouter à une course des pièces de son inventaire relève du matériel personnel
+`library.read` (Free : un Pass Saison expiré garde son matériel) et s'écrit avec `library.edit`
+(Pass Saison). Ajouter à une course des pièces de son inventaire relève du matériel personnel
 (`preparation.edit_advanced`, Race Pass). Une pièce saisie dans la Préparation rejoint
 l'inventaire si le coureur a `library.edit` et laisse cochée « Garder dans mon matériel »
 (cochée par défaut) ; sans ce droit, la case n'est pas proposée.
 
 **« Mes produits nutrition » (décisions produit du 2026-12-03).** Même règle que « Mon
-matériel ». La banque de produits se lit avec `library.read` (Free : un PLUKA+ expiré garde ses
+matériel ». La banque de produits se lit avec `library.read` (Free : un Pass Saison expiré garde ses
 produits et les voit toujours) ; l'enrichir depuis la Bibliothèque (catalogue, produit
 personnel, volume d'une boisson), mettre en favori et retirer un produit demandent
-`library.edit` (PLUKA+). Ajouter un produit depuis la Nutrition d'une course reste
+`library.edit` (Pass Saison). Ajouter un produit depuis la Nutrition d'une course reste
 `nutrition.edit` (Race Pass), depuis celle d'une sortie le droit de la modifier
 (00 §19.3) : le produit rejoint la même banque.
 
 **« Mes sacs » (décisions produit du 2026-12-11, 0147).** Même règle que « Mon matériel ». Les
-modèles de sacs se lisent avec `library.read` (Free : un PLUKA+ expiré garde ses modèles) ; les
+modèles de sacs se lisent avec `library.read` (Free : un Pass Saison expiré garde ses modèles) ; les
 créer, les modifier, les retirer et « Garder comme modèle » un sac de course demandent
-`library.edit` (PLUKA+). Remplir un sac de course depuis un modèle est un geste de la course
+`library.edit` (Pass Saison). Remplir un sac de course depuis un modèle est un geste de la course
 (`preparation.edit_advanced`, Race Pass).
 
 Le détail UX est défini par Product Spec.
@@ -1137,9 +1138,9 @@ Capability :
 strategy.reuse
 ```
 
-réservée à PLUKA+ en V1.
+réservée au Pass Saison en V1.
 
-Une stratégie créée pendant un Race Pass peut être conservée historiquement, mais sa réutilisation sur d’autres scopes nécessite PLUKA+.
+Une stratégie créée pendant un Race Pass peut être conservée historiquement, mais sa réutilisation sur d’autres scopes nécessite Pass Saison.
 
 **Décision du 2026-12-04 (0128).** Garder la stratégie Nutrition d'une course dans « Mes
 stratégies », la renommer et l'appliquer à une autre course demandent `strategy.reuse`. Sans ce
@@ -1162,12 +1163,12 @@ Capability :
 season.memory
 ```
 
-réservée principalement à PLUKA+.
+réservée principalement au Pass Saison.
 
 Les autres tiers peuvent conserver les données nécessaires au fonctionnement / historique de la course sans bénéficier de toutes les vues multi-course et réutilisations.
 
 **Décision du 2026-12-04.** Ma saison — la liste des courses par année, leur état, leur résultat
-et les liens pour reprendre — est lue par tous (`season.read`). `season.memory` (PLUKA+) ouvre,
+et les liens pour reprendre — est lue par tous (`season.read`). `season.memory` (Pass Saison) ouvre,
 sous chaque course passée, ce que le coureur en a retenu : une phrase de son bilan et les cibles
 de sa stratégie Nutrition. Sans ce droit, une ligne verrouillée la remplace là où un bilan existe.
 
@@ -1196,7 +1197,7 @@ Cela signifie :
 
 ---
 
-# 52. Fin d’un Organizer Included
+# 52. Fin d’un Pass Édition
 
 Même principe recommandé :
 
@@ -1206,9 +1207,9 @@ Ne pas révoquer automatiquement au moment du finish.
 
 ---
 
-# 53. Expiration PLUKA+
+# 53. Expiration Pass Saison
 
-Lorsque PLUKA+ expire :
+Lorsque Pass Saison expire :
 
 Le user :
 
@@ -1227,7 +1228,7 @@ Principe recommandé :
 
 Exemple :
 
-une ancienne Outing PLUKA+ peut rester consultable.
+une ancienne Outing Pass Saison peut rester consultable.
 
 Mais :
 
@@ -1322,7 +1323,7 @@ type Capability =
 ```
 
 `racepack.export` (ajouté le 2026-12-07) : compiler le Race Pack imprimable d'une participation
-(00 §6.2, §40 ; §51 « exports liés »). Race Pass, Organizer Included et PLUKA+ sur la participation
+(00 §6.2, §40 ; §51 « exports liés »). Race Pass, Pass Édition et Pass Saison sur la participation
 couverte ; refusé au Free. Seule la compilation est premium : chacune des informations reprises
 reste lisible dans l'app selon sa propre capability, et l'information officielle n'est jamais
 derrière un paywall (§6).
@@ -1330,7 +1331,7 @@ derrière un paywall (§6).
 `ask.personal_context` (ajouté le 2026-12-08, migration 0144) : Demander à PLUKA répond aussi à
 partir des données du coureur sur la participation couverte — Plan actif, nutrition, sacs,
 assistance sans identité, et Conditions quand `conditions.race.read` et la fenêtre J-14 les
-ouvrent (§84 à §86). Race Pass, Organizer Included et PLUKA+ ; refusé au Free, qui garde les
+ouvrent (§84 à §86). Race Pass, Pass Édition et Pass Saison ; refusé au Free, qui garde les
 informations de la course (« limité » du tableau §7). Le worker la résout dans le domaine à chaque
 réponse.
 
@@ -1373,8 +1374,8 @@ ici, et le resolver les applique.
 `library.read` et `postrace.read` sont Free, au même titre que `plan.read`.
 
 Raison : §54 pose que « l'expiration retire les nouvelles actions premium, pas la propriété
-des données déjà créées », et l'illustre par « une ancienne Outing PLUKA+ peut rester
-consultable ». §53 le dit dans l'autre sens — un PLUKA+ expiré « conserve ses données, peut
+des données déjà créées », et l'illustre par « une ancienne Outing Pass Saison peut rester
+consultable ». §53 le dit dans l'autre sens — un Pass Saison expiré « conserve ses données, peut
 les consulter, ne perd jamais silencieusement ses données ». Sans ces lectures au socle, une
 expiration reprendrait la vue de ce que le coureur a lui-même écrit.
 
@@ -1383,8 +1384,8 @@ Ce qui reste premium est donc l'écriture et l'avancé : `*.edit`, `*.edit_advan
 
 ### `outing.edit` suit `outing.create_linked`
 
-Race Pass et Organizer Included possèdent `outing.edit` sur la participation couverte, en
-plus de PLUKA+ (§59).
+Race Pass et Pass Édition possèdent `outing.edit` sur la participation couverte, en
+plus du Pass Saison (§59).
 
 Raison : §58 et §60 accordent `outing.create_linked` sans se prononcer sur l'édition. Une
 sortie qu'on peut créer mais pas modifier n'est pas une capacité cohérente. L'édition suit
@@ -1396,12 +1397,12 @@ et son matériel (00 §19.3 bis) se lisent avec la sortie (`outing.read`) ; les 
 modifier demande `outing.edit`. Un droit échu les laisse lisibles.
 
 Décision du 2026-12-03 — les deux sorties incluses : comme pour les Conditions (§36, §38),
-Race Pass et Organizer Included ne donnent `outing.edit` que sur les sorties liées dont la
+Race Pass et Pass Édition ne donnent `outing.edit` que sur les sorties liées dont la
 création a consommé leur quota (ligne `entitlement_usage`, §33). Une sortie liée créée sous
-PLUKA+ ou pendant la bêta reste lisible quand ce droit s'achève, mais ne se modifie plus avec
+Pass Saison ou pendant la bêta reste lisible quand ce droit s'achève, mais ne se modifie plus avec
 le Race Pass, même s'il lui reste du quota : ses places servent à de nouvelles sorties. Refus
 `quota_exceeded` ; l'écran dit que l'accès à la course couvre deux sorties rattachées et que
-celle-ci n'en fait pas partie, puis propose PLUKA+. Supprimer une sortie, ou désactiver sa
+celle-ci n'en fait pas partie, puis propose le Pass Saison. Supprimer une sortie, ou désactiver sa
 Nutrition, ne demande aucun droit. Code : `decideOutingEdit` et `decideOutingConditions`
 partagent la même vérification.
 
@@ -1450,7 +1451,7 @@ season.memory complet        ✗
 
 ---
 
-# 59. PLUKA+
+# 59. Pass Saison
 
 ```text
 course.*                     ✓
@@ -1473,7 +1474,7 @@ ask.personal_context         ✓
 
 ---
 
-# 60. Organizer Included
+# 60. Pass Édition
 
 Sur la participation couverte :
 
@@ -1505,11 +1506,11 @@ season.memory complet        ✗
 
 Si global :
 
-équivalent fonctionnel temporaire à PLUKA+.
+équivalent fonctionnel temporaire au Pass Saison.
 
 Si scoped à une Race :
 
-équivalent temporaire à Race Pass / Organizer Included selon config.
+équivalent temporaire à Race Pass / Pass Édition selon config.
 
 La source doit rester :
 
@@ -1585,7 +1586,7 @@ Les détails appartiennent à `03_PRIVACY_RLS.md`.
 
 ---
 
-# 64. Organizer Included != organization role
+# 64. Pass Édition != organization role
 
 Ne pas confondre :
 
@@ -1607,7 +1608,7 @@ Ce sont deux domaines distincts.
 
 ---
 
-# 65. Acquisition Organizer Included
+# 65. Acquisition Pass Édition
 
 Flow possible :
 
@@ -1630,7 +1631,7 @@ Implémentation (0069) : la « sponsor access rule » est `editions.participants
 
 ---
 
-# 66. Révocation Organizer Included
+# 66. Révocation Pass Édition
 
 Une organisation peut éventuellement retirer une invitation avant activation selon contrat.
 
@@ -1663,7 +1664,7 @@ Cela permet d’auditer l’origine.
 
 Une vente via lien organisateur (canal A) reste une source `purchase` : l’attribution à l’organisation est portée par le purchase, pas par l’entitlement (§73.1).
 
-`partner_sale` ne doit jamais être confondu avec `organization`, qui correspond à Organizer Included (financé par l’organisation).
+`partner_sale` ne doit jamais être confondu avec `organization`, qui correspond au Pass Édition (financé par l’organisation).
 
 ---
 
@@ -1764,10 +1765,10 @@ Exemples de contraintes logiques :
 ```
 
 ```text
-1 Organizer Included actif par participant_race + organization
+1 Pass Édition actif par participant_race + organization
 ```
 
-PLUKA+ peut avoir plusieurs périodes historiques, mais pas deux périodes actives incohérentes issues du même abonnement.
+Pass Saison peut avoir plusieurs périodes historiques, mais pas deux périodes actives incohérentes issues du même abonnement.
 
 Cas des canaux organisateur :
 
@@ -1882,7 +1883,7 @@ L’horloge est injectée (§122).
 Implémenté pour le Race Pass (0088, 0089), derrière `BillingProvider`, sans prestataire réel
 choisi : la base décide du produit à son heure (`start_race_pass_purchase`), le webhook est
 déposé par l'application et appliqué par le worker après vérification de la signature. Le
-client n'envoie que la participation. PLUKA+ n'est pas encore en vente.
+client n'envoie que la participation. Pass Saison n'est pas encore en vente.
 
 Le checkout reçoit :
 
@@ -1956,18 +1957,18 @@ export de la plateforme d’inscription
 Règles :
 
 - idempotence par `external_reference` (référence de la ligne d’export) ;
-- le grant est créé / résolu à l’activation de l’invitation, comme Organizer Included (§13, §65) ;
+- le grant est créé / résolu à l’activation de l’invitation, comme Pass Édition (§13, §65) ;
 - l’onboarding n’affiche aucun pricing ;
 - une ligne en conflit (Race Pass déjà actif) ne produit pas de grant et est signalée (§70) ;
 - chaque Race Pass `partner_sale` accordé alimente la facturation de l’organisation au prix de cession.
 
-Un Race Pass `partner_sale` ouvre exactement les mêmes capabilities qu’un Race Pass `purchase`. Il ne devient jamais un Organizer Included.
+Un Race Pass `partner_sale` ouvre exactement les mêmes capabilities qu’un Race Pass `purchase`. Il ne devient jamais un Pass Édition.
 
 ---
 
-# 74. User déjà PLUKA+
+# 74. User déjà Pass Saison
 
-Si un user PLUKA+ tente d’acheter Race Pass :
+Si un user Pass Saison tente d’acheter Race Pass :
 
 l’UI doit expliquer que la course est déjà incluse.
 
@@ -1977,7 +1978,7 @@ Ne pas créer un entitlement redondant sans raison.
 
 ---
 
-# 75. User déjà Organizer Included
+# 75. User déjà Pass Édition
 
 Si la Race est incluse par l’organisation :
 
@@ -1985,11 +1986,11 @@ l’UI ne doit pas pousser Race Pass sur cette même Race.
 
 Le contexte affiche :
 
-> **Inclus par l’organisation**
+> **Pass Édition**
 
 ---
 
-# 76. Upgrade Race Pass → PLUKA+
+# 76. Upgrade Race Pass → Pass Saison
 
 Le concept commercial est possible mais non figé.
 
@@ -2064,7 +2065,7 @@ Activer Nutrition
 
 ```text
 Créer une sortie libre
-→ PLUKA+
+→ Pass Saison
 ```
 
 plutôt qu’un énorme mur premium générique.
@@ -2177,7 +2178,7 @@ Free :
 - peut voir une notice officielle ;
 - pas de forecast personnel.
 
-Race Pass / PLUKA+ / Organizer Included :
+Race Pass / Pass Saison / Pass Édition :
 
 - forecast personnel J-14 si disponible.
 
@@ -2208,9 +2209,9 @@ usageCount = 2
 
 ---
 
-# 88. PLUKA+ et linked outings
+# 88. Pass Saison et linked outings
 
-PLUKA+ ne consomme pas le quota Race Pass pour limiter ses propres sorties.
+Pass Saison ne consomme pas le quota Race Pass pour limiter ses propres sorties.
 
 Si un Race Pass historique existe également :
 
@@ -2218,16 +2219,16 @@ le contexte PLUS gagne.
 
 ---
 
-# 89. Organizer Included et PLUKA+
+# 89. Pass Édition et Pass Saison
 
 Même règle.
 
-Si le user est PLUKA+ :
+Si le user relève du Pass Saison :
 
 - droits PLUS ;
 - pas de quota 2 sur ses sorties.
 
-Le grant Organizer Included reste enregistré.
+Le grant Pass Édition reste enregistré.
 
 ---
 
@@ -2350,7 +2351,7 @@ et `reason` interne obligatoire.
 
 Décision du 2026-12-16 (migration 0161) :
 
-- deux natures seulement : un Race Pass sur une course où le coureur est inscrit, ou PLUKA+ global temporaire ;
+- deux natures seulement : un Race Pass sur une course où le coureur est inscrit, ou le Pass Saison global temporaire ;
 - toujours une date de fin et une raison interne ;
 - admin PLUKA uniquement, Support exclu (comme l'accès bêta) ;
 - changer la date de fin et révoquer (avec une raison) ne visent que les droits `support` ; un achat se traite par remboursement (§105) ;
@@ -2364,7 +2365,7 @@ Une promotion commerciale peut :
 
 - réduire le prix ;
 - offrir un Race Pass ;
-- offrir PLUKA+ temporairement.
+- offrir Pass Saison temporairement.
 
 Elle crée toujours le même type d’entitlement final.
 
@@ -2591,7 +2592,7 @@ premium toutes races / sorties personnelles.
 
 ---
 
-## E05 — Organizer Included
+## E05 — Pass Édition
 
 Attendu :
 
@@ -2609,7 +2610,7 @@ effective PLUS.
 
 ---
 
-## E07 — Organizer Included + PLUS
+## E07 — Pass Édition + PLUS
 
 Attendu :
 
@@ -2687,7 +2688,7 @@ quota non rendu automatiquement.
 
 ---
 
-## E15 — PLUKA+
+## E15 — Pass Saison
 
 Attendu :
 
@@ -2727,7 +2728,7 @@ Forecast personnalisé refusé.
 
 ---
 
-# 112. Tests Organizer Included
+# 112. Tests Pass Édition
 
 ## E19 — Invitation Orga
 
@@ -2741,7 +2742,7 @@ aucun pricing onboarding.
 
 Attendu :
 
-Organizer Included non applicable.
+Pass Édition non applicable.
 
 ---
 
@@ -3021,7 +3022,7 @@ DUPLICATE_PURCHASE
 
 Attendu :
 
-mêmes capabilities qu’un Race Pass `purchase` ; jamais Organizer Included ; aucun pricing à l’onboarding.
+mêmes capabilities qu’un Race Pass `purchase` ; jamais Pass Édition ; aucun pricing à l’onboarding.
 
 ---
 
@@ -3155,9 +3156,9 @@ Utiliser :
 
 ```text
 Inclus dans Race Pass
-Inclus avec PLUKA+
-Inclus par l’organisation
-Disponible avec PLUKA+
+Inclus avec le Pass Saison
+Pass Édition
+Disponible avec le Pass Saison
 Race Pass acheté à l’inscription
 Tarif inscrit jusqu’au [date]
 ```
@@ -3186,7 +3187,7 @@ Pas :
 
 ---
 
-# 129. Paywall PLUKA+
+# 129. Paywall Pass Saison
 
 Message :
 
@@ -3194,11 +3195,11 @@ Message :
 
 ---
 
-# 130. Organizer Included
+# 130. Pass Édition
 
 Afficher discrètement :
 
-> **Inclus par l’organisation**
+> **Pass Édition**
 
 Pas de prix.
 
@@ -3223,7 +3224,7 @@ Mesures possibles :
 - ventes par canal (app, lien organisateur, option d’inscription) ;
 - commissions et cessions dues par organisation ;
 - PLUS actifs ;
-- Organizer Included activés ;
+- Pass Édition activés ;
 - usage linked outings ;
 - conversion contextual paywall.
 
@@ -3237,7 +3238,7 @@ Une évolution ne peut pas être mergée si elle :
 
 - autorise une feature premium uniquement parce que le bouton est visible ;
 - donne un Race Pass à une autre Race ;
-- transforme Organizer Included en PLUS ;
+- transforme Pass Édition en PLUS ;
 - masque une alerte officielle derrière un paywall ;
 - autorise Conditions avant J-14 via entitlement seul ;
 - laisse le client définir son tier ;
@@ -3251,7 +3252,7 @@ Une évolution ne peut pas être mergée si elle :
 - calcule l’éligibilité early bird à partir d’une date ou d’un prix fournis par le client ;
 - applique un prix différent selon le canal pour un même moment d’achat ;
 - crée deux Race Pass actifs pour une même participation via deux canaux ;
-- transforme un Race Pass `partner_sale` en Organizer Included.
+- transforme un Race Pass `partner_sale` en Pass Édition.
 
 ---
 
@@ -3262,7 +3263,7 @@ L’implémentation Entitlements V1 est considérée correcte lorsque :
 1. Free est implicite ;
 2. Race Pass est scoped à une participation ;
 3. PLUS est global ;
-4. Organizer Included est scoped à une participation ;
+4. Pass Édition est scoped à une participation ;
 5. Beta est explicitement modélisé ;
 6. la matrice fonctionnelle est centralisée ;
 7. les capabilities sont centralisées ;
@@ -3275,7 +3276,7 @@ L’implémentation Entitlements V1 est considérée correcte lorsque :
 14. `ends_at` est traité de manière déterministe ;
 15. plusieurs grants produisent l’union des droits ;
 16. PLUS prend fonctionnellement le dessus sur Race Pass ;
-17. Organizer Included ne donne pas accès aux autres courses ;
+17. Pass Édition ne donne pas accès aux autres courses ;
 18. les alertes officielles restent Free ;
 19. le Plan initial reste Free ;
 20. l’édition du Plan est premium ;
@@ -3283,13 +3284,13 @@ L’implémentation Entitlements V1 est considérée correcte lorsque :
 22. Assistance complète est premium ;
 23. Conditions personnelles sont premium et toujours soumises à J-14 ;
 24. Race Pass autorise 2 sorties liées ;
-25. Organizer Included autorise 2 sorties liées ;
-26. PLUKA+ autorise les sorties personnelles ;
+25. Pass Édition autorise 2 sorties liées ;
+26. Le Pass Saison autorise les sorties personnelles ;
 27. le quota Race Pass est traçable via un usage ledger ;
 28. supprimer une Outing ne restitue pas automatiquement le quota ;
 29. les données existantes ne sont pas supprimées à expiration ;
 30. les accès historiques peuvent être lus selon les policies prévues ;
-31. Race Pass / Organizer Included ne sont pas confondus avec les rôles B2B ;
+31. Race Pass / Pass Édition ne sont pas confondus avec les rôles B2B ;
 32. les features flags sont distincts des entitlements ;
 33. un user PLUS ne peut pas acheter inutilement un Race Pass sans traitement explicite ;
 34. les prix ne pilotent pas la logique métier ;
@@ -3345,9 +3346,9 @@ Les règles absolues sont :
 
 > **Race Pass s’applique à une seule course.**
 
-> **PLUKA+ s’applique à toute la saison.**
+> **Pass Saison s’applique à toute la saison.**
 
-> **Organizer Included n’est jamais un PLUKA+ caché.**
+> **Pass Édition n’est jamais un Pass Saison caché.**
 
 > **Une alerte officielle n’est jamais paywallée.**
 

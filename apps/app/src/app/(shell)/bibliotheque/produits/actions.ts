@@ -11,7 +11,7 @@ import { nutritionLibraryContext } from '@/lib/library';
 import { requireSession } from '@/lib/session';
 
 /**
- * Gestes de « Mes produits nutrition » (0122). Le droit (PLUKA+) et la
+ * Gestes de « Mes produits nutrition » (0122). Le droit (Pass Saison) et la
  * propriété se décident dans le domaine et la base ; un refus laisse la page
  * telle quelle, qui ne propose ces gestes qu'à qui peut les faire.
  */

@@ -161,7 +161,7 @@ export function OutingFeedback({
       ) : view.applyBlocked === 'not_entitled' ? (
         <div className="fb-actions">
           <p className="so-note">
-            Reporter ces ajustements sur ta course fait partie de Race Pass et de PLUKA+.
+            Reporter ces ajustements sur ta course fait partie du Race Pass et du Pass Saison.
           </p>
           <Link
             href={`/offre?course=${encodeURIComponent(view.race.participantRaceId)}`}

@@ -14,7 +14,7 @@ import { requireSession } from '@/lib/session';
 
 /**
  * Gestes de « Mon matériel ». Plusieurs pièces se saisissent une par ligne ;
- * le domaine nettoie (vides, doublons) et décide du droit (PLUKA+).
+ * le domaine nettoie (vides, doublons) et décide du droit (Pass Saison).
  */
 
 export interface LibraryActionState {
@@ -26,7 +26,7 @@ const PATH = '/bibliotheque/materiel';
 
 function messageOf(error: unknown): string {
   if (error instanceof EntitlementError) {
-    return 'Ta bibliothèque de matériel fait partie de PLUKA+.';
+    return 'Ta bibliothèque de matériel fait partie du Pass Saison.';
   }
   if (error instanceof DomainError && error.code === 'validation') {
     return 'Saisis au moins une pièce, une par ligne (120 caractères au plus chacune).';

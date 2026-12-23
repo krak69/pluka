@@ -59,9 +59,9 @@ import {
  *
  * - Lire ses sorties est gratuit (`outing.read`, §57) : un droit expiré ne
  *   reprend pas ce que le coureur a écrit.
- * - Race Pass et accès offert : deux sorties liées à la course couverte
+ * - Race Pass et Pass Édition : deux sorties liées à la course couverte
  *   (`outing.create_linked`, quota §27, §28), qu'on peut ensuite modifier.
- * - PLUKA+ : des sorties liées ou non, sans quota (§29).
+ * - Pass Saison : des sorties liées ou non, sans quota (§29).
  * - Free : aucune création (§30).
  *
  * Supprimer une sortie ne demande aucun droit : c'est la donnée du coureur. Et
@@ -123,7 +123,7 @@ export interface OutingLinkOption {
   readonly participantRaceId: string;
   readonly raceName: string;
   readonly startsAt: string;
-  /** Le quota du droit qui s'applique ; null quand rien ne se compte (PLUKA+, bêta). */
+  /** Le quota du droit qui s'applique ; null quand rien ne se compte (Pass Saison, bêta). */
   readonly quota: {
     readonly max: number;
     readonly used: number;
@@ -134,7 +134,7 @@ export interface OutingLinkOption {
 }
 
 export interface OutingAccess {
-  /** Une sortie sans course (PLUKA+). */
+  /** Une sortie sans course (Pass Saison). */
   readonly canCreatePersonal: boolean;
   /** Les courses auxquelles lier une sortie, à venir d'abord. */
   readonly linkOptions: readonly OutingLinkOption[];
@@ -164,8 +164,8 @@ export interface OutingDetail {
   /** Le coureur peut modifier sa sortie et ses points. */
   readonly canEdit: boolean;
   /**
-   * Sans ce droit, mais avec le Race Pass ou l'accès offert de la course liée :
-   * la sortie n'est pas l'une des deux incluses (04 §36). PLUKA+ l'ouvrirait.
+   * Sans ce droit, mais avec le Race Pass ou le Pass Édition de la course liée :
+   * la sortie n'est pas l'une des deux incluses (04 §36). Le Pass Saison l'ouvrirait.
    */
   readonly notIncluded: boolean;
 }
@@ -481,11 +481,11 @@ async function loadTrack(context: OutingContext, outing: OutingRecord, useCase: 
 }
 
 /**
- * Race Pass et accès offert ne valent que sur « leurs deux sorties liées »
+ * Race Pass et Pass Édition ne valent que sur « leurs deux sorties liées »
  * (04 §36, §38) : celles dont la création a consommé leur quota (§27, §28,
- * §33). Une sortie liée créée sous PLUKA+ ou la bêta n'en a pas consommé
+ * §33). Une sortie liée créée sous le Pass Saison ou la bêta n'en a pas consommé
  * (§88) : quand ce droit s'achève, le Race Pass ne l'ouvre pas, même s'il lui
- * reste du quota (décisions du 2026-12-03). PLUKA+ et la bêta valent sur
+ * reste du quota (décisions du 2026-12-03). Pass Saison et la bêta valent sur
  * toutes les sorties.
  *
  * Refus : `quota_exceeded`, la sortie n'est pas l'une des deux incluses.
@@ -518,8 +518,8 @@ async function decideOnIncludedOuting(
 
 /**
  * Modifier une sortie, et ce qu'elle porte — sa Nutrition, son matériel : le
- * Race Pass ou l'accès offert de sa course sur ses deux sorties incluses,
- * PLUKA+ sur toutes (§57 à §60). Supprimer la sortie, ou désactiver sa
+ * Race Pass ou le Pass Édition de sa course sur ses deux sorties incluses,
+ * Pass Saison sur toutes (§57 à §60). Supprimer la sortie, ou désactiver sa
  * Nutrition, ne le demande pas.
  */
 export function decideOutingEdit(
@@ -542,7 +542,7 @@ export function decideOutingConditions(
 
 /**
  * Préparer une sortie liée à une course (04 §31) : le droit de sa course, dans
- * la limite de ses deux sorties incluses, ou PLUKA+.
+ * la limite de ses deux sorties incluses, ou le Pass Saison.
  */
 export function decideLinkedOutingCreation(
   context: OutingDecisionContext,
@@ -719,9 +719,9 @@ export function previewOutingGpx(input: unknown): OutingGpxPreview {
 /**
  * Crée une sortie depuis un GPX.
  *
- * Liée à une course : le droit de la course décide (Race Pass, accès offert,
- * PLUKA+), et le quota est consommé dans la même transaction que la création
- * (0120). Sans course : PLUKA+ seulement.
+ * Liée à une course : le droit de la course décide (Race Pass, Pass Édition,
+ * Pass Saison), et le quota est consommé dans la même transaction que la création
+ * (0120). Sans course : Pass Saison seulement.
  */
 export async function createOuting(
   context: OutingContext,
@@ -766,7 +766,7 @@ export async function createOuting(
       elevationLossM: track.elevationLossM,
       geometryEwkt: track.ewkt,
       points: plannedPoints(track.points, track.distanceKm, [], durationSeconds, startAt),
-      // Le quota ne s'écrit que s'il y a une limite : PLUKA+ et bêta n'en ont
+      // Le quota ne s'écrit que s'il y a une limite : Pass Saison et bêta n'en ont
       // pas (§29).
       quota:
         decision.limits === undefined || decision.sourceEntitlementId === null

@@ -210,7 +210,7 @@ export async function fillBagFromTemplateAction(form: FormData): Promise<void> {
   );
 }
 
-/** « Garder comme modèle » : une copie du sac dans Ma bibliothèque › Sacs (PLUKA+). */
+/** « Garder comme modèle » : une copie du sac dans Ma bibliothèque › Sacs (Pass Saison). */
 export async function saveBagAsTemplateAction(
   _previous: BagActionState,
   form: FormData,
@@ -225,7 +225,7 @@ export async function saveBagAsTemplateAction(
     });
   } catch (error) {
     if (error instanceof EntitlementError) {
-      return { error: 'Garder tes sacs comme modèles fait partie de PLUKA+.' };
+      return { error: 'Garder tes sacs comme modèles fait partie du Pass Saison.' };
     }
     return { error: messageOf(error) };
   }

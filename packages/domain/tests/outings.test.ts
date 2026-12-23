@@ -259,7 +259,7 @@ describe('Mes sorties — droits', () => {
     });
     expect(after.access.canCreate).toBe(false);
 
-    // Une sortie sans course reste PLUKA+ (§12).
+    // Une sortie sans course reste Pass Saison (§12).
     expect(await entitlementCode(createOuting(context, command()))).toBe('ENTITLEMENT_REQUIRED');
   });
 
@@ -274,7 +274,7 @@ describe('Mes sorties — droits', () => {
     expect(state.usage).toHaveLength(1);
   });
 
-  it('PLUKA+ : des sorties liées ou non, sans quota (AC-OUT-06)', async () => {
+  it('Pass Saison : des sorties liées ou non, sans quota (AC-OUT-06)', async () => {
     const { context, state, race, outings } = setup();
     grantEntitlement(state, { kind: 'plus', userId: RUNNER_A });
 
@@ -291,7 +291,7 @@ describe('Mes sorties — droits', () => {
     expect(state.usage).toEqual([]);
   });
 
-  it('la bêta globale vaut PLUKA+ : pas de quota', async () => {
+  it('la bêta globale vaut Pass Saison : pas de quota', async () => {
     const { context, state } = setup();
     grantBeta(state, { userId: RUNNER_A });
 
@@ -333,7 +333,7 @@ describe('Mes sorties — droits', () => {
 });
 
 describe('Mes sorties — les deux sorties incluses (04 §36, décisions du 2026-12-03)', () => {
-  it('une sortie liée créée sous PLUKA+ ne passe pas au Race Pass quand PLUKA+ s’achève', async () => {
+  it('une sortie liée créée sous le Pass Saison ne passe pas au Race Pass quand Pass Saison s’achève', async () => {
     const { context, state, race } = setup();
     const plus = grantEntitlement(state, { kind: 'plus', userId: RUNNER_A });
     const { outingId } = await createOuting(context, command({ linkedParticipantRaceId: race.id }));

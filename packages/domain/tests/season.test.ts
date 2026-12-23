@@ -206,8 +206,8 @@ describe('Ma saison — l’état de chaque course', () => {
   });
 });
 
-describe('Ma saison — la mémoire (season.memory, PLUKA+)', () => {
-  it('avec PLUKA+ : ce qu’il changerait, sinon ce qu’il referait, et ses cibles Nutrition', async () => {
+describe('Ma saison — la mémoire (season.memory, Pass Saison)', () => {
+  it('avec le Pass Saison : ce qu’il changerait, sinon ce qu’il referait, et ses cibles Nutrition', async () => {
     const { context } = setup({ plus: true });
     const view = await getSeason(context);
     const races = view.years.flatMap((year) => year.races);
@@ -225,7 +225,7 @@ describe('Ma saison — la mémoire (season.memory, PLUKA+)', () => {
     expect(JSON.stringify(view)).not.toContain('Jamais dans Ma saison');
   });
 
-  it('sans PLUKA+ : verrouillée là où il y a un bilan, rien ailleurs', async () => {
+  it('sans Pass Saison : verrouillée là où il y a un bilan, rien ailleurs', async () => {
     const { context } = setup();
     const view = await getSeason(context);
     const races = view.years.flatMap((year) => year.races);

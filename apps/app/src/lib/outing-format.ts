@@ -179,20 +179,20 @@ export function outingLockNote(
   const what = withConditions
     ? 'La modifier et voir ses conditions prévues font'
     : 'La modifier fait';
-  // 04 §36 : le droit de la course ne couvre que ses deux sorties incluses ; seul PLUKA+ ouvre celle-ci.
+  // 04 §36 : le droit de la course ne couvre que ses deux sorties incluses ; seul le Pass Saison ouvre celle-ci.
   if (detail.notIncluded && race !== null) {
     return {
-      message: `Ta sortie reste lisible. Ton accès à ${race.name} couvre deux sorties rattachées, et celle-ci n’en fait pas partie : PLUKA+ permet de modifier toutes tes sorties${withConditions ? ' et d’en voir les conditions' : ''}.`,
-      action: { label: 'Découvrir PLUKA+', href: '/offre' },
+      message: `Ta sortie reste lisible. Ton accès à ${race.name} couvre deux sorties rattachées, et celle-ci n’en fait pas partie : le Pass Saison permet de modifier toutes tes sorties${withConditions ? ' et d’en voir les conditions' : ''}.`,
+      action: { label: 'Découvrir le Pass Saison', href: '/offre' },
     };
   }
   return race === null
     ? {
-        message: `Ta sortie reste lisible. ${what} partie de PLUKA+.`,
-        action: { label: 'Découvrir PLUKA+', href: '/offre' },
+        message: `Ta sortie reste lisible. ${what} partie du Pass Saison.`,
+        action: { label: 'Découvrir le Pass Saison', href: '/offre' },
       }
     : {
-        message: `Ta sortie reste lisible. ${what} partie de Race Pass et de PLUKA+.`,
+        message: `Ta sortie reste lisible. ${what} partie du Race Pass et du Pass Saison.`,
         action: { label: 'Découvrir Race Pass', href: `/offre?course=${race.participantRaceId}` },
       };
 }

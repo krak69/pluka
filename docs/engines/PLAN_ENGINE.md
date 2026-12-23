@@ -1539,8 +1539,8 @@ Le moteur ne connaît pas :
 
 - Free ;
 - Race Pass ;
-- PLUKA+ ;
-- Organizer Included.
+- Pass Saison ;
+- Pass Édition.
 
 Le service applicatif contrôle les droits.
 

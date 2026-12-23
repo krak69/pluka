@@ -51,8 +51,8 @@ import {
  * TROIS FRONTIÈRES
  *
  * 1. **Le moteur ne sait rien.** §38 : « le moteur pur ne connaît pas ces
- *    tables », §45 : « le moteur ne connaît pas Free, Race Pass, PLUKA+,
- *    Organizer Included ». Ce fichier lit la base, résout les droits, appelle
+ *    tables », §45 : « le moteur ne connaît pas Free, Race Pass, Pass Saison,
+ *    Pass Édition ». Ce fichier lit la base, résout les droits, appelle
  *    `calculatePlan`, range le résultat. Le moteur reçoit un snapshot et rend
  *    une réponse.
  *

@@ -76,14 +76,14 @@ export interface EquipmentChecklist {
   readonly canEditPersonal: boolean;
   /**
    * « Mon matériel » qui n'est pas encore dans cette course, à ajouter d'un
-   * clic. Gratuit à lire : un PLUKA+ expiré garde son matériel.
+   * clic. Gratuit à lire : un Pass Saison expiré garde son matériel.
    */
   readonly fromLibrary: readonly {
     readonly id: string;
     readonly label: string;
     readonly category: GearCategory;
   }[];
-  /** Une pièce saisie ici rejoint aussi « Mon matériel » (PLUKA+, `library.edit`). */
+  /** Une pièce saisie ici rejoint aussi « Mon matériel » (Pass Saison, `library.edit`). */
   readonly savesToLibrary: boolean;
 }
 
@@ -267,7 +267,7 @@ export async function setOfficialEquipmentReady(
   );
 }
 
-/** Ajoute une pièce personnelle. Race Pass ; avec PLUKA+, elle rejoint aussi « Mon matériel ». */
+/** Ajoute une pièce personnelle. Race Pass ; avec le Pass Saison, elle rejoint aussi « Mon matériel ». */
 export async function addPersonalEquipment(
   context: PreparationContext,
   input: unknown,
@@ -279,7 +279,7 @@ export async function addPersonalEquipment(
     command.label,
   );
 
-  // Avec PLUKA+, la pièce rejoint aussi « Mon matériel » si le coureur le
+  // Avec le Pass Saison, la pièce rejoint aussi « Mon matériel » si le coureur le
   // laisse coché : on ne la retapera plus (décisions produit du 2026-11-13).
   // Sans ce droit, elle reste à la course.
   if (!command.saveToLibrary) return;
@@ -350,7 +350,7 @@ async function takenLabels(
  * ignorées. Rend le nombre de pièces ajoutées.
  *
  * Lire sa bibliothèque est gratuit, ajouter du matériel personnel est Race
- * Pass : un coureur qui a eu PLUKA+ garde son matériel et peut s'en servir.
+ * Pass : un coureur qui a eu Pass Saison garde son matériel et peut s'en servir.
  */
 export async function addPersonalEquipmentFromLibrary(
   context: PreparationContext,

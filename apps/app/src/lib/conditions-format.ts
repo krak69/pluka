@@ -403,26 +403,26 @@ export function outingConditionsBlock(
   switch (view.status) {
     // Dit en premier : compléter la sortie n'ouvrirait pas ses Conditions (04 §36 à §38).
     case 'not_entitled':
-      // Le Race Pass ou l'accès offert de la course, mais pas sur cette sortie : seul PLUKA+ l'ouvre (04 §36).
+      // Le Race Pass ou le Pass Édition de la course, mais pas sur cette sortie : seul le Pass Saison l'ouvre (04 §36).
       if (view.notIncluded) {
         return {
           kind: 'unavailable',
           message:
-            'Les conditions sont incluses sur les deux sorties rattachées à ta course. PLUKA+ les ouvre sur toutes tes sorties.',
-          action: { label: 'Découvrir PLUKA+', href: '/offre' },
+            'Les conditions sont incluses sur les deux sorties rattachées à ta course. Le Pass Saison les ouvre sur toutes tes sorties.',
+          action: { label: 'Découvrir le Pass Saison', href: '/offre' },
         };
       }
       return scope.linkedRace === null
         ? {
             kind: 'unavailable',
             message:
-              'Les conditions prévues sur tes sorties libres font partie de PLUKA+. Race Pass les inclut sur les deux sorties rattachées à ta course.',
-            action: { label: 'Découvrir PLUKA+', href: '/offre' },
+              'Les conditions prévues sur tes sorties libres font partie du Pass Saison. Race Pass les inclut sur les deux sorties rattachées à ta course.',
+            action: { label: 'Découvrir le Pass Saison', href: '/offre' },
           }
         : {
             kind: 'unavailable',
             message:
-              'Les conditions prévues sur tes sorties font partie de Race Pass et de PLUKA+.',
+              'Les conditions prévues sur tes sorties font partie du Race Pass et du Pass Saison.',
             action: {
               label: 'Découvrir Race Pass',
               href: `/offre?course=${scope.linkedRace.participantRaceId}`,
@@ -555,7 +555,7 @@ export function conditionsRaceLine(view: RaceConditionsView): string | null {
  * l'offre depuis l'écran Conditions.
  */
 export function conditionsTeaser(view: RaceConditionsView): string | null {
-  if (view.status === 'not_entitled') return 'Race Pass · PLUKA+';
+  if (view.status === 'not_entitled') return 'Race Pass · Pass Saison';
   if (view.status !== 'eligible') return null;
   return view.horizon === null ? null : (HORIZONS[view.horizon] ?? null);
 }

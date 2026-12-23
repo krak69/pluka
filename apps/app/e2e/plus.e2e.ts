@@ -10,14 +10,14 @@ import {
 } from './support/runner';
 
 /**
- * E2E-C13, C14 — PLUKA+ (04_ENTITLEMENTS ; AGENTS §21, §23).
+ * E2E-C13, C14 — Pass Saison (04_ENTITLEMENTS ; AGENTS §21, §23).
  *
  * C13 : une course ajoutée depuis Ma saison a le premium tout de suite, sans
  * nouvel achat. C14 : une sortie personnelle, sans course, avec ses Conditions
  * à J-14 et sa Nutrition.
  */
 
-test('E2E-C13 — PLUKA+ : une nouvelle course depuis Ma saison a le premium sans nouvel achat', async ({
+test('E2E-C13 — Pass Saison : une nouvelle course depuis Ma saison a le premium sans nouvel achat', async ({
   page,
   context,
 }) => {
@@ -68,7 +68,7 @@ test('E2E-C13 — PLUKA+ : une nouvelle course depuis Ma saison a le premium san
   expect(passes).toBe(0);
 });
 
-test('E2E-C14 — PLUKA+ : une sortie personnelle, ses Conditions à J-14 et sa Nutrition', async ({
+test('E2E-C14 — Pass Saison : une sortie personnelle, ses Conditions à J-14 et sa Nutrition', async ({
   page,
   context,
 }) => {

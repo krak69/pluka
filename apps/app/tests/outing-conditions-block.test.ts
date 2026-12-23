@@ -89,25 +89,25 @@ describe('le bloc Conditions d’une sortie', () => {
   it('sans droit, le dit d’abord, avec l’offre qui l’ouvre (04 §36 à §38)', () => {
     expect(outingConditionsBlock(view({ status: 'not_entitled', ...CLOSED }), LINKED)).toEqual({
       kind: 'unavailable',
-      message: 'Les conditions prévues sur tes sorties font partie de Race Pass et de PLUKA+.',
+      message: 'Les conditions prévues sur tes sorties font partie du Race Pass et du Pass Saison.',
       action: { label: 'Découvrir Race Pass', href: '/offre?course=pr-1' },
     });
-    // Une sortie libre : seul PLUKA+ l'ouvre.
+    // Une sortie libre : seul le Pass Saison l'ouvre.
     expect(outingConditionsBlock(view({ status: 'not_entitled', ...CLOSED }), FREE)).toMatchObject({
       kind: 'unavailable',
-      message: expect.stringContaining('sorties libres font partie de PLUKA+'),
-      action: { label: 'Découvrir PLUKA+', href: '/offre' },
+      message: expect.stringContaining('sorties libres font partie du Pass Saison'),
+      action: { label: 'Découvrir le Pass Saison', href: '/offre' },
     });
   });
 
-  it('§36 — avec le Race Pass, une sortie hors des deux incluses renvoie vers PLUKA+', () => {
+  it('§36 — avec le Race Pass, une sortie hors des deux incluses renvoie vers le Pass Saison', () => {
     expect(
       outingConditionsBlock(view({ status: 'not_entitled', notIncluded: true, ...CLOSED }), LINKED),
     ).toEqual({
       kind: 'unavailable',
       message:
-        'Les conditions sont incluses sur les deux sorties rattachées à ta course. PLUKA+ les ouvre sur toutes tes sorties.',
-      action: { label: 'Découvrir PLUKA+', href: '/offre' },
+        'Les conditions sont incluses sur les deux sorties rattachées à ta course. Le Pass Saison les ouvre sur toutes tes sorties.',
+      action: { label: 'Découvrir le Pass Saison', href: '/offre' },
     });
   });
 

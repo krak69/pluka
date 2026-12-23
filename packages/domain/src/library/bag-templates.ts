@@ -24,8 +24,8 @@ import { cleanLabels, labelKey } from './equipment-library.js';
  * (NUTRITION_ENGINE §54).
  *
  * Droits, comme « Mon matériel » : lire ses modèles est gratuit
- * (`library.read`, un PLUKA+ expiré garde les siens) ; les créer, les garder
- * depuis un sac de course, les modifier et les retirer est PLUKA+
+ * (`library.read`, un Pass Saison expiré garde les siens) ; les créer, les garder
+ * depuis un sac de course, les modifier et les retirer relève du Pass Saison
  * (`library.edit`). Remplir un sac de course depuis un modèle est un geste de
  * la course (`preparation.edit_advanced`, Race Pass) : voir `fillBagFromTemplate`
  * dans la Préparation.
@@ -53,7 +53,7 @@ export interface BagTemplateView {
 
 export interface MyBagTemplates {
   readonly templates: readonly BagTemplateView[];
-  /** Peut créer, modifier et retirer des modèles (PLUKA+). */
+  /** Peut créer, modifier et retirer des modèles (Pass Saison). */
   readonly canEdit: boolean;
 }
 
@@ -178,7 +178,7 @@ export async function listMyBagTemplates(context: BagTemplatesContext): Promise<
 }
 
 // ------------------------------------------------------------
-// Écritures — PLUKA+
+// Écritures — Pass Saison
 // ------------------------------------------------------------
 
 /** « Créer un modèle » : un nom, et des pièces une par ligne. Rend son identifiant. */

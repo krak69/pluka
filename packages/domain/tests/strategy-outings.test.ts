@@ -222,7 +222,7 @@ describe('les sorties où tester une stratégie', () => {
   });
 });
 
-describe('appliquer à une sortie — PLUKA+ (04 §49)', () => {
+describe('appliquer à une sortie — Pass Saison (04 §49)', () => {
   it('les cibles, la part d’eau, les produits encore là et les contenants ; rien d’autre', async () => {
     const env = setup();
     grantEntitlement(env.state, { kind: 'plus', userId: RUNNER_A });
@@ -243,7 +243,7 @@ describe('appliquer à une sortie — PLUKA+ (04 §49)', () => {
     });
   });
 
-  it('sans PLUKA+, refusé, même avec le droit de modifier la sortie', async () => {
+  it('sans Pass Saison, refusé, même avec le droit de modifier la sortie', async () => {
     const env = setup();
     grantEntitlement(env.state, { kind: 'plus', userId: RUNNER_A });
     const id = await outing(env.outingContext, { name: 'Reco du col' });

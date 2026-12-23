@@ -61,7 +61,7 @@ export const STRATEGY_PATH = '/bibliotheque/strategies';
 
 /** Ce que dit un refus, revenu en `?erreur=` — jamais le détail technique. */
 export const STRATEGY_ERRORS: Readonly<Record<string, string>> = {
-  locked: 'Garder et réutiliser une stratégie fait partie de PLUKA+.',
+  locked: 'Garder et réutiliser une stratégie fait partie du Pass Saison.',
   invalid_state:
     'La Nutrition de cette course n’est pas prête pour ce geste : active-la, ou valide d’abord ta stratégie sur le nouveau Plan.',
   not_found: 'Cette stratégie ou cette course n’est plus disponible.',

@@ -16,7 +16,7 @@ import {
  * Droits accordés par le support — 04_ENTITLEMENTS §95-96 · migration 0161.
  *
  * Décision du 2026-12-16 : un Race Pass sur une course du coureur, ou un
- * PLUKA+ global temporaire ; toujours une date de fin et une raison interne.
+ * Pass Saison global temporaire ; toujours une date de fin et une raison interne.
  * Révoquer et changer la date de fin ne visent que les droits `support`.
  *
  * La garde admin PLUKA (Support exclu), la portée et les doublons sont
@@ -45,8 +45,8 @@ const endsOnSchema = z.iso.date({ error: 'Choisis une date de fin.' });
 export const grantSupportEntitlementCommandSchema = z
   .object({
     userId: z.string().uuid(),
-    kind: z.enum(['race_pass', 'plus'], { error: 'Choisis Race Pass ou PLUKA+.' }),
-    /** Obligatoire pour un Race Pass, absent pour PLUKA+. */
+    kind: z.enum(['race_pass', 'plus'], { error: 'Choisis Race Pass ou Pass Saison.' }),
+    /** Obligatoire pour un Race Pass, absent pour le Pass Saison. */
     participantRaceId: z.string().uuid().optional(),
     /** Dernier jour d'accès, en date civile. */
     endsOn: endsOnSchema,
@@ -96,7 +96,7 @@ function translate(error: unknown, useCase: string): unknown {
     not_found: notFoundError(useCase, 'droit, compte ou course'),
     conflict: conflictError(
       useCase,
-      'ce compte est déjà couvert : un droit en cours existe pour cette course ou PLUKA+',
+      'ce compte est déjà couvert : un droit en cours existe pour cette course ou le Pass Saison',
     ),
     invalid_state: invalidStateError(
       useCase,

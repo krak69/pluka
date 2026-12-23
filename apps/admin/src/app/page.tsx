@@ -289,8 +289,8 @@ export default async function OverviewPage() {
 
   const rights = [
     { label: 'Race Pass', value: audience.racePassActive },
-    { label: 'PLUKA+', value: audience.plusActive },
-    { label: 'Inclus par l’organisation', value: audience.organizerIncludedActive },
+    { label: 'Pass Saison', value: audience.plusActive },
+    { label: 'Pass Édition', value: audience.organizerIncludedActive },
   ];
   const rightsMax = Math.max(1, ...rights.map((right) => right.value));
 
@@ -565,8 +565,8 @@ export default async function OverviewPage() {
               ,{' '}
               {plural(
                 weeks.reduce((sum, week) => sum + week.plusStarted, 0),
-                'PLUKA+',
-                'PLUKA+',
+                'Pass Saison',
+                'Pass Saison',
               )}
               .
             </p>

@@ -34,7 +34,7 @@ import {
  *
  * Avant le jour du départ, il dit quand il s'ouvrira. Ensuite, le
  * questionnaire, puis le bilan relu. Le statut et le temps s'écrivent pour
- * tous ; le reste est le bilan complet (Race Pass, PLUKA+). Le bilan reste
+ * tous ; le reste est le bilan complet (Race Pass, Pass Saison). Le bilan reste
  * privé ; relu, il propose d'en partager un retour choisi (0129).
  * « Qu'est-ce qui t'a le plus aidé ? » est posé à tous ; « Et PLUKA ? » suit
  * le bilan relu, dans sa propre carte (0130, décisions du 2026-12-05).
@@ -398,7 +398,7 @@ function Locked({ participantRaceId }: { readonly participantRaceId: string }) {
       <p className="so-note">
         <Icon name="LockSimple" size={16} /> Ton ressenti, la justesse de ton Plan, ta Nutrition,
         ton Assistance, ton matériel et ta note privée : le bilan complet fait partie du Race Pass
-        et de PLUKA+.
+        et du Pass Saison.
       </p>
       <Link
         href={`/offre?course=${encodeURIComponent(participantRaceId)}`}

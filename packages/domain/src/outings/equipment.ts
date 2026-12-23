@@ -26,7 +26,7 @@ import { decideOutingEdit } from './outings.js';
  * prototype, `sortieTab: 'gear'` ; décisions produit du 2026-12-03.
  *
  * Une checklist comme le matériel personnel d'une course : des pièces à
- * cocher « prêtes », un ajout libre — qui rejoint « Mon matériel » avec PLUKA+,
+ * cocher « prêtes », un ajout libre — qui rejoint « Mon matériel » avec le Pass Saison,
  * si le coureur le laisse coché —, « Depuis mon matériel » d'un clic, retirer.
  * Pas de modèles dans cette version.
  *
@@ -36,7 +36,7 @@ import { decideOutingEdit } from './outings.js';
  *
  * LES DROITS — ceux de sa Nutrition. Le matériel se lit avec la sortie ;
  * ajouter, cocher et retirer demandent de pouvoir la modifier (`outing.edit` :
- * Race Pass ou accès offert sur une sortie liée à la course couverte, PLUKA+
+ * Race Pass ou Pass Édition sur une sortie liée à la course couverte, Pass Saison
  * sur toutes). Un droit échu laisse la checklist lisible.
  */
 
@@ -72,7 +72,7 @@ export interface OutingEquipmentView {
     readonly label: string;
     readonly category: GearCategory;
   }[];
-  /** Une pièce saisie ici rejoint aussi « Mon matériel » (PLUKA+, `library.edit`). */
+  /** Une pièce saisie ici rejoint aussi « Mon matériel » (Pass Saison, `library.edit`). */
   readonly savesToLibrary: boolean;
   /**
    * La course liée et le nombre de pièces de son matériel qui ne sont pas
@@ -193,7 +193,7 @@ export async function getOutingEquipment(
 }
 
 /**
- * Ajoute une pièce. Rend `false` si la sortie l'a déjà. Avec PLUKA+, elle
+ * Ajoute une pièce. Rend `false` si la sortie l'a déjà. Avec le Pass Saison, elle
  * rejoint aussi « Mon matériel » si le coureur le laisse coché.
  */
 export async function addOutingEquipment(

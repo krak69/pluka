@@ -35,7 +35,7 @@ const NOW = new Date('2026-09-10T08:00:00.000Z');
 const START = '2026-09-12T06:00:00.000Z';
 const FREE_OUTING = 'eeeeeeee-0000-4000-8000-000000000011';
 const LINKED_OUTING = 'eeeeeeee-0000-4000-8000-000000000012';
-/** Une troisième sortie liée, créée sous PLUKA+ : elle n'a pas consommé le quota. */
+/** Une troisième sortie liée, créée sous le Pass Saison : elle n'a pas consommé le quota. */
 const EXTRA_OUTING = 'eeeeeeee-0000-4000-8000-000000000013';
 const DEPART = 'eeeeeeee-0000-4000-8000-0000000000d1';
 const EAU = 'eeeeeeee-0000-4000-8000-0000000000d2';
@@ -265,14 +265,14 @@ describe('Conditions d’une sortie — les droits (04 §36 à §38)', () => {
     );
   });
 
-  it('PLUKA+ ouvre toutes les sorties', async () => {
+  it('Pass Saison ouvre toutes les sorties', async () => {
     const { context, plus } = setup();
     plus();
 
     expect((await getOutingConditions(context, { outingId: FREE_OUTING })).status).toBe('eligible');
   });
 
-  it('§36 — le Race Pass n’ouvre que ses deux sorties incluses, pas une sortie liée créée sous PLUKA+', async () => {
+  it('§36 — le Race Pass n’ouvre que ses deux sorties incluses, pas une sortie liée créée sous le Pass Saison', async () => {
     const { context, racePass, requested } = setup();
     racePass();
 
@@ -290,7 +290,7 @@ describe('Conditions d’une sortie — les droits (04 §36 à §38)', () => {
     expect(requested).toEqual([]);
   });
 
-  it('§38 — l’accès offert suit la même règle', async () => {
+  it('§38 — le Pass Édition suit la même règle', async () => {
     const { context, organizerIncluded, includeOuting } = setup();
     organizerIncluded();
 
@@ -304,7 +304,7 @@ describe('Conditions d’une sortie — les droits (04 §36 à §38)', () => {
     );
   });
 
-  it('PLUKA+ et la bêta ouvrent une sortie liée hors quota', async () => {
+  it('Pass Saison et la bêta ouvrent une sortie liée hors quota', async () => {
     const withPlus = setup();
     withPlus.racePass();
     withPlus.plus();

@@ -48,16 +48,16 @@ function readiness(ready: number, total: number): string {
 /** Sans le droit de modifier la sortie : ce qui l'ouvre. */
 function Unlock({ detail }: { readonly detail: OutingDetail }) {
   const race = detail.outing.linkedRace;
-  // 04 §36 : le droit de la course ne couvre que ses deux sorties incluses ; seul PLUKA+ ouvre celle-ci.
+  // 04 §36 : le droit de la course ne couvre que ses deux sorties incluses ; seul le Pass Saison ouvre celle-ci.
   if (detail.notIncluded && race !== null) {
     return (
       <div className="onu-unlock">
         <p className="so-note">
           <Icon name="LockSimple" size={16} />{' '}
-          {`Ton accès à ${race.name} couvre deux sorties rattachées, et celle-ci n’en fait pas partie : PLUKA+ ouvre le matériel de toutes tes sorties.`}
+          {`Ton accès à ${race.name} couvre deux sorties rattachées, et celle-ci n’en fait pas partie : le Pass Saison ouvre le matériel de toutes tes sorties.`}
         </p>
         <Link href="/offre" className="pk-btn pk-button-secondary">
-          Découvrir PLUKA+
+          Découvrir le Pass Saison
         </Link>
       </div>
     );
@@ -67,14 +67,14 @@ function Unlock({ detail }: { readonly detail: OutingDetail }) {
       <p className="so-note">
         <Icon name="LockSimple" size={16} />{' '}
         {race === null
-          ? 'Préparer le matériel de tes sorties fait partie de PLUKA+.'
-          : `Préparer le matériel de cette sortie fait partie du Race Pass de ${race.name}, ou de PLUKA+.`}
+          ? 'Préparer le matériel de tes sorties fait partie du Pass Saison.'
+          : `Préparer le matériel de cette sortie fait partie du Race Pass de ${race.name}, ou du Pass Saison.`}
       </p>
       <Link
         href={race === null ? '/offre' : `/offre?course=${race.participantRaceId}`}
         className="pk-btn pk-button-secondary"
       >
-        {race === null ? 'Découvrir PLUKA+' : 'Débloquer avec le Race Pass'}
+        {race === null ? 'Découvrir le Pass Saison' : 'Débloquer avec le Race Pass'}
       </Link>
     </div>
   );

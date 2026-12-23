@@ -107,7 +107,7 @@ describe('l’écran du bilan', () => {
     expect(markup).toContain('Ton bilan reste privé');
   });
 
-  it('sans Race Pass ni PLUKA+ : statut et temps, le reste verrouillé', () => {
+  it('sans Race Pass ni Pass Saison : statut et temps, le reste verrouillé', () => {
     const markup = render({ canEditAdvanced: false });
     expect(markup).toContain('name="resultStatus"');
     expect(markup).toContain('name="chrono"');

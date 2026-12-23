@@ -47,7 +47,7 @@ export async function grantSupportEntitlementAction(
   }
 
   revalidatePath(page);
-  return { done: kind === 'plus' ? 'PLUKA+ accordé.' : 'Race Pass accordé.' };
+  return { done: kind === 'plus' ? 'Pass Saison accordé.' : 'Race Pass accordé.' };
 }
 
 export async function setSupportEntitlementEndAction(

@@ -273,7 +273,7 @@ PLUKA V1 Core peut être ouvert à des utilisateurs réels lorsque les briques s
 | Conditions J-14 | Obligatoire pour premium annoncé |
 | Ma saison | Obligatoire |
 | Sorties liées Race Pass | Obligatoire |
-| Sorties PLUKA+ | Obligatoire si PLUKA+ commercialisé |
+| Sorties Pass Saison | Obligatoire si Pass Saison commercialisé |
 | Entitlements | Obligatoire |
 | Privacy / RLS | Obligatoire |
 | B2B sources / participants / Brief | Obligatoire pour pilote B2B |
@@ -435,7 +435,7 @@ Après confirmation :
 - les heures de passage sont cohérentes ;
 - les cutoffs sont affichables.
 
-## AC-ONB-05 — Organizer Included
+## AC-ONB-05 — Pass Édition
 
 Un participant invité avec accès organisation inclus :
 
@@ -932,7 +932,7 @@ Supprimer une sortie Race Pass consommée ne restitue pas automatiquement le quo
 
 ## AC-OUT-06
 
-PLUKA+ permet les sorties personnelles sans quota commercial V1.
+Pass Saison permet les sorties personnelles sans quota commercial V1.
 
 ## AC-OUT-07
 
@@ -1142,7 +1142,7 @@ user + participantRace
 
 ## AC-ENT-03
 
-PLUKA+ :
+Pass Saison :
 
 ```text
 global user
@@ -1150,7 +1150,7 @@ global user
 
 ## AC-ENT-04
 
-Organizer Included :
+Pass Édition :
 
 ```text
 participantRace
@@ -1196,7 +1196,7 @@ sans supprimer l’historique Race Pass.
 
 ## AC-ENT-11
 
-Organizer Included ne donne pas à l’organisation accès aux données privées.
+Pass Édition ne donne pas à l’organisation accès aux données privées.
 
 ## AC-ENT-12
 
@@ -1237,7 +1237,7 @@ Un user déjà PLUS ne peut pas acheter inutilement un Race Pass sans traitement
 
 ## AC-BILL-05
 
-Une Race Organizer Included ne pousse pas un achat Race Pass.
+Une Race Pass Édition ne pousse pas un achat Race Pass.
 
 ## AC-BILL-06
 
@@ -1807,7 +1807,7 @@ L’e-mail dit d’où vient l’adresse et porte un lien de refus. Refuser, san
 
 ## AC-B2B-PART-07
 
-Une invitation Organizer Included peut créer le grant prévu.
+Une invitation Pass Édition peut créer le grant prévu.
 
 Le grant n’est créé que si l’édition ouvre l’accès inclus, réglage que seul PLUKA pose. L’ouvrir l’accorde aussi aux participants de la liste déjà activés, pas aux inscrits hors liste ; le fermer ne retire rien. (pgTAP 47)
 
@@ -2372,7 +2372,7 @@ Supprimer #1 ne libère pas automatiquement le quota.
 
 ---
 
-# 46. E2E critique — PLUKA+
+# 46. E2E critique — Pass Saison
 
 ## E2E-C13
 
@@ -2408,7 +2408,7 @@ autorisé.
 → preview
 → auth
 → claim
-→ Organizer Included
+→ Pass Édition
 → objectif
 → Plan
 ```
@@ -2881,7 +2881,7 @@ En plus du Core :
 - produit catalog stable ;
 - Race Pass scope testé ;
 - PLUS global testé ;
-- Organizer Included testé ;
+- Pass Édition testé ;
 - webhooks signés / idempotents ;
 - refund policy codée ;
 - entitlements auditables ;
@@ -3236,7 +3236,7 @@ Avant de considérer le prototype transformé en produit réel, effectuer une re
 - Free ;
 - Race Pass ;
 - PLUS ;
-- Organizer Included ;
+- Pass Édition ;
 - mobile ;
 - J-15 ;
 - J-7 ;

@@ -176,7 +176,7 @@ describe('Bilan après-course — ce qu’il montre', () => {
     });
   });
 
-  it('sans Race Pass ni PLUKA+, le module complet ne s’écrit pas', async () => {
+  it('sans Race Pass ni Pass Saison, le module complet ne s’écrit pas', async () => {
     const { context, participantRaceId } = setup({ rights: 'none', assistance: true });
     expect(await getPostRaceReview(context, { participantRaceId })).toMatchObject({
       canEditAdvanced: false,

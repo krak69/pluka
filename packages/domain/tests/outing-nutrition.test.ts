@@ -210,7 +210,7 @@ function setup(options: { userId?: string; raceNutrition?: NutritionSettingsReco
   };
 }
 
-/** Une sortie personnelle de deux heures, avec PLUKA+. */
+/** Une sortie personnelle de deux heures, avec le Pass Saison. */
 async function plusOuting() {
   const env = setup();
   grantEntitlement(env.state, { kind: 'plus', userId: RUNNER_A });

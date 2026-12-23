@@ -30,8 +30,8 @@ import {
  *
  * Les stratégies Nutrition que le coureur a gardées, les plus récentes
  * d'abord : ses cibles et ce qu'elle garde d'autre, la course d'où elle vient,
- * et « Appliquer à une course ». Garder, renommer, appliquer : PLUKA+. Sans
- * PLUKA+, une stratégie déjà gardée se lit et se retire.
+ * et « Appliquer à une course ». Garder, renommer, appliquer : Pass Saison. Sans
+ * Pass Saison, une stratégie déjà gardée se lit et se retire.
  *
  * Créer, modifier, dupliquer (décisions du 2026-12-05) : la modale Nutrition,
  * sans course. Créer part de la dernière course qui a une Nutrition, sinon
@@ -281,13 +281,13 @@ export default async function StrategiesPage({
       )}
 
       {library.canReuse ? null : (
-        <section className="eq-locked" aria-label="Mes stratégies avec PLUKA+">
+        <section className="eq-locked" aria-label="Mes stratégies avec le Pass Saison">
           <p>
-            Avec PLUKA+, garde la stratégie Nutrition d’une course, crée-en ou duplique-en, et
-            applique-la à la suivante, sans tout ressaisir.
+            Avec le Pass Saison, garde la stratégie Nutrition d’une course, crée-en ou duplique-en,
+            et applique-la à la suivante, sans tout ressaisir.
           </p>
           <Link href="/offre" className="pk-btn pk-button-secondary">
-            Découvrir PLUKA+
+            Découvrir le Pass Saison
           </Link>
         </section>
       )}

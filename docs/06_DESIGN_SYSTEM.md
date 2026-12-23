@@ -2122,7 +2122,7 @@ Les offres :
 ```text
 Free
 Race Pass
-PLUKA+
+Pass Saison
 ```
 
 ---

@@ -60,8 +60,8 @@ import {
  *
  * LES DROITS — ceux de la sortie (décision du 2026-12-03). La lire est
  * gratuit, avec la sortie (`outing.read`, 04 §57) ; la régler demande de
- * pouvoir modifier la sortie (`outing.edit`) : Race Pass ou accès offert sur
- * une sortie liée à la course couverte, PLUKA+ sur toutes. Un droit expiré
+ * pouvoir modifier la sortie (`outing.edit`) : Race Pass ou Pass Édition sur
+ * une sortie liée à la course couverte, Pass Saison sur toutes. Un droit expiré
  * laisse la stratégie lisible. La désactiver est toujours permis.
  */
 

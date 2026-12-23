@@ -229,7 +229,7 @@ export async function submitOutingForm(
 }
 
 /**
- * PLUKA+ pour ce compte. L'abonnement n'est pas encore en vente (« Bientôt
+ * Pass Saison pour ce compte. L'abonnement n'est pas encore en vente (« Bientôt
  * disponible ») et l'admin ne sait pas l'octroyer : le droit est posé tel
  * qu'un octroi le poserait. Tout le reste — résolution des droits, écrans —
  * est celui de l'application.
@@ -242,5 +242,5 @@ export async function grantPlus(userId: string): Promise<void> {
     status: 'active',
     user_id: userId,
   });
-  if (error !== null) throw new Error(`PLUKA+ : ${error.message}`);
+  if (error !== null) throw new Error(`Pass Saison : ${error.message}`);
 }

@@ -12,7 +12,7 @@ import { memoryLine, raceMeta, startParts, STATE_LABELS } from '@/lib/season';
  *
  * Une section par année, la plus récente en haut : ses chiffres, puis ses
  * courses par date. Chaque course dit où elle en est et où reprendre ; sous
- * une course passée, ce que le coureur en a retenu (PLUKA+). Pas de
+ * une course passée, ce que le coureur en a retenu (Pass Saison). Pas de
  * calendrier d'entraînement.
  */
 export function SeasonYears({ view, now }: { readonly view: SeasonView; readonly now: Date }) {
@@ -104,9 +104,9 @@ function Race({ race, now }: { readonly race: SeasonRace; readonly now: Date }) 
           <p className="ss-memory ss-memory-locked">
             <Icon name="LockSimple" size={15} />
             <span>
-              Ce que tu as retenu de cette course fait partie de PLUKA+.{' '}
+              Ce que tu as retenu de cette course fait partie du Pass Saison.{' '}
               <Link href="/offre" className="pk-link">
-                Découvrir PLUKA+
+                Découvrir le Pass Saison
               </Link>
             </span>
           </p>

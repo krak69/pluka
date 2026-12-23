@@ -319,7 +319,7 @@ export function NutritionFoot({
         </Link>
       )}
 
-      {/* 04 §49 : garder une copie pour une autre course (PLUKA+) ; le domaine
+      {/* 04 §49 : garder une copie pour une autre course (Pass Saison) ; le domaine
           tranche, un refus mène à « Mes stratégies », qui le dit. */}
       <details className="lb-classify nu-keep">
         <summary>

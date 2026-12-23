@@ -21,7 +21,7 @@ import { requireSession } from '@/lib/session';
 /**
  * Gestes de « Mes sorties » — 00_PRODUCT_SPEC §19 ; migration 0120.
  *
- * Le domaine décide du droit (Race Pass, accès offert, PLUKA+) et lit le GPX ;
+ * Le domaine décide du droit (Race Pass, Pass Édition, Pass Saison) et lit le GPX ;
  * le quota s'écrit avec la sortie. Ici, on ne fait que lire le formulaire et
  * dire, en mots simples, ce qui a été refusé.
  */
@@ -94,13 +94,13 @@ function failure(error: unknown, scope: string): OutingFormState {
       return {
         error:
           scope === 'création'
-            ? 'Tu as utilisé les sorties incluses avec cette course. PLUKA+ rend les sorties illimitées.'
-            : 'Cette sortie ne fait pas partie des deux incluses avec ta course : PLUKA+ permet de modifier toutes tes sorties.',
+            ? 'Tu as utilisé les sorties incluses avec cette course. Le Pass Saison rend les sorties illimitées.'
+            : 'Cette sortie ne fait pas partie des deux incluses avec ta course : le Pass Saison permet de modifier toutes tes sorties.',
       };
     }
     return {
       error:
-        'Préparer ou modifier une sortie demande un Race Pass ou un accès offert par l’organisation (2 sorties liées à ta course), ou PLUKA+.',
+        'Préparer ou modifier une sortie demande un Race Pass ou un Pass Édition (2 sorties liées à ta course), ou le Pass Saison.',
     };
   }
 

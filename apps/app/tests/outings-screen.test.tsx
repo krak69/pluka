@@ -22,7 +22,7 @@ import { outingProfilePaths, OUTING_PROFILE_HEIGHT } from '@/lib/outing-profile'
  *
  * Les formulaires postent les champs que les actions lisent ; le quota d'une
  * course est dit avant de dépenser une place ; une sortie libre n'est proposée
- * qu'avec PLUKA+ ; le profil a toujours une alternative textuelle.
+ * qu'avec le Pass Saison ; le profil a toujours une alternative textuelle.
  */
 vi.mock('@/app/(shell)/sorties/actions', () => {
   const noop = async () => ({});
@@ -129,7 +129,7 @@ describe('Préparer une sortie', () => {
     expect(markup).toContain('il t’en restera 1 ensuite');
   });
 
-  it('ne propose une sortie sans course qu’avec PLUKA+', () => {
+  it('ne propose une sortie sans course qu’avec le Pass Saison', () => {
     const racePass = renderToStaticMarkup(
       <NewOutingForm outingId={OUTING_ID} canCreatePersonal={false} linkOptions={[option()]} />,
     );
@@ -402,33 +402,33 @@ describe('une sortie qui ne se modifie pas', () => {
     outing: { linkedRace: { participantRaceId: RACE_ID, name: 'Les 9 clochers' } },
   };
 
-  it('hors des deux sorties incluses : PLUKA+, une seule fois pour la modification et les Conditions (04 §36)', () => {
+  it('hors des deux sorties incluses : Pass Saison, une seule fois pour la modification et les Conditions (04 §36)', () => {
     expect(outingLockNote({ ...linked, notIncluded: true }, true)).toEqual({
       message:
-        'Ta sortie reste lisible. Ton accès à Les 9 clochers couvre deux sorties rattachées, et celle-ci n’en fait pas partie : PLUKA+ permet de modifier toutes tes sorties et d’en voir les conditions.',
-      action: { label: 'Découvrir PLUKA+', href: '/offre' },
+        'Ta sortie reste lisible. Ton accès à Les 9 clochers couvre deux sorties rattachées, et celle-ci n’en fait pas partie : le Pass Saison permet de modifier toutes tes sorties et d’en voir les conditions.',
+      action: { label: 'Découvrir le Pass Saison', href: '/offre' },
     });
   });
 
-  it('sans droit sur sa course : le Race Pass de cette course, ou PLUKA+', () => {
+  it('sans droit sur sa course : le Race Pass de cette course, ou le Pass Saison', () => {
     expect(outingLockNote({ ...linked, notIncluded: false }, true)).toEqual({
       message:
-        'Ta sortie reste lisible. La modifier et voir ses conditions prévues font partie de Race Pass et de PLUKA+.',
+        'Ta sortie reste lisible. La modifier et voir ses conditions prévues font partie du Race Pass et du Pass Saison.',
       action: { label: 'Découvrir Race Pass', href: `/offre?course=${RACE_ID}` },
     });
   });
 
-  it('une sortie libre : PLUKA+ ; sans Conditions sur l’écran, le message ne les nomme pas', () => {
+  it('une sortie libre : Pass Saison ; sans Conditions sur l’écran, le message ne les nomme pas', () => {
     expect(outingLockNote({ outing: { linkedRace: null }, notIncluded: false }, true)).toEqual({
       message:
-        'Ta sortie reste lisible. La modifier et voir ses conditions prévues font partie de PLUKA+.',
-      action: { label: 'Découvrir PLUKA+', href: '/offre' },
+        'Ta sortie reste lisible. La modifier et voir ses conditions prévues font partie du Pass Saison.',
+      action: { label: 'Découvrir le Pass Saison', href: '/offre' },
     });
     expect(
       outingLockNote({ outing: { linkedRace: null }, notIncluded: false }, false).message,
-    ).toBe('Ta sortie reste lisible. La modifier fait partie de PLUKA+.');
+    ).toBe('Ta sortie reste lisible. La modifier fait partie du Pass Saison.');
     expect(outingLockNote({ ...linked, notIncluded: true }, false).message).toBe(
-      'Ta sortie reste lisible. Ton accès à Les 9 clochers couvre deux sorties rattachées, et celle-ci n’en fait pas partie : PLUKA+ permet de modifier toutes tes sorties.',
+      'Ta sortie reste lisible. Ton accès à Les 9 clochers couvre deux sorties rattachées, et celle-ci n’en fait pas partie : le Pass Saison permet de modifier toutes tes sorties.',
     );
   });
 });

@@ -24,7 +24,7 @@ import { participationBaseState, RUNNER_A } from './fixtures/participation-repos
  * « Mes produits nutrition » — 00_PRODUCT_SPEC §20 ; 04_ENTITLEMENTS §48 ;
  * migration 0122 ; décisions du 2026-12-03.
  *
- * La lire est gratuit ; la modifier depuis la bibliothèque est PLUKA+.
+ * La lire est gratuit ; la modifier depuis la bibliothèque relève du Pass Saison.
  */
 
 const NOW = new Date('2026-05-01T08:00:00.000Z');
@@ -204,7 +204,7 @@ describe('Mes produits nutrition — lecture', () => {
 });
 
 describe('Mes produits nutrition — modifier', () => {
-  it('sans PLUKA+, rien ne se modifie depuis la bibliothèque', async () => {
+  it('sans Pass Saison, rien ne se modifie depuis la bibliothèque', async () => {
     const { context, calls } = setup();
 
     const attempts = [
@@ -229,7 +229,7 @@ describe('Mes produits nutrition — modifier', () => {
     expect(calls).toEqual([]);
   });
 
-  it('avec PLUKA+, met en favori, enrichit et retire', async () => {
+  it('avec le Pass Saison, met en favori, enrichit et retire', async () => {
     const { context, calls } = setup({ plus: true });
 
     expect((await listMyNutritionProducts(context)).canEdit).toBe(true);

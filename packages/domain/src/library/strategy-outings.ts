@@ -24,7 +24,7 @@ import { strategyOf, type StrategyTemplateView } from './strategy-templates.js';
  *
  * Appliquer est une copie, confirmée après un avant / après, qui passe par le
  * réglage à la main (`saveOutingNutrition`) : même droit de modifier la
- * sortie, même calcul. Appliquer une stratégie gardée est PLUKA+
+ * sortie, même calcul. Appliquer une stratégie gardée relève du Pass Saison
  * (`strategy.reuse`), comme pour une course. Le retour d'une sortie test
  * compare toujours la sortie à sa course liée (0125) : rien ne change là.
  */

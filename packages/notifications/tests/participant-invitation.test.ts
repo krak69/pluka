@@ -68,7 +68,7 @@ describe('l’invitation d’un participant', () => {
     expect(textBody).toContain(`Tes données et tes droits : ${NOTICE.privacyUrl}`);
   });
 
-  it('ne promet l’accès offert que s’il l’est', () => {
+  it('ne promet le Pass Édition que s’il l’est', () => {
     expect(renderParticipantInvitation(NOTICE).textBody).toContain('offert par l');
     expect(renderParticipantInvitation({ ...NOTICE, included: false }).textBody).not.toContain(
       'offert',

@@ -172,7 +172,7 @@ export const POST_RACE_ERRORS = {
   statut: 'Choisis comment s’est terminée ta course.',
   chrono: 'Écris ton temps sous la forme 12:41:08, ou 12:41.',
   droit:
-    'Le bilan complet fait partie du Race Pass et de PLUKA+ : ton accès ne le comprend plus. Rien n’a été enregistré.',
+    'Le bilan complet fait partie du Race Pass et du Pass Saison : ton accès ne le comprend plus. Rien n’a été enregistré.',
   tot: 'Ton bilan s’ouvrira le jour du départ.',
   long: 'Un de tes textes est trop long.',
   pluka: 'Choisis au moins une réponse avant d’envoyer ton retour à PLUKA.',

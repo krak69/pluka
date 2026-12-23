@@ -799,7 +799,7 @@ Il ne peut pas :
 
 L’organisation ne doit pas avoir un `INSERT` arbitraire lui permettant de créer PLUS.
 
-Le use case Organizer Included impose le type et le scope.
+Le use case Pass Édition impose le type et le scope.
 
 ---
 
@@ -2203,7 +2203,7 @@ un user peut avoir le droit de lire un ancien NutritionPlan lui appartenant apr�
 
 # 102. RLS et Organization Included
 
-Organizer Included donne un droit au participant.
+Pass Édition donne un droit au participant.
 
 Il ne donne aucun droit supplémentaire à l’organisation sur les données privées générées.
 
@@ -2418,7 +2418,7 @@ Organisation suspendue par PLUKA (statut `suspended`, décision du 2026-12-08, m
 - chaque membre n’y a plus que les droits d’un lecteur, quel que soit son rôle enregistré : il voit ce qu’un lecteur voit, et ne peut plus rien modifier, publier, importer, inviter ni gérer dans l’équipe ; les écrans réservés aux admins et à l’owner se ferment le temps de la suspension ;
 - la règle tient dans les helpers de rôle (`user_has_org_role`, `user_id_has_org_role`) et dans `can_manage_org_team` : toute autorisation au-delà de `viewer` est refusée ;
 - rien n’est effacé ni retiré : repasser l’organisation en « Active » rend à chacun son rôle ;
-- les coureurs ne perdent rien : informations officielles publiées visibles (AGENTS §22), accès offerts déjà accordés conservés ; seuls les nouveaux envois cessent (invitations, nouveaux liens du Brief partagé) ;
+- les coureurs ne perdent rien : informations officielles publiées visibles (AGENTS §22), Pass Éditions déjà accordés conservés ; seuls les nouveaux envois cessent (invitations, nouveaux liens du Brief partagé) ;
 - l’équipe PLUKA garde son autorité propre (`platform_admin`) ;
 - l’espace organisateur affiche un bandeau « Organisation suspendue ».
 
@@ -3109,7 +3109,7 @@ Attendu : refusé.
 
 ## P49
 
-Org crée Organizer Included via use case sur participant de sa Race.
+Org crée Pass Édition via use case sur participant de sa Race.
 
 Attendu : autorisé.
 
@@ -3862,7 +3862,7 @@ L’implémentation Privacy/RLS V1 est considérée correcte lorsque :
 42. l’adoption est agrégée ;
 43. les raw analytics restent privées ;
 44. l’entitlement d’un participant n’élargit pas la Privacy de l’organisation ;
-45. Organizer Included ne donne aucun accès au Plan à l’organisation ;
+45. Pass Édition ne donne aucun accès au Plan à l’organisation ;
 46. les entitlements ne sont pas créables directement par le client ;
 47. les official notices restent accessibles au Free ;
 48. les Storage buckets privés utilisent signed URLs ;

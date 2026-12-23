@@ -130,10 +130,10 @@ export default async function StrategyOutingPage({
       )}
 
       {!application.canReuse ? (
-        <section className="eq-locked" aria-label="Tester une stratégie avec PLUKA+">
-          <p>Tester une stratégie gardée sur une sortie fait partie de PLUKA+.</p>
+        <section className="eq-locked" aria-label="Tester une stratégie avec le Pass Saison">
+          <p>Tester une stratégie gardée sur une sortie fait partie du Pass Saison.</p>
           <Link href="/offre" className="pk-btn pk-button-secondary">
-            Découvrir PLUKA+
+            Découvrir le Pass Saison
           </Link>
         </section>
       ) : outings.length === 0 ? (

@@ -8,7 +8,7 @@ import { datedRace, readWorld, serviceClient, signInAs, signInNewRunner } from '
 /**
  * ACCEPTANCE_CRITERIA §47, E2E-C15 — invitation organisateur.
  *
- *   /invitation/{jeton} → aperçu → connexion → activation → Organizer Included
+ *   /invitation/{jeton} → aperçu → connexion → activation → Pass Édition
  *   → objectif → Plan
  *
  * Attendu : pas de prix, une seule activation, un lien consommé, et un Plan
@@ -29,7 +29,7 @@ test('E2E-C15 — une invitation s’active une fois, offre la préparation, et 
   });
   const raceName = 'Trail J-60 30K';
 
-  // L'aperçu, sans session : la course, l'accès offert, aucun prix.
+  // L'aperçu, sans session : la course, le Pass Édition, aucun prix.
   await page.goto(link);
   await expect(page.getByRole('heading', { name: `Prépare ${raceName}` })).toBeVisible();
   await expect(page.getByText('t’est offert par l’organisation')).toBeVisible();
@@ -44,7 +44,7 @@ test('E2E-C15 — une invitation s’active une fois, offre la préparation, et 
   const participantRaceId = new URL(page.url()).searchParams.get('participation') ?? '';
   expect(participantRaceId).toMatch(/^[0-9a-f-]{36}$/);
 
-  // Organizer Included, sur cette course seulement.
+  // Pass Édition, sur cette course seulement.
   const { data: rights } = await serviceClient()
     .from('entitlements')
     .select('kind, status, participant_race_id')

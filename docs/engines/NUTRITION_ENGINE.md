@@ -1817,7 +1817,7 @@ Les anciennes décisions utilisateur restent auditables.
 
 # 70. Sortie test liée à une course
 
-Pour une sortie liée à une Race Pass / PLUKA+ :
+Pour une sortie liée à une Race Pass / Pass Saison :
 
 l’utilisateur peut :
 
@@ -2223,8 +2223,8 @@ Le moteur ne connaît pas :
 
 - Free ;
 - Race Pass ;
-- PLUKA+ ;
-- Organizer Included.
+- Pass Saison ;
+- Pass Édition.
 
 Le domaine vérifie le droit avant :
 

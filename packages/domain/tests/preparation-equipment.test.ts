@@ -390,7 +390,7 @@ function grantRacePass(): void {
 }
 
 describe('« Mon matériel » (§20)', () => {
-  it('s’enrichit avec PLUKA+, une pièce par ligne, sans vides ni doublons', async () => {
+  it('s’enrichit avec le Pass Saison, une pièce par ligne, sans vides ni doublons', async () => {
     grantPlus();
     await addToMyEquipment(libraryContext(), {
       labels: ['Lunettes', ' ', 'lunettes', 'Batterie  externe'],
@@ -409,7 +409,7 @@ describe('« Mon matériel » (§20)', () => {
     expect((await listMyEquipment(libraryContext())).canEdit).toBe(false);
   });
 
-  it('se lit gratuitement : un PLUKA+ expiré garde son matériel', async () => {
+  it('se lit gratuitement : un Pass Saison expiré garde son matériel', async () => {
     library.push({
       id: '0c000000-0000-4000-8000-000000000099',
       userId: RUNNER_A,
@@ -500,7 +500,7 @@ describe('ajouter depuis « Mon matériel »', () => {
 });
 
 describe('une pièce saisie dans une course rejoint « Mon matériel »', () => {
-  it('avec PLUKA+, automatiquement', async () => {
+  it('avec le Pass Saison, automatiquement', async () => {
     grantPlus();
     await addPersonalEquipment(context(), { participantRaceId: own, label: 'Gants fins' });
 
@@ -603,7 +603,7 @@ describe('classer « Mon matériel » (0093)', () => {
     ).rejects.toMatchObject({ code: 'not_found' });
   });
 
-  it('ne se reclasse pas sans PLUKA+', async () => {
+  it('ne se reclasse pas sans Pass Saison', async () => {
     entitlements.entitlements = [];
     const charm = library.find((item) => item.label === 'Porte-bonheur')?.id ?? '';
     await expect(

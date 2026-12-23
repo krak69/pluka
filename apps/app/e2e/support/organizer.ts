@@ -43,7 +43,7 @@ export async function organizerClient(email: string) {
 const ADMIN_EMAIL = 'admin@e2e.pluka.test';
 
 /**
- * L'administration PLUKA : l'accès offert aux inscrits d'une édition est un
+ * L'administration PLUKA : le Pass Édition aux inscrits d'une édition est un
  * accord commercial que seule elle enregistre. Le compte est créé une fois.
  */
 export async function plukaAdminClient() {

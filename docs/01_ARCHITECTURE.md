@@ -619,8 +619,8 @@ Sources possibles :
 
 - Free implicite ;
 - Race Pass ;
-- PLUKA+ ;
-- Organizer Included ;
+- Pass Saison ;
+- Pass Édition ;
 - accès bêta / testeur explicitement configuré.
 
 L’UI peut masquer ou afficher une action, mais **le serveur doit revérifier le droit lors de la mutation**.
@@ -907,7 +907,7 @@ Elle réutilise :
 
 Elle ne doit pas artificiellement devenir une `race`.
 
-Race Pass peut autoriser jusqu’à deux sorties liées à une participation. PLUKA+ autorise les sorties personnelles selon `04_ENTITLEMENTS.md`.
+Race Pass peut autoriser jusqu’à deux sorties liées à une participation. Le Pass Saison autorise les sorties personnelles selon `04_ENTITLEMENTS.md`.
 
 Le quota est calculé par le service d’entitlement, pas par un compteur mutable côté UI.
 

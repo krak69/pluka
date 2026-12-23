@@ -277,8 +277,8 @@ beforeEach(async () => {
   await generateRacePlan(context(), { participantRaceId: own, targetDurationSeconds: 3 * 3600 });
 });
 
-describe('garder une stratégie — PLUKA+ (04 §49)', () => {
-  it('sans PLUKA+, refusé', async () => {
+describe('garder une stratégie — Pass Saison (04 §49)', () => {
+  it('sans Pass Saison, refusé', async () => {
     stored.push(settingsRecord(own));
     await expect(
       keepStrategyTemplate(context(), { participantRaceId: own, name: 'Ma course' }),
@@ -341,7 +341,7 @@ describe('garder une stratégie — PLUKA+ (04 §49)', () => {
 });
 
 describe('Mes stratégies', () => {
-  it('se lisent sans PLUKA+, sans pouvoir s’appliquer ; un produit retiré est compté', async () => {
+  it('se lisent sans Pass Saison, sans pouvoir s’appliquer ; un produit retiré est compté', async () => {
     seedTemplate();
     const library = await listStrategyTemplates(context());
     expect(library.canReuse).toBe(false);
@@ -356,7 +356,7 @@ describe('Mes stratégies', () => {
     expect(strategy?.content).toBeNull();
   });
 
-  it('renommer demande PLUKA+ ; retirer est toujours permis', async () => {
+  it('renommer demande le Pass Saison ; retirer est toujours permis', async () => {
     const id = seedTemplate();
     await expect(
       renameStrategyTemplate(context(), { templateId: id, name: 'Nuit' }),
@@ -470,7 +470,7 @@ describe('appliquer à une course — avant / après, puis confirmation', () => 
     });
   });
 
-  it('sans PLUKA+, ni sur la course d’un autre : rien ne change', async () => {
+  it('sans Pass Saison, ni sur la course d’un autre : rien ne change', async () => {
     stored.push(settingsRecord(own));
     const id = seedTemplate();
     await expect(
@@ -573,7 +573,7 @@ describe('créer, dupliquer, modifier (décisions du 2026-12-05)', () => {
     expect(row?.payload).toEqual(templates.find((entry) => entry.id === id)?.payload);
   });
 
-  it('sans PLUKA+, ni créer, ni dupliquer, ni modifier', async () => {
+  it('sans Pass Saison, ni créer, ni dupliquer, ni modifier', async () => {
     const id = seedTemplate();
     expect((await getStrategyEditor(context(), { templateId: id })).canEdit).toBe(false);
     await expect(saveStrategyTemplate(context(), EDIT)).rejects.toBeInstanceOf(EntitlementError);

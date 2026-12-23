@@ -19,7 +19,7 @@ import { requireSession } from '@/lib/session';
  * Choix de l'offre — `05_ROUTES_FLOWS.md` §5.3, §12.8 ; 00_PRODUCT_SPEC §6.
  *
  * Le prototype (écran `offre`) : trois formules côte à côte pour la course
- * préparée. Free y est réellement utile (§6.6), le Race Pass s'achète, PLUKA+
+ * préparée. Free y est réellement utile (§6.6), le Race Pass s'achète, Pass Saison
  * se montre sans s'acheter — il n'est pas encore en vente (§12.8).
  *
  * Tous les prix viennent de la base (0088, 0090). Le tarif inscrit se dit de
@@ -57,8 +57,8 @@ const PLUS_LINES = [
 
 const COVERAGE_LABELS = {
   race_pass: 'Formule actuelle',
-  organizer_included: 'Offerte par l’organisation',
-  plus: 'Incluse dans ton PLUKA+',
+  organizer_included: 'Pass Édition · offerte par l’organisation',
+  plus: 'Incluse avec ton Pass Saison',
 } as const;
 
 function day(instant: string): string {
@@ -186,7 +186,7 @@ function PlusCard({ offer }: { readonly offer: PlusOffer }) {
           {offer.state === 'active' ? 'Formule actuelle' : 'Pour toute ta saison'}
         </p>
         <h2 id="of-plus" className="of-name">
-          PLUKA+
+          Pass Saison
         </h2>
         {offer.state === 'soon' ? (
           <>

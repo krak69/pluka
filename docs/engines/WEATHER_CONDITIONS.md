@@ -411,12 +411,12 @@ Règles fonctionnelles :
 - Conditions sur la course achetée ;
 - Conditions sur les 2 sorties liées autorisées.
 
-## PLUKA+
+## Pass Saison
 
 - Conditions sur toutes les courses éligibles ;
 - Conditions sur toutes les sorties personnelles éligibles.
 
-## Organizer Included
+## Pass Édition
 
 - Conditions sur la course financée ;
 - Conditions sur les sorties liées prévues par l’offre ;
@@ -1865,7 +1865,7 @@ Le système ne doit pas appeler un provider longue échéance juste pour répond
 
 # 77. Outing Q&A
 
-Pour PLUKA+ / sortie éligible :
+Pour Pass Saison / sortie éligible :
 
 > **Quel temps pendant ma sortie samedi ?**
 

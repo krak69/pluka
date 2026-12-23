@@ -108,8 +108,8 @@ const PLAN_LABELS: Readonly<
 > = {
   free: { title: 'PLUKA Free', line: 'Voir les formules' },
   race_pass: { title: 'Race Pass', line: 'Préparation complète de cette course' },
-  organizer_included: { title: 'Offert par l’organisation', line: 'Préparation complète incluse' },
-  plus: { title: 'PLUKA+', line: 'Toute ta saison avec toi' },
+  organizer_included: { title: 'Pass Édition', line: 'Préparation offerte par l’organisation' },
+  plus: { title: 'Pass Saison', line: 'Toute ta saison avec toi' },
   beta: { title: 'Accès bêta', line: 'Tout PLUKA est ouvert' },
 };
 

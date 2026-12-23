@@ -19,8 +19,8 @@ import { requireSession } from '@/lib/session';
  * retrouver vite et l'ajouter d'un clic à la Préparation d'une course. Les
  * filtres sont des liens : ils marchent sans JavaScript et se partagent.
  *
- * Le lire est gratuit : un PLUKA+ expiré garde son matériel ; le classer et
- * l'enrichir est PLUKA+.
+ * Le lire est gratuit : un Pass Saison expiré garde son matériel ; le classer et
+ * l'enrichir relève du Pass Saison.
  */
 export const metadata = { title: 'Matériel · Bibliothèque' };
 
@@ -228,13 +228,13 @@ export default async function EquipmentLibraryPage({
           </p>
         </section>
       ) : (
-        <section className="eq-locked" aria-label="Mon matériel avec PLUKA+">
+        <section className="eq-locked" aria-label="Mon matériel avec le Pass Saison">
           <p>
-            Avec PLUKA+, PLUKA retient tout ton matériel d’une course à l’autre : tu le retrouves
-            ici, rangé, et tu l’ajoutes d’un clic à ta prochaine préparation.
+            Avec le Pass Saison, PLUKA retient tout ton matériel d’une course à l’autre : tu le
+            retrouves ici, rangé, et tu l’ajoutes d’un clic à ta prochaine préparation.
           </p>
           <Link href="/offre" className="pk-btn pk-button-secondary">
-            Découvrir PLUKA+
+            Découvrir le Pass Saison
           </Link>
         </section>
       )}

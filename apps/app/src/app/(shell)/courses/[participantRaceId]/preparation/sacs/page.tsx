@@ -229,8 +229,8 @@ function Bag({
                 />
               ) : (
                 <p className="bg-form-note">
-                  Avec <Link href="/offre">PLUKA+</Link>, garde ce sac comme modèle et remplis le
-                  prochain d’un clic.
+                  Avec le <Link href="/offre">Pass Saison</Link>, garde ce sac comme modèle et
+                  remplis le prochain d’un clic.
                 </p>
               )}
               <form action={deleteBagAction}>

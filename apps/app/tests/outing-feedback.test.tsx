@@ -138,7 +138,7 @@ describe('le bloc du retour sur la vue d’ensemble', () => {
       'pas de stratégie Nutrition active',
     );
     const locked = render({ feedback: FEEDBACK, applyBlocked: 'not_entitled' });
-    expect(locked).toContain('Race Pass et de PLUKA+');
+    expect(locked).toContain('Race Pass et du Pass Saison');
     expect(locked).not.toContain('Appliquer à');
   });
 

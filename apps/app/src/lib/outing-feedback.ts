@@ -137,7 +137,7 @@ export const FEEDBACK_ERRORS = {
   droit: 'Ton accès ne permet plus de modifier cette sortie.',
   aucun: 'Coche au moins un ajustement à appliquer.',
   plan: 'Le Plan de ta course a changé depuis ta stratégie Nutrition : valide-la d’abord sur ton Plan.',
-  course: 'Régler la Nutrition de ta course fait partie de Race Pass et de PLUKA+.',
+  course: 'Régler la Nutrition de ta course fait partie du Race Pass et du Pass Saison.',
   echec: 'Le retour n’a pas pu être enregistré. Réessaie dans un instant.',
 } as const;
 
