@@ -19,6 +19,7 @@ const NOTICE = {
   eventName: 'Trail des Essais',
   contactName: 'Alex Martin, responsable coureurs',
   contactEmail: 'alex@orga.test',
+  eventDate: '12 juin 2027',
   expectedParticipants: '1 200',
   body: 'Trois épreuves,\nédition en juin.',
 };
@@ -39,6 +40,7 @@ describe('la demande de présentation', () => {
 
     expect(rendered.subject).toBe('Demande de présentation — Trail des Essais');
     expect(rendered.textBody).toContain('Contact : Alex Martin, responsable coureurs');
+    expect(rendered.textBody).toContain('Date de l’édition : 12 juin 2027');
     expect(rendered.textBody).toContain('Participants attendus : 1 200');
     expect(rendered.textBody).toContain('Trois épreuves,\nédition en juin.');
   });
@@ -46,6 +48,13 @@ describe('la demande de présentation', () => {
   it('n’invente pas un nombre de participants absent', () => {
     const rendered = renderPresentationRequest({ ...NOTICE, expectedParticipants: null });
     expect(rendered.textBody).not.toContain('Participants attendus');
+  });
+
+  it('n’invente ni date ni message absents (0177)', () => {
+    const rendered = renderPresentationRequest({ ...NOTICE, eventDate: null, body: null });
+    expect(rendered.textBody).not.toContain('Date de l’édition');
+    expect(rendered.textBody).toContain('Événement : Trail des Essais');
+    expect(rendered.textBody).not.toContain('null');
   });
 
   it('garde l’objet sur une ligne', () => {

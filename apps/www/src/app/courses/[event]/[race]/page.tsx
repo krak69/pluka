@@ -36,6 +36,7 @@ import {
 } from '@/lib/race-page';
 
 import '../../../race-page.css';
+import { umamiEvent } from '@/lib/umami';
 
 /**
  * Page de course du site public — gabarit provisoire (05_ROUTES_FLOWS §12.11).
@@ -168,9 +169,7 @@ function CtaLink({
     <a
       href={ctaHref(page, publicEnv().NEXT_PUBLIC_APP_URL)}
       className={className}
-      data-umami-event="cta-course"
-      data-umami-event-course={`${page.event.slug}/${page.race.slug}`}
-      data-umami-event-position={position}
+      {...umamiEvent('cta-course', { position, course: `${page.event.slug}/${page.race.slug}` })}
     >
       {RACE_PAGE_CTA_MODE === 'app' ? copy.ctaApp : copy.ctaWaitlist}
       <Icon name="ArrowRight" size={20} />
@@ -653,7 +652,14 @@ export default async function RacePageRoute({ params }: { readonly params: Promi
               </Link>
             </li>
             <li>
-              <Link href="/organisateurs" className="pp-link">
+              <Link
+                href="/organisateurs#contact"
+                className="pp-link"
+                {...umamiEvent('contact-organisateur', {
+                  position: 'page-course',
+                  course: `${page.event.slug}/${page.race.slug}`,
+                })}
+              >
                 {copy.organizer}
                 <Icon name="ArrowRight" size={18} />
               </Link>

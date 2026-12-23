@@ -12,9 +12,12 @@ export interface PresentationRequestNotice {
   readonly eventName: string;
   readonly contactName: string;
   readonly contactEmail: string;
+  /** Date de la prochaine édition, saisie libre ; absente si non renseignée. */
+  readonly eventDate: string | null;
   /** Saisie libre, transmise telle quelle ; absente si non renseignée. */
   readonly expectedParticipants: string | null;
-  readonly body: string;
+  /** Message facultatif (0177). */
+  readonly body: string | null;
 }
 
 /* Un nom saisi n'a rien à faire sur deux lignes d'un objet de mail. */
@@ -27,6 +30,7 @@ export function renderPresentationRequest(notice: PresentationRequestNotice): {
   readonly textBody: string;
 } {
   const event = oneLine(notice.eventName);
+  const date = notice.eventDate === null ? null : oneLine(notice.eventDate);
   const participants =
     notice.expectedParticipants === null ? null : oneLine(notice.expectedParticipants);
 
@@ -36,9 +40,9 @@ export function renderPresentationRequest(notice: PresentationRequestNotice): {
     `Événement : ${event}`,
     `Contact : ${oneLine(notice.contactName)}`,
     `E-mail : ${notice.contactEmail}`,
+    date === null ? null : `Date de l’édition : ${date}`,
     participants === null ? null : `Participants attendus : ${participants}`,
-    '',
-    notice.body.trim(),
+    ...(notice.body === null || notice.body.trim() === '' ? [] : ['', notice.body.trim()]),
     '',
     '—',
     `Répondez directement à ce message : la réponse part à ${notice.contactEmail}.`,

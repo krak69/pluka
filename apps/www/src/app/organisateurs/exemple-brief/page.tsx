@@ -9,6 +9,7 @@ import { exampleBrief as c } from '@/content/example-brief';
 import * as org from '@/content/organisateurs';
 
 import '../../race-page.css';
+import { umamiEvent } from '@/lib/umami';
 
 /**
  * Exemple de brief avant-course — brief SEO du 2026-12-22, §7 bis et lot 4.
@@ -119,7 +120,11 @@ export default function ExampleBriefPage() {
               {c.cta.text}
             </h2>
             <div className="lp-actions lp-actions-center">
-              <Link className="pk-btn pk-button-primary" href={c.cta.href}>
+              <Link
+                className="pk-btn pk-button-primary"
+                href={c.cta.href}
+                {...umamiEvent('contact-organisateur', { position: 'exemple-brief' })}
+              >
                 {c.cta.label}
                 <Icon name="ArrowRight" size={20} />
               </Link>

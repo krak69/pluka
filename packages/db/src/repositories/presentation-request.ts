@@ -2,7 +2,7 @@ import { mapPostgrestError, type PostgrestLikeError } from '../errors.js';
 import { defineRepository } from '../repository.js';
 
 /*
- * Demande de présentation organisateur — migration 0152.
+ * Demande de présentation organisateur — migrations 0152 et 0177 (date, message facultatif).
  *
  * Une seule fonction, ouverte à `anon` : elle écrit la demande dans une file
  * privée et ne rend que `sent` ou `limited`. Rien ne se lit ici : c'est ce
@@ -15,8 +15,9 @@ export interface SubmitPresentationRequestInput {
   readonly eventName: string;
   readonly contactName: string;
   readonly contactEmail: string;
+  readonly eventDate: string | null;
   readonly expectedParticipants: string | null;
-  readonly body: string;
+  readonly body: string | null;
 }
 
 export interface PresentationRequestRepository {
@@ -33,8 +34,9 @@ export const presentationRequestRepository = defineRepository<PresentationReques
         p_event_name: input.eventName,
         p_contact_name: input.contactName,
         p_contact_email: input.contactEmail,
+        p_event_date: input.eventDate ?? '',
         p_expected_participants: input.expectedParticipants ?? '',
-        p_body: input.body,
+        p_body: input.body ?? '',
       });
 
       if (result.error !== null) {

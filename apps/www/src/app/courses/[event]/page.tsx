@@ -21,6 +21,7 @@ import {
 } from '@/lib/race-page';
 
 import '../../race-page.css';
+import { umamiEvent } from '@/lib/umami';
 
 /**
  * Un événement et ses formats — brief SEO du 2026-12-22, §2.
@@ -153,7 +154,14 @@ export default async function EventPageRoute({ params }: { readonly params: Prom
               </Link>
             </li>
             <li>
-              <Link href="/organisateurs" className="pp-link">
+              <Link
+                href="/organisateurs#contact"
+                className="pp-link"
+                {...umamiEvent('contact-organisateur', {
+                  position: 'page-evenement',
+                  course: first.event.slug,
+                })}
+              >
                 {copy.organizer}
                 <Icon name="ArrowRight" size={18} />
               </Link>

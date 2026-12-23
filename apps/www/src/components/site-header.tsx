@@ -11,6 +11,7 @@ import { Logo } from '@pluka/ui';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { type ReactNode, useEffect, useId, useState } from 'react';
+import type { UmamiAttributes } from '@/lib/umami';
 
 /**
  * En-tête du site public — 06_DESIGN_SYSTEM §77 : léger, peu d'entrées, un
@@ -37,7 +38,12 @@ type SiteHeaderProps = {
   /** Entrées de navigation, dans l'ordre de la page. */
   readonly links: readonly NavLink[];
   /** Action principale de l'en-tête. */
-  readonly action: { readonly label: string; readonly href: string };
+  readonly action: {
+    readonly label: string;
+    readonly href: string;
+    /** Événement Umami du bouton, s'il en porte un. */
+    readonly tracking?: UmamiAttributes;
+  };
   /** Lien vers l'application. */
   /** Absent tant que l'app n'est pas ouverte au public (bêta de janvier 2027). */
   readonly login?: { readonly label: string; readonly href: string };
@@ -124,7 +130,11 @@ export function SiteHeader({ audience, claim, links, action, login, cross }: Sit
             </a>
           )}
 
-          <a className="pk-btn pk-button-primary lp-btn-compact" href={action.href}>
+          <a
+            className="pk-btn pk-button-primary lp-btn-compact"
+            href={action.href}
+            {...action.tracking}
+          >
             {action.label}
           </a>
 
@@ -167,6 +177,7 @@ export function SiteHeader({ audience, claim, links, action, login, cross }: Sit
             className="pk-btn pk-button-primary lp-btn-block lp-menu-cta"
             href={action.href}
             onClick={closeMenu}
+            {...action.tracking}
           >
             {action.label}
           </a>

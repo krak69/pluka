@@ -10,7 +10,7 @@ begin;
 
 create extension if not exists pgtap;
 
-select plan(14);
+select plan(17);
 
 \ir _personas.psql
 
@@ -21,7 +21,7 @@ select plan(14);
 select pg_temp.act_as_anon();
 select is(
   public.submit_presentation_request('203.0.113.9', 'Trail des Essais', 'Alex, responsable coureurs',
-    'alex@orga.test', '1 200', 'Trois épreuves, édition en juin.'),
+    'alex@orga.test', '12 juin 2027', '1 200', 'Trois épreuves, édition en juin.'),
   'sent', 'PRES-01 — visiteur : la demande part en file');
 select throws_ok(
   $$ select count(*) from private.presentation_requests $$,
@@ -30,7 +30,7 @@ select throws_ok(
   $$ select * from public.worker_claim_presentation_request(gen_random_uuid()) $$,
   '42501', null, 'PRES-03 — visiteur : ne joue pas le worker');
 select throws_ok(
-  $$ select public.submit_presentation_request('203.0.113.9', 'Trail', 'Alex', 'pas-une-adresse', null, 'Bonjour') $$,
+  $$ select public.submit_presentation_request('203.0.113.9', 'Trail', 'Alex', 'pas-une-adresse', null, null, 'Bonjour') $$,
   '23514', null, 'PRES-04 — une adresse qui n''en est pas une est refusée');
 reset role;
 
@@ -50,10 +50,10 @@ select is(
 select pg_temp.act_as_anon();
 select is(
   array[
-    public.submit_presentation_request('203.0.113.9', 'Trail', 'Alex', 'alex@orga.test', null, 'Deux'),
-    public.submit_presentation_request('203.0.113.9', 'Trail', 'Alex', 'alex@orga.test', '', 'Trois'),
-    public.submit_presentation_request('203.0.113.9', 'Trail', 'Alex', 'alex@orga.test', null, 'Quatre'),
-    public.submit_presentation_request('198.51.100.4', 'Ultra', 'Sam', 'sam@orga.test', null, 'Autre adresse')
+    public.submit_presentation_request('203.0.113.9', 'Trail', 'Alex', 'alex@orga.test', null, null, 'Deux'),
+    public.submit_presentation_request('203.0.113.9', 'Trail', 'Alex', 'alex@orga.test', null, '', 'Trois'),
+    public.submit_presentation_request('203.0.113.9', 'Trail', 'Alex', 'alex@orga.test', null, null, 'Quatre'),
+    public.submit_presentation_request('198.51.100.4', 'Ultra', 'Sam', 'sam@orga.test', null, null, 'Autre adresse')
   ],
   array['sent', 'sent', 'limited', 'sent'],
   'PRES-07 — trois demandes par heure et par empreinte ; une autre empreinte passe');
@@ -103,6 +103,26 @@ select is(
   (select array_agg(status order by id) from private.presentation_request_attempts),
   array['pending', 'failed', 'pending', 'sent'],
   'PRES-14 — les traces disent ce qui est parti, sans contenu');
+
+-- ============================================================
+-- 4. Date de l'édition et message facultatif (0177)
+-- ============================================================
+
+select ok(
+  (select event_date = '12 juin 2027' and body = 'Trois épreuves, édition en juin.'
+   from private.presentation_requests where event_name = 'Trail des Essais'),
+  'PRES-15 — la date de l''édition est transmise telle quelle');
+
+select pg_temp.act_as_anon();
+select is(
+  public.submit_presentation_request('192.0.2.7', 'Trail Sobre', 'Lou', 'lou@orga.test', '  ', null, '   '),
+  'sent', 'PRES-16 — visiteur : une demande sans date ni message part aussi');
+reset role;
+
+select ok(
+  (select event_date is null and body is null
+   from private.presentation_requests where event_name = 'Trail Sobre'),
+  'PRES-17 — date et message vides restent absents');
 
 select * from finish();
 rollback;

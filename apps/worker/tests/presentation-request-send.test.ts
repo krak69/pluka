@@ -23,6 +23,7 @@ const CLAIM: PresentationRequestClaim = {
   eventName: 'Trail des Essais',
   contactName: 'Alex',
   contactEmail: 'alex@orga.test',
+  eventDate: null,
   expectedParticipants: null,
   body: 'Une présentation très confidentielle.',
   attempt: 1,

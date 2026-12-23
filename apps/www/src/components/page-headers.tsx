@@ -1,6 +1,7 @@
 import { SiteHeader } from '@/components/site-header';
 import * as home from '@/content/homepage';
 import * as org from '@/content/organisateurs';
+import { umamiEvent } from '@/lib/umami';
 
 /**
  * Les deux en-têtes configurés du site.
@@ -49,6 +50,7 @@ export function OrganizerHeader({ onLanding = true }: { readonly onLanding?: boo
       action={{
         label: 'Parler de mon événement',
         href: onLanding ? '#contact' : '/organisateurs#contact',
+        tracking: umamiEvent('contact-organisateur', { position: 'entete' }),
       }}
       cross={{
         href: '/',

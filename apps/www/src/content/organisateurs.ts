@@ -340,6 +340,15 @@ export const edition = {
   without:
     'Sans Pass Édition, vos coureurs ont un plan gratuit et peuvent acheter eux-mêmes la préparation complète.',
   cta: 'Parler de mon événement',
+  /** Ce que le texte annonce, repris en liste dans la carte de l'offre. */
+  included: [
+    'Plan éditable',
+    'Nutrition',
+    'Préparation',
+    'Assistance',
+    'Conditions dès J-14',
+    'Sur devis, sans paiement en ligne',
+  ],
 } as const;
 
 export const contact = {
@@ -353,7 +362,7 @@ export const contact = {
     'Réponse en général dans la journée',
   ],
   formLabel: 'Parler de mon événement',
-  formTitle: 'Quatre champs suffisent.',
+  formTitle: 'Trois champs suffisent, le reste si vous voulez.',
   submit: 'Envoyer ma demande',
   privacyNote:
     'Vos informations servent uniquement à préparer cet échange : elles nous sont transmises par e-mail, sans être conservées sur PLUKA. Aucune donnée de vos participants ne nous est nécessaire.',

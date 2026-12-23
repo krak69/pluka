@@ -512,6 +512,7 @@ export interface PresentationRequestClaim {
   readonly eventName: string | null;
   readonly contactName: string | null;
   readonly contactEmail: string | null;
+  readonly eventDate: string | null;
   readonly expectedParticipants: string | null;
   readonly body: string | null;
   readonly attempt: number;

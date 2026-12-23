@@ -12,6 +12,7 @@ import { requestPresentation } from '@/app/organisateurs/actions';
 import { initialContactOutcome } from '@/app/organisateurs/contact-outcome';
 import { BotTraps, FormField, describedBy, inputClass } from '@/components/form-field';
 import { contact } from '@/content/organisateurs';
+import { umamiEvent } from '@/lib/umami';
 
 /**
  * Formulaire « Parler de mon événement ».
@@ -68,17 +69,19 @@ export function ContactForm() {
             </FormField>
 
             <div className="lp-form-grid">
-              <FormField id="org-name" label="Votre nom et fonction" error={errors['contactName']}>
+              <FormField
+                id="org-date"
+                label="Date de l’édition · facultatif"
+                error={errors['eventDate']}
+              >
                 <input
-                  id="org-name"
-                  name="name"
-                  defaultValue={values['name']}
-                  className={inputClass(errors['contactName'])}
-                  placeholder="Responsable coureurs"
-                  autoComplete="name"
-                  maxLength={160}
-                  required
-                  {...describedBy('org-name', errors['contactName'])}
+                  id="org-date"
+                  name="date"
+                  defaultValue={values['date']}
+                  className={inputClass(errors['eventDate'])}
+                  placeholder="12 juin 2027"
+                  maxLength={40}
+                  {...describedBy('org-date', errors['eventDate'])}
                 />
               </FormField>
 
@@ -100,6 +103,20 @@ export function ContactForm() {
               </FormField>
             </div>
 
+            <FormField id="org-name" label="Votre nom et fonction" error={errors['contactName']}>
+              <input
+                id="org-name"
+                name="name"
+                defaultValue={values['name']}
+                className={inputClass(errors['contactName'])}
+                placeholder="Responsable coureurs"
+                autoComplete="name"
+                maxLength={160}
+                required
+                {...describedBy('org-name', errors['contactName'])}
+              />
+            </FormField>
+
             <FormField id="org-mail" label="Email professionnel" error={errors['contactEmail']}>
               <input
                 id="org-mail"
@@ -115,16 +132,19 @@ export function ContactForm() {
               />
             </FormField>
 
-            <FormField id="org-msg" label="Votre épreuve en quelques mots" error={errors['body']}>
+            <FormField
+              id="org-msg"
+              label="Votre épreuve en quelques mots · facultatif"
+              error={errors['body']}
+            >
               <textarea
                 id="org-msg"
                 name="message"
                 defaultValue={values['message']}
                 className={inputClass(errors['body'])}
                 rows={3}
-                placeholder="Nombre d’épreuves, date de la prochaine édition, ce que vous aimeriez améliorer…"
+                placeholder="Nombre d’épreuves, ce que vous aimeriez améliorer…"
                 maxLength={5000}
-                required
                 {...describedBy('org-msg', errors['body'])}
               />
             </FormField>
@@ -147,6 +167,7 @@ export function ContactForm() {
               type="submit"
               className="pk-btn pk-button-primary lp-btn-block"
               disabled={pending}
+              {...umamiEvent('contact-organisateur', { position: 'formulaire' })}
             >
               {pending ? 'Envoi…' : contact.submit}
               <ArrowRightIcon size={20} aria-hidden="true" />

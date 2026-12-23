@@ -60,12 +60,7 @@ export async function handlePresentationRequestMessage(
     }
     attempt = claim.attempt;
 
-    if (
-      claim.eventName === null ||
-      claim.contactName === null ||
-      claim.contactEmail === null ||
-      claim.body === null
-    ) {
+    if (claim.eventName === null || claim.contactName === null || claim.contactEmail === null) {
       throw permanent('CLAIM_INCOMPLETE', 'demande incomplète');
     }
 
@@ -76,6 +71,7 @@ export async function handlePresentationRequestMessage(
         eventName: claim.eventName,
         contactName: claim.contactName,
         contactEmail: claim.contactEmail,
+        eventDate: claim.eventDate,
         expectedParticipants: claim.expectedParticipants,
         body: claim.body,
       },

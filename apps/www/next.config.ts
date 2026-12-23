@@ -1,6 +1,8 @@
 import createMDX from '@next/mdx';
 import type { NextConfig } from 'next';
 
+import { SHORT_LINKS } from './src/lib/short-links';
+
 /**
  * Site public — 01_ARCHITECTURE.md §4.1, §6.
  *
@@ -10,6 +12,11 @@ import type { NextConfig } from 'next';
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+
+  // Liens courts de l'ancienne page d'attente, avec leurs UTM (src/lib/short-links.ts).
+  async redirects() {
+    return SHORT_LINKS.map((link) => ({ ...link }));
+  },
 
   async headers() {
     return [

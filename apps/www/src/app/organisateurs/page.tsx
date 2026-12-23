@@ -9,6 +9,8 @@ import { SectionHead } from '@/components/section-head';
 import { SiteFooter } from '@/components/site-footer';
 import * as c from '@/content/organisateurs';
 import { publicEnv } from '@/lib/env';
+import { umamiEvent } from '@/lib/umami';
+import { CheckList } from '@/components/product-page';
 
 /**
  * Page Organisateurs.
@@ -199,7 +201,11 @@ export default function OrganisateursPage() {
               </h1>
               <p className="lp-lede lp-lede-lg">{c.hero.lede}</p>
               <div className="lp-actions">
-                <a className="pk-btn pk-button-primary" href="#contact">
+                <a
+                  className="pk-btn pk-button-primary"
+                  href="#contact"
+                  {...umamiEvent('contact-organisateur', { position: 'hero' })}
+                >
                   {c.hero.primary}
                   <Icon name="ArrowRight" size={20} />
                 </a>
@@ -371,8 +377,11 @@ export default function OrganisateursPage() {
                 <Icon name="LockSimple" size={18} className="lp-ico-forest" />
                 {c.brief.note}
               </p>
-              <p>
-                <Link href={c.brief.example.href}>{c.brief.example.label}</Link>
+              <p className="pp-links-flush">
+                <Link href={c.brief.example.href} className="pp-link">
+                  {c.brief.example.label}
+                  <Icon name="ArrowRight" size={18} />
+                </Link>
               </p>
             </div>
 
@@ -585,31 +594,44 @@ export default function OrganisateursPage() {
         </section>
 
         {/* ═══ Pass Édition ═══ */}
-        <section id="pass-edition" className="lp-section" aria-labelledby="edition-title">
-          <div className="lp-wrap lp-narrow">
-            <SectionHead
-              id="edition-title"
-              eyebrow={c.edition.eyebrow}
-              title={c.edition.title}
-              lede={c.edition.text}
-            />
-            <p className="lp-price-amount">{c.edition.price}</p>
-            <p className="lp-p">{c.edition.without}</p>
-            <div className="lp-actions">
-              <a className="pk-btn pk-button-primary" href="#contact">
-                {c.edition.cta}
-                <Icon name="ArrowRight" size={20} />
-              </a>
+        <section
+          id="pass-edition"
+          className="lp-section lp-tone-surface"
+          aria-labelledby="edition-title"
+        >
+          <div className="lp-wrap lp-split">
+            <div className="pp-split-copy">
+              <SectionHead
+                id="edition-title"
+                eyebrow={c.edition.eyebrow}
+                title={c.edition.title}
+                lede={c.edition.text}
+              />
+              <p className="pp-note">
+                <Icon name="Note" size={20} />
+                <span>{c.edition.without}</span>
+              </p>
+            </div>
+            <div className="lp-card pp-card-accent pp-offer">
+              <p className="lp-card-kicker">{c.edition.eyebrow}</p>
+              <p className="pp-offer-price">{c.edition.price}</p>
+              <CheckList points={c.edition.included} />
+              <div className="lp-actions">
+                <a
+                  className="pk-btn pk-button-primary"
+                  href="#contact"
+                  {...umamiEvent('contact-organisateur', { position: 'pass-edition' })}
+                >
+                  {c.edition.cta}
+                  <Icon name="ArrowRight" size={20} />
+                </a>
+              </div>
             </div>
           </div>
         </section>
 
         {/* ═══ FAQ ═══ */}
-        <section
-          id="questions"
-          className="lp-section lp-tone-surface"
-          aria-labelledby="questions-title"
-        >
+        <section id="questions" className="lp-section" aria-labelledby="questions-title">
           <div className="lp-wrap lp-narrow">
             <h2 id="questions-title" className="lp-h2 lp-faq-title">
               Questions fréquentes

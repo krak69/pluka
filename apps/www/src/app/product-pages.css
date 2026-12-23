@@ -699,3 +699,23 @@
   color: var(--pk-ink);
   text-underline-offset: 0.2em;
 }
+
+/* Carte d'une offre (Pass Édition sur /organisateurs). */
+.pp-offer {
+  gap: var(--space-4);
+  align-self: start;
+}
+
+.pp-offer-price {
+  font-family: var(--font-heading);
+  font-variation-settings: 'wdth' 116;
+  font-weight: 700;
+  font-size: clamp(24px, 2.6vw, 30px);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  color: var(--pk-ink);
+}
+
+.pp-offer .lp-actions {
+  margin-top: var(--space-2);
+}

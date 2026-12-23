@@ -66,7 +66,7 @@ export const STAFF_INVITATION_TEMPLATE_VERSION = 'staff-invitation-1.0.0';
 export const PARTICIPANT_INVITATION_TEMPLATE_VERSION = 'participant-invitation-1.1.0';
 
 export const EVENT_SITE_CONTACT_TEMPLATE_VERSION = 'event-site-contact-1.0.0';
-export const PRESENTATION_REQUEST_TEMPLATE_VERSION = 'presentation-request-1.0.0';
+export const PRESENTATION_REQUEST_TEMPLATE_VERSION = 'presentation-request-1.1.0';
 export const CONTACT_MESSAGE_TEMPLATE_VERSION = 'contact-message-1.0.0';
 
 export const ACCOUNT_INACTIVITY_TEMPLATE_VERSION = 'account-inactivity-1.0.0';

@@ -15,6 +15,7 @@ const REQUEST = {
   eventName: '  Trail des Essais ',
   contactName: 'Alex, responsable coureurs',
   contactEmail: 'alex@orga.test',
+  eventDate: ' mi-juin 2027 ',
   expectedParticipants: '  ',
   body: 'Trois épreuves, édition en juin.',
 };
@@ -35,13 +36,31 @@ describe('la demande de présentation', () => {
 
     await expect(submitPresentationRequest(context, REQUEST)).resolves.toBe('sent');
     expect(received).toEqual([
-      { ...REQUEST, eventName: 'Trail des Essais', expectedParticipants: null },
+      {
+        ...REQUEST,
+        eventName: 'Trail des Essais',
+        eventDate: 'mi-juin 2027',
+        expectedParticipants: null,
+      },
     ]);
   });
 
   it('dit quand la limite est atteinte', async () => {
     const context = contextWith(() => Promise.resolve('limited'));
     await expect(submitPresentationRequest(context, REQUEST)).resolves.toBe('limited');
+  });
+
+  it('accepte une demande sans date ni message (brief : message facultatif)', async () => {
+    const received: SubmitPresentationRequestInput[] = [];
+    const context = contextWith((input) => {
+      received.push(input);
+      return Promise.resolve('sent');
+    });
+
+    await expect(
+      submitPresentationRequest(context, { ...REQUEST, eventDate: '', body: '   ' }),
+    ).resolves.toBe('sent');
+    expect(received[0]).toMatchObject({ eventDate: null, body: null });
   });
 
   it('refuse une demande vide ou une adresse qui n’en est pas une, avant la base', async () => {
@@ -52,10 +71,10 @@ describe('la demande de présentation', () => {
     });
 
     await expect(
-      submitPresentationRequest(context, { ...REQUEST, body: '  ' }),
+      submitPresentationRequest(context, { ...REQUEST, eventName: '  ' }),
     ).rejects.toMatchObject({
       code: 'validation',
-      details: { body: 'décrivez votre épreuve en quelques mots' },
+      details: { eventName: 'indiquez le nom de l’événement' },
     });
     await expect(
       submitPresentationRequest(context, { ...REQUEST, contactEmail: 'alex' }),

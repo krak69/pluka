@@ -23,7 +23,7 @@ export async function requestPresentation(
   if (looksAutomated(form, Date.now())) return { state: 'sent' };
 
   const values = Object.fromEntries(
-    ['event', 'name', 'participants', 'email', 'message'].map((field) => [
+    ['event', 'name', 'date', 'participants', 'email', 'message'].map((field) => [
       field,
       formText(form, field),
     ]),
@@ -40,6 +40,7 @@ export async function requestPresentation(
       eventName: values['event'],
       contactName: values['name'],
       contactEmail: values['email'],
+      eventDate: values['date'],
       expectedParticipants: values['participants'],
       body: values['message'],
     });

@@ -8503,6 +8503,7 @@ export type Database = {
           p_client_ip: string
           p_contact_email: string
           p_contact_name: string
+          p_event_date: string
           p_event_name: string
           p_expected_participants: string
         }
@@ -8677,6 +8678,7 @@ export type Database = {
           body: string
           contact_email: string
           contact_name: string
+          event_date: string
           event_name: string
           expected_participants: string
           sendable: boolean
