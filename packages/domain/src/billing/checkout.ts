@@ -24,16 +24,13 @@ import {
   parseCommand,
 } from '../errors.js';
 
-import { earlyBirdWindow, isEarlyBirdEligible } from './early-bird.js';
-
 /**
- * Acheter un Race Pass — 00_PRODUCT_SPEC §6.2, §6.5 ; 04_ENTITLEMENTS §26,
- * §70 à §73.1 ; 01_ARCHITECTURE §28.1 ; migration 0088.
+ * Acheter un Race Pass — 00_PRODUCT_SPEC §6.2 ; grille du 2026-12-16 §1, §3 ;
+ * 04_ENTITLEMENTS §26, §70 ; 01_ARCHITECTURE §28.1 ; migrations 0088, 0175.
  *
- * Le prestataire encaisse ; il ne décide jamais d'un droit. La base décide du
- * tarif à son heure et crée le droit à la réception d'un webhook vérifié. Le
- * domaine calcule la même offre pour l'afficher, avec l'horloge passée par
- * l'appelant (AGENTS §35) : ce qui s'affiche est ce qui sera demandé.
+ * Le prestataire encaisse ; il ne décide jamais d'un droit. Le prix est unique
+ * et vient du catalogue (l'early bird est retiré, 0175) ; la base crée le droit
+ * à la réception d'un webhook vérifié.
  */
 
 export interface BillingContext {
@@ -54,14 +51,9 @@ export type RacePassOffer =
   | { readonly state: 'covered'; readonly coverage: RacePassCoverage }
   | {
       readonly state: 'available';
-      readonly productKey: 'race_pass' | 'race_pass_early';
+      readonly productKey: 'race_pass';
       readonly amountMinor: number;
       readonly currency: string;
-      /** Le prix standard, pour dire ce que le tarif inscrit fait gagner. */
-      readonly standardAmountMinor: number;
-      /** Dernier jour du tarif inscrit (« Tarif inscrit jusqu'au … ») ; nul hors tarif. */
-      readonly earlyBirdLastDay: string | null;
-      readonly registrationOrigin: 'verified' | 'declared';
       readonly pendingPurchaseId: string | null;
     }
   | { readonly state: 'unavailable' };
@@ -79,11 +71,10 @@ function translate(error: unknown, useCase: string): unknown {
   return error;
 }
 
-/** L'offre d'une course, telle que la base la vendra à `now`. */
+/** L'offre d'une course, telle que la base la vendra. */
 export async function getRacePassOffer(
   context: BillingContext,
   input: unknown,
-  now: string,
 ): Promise<RacePassOffer> {
   const useCase = 'getRacePassOffer';
   const { participantRaceId } = parseCommand(participationQuery, input, useCase);
@@ -98,32 +89,29 @@ export async function getRacePassOffer(
   if (offer.coverage !== null) return { state: 'covered', coverage: offer.coverage };
   if (offer.standardAmountMinor === null) return { state: 'unavailable' };
 
-  const registration = { day: offer.registrationDay, origin: offer.registrationOrigin };
-  const early =
-    offer.earlyAmountMinor !== null &&
-    isEarlyBirdEligible(registration, offer.raceStart, offer.raceTimeZone, now);
-
   return {
     state: 'available',
-    productKey: early ? 'race_pass_early' : 'race_pass',
-    amountMinor: early ? (offer.earlyAmountMinor ?? 0) : offer.standardAmountMinor,
+    productKey: 'race_pass',
+    amountMinor: offer.standardAmountMinor,
     currency: offer.currency,
-    standardAmountMinor: offer.standardAmountMinor,
-    earlyBirdLastDay: early
-      ? (earlyBirdWindow(registration, offer.raceStart, offer.raceTimeZone)?.lastDay ?? null)
-      : null,
-    registrationOrigin: offer.registrationOrigin,
     pendingPurchaseId: offer.pendingPurchaseId,
   };
 }
 
 /**
- * PLUKA+ sur l'écran d'offre (0090). Il n'est pas encore en vente
- * (05_ROUTES_FLOWS §12.8) : l'offre le montre, sans l'ouvrir à l'achat.
+ * Le Pass Saison (clé `plus`) sur l'écran d'offre (0090, 0175). Il n'est pas
+ * encore en vente (05_ROUTES_FLOWS §12.8) : l'offre le montre, sans l'ouvrir à
+ * l'achat. Annuel et mensuel donnent les mêmes droits (grille §1).
  */
 export type PlusOffer =
   | { readonly state: 'active' }
-  | { readonly state: 'soon'; readonly amountMinor: number; readonly currency: string }
+  | {
+      readonly state: 'soon';
+      readonly amountMinor: number;
+      /** Nul quand le mensuel est inactif au catalogue. */
+      readonly monthlyAmountMinor: number | null;
+      readonly currency: string;
+    }
   | { readonly state: 'unavailable' };
 
 export async function getPlusOffer(context: BillingContext): Promise<PlusOffer> {
@@ -136,7 +124,12 @@ export async function getPlusOffer(context: BillingContext): Promise<PlusOffer> 
   }
   if (offer.active) return { state: 'active' };
   if (offer.amountMinor === null) return { state: 'unavailable' };
-  return { state: 'soon', amountMinor: offer.amountMinor, currency: offer.currency };
+  return {
+    state: 'soon',
+    amountMinor: offer.amountMinor,
+    monthlyAmountMinor: offer.monthlyAmountMinor,
+    currency: offer.currency,
+  };
 }
 
 /**

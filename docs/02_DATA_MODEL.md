@@ -1029,9 +1029,8 @@ seul achat `pending` par participation (`ux_purchases_pending_race_pass`) : un s
 reprend le premier. Un paiement confirmé alors que la course est déjà couverte reste `paid`,
 sans droit, avec `metadata.conflict = true` : à rembourser.
 
-Le produit (`race_pass` ou `race_pass_early`) et le montant sont décidés en base, à l'heure
-de la base, par `start_race_pass_purchase` ; le client ne transmet ni prix, ni date, ni
-éligibilité (`04_ENTITLEMENTS` §72.1). Le droit naît dans `billing_record_checkout_event`,
+Le produit (`race_pass`, prix unique depuis 0175) et le montant sont décidés en base par
+`start_race_pass_purchase` ; le client ne transmet ni prix, ni date, ni éligibilité. Le droit naît dans `billing_record_checkout_event`,
 idempotent par `(provider, provider_event_id)` dans `private.billing_webhook_events`.
 
 **Point ouvert :** `purchases.user_id` est en `on delete cascade` depuis 0001 : supprimer un
@@ -1040,8 +1039,13 @@ compte supprime ses achats, alors que les pièces comptables se conservent en pr
 
 ## 10.3.0 `billing_products` — le catalogue
 
-Prix TTC en centimes par clé produit (0088) : `race_pass` 1 490, `race_pass_early` 990,
-`plus_annual` 4 490. Le domaine ne connaît que les clés (§72). Lu par les fonctions de 0088. `get_plus_offer()` (0090) en lit le prix de PLUKA+ pour l'écran d'offre, avec le PLUKA+ déjà actif du coureur de la session ; lecture seule, le catalogue reste fermé au client.
+Prix TTC en centimes par clé produit, grille du 2026-12-16 (0175) : `race_pass` 990,
+`plus_annual` 3 490 et `plus_monthly` 690 (Pass Saison, même droit `plus`). `race_pass_early`
+(0088) est inactif : l'early bird est retiré, la ligne reste pour les achats qui la citent. Le
+Pass Édition n'est pas au catalogue (couverture activée dans l'admin). Le domaine ne connaît que
+les clés (§72). `get_plus_offer()` (0090, 0175) en lit les prix annuel et mensuel pour l'écran
+d'offre, avec le Pass Saison déjà actif du coureur de la session ; lecture seule, le catalogue
+reste fermé au client.
 
 ## 10.3.0.1 `private.billing_webhook_inbox` — les livraisons du webhook
 

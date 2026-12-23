@@ -64,18 +64,15 @@ async function shellPlans(
   beta: boolean,
 ): Promise<Readonly<Record<string, ShellPlan>>> {
   const context = billingContext(session);
-  const now = new Date().toISOString();
   const plus = await getPlusOffer(context).catch(() => null);
 
   const entries = await Promise.all(
     races.map(async (race): Promise<[string, ShellPlan]> => {
       if (beta) return [race.participantRaceId, 'beta'];
       if (plus?.state === 'active') return [race.participantRaceId, 'plus'];
-      const offer = await getRacePassOffer(
-        context,
-        { participantRaceId: race.participantRaceId },
-        now,
-      ).catch(() => null);
+      const offer = await getRacePassOffer(context, {
+        participantRaceId: race.participantRaceId,
+      }).catch(() => null);
       if (offer === null) return [race.participantRaceId, 'unknown'];
       return [race.participantRaceId, offer.state === 'covered' ? offer.coverage : 'free'];
     }),

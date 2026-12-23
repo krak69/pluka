@@ -21,15 +21,16 @@ export interface RacePassOfferRecord {
   readonly raceStart: string | null;
   readonly raceTimeZone: string;
   readonly standardAmountMinor: number | null;
-  readonly earlyAmountMinor: number | null;
   readonly currency: string;
   readonly pendingPurchaseId: string | null;
 }
 
-/** PLUKA+ tel que le catalogue le décrit, et s'il couvre déjà le coureur (0090). */
+/** Le Pass Saison (clé `plus`) tel que le catalogue le décrit, et s'il couvre déjà le coureur (0090, 0175). */
 export interface PlusOfferRecord {
-  /** Nul quand le produit est inactif au catalogue. */
+  /** Prix annuel ; nul quand le produit est inactif au catalogue. */
   readonly amountMinor: number | null;
+  /** Prix mensuel, mêmes droits ; nul quand le produit est inactif. */
+  readonly monthlyAmountMinor: number | null;
   readonly currency: string;
   readonly active: boolean;
 }
@@ -134,7 +135,6 @@ export const billingRepository = defineRepository<BillingRepository>((context) =
       raceStart: textOrNull(row['race_start']),
       raceTimeZone: String(row['race_timezone']),
       standardAmountMinor: numberOrNull(row['standard_amount_minor']),
-      earlyAmountMinor: numberOrNull(row['early_amount_minor']),
       currency: String(row['currency'] ?? 'EUR'),
       pendingPurchaseId: textOrNull(row['pending_purchase_id']),
     };
@@ -146,6 +146,7 @@ export const billingRepository = defineRepository<BillingRepository>((context) =
     if (row === undefined) throw new Error(`${operation} : aucune ligne`);
     return {
       amountMinor: numberOrNull(row['amount_minor']),
+      monthlyAmountMinor: numberOrNull(row['monthly_amount_minor']),
       currency: String(row['currency'] ?? 'EUR'),
       active: row['active'] === true,
     };

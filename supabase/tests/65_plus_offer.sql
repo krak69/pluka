@@ -1,5 +1,5 @@
--- PLUKA — L'offre PLUKA+ sur l'écran de choix
--- Référence : migration 0090 · docs/00_PRODUCT_SPEC.md §6.3 · docs/04_ENTITLEMENTS.md §72
+-- PLUKA — L'offre Pass Saison (clé plus) sur l'écran de choix
+-- Référence : migrations 0090, 0175 · docs/00_PRODUCT_SPEC.md §6.3 · docs/04_ENTITLEMENTS.md §72
 --
 -- 1. Le prix vient du catalogue ; un produit inactif ne donne pas de prix.
 -- 2. « Actif » ne parle que du coureur de la session.
@@ -9,7 +9,7 @@ begin;
 
 create extension if not exists pgtap;
 
-select plan(7);
+select plan(9);
 
 \ir _personas.psql
 
@@ -26,6 +26,20 @@ select is(
   'le prix de PLUKA+ est celui du catalogue'
 );
 select is((select currency from public.get_plus_offer()), 'EUR', 'la devise suit le catalogue');
+reset role;
+
+-- 0175 : le Pass Saison mensuel, mêmes droits, son propre prix.
+select amount_minor as monthly_price from public.billing_products where product_key = 'plus_monthly' \gset
+select is(
+  (select kind::text from public.billing_products where product_key = 'plus_monthly'),
+  'plus', 'le mensuel crée le même droit que l''annuel'
+);
+select pg_temp.act_as('11111111-1111-4111-8111-111111111111');
+select is(
+  (select monthly_amount_minor from public.get_plus_offer()),
+  :monthly_price,
+  'le prix mensuel est celui du catalogue'
+);
 reset role;
 
 update public.billing_products set active = false where product_key = 'plus_annual';

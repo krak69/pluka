@@ -26,7 +26,7 @@ import { EventTabs } from '../event-tabs';
  * Les participants d'une édition, pour le support (décision du 2026-11-12).
  *
  * Ce que l'organisation voit de sa liste, plus l'origine de la date
- * d'inscription : c'est elle qui décide du tarif early bird (§6.5.3). La
+ * d'inscription (elle ne fonde plus aucun tarif depuis 0175). La
  * lecture est nominative, la base l'inscrit au journal d'audit (0084). Rien
  * de la préparation des coureurs n'y figure (§104).
  */
@@ -145,9 +145,8 @@ export default async function EventParticipantsPage({
       )}
 
       <p className="pk-body ad-measure">
-        La date d’inscription fonde le tarif early bird (00_PRODUCT_SPEC §6.5.3) : « vérifiée »
-        quand l’organisation l’a transmise par son fichier, « déclarée » sinon — c’est alors le jour
-        d’arrivée du participant sur PLUKA.
+        La date d’inscription est « vérifiée » quand l’organisation l’a transmise par son fichier, «
+        déclarée » sinon — c’est alors le jour d’arrivée du participant sur PLUKA.
       </p>
 
       {list.participants.length === 0 ? (

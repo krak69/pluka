@@ -191,7 +191,7 @@ function civilDay(day: string): string {
 }
 
 /**
- * La date qui fonde le tarif early bird (§6.5.3). Une date transmise par le
+ * La date d'inscription du participant. Une date transmise par le
  * fichier est la référence ; sans elle, PLUKA retient le jour d'arrivée du
  * participant, et le dit.
  */

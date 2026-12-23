@@ -16,7 +16,7 @@ import {
   type BillingContext,
 } from '../src/index.js';
 
-/** Acheter un Race Pass — 00_PRODUCT_SPEC §6.5, 04_ENTITLEMENTS §26, §70, §72.1, migration 0088. */
+/** Acheter un Race Pass — 00_PRODUCT_SPEC §6.2, grille du 2026-12-16 §1, 04_ENTITLEMENTS §26, §70, migrations 0088 et 0175. */
 
 const PARTICIPATION = '00000000-0000-4000-8000-000000000031';
 const PURCHASE = '00000000-0000-4000-8000-0000000000a1';
@@ -27,8 +27,7 @@ const OFFER: RacePassOfferRecord = {
   registrationOrigin: 'verified',
   raceStart: '2026-10-10T05:00:00Z',
   raceTimeZone: 'Europe/Paris',
-  standardAmountMinor: 1490,
-  earlyAmountMinor: 990,
+  standardAmountMinor: 990,
   currency: 'EUR',
   pendingPurchaseId: null,
 };
@@ -58,11 +57,17 @@ function context(
       repositories: {
         billing: {
           offer: () => Promise.resolve(OFFER),
-          plusOffer: () => Promise.resolve({ amountMinor: 4490, currency: 'EUR', active: false }),
+          plusOffer: () =>
+            Promise.resolve({
+              amountMinor: 3490,
+              monthlyAmountMinor: 690,
+              currency: 'EUR',
+              active: false,
+            }),
           startRacePass: () =>
             Promise.resolve({
               purchaseId: PURCHASE,
-              productKey: 'race_pass_early',
+              productKey: 'race_pass',
               amountMinor: 990,
               currency: 'EUR',
               reused: false,
@@ -83,33 +88,15 @@ function context(
 }
 
 describe('l’offre', () => {
-  it('dans la fenêtre : tarif inscrit, et son dernier jour', async () => {
-    const offer = await getRacePassOffer(
-      context().context,
-      { participantRaceId: PARTICIPATION },
-      '2026-03-10T12:00:00Z',
-    );
+  it('un seul prix, celui du catalogue, quelle que soit la date d’inscription', async () => {
+    const offer = await getRacePassOffer(context().context, { participantRaceId: PARTICIPATION });
 
-    expect(offer).toMatchObject({
+    expect(offer).toEqual({
       state: 'available',
-      productKey: 'race_pass_early',
-      amountMinor: 990,
-      standardAmountMinor: 1490,
-      earlyBirdLastDay: '2026-03-16',
-    });
-  });
-
-  it('après la fenêtre : tarif standard, sans date de fin', async () => {
-    const offer = await getRacePassOffer(
-      context().context,
-      { participantRaceId: PARTICIPATION },
-      '2026-03-17T12:00:00Z',
-    );
-
-    expect(offer).toMatchObject({
       productKey: 'race_pass',
-      amountMinor: 1490,
-      earlyBirdLastDay: null,
+      amountMinor: 990,
+      currency: 'EUR',
+      pendingPurchaseId: null,
     });
   });
 
@@ -118,7 +105,6 @@ describe('l’offre', () => {
       context({ offer: () => Promise.resolve({ ...OFFER, coverage: 'organizer_included' }) })
         .context,
       { participantRaceId: PARTICIPATION },
-      '2026-03-10T12:00:00Z',
     );
 
     expect(offer).toEqual({ state: 'covered', coverage: 'organizer_included' });
@@ -128,7 +114,6 @@ describe('l’offre', () => {
     const offer = await getRacePassOffer(
       context({ offer: () => Promise.resolve({ ...OFFER, standardAmountMinor: null }) }).context,
       { participantRaceId: PARTICIPATION },
-      '2026-03-10T12:00:00Z',
     );
 
     expect(offer).toEqual({ state: 'unavailable' });
@@ -144,13 +129,13 @@ describe('commencer un achat', () => {
 
     expect(started).toEqual({ purchaseId: PURCHASE, checkoutUrl: 'https://pay.test/cs_1' });
     expect(requests[0]).toMatchObject({
-      productKey: 'race_pass_early',
+      productKey: 'race_pass',
       metadata: { purchaseId: PURCHASE },
       successUrl: `https://app.pluka.test/offre/merci?achat=${PURCHASE}`,
       cancelUrl: `https://app.pluka.test/offre?course=${PARTICIPATION}`,
       idempotencyKey: `purchase:${PURCHASE}`,
     });
-    expect(JSON.stringify(requests[0])).not.toMatch(/990|1490/u);
+    expect(JSON.stringify(requests[0])).not.toMatch(/990/u);
     expect(references).toEqual(['cs_1']);
   });
 
@@ -265,18 +250,25 @@ describe('le webhook', () => {
 });
 
 describe('getPlusOffer', () => {
-  it('montre PLUKA+ au prix du catalogue, sans l’ouvrir à l’achat', async () => {
+  it('montre le Pass Saison au prix du catalogue, annuel et mensuel, sans l’ouvrir à l’achat', async () => {
     expect(await getPlusOffer(context().context)).toEqual({
       state: 'soon',
-      amountMinor: 4490,
+      amountMinor: 3490,
+      monthlyAmountMinor: 690,
       currency: 'EUR',
     });
   });
 
-  it('dit qu’un PLUKA+ actif couvre déjà le coureur', async () => {
+  it('dit qu’un Pass Saison actif couvre déjà le coureur', async () => {
     const offer = await getPlusOffer(
       context({
-        plusOffer: () => Promise.resolve({ amountMinor: 4490, currency: 'EUR', active: true }),
+        plusOffer: () =>
+          Promise.resolve({
+            amountMinor: 3490,
+            monthlyAmountMinor: 690,
+            currency: 'EUR',
+            active: true,
+          }),
       }).context,
     );
     expect(offer).toEqual({ state: 'active' });
@@ -285,7 +277,13 @@ describe('getPlusOffer', () => {
   it('ne montre pas de prix quand le produit est inactif', async () => {
     const offer = await getPlusOffer(
       context({
-        plusOffer: () => Promise.resolve({ amountMinor: null, currency: 'EUR', active: false }),
+        plusOffer: () =>
+          Promise.resolve({
+            amountMinor: null,
+            monthlyAmountMinor: null,
+            currency: 'EUR',
+            active: false,
+          }),
       }).context,
     );
     expect(offer).toEqual({ state: 'unavailable' });

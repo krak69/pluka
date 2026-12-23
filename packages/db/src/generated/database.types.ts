@@ -7633,6 +7633,7 @@ export type Database = {
           active: boolean
           amount_minor: number
           currency: string
+          monthly_amount_minor: number
         }[]
       }
       get_race_gpx_import: { Args: { p_race_id: string }; Returns: Json }

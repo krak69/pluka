@@ -70,15 +70,6 @@ function day(instant: string): string {
   }).format(new Date(instant));
 }
 
-/** Un jour civil « 2026-03-16 » → « 16 mars » : aucun fuseau à appliquer. */
-function civilDay(value: string): string {
-  return new Intl.DateTimeFormat('fr-FR', {
-    day: 'numeric',
-    month: 'long',
-    timeZone: 'UTC',
-  }).format(new Date(`${value}T00:00:00Z`));
-}
-
 function price(minor: number, currency: string): string {
   return new Intl.NumberFormat('fr-FR', { style: 'currency', currency }).format(minor / 100);
 }
@@ -155,17 +146,8 @@ function RacePassCard({
           <>
             <p className="of-price">
               <span className="of-amount">{price(offer.amountMinor, offer.currency)}</span>
-              {offer.earlyBirdLastDay === null ? null : (
-                <s className="of-was">
-                  <span className="pk-visually-hidden">au lieu de </span>
-                  {price(offer.standardAmountMinor, offer.currency)}
-                </s>
-              )}
               <span className="of-per">pour cette course</span>
             </p>
-            {offer.earlyBirdLastDay === null ? null : (
-              <p className="of-early">Tarif inscrit jusqu’au {civilDay(offer.earlyBirdLastDay)}</p>
-            )}
           </>
         ) : null}
         <p className="of-tagline">La préparation complète de {race.name}.</p>
@@ -207,10 +189,17 @@ function PlusCard({ offer }: { readonly offer: PlusOffer }) {
           PLUKA+
         </h2>
         {offer.state === 'soon' ? (
-          <p className="of-price">
-            <span className="of-amount">{price(offer.amountMinor, offer.currency)}</span>
-            <span className="of-per">par an</span>
-          </p>
+          <>
+            <p className="of-price">
+              <span className="of-amount">{price(offer.amountMinor, offer.currency)}</span>
+              <span className="of-per">par an</span>
+            </p>
+            {offer.monthlyAmountMinor === null ? null : (
+              <p className="of-per">
+                ou {price(offer.monthlyAmountMinor, offer.currency)} par mois, sans engagement
+              </p>
+            )}
+          </>
         ) : null}
         <p className="of-tagline">Toute ta saison avec toi.</p>
       </div>
@@ -242,7 +231,6 @@ export async function OfferView({
   const session = await requireSession(course === undefined ? '/offre' : `/offre?course=${course}`);
   const beta = await activeBetaAccess(session);
   const context = billingContext(session);
-  const now = new Date().toISOString();
 
   const races = (await listMyRaces(session)).filter((race) => race.status === 'active');
   const selected =
@@ -252,7 +240,7 @@ export async function OfferView({
   const [offer, plus] = await Promise.all([
     selected === undefined
       ? Promise.resolve(null)
-      : getRacePassOffer(context, { participantRaceId: selected.participantRaceId }, now),
+      : getRacePassOffer(context, { participantRaceId: selected.participantRaceId }),
     getPlusOffer(context),
   ]);
 

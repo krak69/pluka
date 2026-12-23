@@ -2803,24 +2803,9 @@ a.st-tab {
   font-variant-numeric: tabular-nums;
 }
 
-.of-was {
-  font-size: 16px;
-  color: var(--pk-text-muted);
-  text-decoration-thickness: 1.5px;
-}
-
 .of-per {
   font-size: 14px;
   color: var(--pk-text-secondary);
-}
-
-.of-early {
-  justify-self: start;
-  margin: 0;
-  padding-left: 10px;
-  border-left: 2px solid var(--pk-dawn);
-  font-size: 14px;
-  font-weight: 500;
 }
 
 .of-tagline {

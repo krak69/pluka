@@ -1,8 +1,8 @@
 -- PLUKA — Acheter un Race Pass
--- Référence : migration 0088 · docs/00_PRODUCT_SPEC.md §6.5 · docs/04_ENTITLEMENTS.md §26, §70, §72.1, §73.1
+-- Référence : migrations 0088, 0175 · docs/00_PRODUCT_SPEC.md §6.2 · docs/04_ENTITLEMENTS.md §26, §70, §72.1, §73.1
 --
 -- 1. L'offre et l'achat appartiennent au coureur de la participation.
--- 2. La base décide du tarif à son heure : inscrit, ou standard (mêmes bornes que le domaine).
+-- 2. Un seul prix, celui du catalogue : l'early bird est retiré (0175).
 -- 3. Un second clic reprend l'achat ; une course déjà couverte ne se vend pas (DUPLICATE_PURCHASE).
 -- 4. La vente porte l'organisation du lien suivi (§73.1).
 -- 5. Seul le webhook confirme ; rejoué, il ne crée rien ; une course couverte entre-temps passe en conflit.
@@ -42,7 +42,7 @@ select is(
 select is(
   (select format('%s/%s/%s', registration_origin, standard_amount_minor, early_amount_minor)
    from public.get_race_pass_offer('aaaaaaaa-0000-4000-8000-000000000031')),
-  'verified/1490/990', 'CHK-02 — le coureur lit sa date de référence et les deux prix du catalogue');
+  'verified/990/', 'CHK-02 — le coureur lit le prix unique du catalogue, sans tarif inscrit');
 reset role;
 
 select pg_temp.act_as('22222222-2222-4222-8222-222222222222');
@@ -55,19 +55,19 @@ select throws_ok(
 reset role;
 
 -- ============================================================
--- 2. Le tarif, décidé par la base
+-- 2. Le prix, décidé par la base
 -- ============================================================
 
 select pg_temp.act_as('11111111-1111-4111-8111-111111111111');
 select * from public.start_race_pass_purchase('aaaaaaaa-0000-4000-8000-000000000031', 'test') \gset first_
-select is(:'first_product_key' || '/' || :'first_amount_minor', 'race_pass_early/990',
-  'CHK-05 — inscrit aujourd''hui, départ dans 200 jours : tarif inscrit');
+select is(:'first_product_key' || '/' || :'first_amount_minor', 'race_pass/990',
+  'CHK-05 — inscrit aujourd''hui, départ dans 200 jours : prix unique');
 reset role;
 
 select pg_temp.act_as('22222222-2222-4222-8222-222222222222');
 select * from public.start_race_pass_purchase(:'part_b', 'test') \gset b_
-select is(:'b_product_key' || '/' || :'b_amount_minor', 'race_pass/1490',
-  'CHK-06 — inscrit il y a 30 jours : tarif standard');
+select is(:'b_product_key' || '/' || :'b_amount_minor', 'race_pass/990',
+  'CHK-06 — inscrit il y a 30 jours : le même prix');
 reset role;
 
 -- ============================================================
@@ -158,19 +158,12 @@ reset role;
 -- 6. Côté serveur
 -- ============================================================
 
--- Les bornes de packages/domain/tests/early-bird.test.ts, rejouées côté base.
-update public.participant_races set registered_on = '2026-03-01'
-where id = 'aaaaaaaa-0000-4000-8000-000000000031';
-update public.races set start_datetime = '2026-10-10T05:00:00Z'
-where id = 'aaaaaaaa-0000-4000-8000-000000000013';
-select is(private.race_pass_early_ends_before('aaaaaaaa-0000-4000-8000-000000000031'),
-  '2026-03-16T23:00:00Z'::timestamptz,
-  'CHK-21 — inscrit le 1er mars : tarif jusqu''au 16 mars 23:59 à Paris, comme le domaine');
-update public.races set start_datetime = '2026-05-10T05:00:00Z'
-where id = 'aaaaaaaa-0000-4000-8000-000000000013';
-select is(private.race_pass_early_ends_before('aaaaaaaa-0000-4000-8000-000000000031'),
-  '2026-03-11T05:00:00.001Z'::timestamptz,
-  'CHK-22 — la borne des 60 jours avant le départ, comme le domaine');
+-- 0175 : le tarif inscrit est retiré du catalogue, et sa fenêtre avec lui.
+select is(
+  (select active from public.billing_products where product_key = 'race_pass_early'),
+  false, 'CHK-21 — le tarif inscrit ne se vend plus');
+select hasnt_function('private', 'race_pass_early_ends_before', array['uuid'],
+  'CHK-22 — la fenêtre du tarif inscrit n''existe plus');
 
 select ok(not has_table_privilege('authenticated', 'public.billing_products', 'select'),
   'CHK-19 — le catalogue ne se lit pas directement');

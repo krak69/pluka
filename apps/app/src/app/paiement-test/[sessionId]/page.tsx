@@ -43,7 +43,6 @@ export default async function TestPaymentPage({
     (candidate) => candidate.participantRaceId === purchase.participantRaceId,
   );
   const raceName = race?.name ?? 'ta course';
-  const early = purchase.productKey === 'race_pass_early';
 
   // Mise en page du prototype (écran `checkout`) : un récapitulatif, un geste.
   return (
@@ -60,7 +59,6 @@ export default async function TestPaymentPage({
           </p>
           <p className="pt-note">
             Paiement unique pour cette course, sorties de préparation incluses.
-            {early ? ' Tarif inscrit appliqué.' : ''}
           </p>
         </div>
 

@@ -938,17 +938,6 @@ export {
 } from './entitlements/support.js';
 
 export {
-  EARLY_BIRD_DAYS_AFTER_REGISTRATION,
-  EARLY_BIRD_MIN_DAYS_BEFORE_START,
-  earlyBirdWindow,
-  isEarlyBirdEligible,
-  registrationReference,
-  type EarlyBirdWindow,
-  type RegistrationOrigin,
-  type RegistrationReference,
-} from './billing/early-bird.js';
-
-export {
   REFERRAL_CODE_PATTERN,
   getEditionReferralCode,
   normalizeReferralCode,

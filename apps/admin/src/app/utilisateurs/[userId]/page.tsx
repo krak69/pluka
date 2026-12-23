@@ -103,9 +103,7 @@ export default async function UserPage({
   const [user, participations, staffRole] = await Promise.all([
     getAdminUser(context, { userId }).catch(redirectOnReadError),
     // L'heure du serveur, passée au domaine : le tarif se juge à cet instant (AGENTS §35).
-    listAdminUserParticipations(context, { userId }, new Date().toISOString()).catch(
-      redirectOnReadError,
-    ),
+    listAdminUserParticipations(context, { userId }).catch(redirectOnReadError),
     getMyStaffRole(staffTeamContext(session)),
   ]);
   const canWrite = staffRole !== 'support';
@@ -291,8 +289,8 @@ export default async function UserPage({
       <h2 className="pk-h2 ad-section-title">Courses</h2>
 
       <p className="pk-body ad-measure">
-        La date d’inscription fonde le tarif early bird (00_PRODUCT_SPEC §6.5.3) : vérifiée quand
-        l’organisation l’a transmise par son fichier, déclarée sinon (jour d’arrivée sur PLUKA).
+        La date d’inscription est vérifiée quand l’organisation l’a transmise par son fichier,
+        déclarée sinon (jour d’arrivée sur PLUKA). Elle ne fonde plus aucun tarif.
       </p>
 
       {participations.length === 0 ? (
@@ -310,7 +308,6 @@ export default async function UserPage({
             { key: 'race', label: 'Course' },
             { key: 'start', label: 'Départ' },
             { key: 'registered', label: 'Inscrit le' },
-            { key: 'earlyBird', label: 'Tarif inscrit' },
             { key: 'status', label: 'État' },
           ]}
           rows={participations.map((participation) => ({
@@ -321,10 +318,6 @@ export default async function UserPage({
               registered: `${civilDay(participation.registration.day)} · ${
                 participation.registration.origin === 'verified' ? 'vérifiée' : 'déclarée'
               }`,
-              earlyBird:
-                participation.earlyBird.lastDay === null
-                  ? 'non calculable'
-                  : `${participation.earlyBird.openNow ? 'ouvert' : 'fermé'} · jusqu’au ${civilDay(participation.earlyBird.lastDay)}`,
               status: PARTICIPATION[participation.status] ?? participation.status,
             },
           }))}
