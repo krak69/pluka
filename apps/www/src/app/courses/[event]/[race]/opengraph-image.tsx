@@ -56,7 +56,11 @@ export default async function RaceOpenGraphImage({ params }: { readonly params: 
           <div
             style={{
               display: 'flex',
-              padding: '8px 16px',
+              // Satori ne lit pas les variables CSS : des nombres, comme `padding: 64`.
+              paddingTop: 8,
+              paddingBottom: 8,
+              paddingLeft: 16,
+              paddingRight: 16,
               border: `2px solid ${brandColors.dawn}`,
               color: brandColors.dawn,
               fontSize: 26,
