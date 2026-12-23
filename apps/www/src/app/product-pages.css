@@ -719,3 +719,23 @@
 .pp-offer .lp-actions {
   margin-top: var(--space-2);
 }
+
+/* Matériel obligatoire de l'exemple (/preparation). */
+.pp-mandatory {
+  gap: var(--space-4);
+}
+
+.pp-mandatory .rp-status {
+  margin: 0;
+}
+
+.pp-mandatory-when {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--lp-rule);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--pk-text);
+}

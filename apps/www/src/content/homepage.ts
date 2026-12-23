@@ -192,6 +192,7 @@ export const around = {
       insetLabel: 'Sac d’assistance · Les Granges',
       insetValue: 'Chaussettes sèches · 3 gels · veste',
       insetNote: 'À déposer avant 05:30',
+      more: { label: 'Le matériel et les sacs en détail', href: '/preparation' },
     },
     {
       label: 'Assistance',
@@ -201,6 +202,7 @@ export const around = {
       insetLabel: 'Alice · Les Granges',
       insetValue: 'passage prévu 11:42 ± 22 min',
       insetNote: 'Parking du stade, 5 min à pied',
+      more: { label: 'L’assistance en détail', href: '/assistance' },
     },
   ],
 } as const;
@@ -467,7 +469,8 @@ export const footerColumns: readonly FooterColumn[] = [
     links: [
       { label: 'Plan de course', href: '/plan-de-course' },
       { label: 'Nutrition', href: '/nutrition' },
-      { label: 'Matériel et assistance', href: '/#autour' },
+      { label: 'Matériel et sacs', href: '/preparation' },
+      { label: 'Assistance', href: '/assistance' },
       { label: 'Conditions', href: '/#conditions' },
       { label: 'Tarifs', href: '/tarifs' },
       // Guides : dès qu'un guide est relu (brief §7.3, aucun lien vers une page vide).

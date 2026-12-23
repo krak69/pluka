@@ -17,6 +17,8 @@ const PAGES = [
   '/',
   '/plan-de-course',
   '/nutrition',
+  '/preparation',
+  '/assistance',
   '/tarifs',
   '/organisateurs',
   '/organisateurs/exemple-brief',

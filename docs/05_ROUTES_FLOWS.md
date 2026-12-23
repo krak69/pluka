@@ -213,6 +213,8 @@ Règles :
 /preparation-trail       Bientôt — non indexée
 /plan-de-course          Page produit Plan de course (brief SEO 2026-12-22, lot 4)
 /nutrition               Page produit Nutrition (lot 4)
+/preparation             Page produit Préparation : matériel obligatoire, matériel personnel, sacs, tâches (décision du 2026-12-23)
+/assistance              Page produit Assistance, « page accompagnant » du brief SEO §2, avancée avant l'ouverture (décision du 2026-12-23)
 /tarifs                  Offres coureur, montants lus dans content/offers.ts (lot 4)
 /organisateurs/exemple-brief  Brief avant-course de démonstration, course fictive, indexable (lot 4)
 /guides                  Guides relus ; non indexée tant qu'aucun guide n'est relu (lot 5)

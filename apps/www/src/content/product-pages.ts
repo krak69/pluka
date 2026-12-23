@@ -294,3 +294,187 @@ export const pricingPage = {
     label: 'Devenir bêta-testeur',
   },
 } as const;
+
+/* ─── /preparation ────────────────────────────────────────────────────────── */
+
+/**
+ * Préparation : 00 §14 (matériel officiel, personnel, suggestions, sacs,
+ * tâches), drop bags et suggestions décidés le 2026-11-16 et 2026-11-17.
+ * Accès : grille §2 — matériel obligatoire en lecture pour tous ; matériel
+ * personnel, sacs et tâches dans la préparation complète.
+ */
+export const preparationPage = {
+  title: 'Matériel obligatoire et sacs de trail : ta préparation – PLUKA',
+  description:
+    'Le matériel obligatoire de ta course avec sa source, ton matériel personnel, tes sacs — départ, drop bags, assistance, arrivée — et ce qu’il reste à faire avant le départ.',
+  crumb: 'Préparation',
+  eyebrow: 'Préparation',
+  h1: 'Matériel obligatoire, sacs et tâches : prépare ta course',
+  lede: `Le matériel obligatoire vient du règlement, avec sa source. Tes sacs se remplissent depuis ton plan, et ce qu’il reste à faire avant le départ tient dans une liste.`,
+  example: {
+    label: 'Sac d’assistance',
+    place: 'Les Granges',
+    contents: 'Chaussettes sèches · 3 gels · veste',
+    deadline: 'À déposer avant 05:30',
+    note: `Exemple${NB}: course fictive.`,
+  },
+  mandatory: {
+    eyebrow: 'Matériel obligatoire',
+    title: 'Le règlement, avec sa source',
+    text: 'Le matériel obligatoire vient du règlement de l’édition, page et article compris. Il reste distinct de tout ce que PLUKA suggère, et tu le coches dans ta checklist au fur et à mesure.',
+    free: 'Gratuit pour tous, comme toutes les informations officielles de ta course.',
+    source: 'Règlement 2027 · page 11 · art. 7.2',
+    items: [
+      'Réserve d’eau d’au moins 1 litre',
+      'Couverture de survie',
+      'Veste imperméable avec capuche',
+    ],
+    conditional: 'Gants, bonnet et collant long, si l’organisation annonce le kit froid',
+  },
+  personal: {
+    eyebrow: 'Ton matériel',
+    title: 'Ce que tu emportes en plus',
+    points: [
+      'Ton matériel personnel, tes accessoires et tout ce que tu veux ajouter à ta liste',
+      'Des suggestions selon la nuit, le froid, la chaleur ou les conditions prévues : une suggestion ne devient jamais du matériel obligatoire',
+      'Pas de doublon : une frontale déjà prévue couvre le besoin, PLUKA n’en suggère pas une deuxième',
+    ],
+  },
+  bags: {
+    eyebrow: 'Sacs',
+    title: 'Un sac pour chaque moment',
+    text: 'Ta nutrition et ton assistance alimentent leur contenu, et tes modèles de sacs se réutilisent d’une course à l’autre.',
+    cards: [
+      { title: 'Départ', text: 'Ce qui part avec toi sur la ligne.' },
+      {
+        title: 'Drop bags',
+        text: 'Seulement aux points où l’organisation les accepte, jamais au départ ni à l’arrivée.',
+      },
+      {
+        title: 'Assistance',
+        text: 'Aux points où l’assistance est autorisée, pour ce que ton accompagnant te donne.',
+      },
+      { title: 'Arrivée', text: 'Ce qui t’attend une fois la ligne passée.' },
+    ],
+  },
+  tasks: {
+    eyebrow: 'Avant le départ',
+    title: 'Ce qu’il reste à faire',
+    text: 'PLUKA te suggère des tâches tirées de ta course, seulement quand l’information existe. Tu les ajoutes à « Mes tâches », avec une date si tu veux, à côté des tiennes.',
+    suggestions: [
+      'Construire ton plan',
+      'Charger la trace sur ta montre',
+      'Rassembler le matériel obligatoire',
+      'Préparer et déposer : drop bag des Granges',
+    ],
+  },
+  access: `Le matériel obligatoire est gratuit pour tous. Matériel personnel, sacs et tâches font partie de la préparation complète : ${OFFERS.racePass.name}, ${OFFERS.season.name}, ou offerte par l’organisation de ta course avec le ${OFFERS.edition.name}.`,
+  faq: [
+    {
+      q: 'Le matériel obligatoire est-il payant ?',
+      a: 'Non. Le matériel obligatoire, comme toutes les informations officielles de ta course, reste gratuit pour tous, avec sa source.',
+    },
+    {
+      q: 'PLUKA peut-il ajouter du matériel obligatoire ?',
+      a: 'Non. Seule l’organisation fixe le matériel obligatoire, dans son règlement. Ce que PLUKA suggère reste une suggestion, affichée à part.',
+    },
+    {
+      q: 'Où puis-je déposer un drop bag ?',
+      a: 'Seulement aux points où l’organisation les accepte, jamais au départ ni à l’arrivée. Tu les vois sur la liste des points de passage de ta course.',
+    },
+    {
+      q: 'Et si l’organisation change le matériel obligatoire ?',
+      a: 'PLUKA te prévient par e-mail et te montre l’avant et l’après dans ta course, avec la source de la nouvelle version.',
+    },
+  ],
+  cta: {
+    text: 'Prépare ton matériel et tes sacs avec PLUKA.',
+    label: 'Devenir bêta-testeur',
+  },
+} as const;
+
+/* ─── /assistance ─────────────────────────────────────────────────────────── */
+
+/**
+ * Assistance : 00 §15 (points autorisés, rendez-vous, lien privé 0100,
+ * contact d'urgence 0101). Brief SEO §2 : « Page accompagnant ».
+ * Accès : grille §2 et 00 §15.3 — le choix avec assistance / autonome et le
+ * contact d'urgence sont gratuits ; personnes, rendez-vous et lien privé
+ * demandent la préparation complète.
+ */
+export const assistancePage = {
+  title: 'Assistance ultra-trail : où, quand, quoi apporter – PLUKA',
+  description:
+    'Ton accompagnant reçoit un lien privé, sans compte : le prochain rendez-vous, ton passage estimé et sa fenêtre, le lieu et ce qu’il doit te donner, aux points où l’assistance est autorisée.',
+  crumb: 'Assistance',
+  eyebrow: 'Assistance',
+  h1: 'Assistance en trail : où, quand et quoi apporter',
+  lede: `Ton accompagnant sait où être, à quelle heure et avec quoi. Un lien privé suffit${NB}: pas de compte à créer.`,
+  example: {
+    label: 'Lien d’Alice',
+    place: 'Les Granges · km 31,2',
+    eta: `11:42 ± 22${NB}min`,
+    bring: 'Chaussettes sèches · 3 gels · veste',
+    instructions: 'Parking du stade, 5 min à pied',
+    note: `Exemple${NB}: course fictive.`,
+  },
+  points: {
+    eyebrow: 'Points autorisés',
+    title: 'Là où l’organisation l’autorise',
+    text: 'L’organisation indique les points où l’assistance est autorisée, ravitaillements compris, jamais au départ ni à l’arrivée. Tu ne poses un rendez-vous qu’à l’un de ces points : pas de mauvaise surprise le jour J.',
+  },
+  meetings: {
+    eyebrow: 'Rendez-vous',
+    title: 'Chaque rendez-vous, préparé',
+    points: [
+      'Le passage estimé et sa fenêtre, lus dans ton plan',
+      '« À me donner » : ce que ton accompagnant doit t’apporter',
+      'Tes consignes, en texte libre : accès, parking, ce qui compte pour toi',
+      'Plusieurs accompagnants si tu veux, chacun avec ses rendez-vous',
+    ],
+  },
+  link: {
+    eyebrow: 'Lien privé',
+    title: 'Un lien, sans compte',
+    text: 'Chaque accompagnant reçoit son lien. La page s’ouvre sur le prochain rendez-vous, puis les suivants, avec la date de mise à jour de ton plan.',
+    points: [
+      'Un lien par personne ; s’il est perdu, un nouveau lien remplace l’ancien',
+      'Valable jusqu’à 3 jours après la course, et révocable à tout moment',
+      'Ni ton objectif, ni ton plan complet, ni ta nutrition, ni le numéro de quiconque',
+      'Pas de suivi en direct : la fenêtre vient de ton plan, pas de ta position',
+    ],
+  },
+  emergency: {
+    eyebrow: 'Contact d’urgence',
+    title: 'Un contact d’urgence, même en autonomie',
+    text: 'Un contact par course, gratuit, distinct de ton assistance. La personne doit être d’accord, et tu choisis si l’organisation de la course peut le consulter en cas d’urgence liée à la course.',
+    points: [
+      'Prénom, téléphone et lien avec toi',
+      'Son accord, obligatoire',
+      'Le partage avec l’organisation, facultatif ; chaque consultation est journalisée',
+    ],
+  },
+  access: `Choisir « avec assistance » ou « autonome » et renseigner un contact d’urgence sont gratuits. Accompagnants, rendez-vous et lien privé font partie de la préparation complète : ${OFFERS.racePass.name}, ${OFFERS.season.name}, ou offerte par l’organisation de ta course avec le ${OFFERS.edition.name}.`,
+  faq: [
+    {
+      q: 'Mon accompagnant doit-il créer un compte ?',
+      a: 'Non. Il reçoit un lien privé qui s’ouvre sur son téléphone, sans compte ni application.',
+    },
+    {
+      q: 'Voit-il où je suis pendant la course ?',
+      a: 'Non. PLUKA ne suit pas ta position. Ton accompagnant voit ton passage estimé et sa fenêtre, calculés depuis ton plan.',
+    },
+    {
+      q: 'Que voit-il de ma préparation ?',
+      a: 'Ses rendez-vous, ce qu’il doit t’apporter et tes consignes. Ni ton objectif, ni ton plan complet, ni ta nutrition.',
+    },
+    {
+      q: 'Je cours sans assistance : à quoi sert cette partie ?',
+      a: 'Tu choisis « autonome », gratuitement, et tu peux quand même renseigner un contact d’urgence pour ta course.',
+    },
+  ],
+  cta: {
+    text: 'Prépare les rendez-vous de ton assistance avec PLUKA.',
+    label: 'Devenir bêta-testeur',
+  },
+} as const;

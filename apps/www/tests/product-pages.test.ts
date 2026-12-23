@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 import { faq } from '@/content/homepage';
 import { OFFERS } from '@/content/offers';
-import { planPage, pricingPage } from '@/content/product-pages';
+import { assistancePage, planPage, preparationPage, pricingPage } from '@/content/product-pages';
 import { pickFaq } from '@/lib/faq';
 
 const SRC = join(import.meta.dirname, '..', 'src');
@@ -57,5 +57,24 @@ describe('FAQ des pages produit', () => {
     expect(() => pickFaq(faq, ['Une question qui n’existe pas ?'])).toThrow(
       'Question absente de la FAQ',
     );
+  });
+});
+
+describe('pages Préparation et Assistance', () => {
+  it('disent ce qui reste gratuit avant ce qui demande la préparation complète', () => {
+    // Grille §2 : le matériel obligatoire, le choix autonome et le contact d'urgence sont gratuits.
+    expect(preparationPage.access).toMatch(/^Le matériel obligatoire est gratuit pour tous\./);
+    expect(assistancePage.access).toContain('contact d’urgence sont gratuits');
+    for (const page of [preparationPage, assistancePage]) {
+      expect(page.access).toContain(OFFERS.racePass.name);
+      expect(page.access).toContain(OFFERS.season.name);
+      expect(page.access).toContain(OFFERS.edition.name);
+    }
+  });
+
+  it('ne promettent pas de suivi en direct (00 §15.4)', () => {
+    const text = JSON.stringify(assistancePage);
+    expect(text).toContain('Pas de suivi en direct');
+    expect(text).not.toMatch(/en temps réel|live tracking|position en direct/i);
   });
 });
