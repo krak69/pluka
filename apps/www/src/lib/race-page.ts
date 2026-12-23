@@ -149,8 +149,10 @@ export function racePath(page: RacePage): string {
 }
 
 /**
- * Destination du bouton principal (brief §3.4). La liste d'attente reçoit la
- * course dans `course` ; aucune UTM sur un lien interne (brief §5).
+ * Destination du bouton principal (brief §3.4). La liste d'attente de
+ * pluka.run reçoit le nom lisible de la course dans `course` et en préremplit
+ * le champ « Ta prochaine course » ; le slug reste dans l'événement Umami.
+ * Aucune UTM sur un lien interne (brief §5).
  */
 export function ctaHref(page: RacePage, appUrl: string): string {
   if (RACE_PAGE_CTA_MODE === 'app') {
@@ -158,7 +160,7 @@ export function ctaHref(page: RacePage, appUrl: string): string {
   }
 
   const url = new URL(WAITLIST_URL);
-  url.searchParams.set('course', `${page.event.slug}/${page.race.slug}`);
+  url.searchParams.set('course', `${page.race.name} — ${page.event.name}`);
   url.hash = 'inscription';
   return url.toString();
 }

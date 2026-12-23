@@ -136,7 +136,7 @@ describe('ce que la page annonce', () => {
   it('envoie vers la liste d’attente avec la course, sans UTM (brief §3.4, §5)', () => {
     const href = new URL(ctaHref(fictional, 'https://app.pluka.run'));
     expect(href.origin + href.pathname).toBe('https://pluka.run/');
-    expect(href.searchParams.get('course')).toBe('cimes-fictives/grand-tour-46k');
+    expect(href.searchParams.get('course')).toBe('Grand Tour 46 km — Trail des Cimes Fictives');
     expect(href.hash).toBe('#inscription');
     expect([...href.searchParams.keys()].some((key) => key.startsWith('utm_'))).toBe(false);
   });
