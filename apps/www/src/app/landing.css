@@ -441,6 +441,15 @@ a.lp-aud:hover {
   transition: color var(--motion-interaction) var(--motion-ease);
 }
 
+.lp-navlink[aria-current='page'],
+.lp-menu-link[aria-current='page'] {
+  color: var(--pk-ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.4em;
+}
+
 .lp-navlink:hover {
   color: var(--pk-ink);
 }

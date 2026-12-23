@@ -14,8 +14,11 @@ import * as org from '@/content/organisateurs';
  * le formulaire Tally, l'organisateur nous écrit.
  */
 
+/** Préfixe les ancres (`#tarifs`) ; une page (`/tarifs`) garde son chemin. */
 function anchored(links: typeof home.navLinks, base: string) {
-  return links.map((link) => ({ ...link, href: `${base}${link.href}` }));
+  return links.map((link) =>
+    link.href.startsWith('#') ? { ...link, href: `${base}${link.href}` } : link,
+  );
 }
 
 export function RunnerHeader({ onHome = false }: { readonly onHome?: boolean }) {

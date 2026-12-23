@@ -1,0 +1,55 @@
+/**
+ * Guides coureur — brief SEO du 2026-12-22, §6 et lot 5.
+ *
+ * Le texte de chaque guide est un fichier MDX (`content/guides/<slug>.mdx`) ;
+ * ses métadonnées sont ici, pour la liste, le sitemap et les balises.
+ *
+ * Règle du brief : « Chaque texte est relu par Clément. L'IA peut aider à
+ * rédiger, pas publier. » Un guide non relu (`reviewedOn: null`) reste
+ * accessible par son adresse pour la relecture, mais il est `noindex`, absent
+ * de la liste, du sitemap et des liens du site. Le publier, c'est renseigner
+ * la date de relecture, qui devient la date « Mis à jour le ».
+ */
+
+export type Guide = {
+  readonly slug: string;
+  /** Balise title, telle que le brief la donne. */
+  readonly title: string;
+  readonly h1: string;
+  readonly description: string;
+  /** Date de la relecture de Clément (AAAA-MM-JJ), ou `null` tant que le guide est un brouillon. */
+  readonly reviewedOn: string | null;
+  /** La page produit vers laquelle le guide renvoie (brief §6, colonne « Lien vers »). */
+  readonly related: { readonly label: string; readonly href: string };
+};
+
+export const GUIDES: readonly Guide[] = [
+  {
+    slug: 'temps-de-passage-trail',
+    title: 'Calculer ses temps de passage en trail : la méthode',
+    h1: 'Calculer ses temps de passage en trail : la méthode',
+    description:
+      'Découper le parcours, tenir compte du dénivelé, répartir son objectif et ajouter ses arrêts : la méthode, avec un exemple complet calculé à allure constante puis selon le relief.',
+    reviewedOn: null,
+    related: { label: 'Le plan de course PLUKA', href: '/plan-de-course' },
+  },
+];
+
+export function findGuide(slug: string): Guide | undefined {
+  return GUIDES.find((guide) => guide.slug === slug);
+}
+
+export function isPublished(guide: Guide): boolean {
+  return guide.reviewedOn !== null;
+}
+
+/** Les guides relus, du plus récemment mis à jour au plus ancien. */
+export function publishedGuides(): Guide[] {
+  return GUIDES.filter(isPublished).sort((left, right) =>
+    (right.reviewedOn ?? '').localeCompare(left.reviewedOn ?? ''),
+  );
+}
+
+export function guidePath(guide: Pick<Guide, 'slug'>): string {
+  return `/guides/${guide.slug}`;
+}

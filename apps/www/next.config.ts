@@ -1,3 +1,4 @@
+import createMDX from '@next/mdx';
 import type { NextConfig } from 'next';
 
 /**
@@ -26,4 +27,11 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+/**
+ * Guides en MDX (brief SEO du 2026-12-22, §6) : importés par
+ * `app/guides/[slug]`, jamais servis comme routes. Pas de plugin remark ;
+ * les tableaux d'un guide sont des composants, rendus depuis des données testées.
+ */
+const withMDX = createMDX({});
+
+export default withMDX(nextConfig);

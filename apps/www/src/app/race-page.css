@@ -330,6 +330,14 @@
   list-style: disc;
 }
 
+.rp-h2-flow {
+  margin-top: var(--space-10);
+}
+
+.rp-list-ordered {
+  list-style: decimal;
+}
+
 .rp-list li + li {
   margin-top: var(--space-1);
 }

@@ -11,6 +11,9 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@mdx-js/loader": "^3.1.1",
+    "@mdx-js/react": "^3.1.1",
+    "@next/mdx": "^16.3.4",
     "@phosphor-icons/react": "^2.1.10",
     "@pluka/config": "workspace:*",
     "@pluka/db": "workspace:*",
@@ -21,6 +24,7 @@
     "react-dom": "^19.2.0"
   },
   "devDependencies": {
+    "@types/mdx": "^2.0.14",
     "@types/node": "^22.15.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",

@@ -18,17 +18,23 @@
 import type { FaqEntry } from '@/components/faq-list';
 import type { FooterColumn } from '@/components/site-footer';
 import type { NavLink } from '@/components/site-header';
+import { publishedGuides } from '@/content/guides';
 import { OFFERS } from '@/content/offers';
 
 const NB = ' ';
 
 export const claim = 'La préparation opérationnelle de ta course de trail';
 
-/** Peu d'entrées, dans l'ordre de la page (06 §77). */
+/**
+ * Peu d'entrées (06 §77) : le produit, le fonctionnement, les tarifs, les
+ * questions. Tarifs mène à sa page depuis le lot 4 du brief SEO ; les autres
+ * restent des sections de la homepage. Plan de course, Nutrition et Guides
+ * sont dans le pied de page.
+ */
 export const navLinks: readonly NavLink[] = [
   { label: 'Le produit', href: '#produit' },
   { label: 'Comment ça marche', href: '#comment' },
-  { label: 'Tarifs', href: '#tarifs' },
+  { label: 'Tarifs', href: '/tarifs' },
   { label: 'Questions', href: '#questions' },
 ];
 
@@ -450,7 +456,9 @@ export const footerColumns: readonly FooterColumn[] = [
       { label: 'Matériel et assistance', href: '/#autour' },
       { label: 'Conditions', href: '/#conditions' },
       { label: 'Tarifs', href: '/tarifs' },
-      // La FAQ vit sur la homepage ; Courses et Guides seront liés quand leurs pages seront indexables.
+      // Guides : dès qu'un guide est relu (brief §7.3, aucun lien vers une page vide).
+      // Courses : quand une page de course sera indexable.
+      ...(publishedGuides().length === 0 ? [] : [{ label: 'Guides', href: '/guides' }]),
       { label: 'Questions fréquentes', href: '/#questions' },
     ],
   },

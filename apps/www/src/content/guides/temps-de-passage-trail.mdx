@@ -1,0 +1,34 @@
+import { PassageExample, PassageSections } from '@/components/guides/passage-example';
+
+Pour calculer tes temps de passage en trail, découpe le parcours en sections entre les points clés, donne à chaque section un poids qui tient compte de son dénivelé, répartis ton temps de course au prorata de ces poids, puis ajoute tes arrêts aux ravitaillements. Une allure constante au kilomètre se trompe dès que le relief n’est pas régulier : elle te fait passer trop tard là où ça roule, et trop tôt en haut des montées.
+
+## Pourquoi l’allure constante ne suffit pas
+
+Diviser ton objectif par la distance donne une allure moyenne, par exemple 10 minutes au kilomètre. C’est juste sur l’ensemble de la course, mais faux section par section : un kilomètre qui monte de 100 mètres ne se court pas comme un kilomètre plat. Tes heures de passage aux ravitaillements, celles que tu donnes à ton assistance et que tu compares aux barrières horaires, deviennent alors approximatives.
+
+## La méthode en quatre étapes
+
+1. **Découpe le parcours en sections**, d’un point clé au suivant : ravitaillements, points d’assistance, barrières horaires. Note la distance et le dénivelé positif de chacune, d’après le profil officiel de la course.
+2. **Calcule ton temps de course sans arrêts** : ton objectif, moins la somme des arrêts que tu prévois.
+3. **Donne un poids à chaque section.** Une convention simple, utilisée par l’ITRA, est le km-effort : la distance en kilomètres, plus le dénivelé positif divisé par 100. Une section de 8 km avec 900 m de D+ pèse ainsi 17 km-effort.
+4. **Répartis ton temps de course** au prorata de ces poids, puis cumule section après section en ajoutant les arrêts. Tu obtiens ton heure d’arrivée à chaque point.
+
+## Un exemple complet
+
+Prenons une course fictive de 42 km et 2 400 m de dénivelé positif, avec trois ravitaillements. Le départ est à 07:00 et l’objectif de 7 heures, arrêts compris : 5 minutes au premier ravitaillement, 10 au deuxième, 5 au troisième. Il reste 6 h 40 de course, soit 400 minutes.
+
+<PassageSections />
+
+À allure constante, ces 400 minutes se répartissent sur 42 km. Selon le relief, elles se répartissent sur 66 km-effort : environ 6 minutes par km-effort. Voici les heures d’arrivée obtenues des deux façons.
+
+<PassageExample />
+
+Les deux calculs arrivent à la même heure, puisque l’objectif est le même. Mais en chemin, l’allure constante te place trop tard au premier ravitaillement, où le parcours est peu pentu, et trop tôt en haut de la grande montée. Si ton accompagnant t’attend à la Crête à l’heure de l’allure constante, il t’attend pour rien. Et si une barrière horaire tombe à ce point, ta marge réelle est plus courte que celle que tu croyais avoir.
+
+## Les limites de cette méthode
+
+Le km-effort est une approximation. Il ne compte pas la descente, qui coûte du temps quand elle est raide ou technique, et il ne sait rien du terrain, de la chaleur, de la nuit ou de la fatigue de fin de course. Sers-toi du résultat comme d’une base, puis ajuste les sections que tu connais : une descente technique, un passage de nuit, une fin de course où tu sais que tu ralentis.
+
+## Avec PLUKA
+
+PLUKA part du même principe, le relief de chaque section plutôt qu’une vitesse moyenne, sur le profil officiel de ta course. Il ajoute tes arrêts, compare chaque passage aux barrières horaires du règlement et recalcule tout quand tu modifies une section ou verrouilles un horaire. Tu choisis l’objectif ; PLUKA ne prédit pas ta performance.

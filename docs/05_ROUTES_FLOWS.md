@@ -215,6 +215,8 @@ Règles :
 /nutrition               Page produit Nutrition (lot 4)
 /tarifs                  Offres coureur, montants lus dans content/offers.ts (lot 4)
 /organisateurs/exemple-brief  Brief avant-course de démonstration, course fictive, indexable (lot 4)
+/guides                  Guides relus ; non indexée tant qu'aucun guide n'est relu (lot 5)
+/guides/[slug]           Un guide en MDX ; brouillon non indexé jusqu'à la relecture de Clément (lot 5)
 ```
 
 Deux landings et des pages secondaires, contenu entièrement statique, aucune donnée privée (`01_ARCHITECTURE.md` §4.1).

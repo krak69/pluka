@@ -9,6 +9,7 @@ import {
 } from '@phosphor-icons/react/ssr';
 import { Logo } from '@pluka/ui';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { type ReactNode, useEffect, useId, useState } from 'react';
 
 /**
@@ -49,6 +50,9 @@ const MENU_BREAKPOINT = '(width > 1000px)';
 
 export function SiteHeader({ audience, claim, links, action, login, cross }: SiteHeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+  // Une entrée qui mène à une page (`/tarifs`) est marquée quand on y est.
+  const pathname = usePathname();
+  const current = (href: string) => (href === pathname ? 'page' : undefined);
   const menuId = useId();
   const closeMenu = () => setMenuOpen(false);
 
@@ -102,7 +106,12 @@ export function SiteHeader({ audience, claim, links, action, login, cross }: Sit
 
         <nav aria-label="Navigation principale" className="lp-nav">
           {links.map((link) => (
-            <a key={link.href} href={link.href} className="lp-navlink">
+            <a
+              key={link.href}
+              href={link.href}
+              className="lp-navlink"
+              aria-current={current(link.href)}
+            >
               {link.label}
             </a>
           ))}
@@ -136,7 +145,13 @@ export function SiteHeader({ audience, claim, links, action, login, cross }: Sit
         <div className="lp-wrap">
           <nav aria-label="Navigation de la page">
             {links.map((link) => (
-              <a key={link.href} href={link.href} onClick={closeMenu} className="lp-menu-link">
+              <a
+                key={link.href}
+                href={link.href}
+                onClick={closeMenu}
+                className="lp-menu-link"
+                aria-current={current(link.href)}
+              >
                 {link.label}
               </a>
             ))}

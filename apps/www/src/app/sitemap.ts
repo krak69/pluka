@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next';
 
+import { guidePath, publishedGuides } from '@/content/guides';
 import { RACE_PAGES, racePagesOfEvent } from '@/content/race-pages';
 import { publicEnv } from '@/lib/env';
 import { eventPath, isEventIndexable, isIndexable, racePath } from '@/lib/race-page';
@@ -38,9 +39,15 @@ function coursePaths(): string[] {
   return races.length === 0 ? [] : ['/courses', ...events.map(eventPath), ...races];
 }
 
+/** Guides relus seulement, et leur liste dès qu'il y en a un (brief §6). */
+function guidePaths(): string[] {
+  const guides = publishedGuides();
+  return guides.length === 0 ? [] : ['/guides', ...guides.map(guidePath)];
+}
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const site = publicEnv().NEXT_PUBLIC_SITE_URL.replace(/\/$/, '');
-  return [...PAGES, ...coursePaths()].map((path) => ({
+  return [...PAGES, ...coursePaths(), ...guidePaths()].map((path) => ({
     url: `${site}${path === '/' ? '/' : path}`,
   }));
 }

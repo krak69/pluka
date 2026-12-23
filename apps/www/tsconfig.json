@@ -9,7 +9,7 @@
     "declaration": false,
     "declarationMap": false,
     "allowJs": true,
-    "types": ["node"],
+    "types": ["node", "mdx"],
     "plugins": [{ "name": "next" }],
     "paths": { "@/*": ["./src/*"] }
   },
