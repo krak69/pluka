@@ -564,6 +564,16 @@ policy d'écriture. Les demandes passent par deux fonctions qui prennent le comp
 jeton, jamais dans l'appel. L'administration ne voit qu'un nombre de demandes par course, sans
 nom de coureur. Le support ne lit pas le catalogue.
 
+## 18.2 Guides du site public (0178)
+
+`guides` ne porte aucune donnée personnelle. RLS active, aucune policy : la table ne se lit
+ni ne s'écrit directement. Deux fonctions ouvertes à `anon` rendent les seuls guides publiés
+(`list_published_guides`, `get_published_guide`) ; pour un guide du code, elles ne rendent que
+son slug et son statut. Un brouillon, son texte et son auteur ne sortent que par les fonctions
+`admin_*`, réservées au `pluka_admin`, chaque écriture journalisée. Le support ne gère pas les
+guides. Les images d'un guide sont publiques par nature (bucket `guide-images`, lecture publique,
+écriture `pluka_admin`).
+
 `search_events` reste sous les droits de l'appelant : la RLS des événements décide seule de ce
 qui sort.
 

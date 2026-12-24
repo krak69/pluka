@@ -26,6 +26,19 @@ export {
   type EquipmentRequirementValue,
 } from './facts/equipment.js';
 
+export {
+  guideBodySchema,
+  guideHrefSchema,
+  type GuideBlock,
+  type GuideBody,
+  type GuideInline,
+  type GuideListItem,
+  type GuideMark,
+  type GuideParagraph,
+  type GuideTableCell,
+  type GuideTableRow,
+} from './guides/body.js';
+
 export { latitudeSchema, longitudeSchema, routeAltitudeMetersSchema } from './primitives/geo.js';
 export { nonEmptyStringSchema, sha256HexSchema, uuidSchema } from './primitives/ids.js';
 export {

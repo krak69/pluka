@@ -608,6 +608,52 @@ export {
   type ImportWarning,
   type NutritionCatalogueContext,
 } from './nutrition-catalogue/catalogue.js';
+export {
+  GUIDE_IMAGE_MAX_BYTES,
+  GUIDE_IMAGE_TYPES,
+  GUIDE_IMAGES_PATH,
+  GUIDE_SLUG_PATTERN,
+  deleteGuide,
+  getGuide,
+  getPublishedGuide,
+  listGuides,
+  listPublishedGuides,
+  saveGuide,
+  saveGuideCommandSchema,
+  setGuideStatus,
+  setGuideStatusCommandSchema,
+  uploadGuideImage,
+  type AdminGuide,
+  type AdminGuidesContext,
+  type PublishedEditorGuide,
+  type PublishedGuidesContext,
+  type SaveGuideCommand,
+} from './guides/guides.js';
+export {
+  guideBlockText,
+  guideImages,
+  guideLinks,
+  guideOutline,
+  guidePlainText,
+  guideReadingMinutes,
+  guideWordCount,
+  headingAnchor,
+  type GuideOutlineEntry,
+} from './guides/content.js';
+export {
+  guideSeoChecks,
+  type GuideSeoCheck,
+  type GuideSeoInput,
+  type GuideSeoLevel,
+} from './guides/seo.js';
+export {
+  guideBodySchema,
+  guideHrefSchema,
+  type GuideBlock,
+  type GuideBody,
+  type GuideInline,
+  type GuideMark,
+} from '@pluka/contracts';
 
 export {
   MAX_DOCUMENT_BYTES,

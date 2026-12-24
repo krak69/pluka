@@ -250,6 +250,30 @@ dans `apps/www`.
 Toute autre lecture ou écriture reste exclue : un nouvel appel se décide ici
 d'abord.
 
+### Une lecture : les guides publiés (décision du 2026-12-24)
+
+Clément écrit et publie les guides depuis l'administration (`05_ROUTES_FLOWS.md`
+§7.1, `/guides`), sans passer par le code. `apps/www` lit donc les guides
+publiés, et rien d'autre, par deux fonctions sous la clé publiable, sans
+session : `list_published_guides` (la liste, sans le texte) et
+`get_published_guide` (un guide publié et son texte). Un brouillon ne sort
+jamais de la base.
+
+- Les pages restent statiques : la lecture est mise en cache sous l'étiquette
+  `guides`, et l'administration demande à `apps/www` de la rafraîchir à chaque
+  publication, dépublication ou modification d'un guide publié
+  (`POST /api/guides/revalidate`, secret partagé `GUIDES_REVALIDATE_SECRET`).
+  Sans réponse du site, le cache expire de lui-même au bout d'une heure.
+- Une lecture qui échoue ne remplace rien par une valeur inventée : la page
+  déjà en cache reste servie.
+- Le texte d'un guide est un document structuré (JSON de l'éditeur), validé à
+  l'écriture et relu à l'affichage contre la même liste blanche
+  (`@pluka/contracts`, `guideBodySchema`). `apps/www` le rend en composants
+  React, jamais en HTML brut.
+- Les cinq premiers guides restent dans le code, avec leurs blocs calculés et
+  testés. La base ne garde d'eux qu'un statut : l'administration peut les
+  dépublier et les republier, pas modifier leur texte.
+
 ### La fiche épreuve publique n’est pas ici
 
 Une version antérieure de cette section confiait à `apps/www` les « pages

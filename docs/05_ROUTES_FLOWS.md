@@ -218,10 +218,11 @@ Règles :
 /tarifs                  Offres coureur, montants lus dans content/offers.ts (lot 4)
 /organisateurs/exemple-brief  Brief avant-course de démonstration, course fictive, indexable (lot 4)
 /guides                  Guides relus ; non indexée tant qu'aucun guide n'est relu (lot 5)
-/guides/[slug]           Un guide en MDX ; brouillon non indexé jusqu'à la relecture de Clément (lot 5)
+/guides/[slug]           Un guide, écrit dans le code (MDX) ou dans l'administration (décision du 2026-12-24) ; un guide du code en brouillon reste lisible et non indexé, un brouillon de l'administration n'existe pas pour le site (404)
+/api/guides/revalidate   Rafraîchit le cache des guides à la demande de l'administration (secret partagé, 01_ARCHITECTURE §4.1)
 ```
 
-Deux landings et des pages secondaires, contenu entièrement statique, aucune donnée privée (`01_ARCHITECTURE.md` §4.1).
+Deux landings et des pages secondaires, contenu statique, aucune donnée privée (`01_ARCHITECTURE.md` §4.1). Seuls les guides publiés se lisent en base, mis en cache et rafraîchis à la publication.
 
 Le commutateur d'audience de l'en-tête relie les deux par `<Link>` interne. Tous les appels à l'action renvoient vers `NEXT_PUBLIC_APP_URL` en absolu (§1.6).
 
@@ -536,6 +537,9 @@ Garder en ligne classe ensemble les signalements d'un contenu : l'écran les pr�
 /utilisateurs
 /utilisateurs/[userId]           lecture journalisée
 /utilisateurs/beta               testeurs bêta : ouvrir, prolonger, retirer (0073)
+/guides                          Guides du site public : liste, publier, dépublier (0178, décision du 2026-12-24)
+/guides/nouveau                  Nouveau guide : éditeur, référencement, brouillon
+/guides/[guideId]                Un guide : éditer, publier, dépublier, supprimer un brouillon ; un guide du code ne se publie ou dépublie que
 /traitements                     Imports et traitements
 /journal                         → redirige vers /parametres/journal (ancienne adresse)
 /parametres                      → premier onglet permis : /equipe (super-admin), /journal sinon
@@ -545,7 +549,7 @@ Garder en ligne classe ensemble les signalements d'un contenu : l'écran les pr�
 /invitation-equipe/[token]       Invitation à l'équipe PLUKA — hors équipe, par jeton
 ```
 
-Les dix entrées de l'`adminNav` du prototype y sont toutes présentes. Les trois sous-onglets de Produits nutrition (`bankTab`) sont des onglets, donc des routes (§1.2).
+Les dix entrées de l'`adminNav` du prototype y sont toutes présentes. Les trois sous-onglets de Produits nutrition (`bankTab`) sont des onglets, donc des routes (§1.2). L'entrée « Guides » s'y ajoute (décision de Clément du 2026-12-24) : hors prototype, réservée au `pluka_admin`.
 
 L'administration s'ouvre sur la Vue d'ensemble, à `/`, comme dans le prototype ; la liste des événements est à `/evenements`, et l'ancienne adresse `/vue-d-ensemble` redirige vers `/` (tranché le 2026-12-08, §12.5).
 

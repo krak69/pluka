@@ -263,6 +263,19 @@ export {
   type UnlistedRaceRequestInput,
 } from './repositories/race-catalogue.js';
 export {
+  adminGuidesRepository,
+  publishedGuidesRepository,
+  type AdminGuideRecord,
+  type AdminGuideSummaryRecord,
+  type AdminGuidesRepository,
+  type GuideSource,
+  type GuideStatus,
+  type PublishedGuideRecord,
+  type PublishedGuideSummaryRecord,
+  type PublishedGuidesRepository,
+  type SaveGuideInput,
+} from './repositories/guides.js';
+export {
   EVENT_SITE_ASSETS_BUCKET,
   eventSiteAssetStore,
   eventSiteEditingRepository,

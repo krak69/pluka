@@ -2074,6 +2074,31 @@ Le Brief ne doit jamais contenir de donnée privée individuelle.
 
 Depuis 0131 : une ligne par édition (`race_id` nul, index unique), réécrite à chaque génération ; le contenu est construit par `private.organizer_brief_content`. Le lien de partage porte aussi `share_created_at`, `share_created_by_user_id`, `share_open_count` et `share_last_opened_on`. Depuis 0134 (RI16), chaque épreuve du contenu porte `intelligence` : les conclusions masquées de sa dernière analyse Race Intelligence (nul hors pilote ou sans analyse), et un run terminé régénère le Brief de son édition. Depuis 0136, `intelligence.weatherSegments` porte les nuits par tronçon ; un snapshot plus ancien se lit sans elles.
 
+## 24.4 `guides` (0178)
+
+Les guides du site public (décision du 2026-12-24, `01_ARCHITECTURE.md` §4.1).
+Une ligne par guide, de deux sources :
+
+- `source = 'editor'` : écrit dans l'administration. `title` (titre de la page
+  et de l'onglet, 10–90), `h1` (10–140), `description` (50–220, meta et
+  extrait), `body` (JSON de l'éditeur, `guideBodySchema`, 400 Ko au plus),
+  `related_label` / `related_href` facultatifs et ensemble (une page du site,
+  chemin commençant par `/`).
+- `source = 'code'` : un guide écrit dans `apps/www` (MDX et blocs calculés).
+  La ligne ne porte que le slug, le titre pour la liste de l'administration et
+  le statut ; `body` est toujours nul.
+
+`slug` unique (`^[a-z0-9]+(-[a-z0-9]+)*$`, 3–80), figé dès la première
+publication (`first_published_at`) : une adresse publiée ne change plus.
+`status` : `draft` ou `published`. Publier pose `reviewed_on` (la date de
+relecture affichée, brief SEO §6) et `published_at` ; dépublier rend le guide
+au brouillon. Seul un brouillon de source `editor` se supprime ; un guide du
+code se dépublie. `created_by`, `updated_by`, `created_at`, `updated_at`.
+
+Aucune donnée personnelle. Écriture et lecture complète par les fonctions
+`admin_*_guide*`, réservées au `pluka_admin` et journalisées ; lecture publique
+limitée aux guides publiés (03_PRIVACY_RLS §18.2).
+
 ---
 
 # 25. Tables techniques privées

@@ -1778,6 +1778,66 @@ export type Database = {
           },
         ]
       }
+      guides: {
+        Row: {
+          body: Json | null
+          created_at: string
+          created_by: string | null
+          description: string | null
+          first_published_at: string | null
+          h1: string | null
+          id: string
+          published_at: string | null
+          related_href: string | null
+          related_label: string | null
+          reviewed_on: string | null
+          slug: string
+          source: string
+          status: string
+          title: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          body?: Json | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          first_published_at?: string | null
+          h1?: string | null
+          id?: string
+          published_at?: string | null
+          related_href?: string | null
+          related_label?: string | null
+          reviewed_on?: string | null
+          slug: string
+          source: string
+          status?: string
+          title?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          body?: Json | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          first_published_at?: string | null
+          h1?: string | null
+          id?: string
+          published_at?: string | null
+          related_href?: string | null
+          related_label?: string | null
+          reviewed_on?: string | null
+          slug?: string
+          source?: string
+          status?: string
+          title?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       library_templates: {
         Row: {
           created_at: string
@@ -6869,6 +6929,7 @@ export type Database = {
         Returns: number
       }
       admin_delete_draft_event: { Args: { p_event_id: string }; Returns: Json }
+      admin_delete_guide: { Args: { p_guide_id: string }; Returns: string }
       admin_delete_nutrition_product: {
         Args: { p_product_id: string }
         Returns: undefined
@@ -6890,6 +6951,7 @@ export type Database = {
         Args: { p_event_id: string }
         Returns: Json
       }
+      admin_get_guide: { Args: { p_guide_id: string }; Returns: Json }
       admin_get_nutrition_product: {
         Args: { p_product_id: string }
         Returns: {
@@ -7065,6 +7127,19 @@ export type Database = {
           race_name: string
           status: string
           value_text: string
+        }[]
+      }
+      admin_list_guides: {
+        Args: never
+        Returns: {
+          first_published_at: string
+          id: string
+          reviewed_on: string
+          slug: string
+          source: string
+          status: string
+          title: string
+          updated_at: string
         }[]
       }
       admin_list_jobs: {
@@ -7316,6 +7391,19 @@ export type Database = {
           sent_on: string
         }[]
       }
+      admin_save_guide: {
+        Args: {
+          p_body: Json
+          p_description: string
+          p_guide_id: string
+          p_h1: string
+          p_related_href: string
+          p_related_label: string
+          p_slug: string
+          p_title: string
+        }
+        Returns: string
+      }
       admin_save_nutrition_product: {
         Args: { p_product: Json; p_product_id: string }
         Returns: string
@@ -7336,6 +7424,10 @@ export type Database = {
       admin_set_edition_participants_included: {
         Args: { p_edition_id: string; p_included: boolean }
         Returns: undefined
+      }
+      admin_set_guide_status: {
+        Args: { p_guide_id: string; p_status: string }
+        Returns: string
       }
       admin_set_race_intelligence_pilot: {
         Args: { p_enabled: boolean; p_organization_id: string }
@@ -7632,6 +7724,21 @@ export type Database = {
           monthly_amount_minor: number
         }[]
       }
+      get_published_guide: {
+        Args: { p_slug: string }
+        Returns: {
+          body: Json
+          description: string
+          first_published_at: string
+          h1: string
+          related_href: string
+          related_label: string
+          reviewed_on: string
+          slug: string
+          title: string
+          updated_at: string
+        }[]
+      }
       get_race_gpx_import: { Args: { p_race_id: string }; Returns: Json }
       get_race_pass_offer: {
         Args: { p_participant_race_id: string }
@@ -7781,6 +7888,21 @@ export type Database = {
           dependency_key: string
           dependency_type: Database["public"]["Enums"]["plan_dependency_type"]
           race_fact_version_id: string
+        }[]
+      }
+      list_published_guides: {
+        Args: never
+        Returns: {
+          description: string
+          h1: string
+          related_href: string
+          related_label: string
+          reviewed_on: string
+          slug: string
+          source: string
+          status: string
+          title: string
+          updated_at: string
         }[]
       }
       list_race_fact_history: { Args: { p_fact_id: string }; Returns: Json }
