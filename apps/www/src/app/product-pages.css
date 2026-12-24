@@ -739,3 +739,214 @@
   line-height: 1.5;
   color: var(--pk-text);
 }
+
+/* ── Blocs des guides (gd-*) : repères, encadrés, cartes ravito ─────────── */
+
+.gd-figure-block {
+  margin: var(--space-6) 0;
+}
+
+.gd-figures {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+
+.gd-figure {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-4);
+  border: 1px solid var(--pk-hairline);
+  border-top: 3px solid var(--pk-forest);
+  border-radius: var(--radius-sm);
+  background: var(--pk-surface);
+}
+
+.gd-figure-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--pk-forest);
+}
+
+.gd-figure-value {
+  margin-top: var(--space-2);
+  font-family: var(--font-heading);
+  font-variation-settings: 'wdth' 114;
+  font-weight: 700;
+  font-size: 30px;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--pk-ink);
+}
+
+.gd-figure-unit {
+  font-size: 14px;
+  color: var(--pk-text-secondary);
+}
+
+.gd-figure-note {
+  margin-top: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--pk-hairline);
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--pk-text);
+}
+
+.gd-callout {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin: var(--space-5) 0;
+  padding: var(--space-4) var(--space-5);
+  border-left: 3px solid var(--pk-glacier);
+  background: var(--pk-glacier-bg);
+}
+
+.gd-callout > svg {
+  flex: none;
+  margin-top: 3px;
+  color: var(--pk-forest);
+}
+
+.gd-callout-warning {
+  border-left-color: var(--pk-warning);
+  background: var(--pk-warning-bg);
+}
+
+.gd-callout-warning > svg {
+  color: var(--pk-warning);
+}
+
+.gd-callout-title {
+  margin: 0 0 var(--space-1);
+  font-weight: 600;
+  font-size: 16px;
+  color: var(--pk-ink);
+}
+
+.gd-callout-body {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--pk-text);
+}
+
+.gd-callout-body > p {
+  margin: 0;
+}
+
+.gd-callout-body > p + p {
+  margin-top: var(--space-2);
+}
+
+.gd-ravitos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: var(--space-5) 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: none;
+}
+
+.gd-ravito {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px solid var(--pk-hairline);
+  border-radius: var(--radius-sm);
+  background: var(--pk-surface);
+}
+
+.gd-ravito-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.gd-ravito-name {
+  font-family: var(--font-heading);
+  font-variation-settings: 'wdth' 114;
+  font-weight: 600;
+  font-size: 18px;
+  color: var(--pk-ink);
+}
+
+.gd-ravito-to {
+  margin: 0;
+  font-size: 14px;
+  color: var(--pk-text-secondary);
+}
+
+.gd-ravito-list {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-1) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.gd-ravito-list > li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.gd-ravito-list svg,
+.gd-ravito-alert svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--pk-forest);
+}
+
+.gd-ravito-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: auto 0 0;
+  padding: var(--space-2) var(--space-3);
+  border-left: 3px solid var(--pk-warning);
+  background: var(--pk-warning-bg);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.gd-ravito-alert svg {
+  color: var(--pk-warning);
+}
+
+@media (width <= 760px) {
+  .gd-figures {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .gd-figure-value {
+    font-size: 22px;
+    white-space: nowrap;
+  }
+
+  .gd-ravitos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.pp-article .gd-callout-body .rp-p,
+.pp-article .gd-callout-body .rp-list {
+  margin: 0;
+  font-size: 15px;
+}
+
+.pp-article .gd-callout-body .rp-p + .rp-p {
+  margin-top: var(--space-2);
+}

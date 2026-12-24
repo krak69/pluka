@@ -14,6 +14,7 @@ import {
 } from '@/lib/passage-example';
 import { passageWindow } from '@/lib/assistance-example';
 import { bagRows, formatDuration, portionsFor } from '@/lib/bags-example';
+import { CARRIED_FLASKS, ISSN_FOODS, nutritionRows } from '@/lib/nutrition-example';
 import { cutoffRows, formatMargin, marginStatus } from '@/lib/cutoff-example';
 
 const GUIDES_DIR = join(import.meta.dirname, '..', 'src', 'content', 'guides');
@@ -202,6 +203,76 @@ describe('exemple du guide « assistance »', () => {
   it('le texte reprend les chiffres calculés', () => {
     for (const text of ['270 minutes', '27 minutes', '08:03', '08:57', '07:43']) {
       expect(body).toContain(text);
+    }
+  });
+});
+
+describe('exemple du guide « nutrition »', () => {
+  it('signale les sections qui demandent plus que deux flasques', () => {
+    expect(
+      nutritionRows()
+        .filter((row) => row.flasks > CARRIED_FLASKS)
+        .map((row) => row.from),
+    ).toEqual([
+      'Départ',
+      'Les Granges',
+      'Ravito du Col',
+      'Base de vie du Refuge',
+      'Ravito des Bois',
+    ]);
+    const over = nutritionRows().filter((row) => row.flasks > CARRIED_FLASKS);
+    expect(Math.min(...over.map((row) => row.fluidMl))).toBe(1250);
+    expect(Math.max(...over.map((row) => row.fluidMl))).toBe(1600);
+  });
+
+  it('reprend les aliments du tableau 4 de l’ISSN sans en inventer', () => {
+    expect(ISSN_FOODS.find((row) => row.food.startsWith('Gel'))).toMatchObject({
+      carbsG: 23,
+      sodiumMg: 50,
+    });
+    expect(ISSN_FOODS.every((row) => row.kcal > 0)).toBe(true);
+  });
+
+  const body = readFileSync(join(GUIDES_DIR, 'nutrition-ultra-trail.mdx'), 'utf8');
+  const rows = nutritionRows();
+
+  it('répond dès le premier paragraphe et renvoie vers un professionnel (brief §6)', () => {
+    const firstParagraph = body.split(/\r?\n\r?\n/).find((block) => !block.startsWith('import'));
+    expect(firstParagraph).toMatch(/^Pour savoir combien manger et boire sur un ultra-trail/);
+    expect(firstParagraph).toContain('professionnel de santé');
+  });
+
+  it('cite sa source, avec son DOI (brief §6)', () => {
+    expect(body).toContain('https://doi.org/10.1186/s12970-019-0312-9');
+  });
+
+  it('calcule chaque section, arrêt déduit', () => {
+    expect(
+      rows.map((row) => [row.to, row.minutes, row.portions, row.fluidMl, row.sodiumMg]),
+    ).toEqual([
+      ['Ravito du Pont', 150, 5, 1250, 750],
+      ['Les Granges', 118, 4, 1000, 600],
+      ['Ravito du Col', 180, 6, 1500, 900],
+      ['Base de vie du Refuge', 165, 6, 1400, 840],
+      ['Ravito des Bois', 165, 6, 1400, 840],
+      ['Arrivée', 190, 7, 1600, 960],
+    ]);
+  });
+
+  it('ne place la caféine que sur les heures de nuit', () => {
+    expect(rows.map((row) => row.caffeineMg)).toEqual([0, 0, 0, 0, 0, 100]);
+  });
+
+  it('le texte reprend les chiffres calculés', () => {
+    for (const text of [
+      '5 portions',
+      '1 250 ml',
+      '150 g',
+      '6 portions',
+      '1 500 ml',
+      '3 flasques',
+    ]) {
+      expect(body.replace(/\u00a0/g, ' ')).toContain(text);
     }
   });
 });

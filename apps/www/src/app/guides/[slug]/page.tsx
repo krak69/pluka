@@ -27,6 +27,7 @@ const BODIES: Record<string, () => Promise<{ default: ComponentType }>> = {
   'sacs-ultra-trail': () => import('@/content/guides/sacs-ultra-trail.mdx'),
   'barrieres-horaires-trail': () => import('@/content/guides/barrieres-horaires-trail.mdx'),
   'assistance-ultra-trail': () => import('@/content/guides/assistance-ultra-trail.mdx'),
+  'nutrition-ultra-trail': () => import('@/content/guides/nutrition-ultra-trail.mdx'),
 };
 
 export const dynamicParams = false;
@@ -98,7 +99,7 @@ export default async function GuidePage({ params }: { readonly params: Promise<P
             { name: guide.h1, path: guidePath(guide) },
           ]}
           eyebrow="Guide"
-          title={guide.h1}
+          title={guide.h1.replace(' :', '\u00a0:')}
           lede={guide.description}
         >
           <p className="pp-signature">

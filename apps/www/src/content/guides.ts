@@ -35,6 +35,18 @@ export const GUIDES: readonly Guide[] = [
     related: { label: 'Le plan de course PLUKA', href: '/plan-de-course' },
   },
   {
+    // Guide 3 du brief, rédigé le 2026-12-24. Chaque chiffre vient de la
+    // position de l'ISSN (Tiller et al. 2019), texte intégral lu le 2026-12-24.
+    slug: 'nutrition-ultra-trail',
+    title: 'Nutrition en ultra-trail : combien et quand',
+    h1: 'Nutrition en ultra-trail : combien et quand',
+    description:
+      'Glucides, boisson, sodium et caféine : les repères par heure de l’ISSN, puis la méthode pour passer d’une cible par heure à une liste par ravitaillement, avec un exemple complet sur 80 km.',
+    // Brouillon : à relire par Clément avant publication (brief §6).
+    reviewedOn: null,
+    related: { label: 'La nutrition avec PLUKA', href: '/nutrition' },
+  },
+  {
     // Guide 4 du brief, rédigé le 2026-12-24.
     slug: 'assistance-ultra-trail',
     title: 'Assistance en ultra-trail : bien briefer ses proches',
