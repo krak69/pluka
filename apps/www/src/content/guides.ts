@@ -41,8 +41,8 @@ export const GUIDES: readonly Guide[] = [
     h1: 'Assistance en ultra-trail : bien briefer ses proches',
     description:
       'Lieu et accès, heure de passage et fenêtre, ce qu’il faut t’apporter et quoi faire en cas de retard : un modèle de brief à recopier pour ton assistance, avec un exemple complet.',
-    // Brouillon : à relire par Clément avant publication (brief §6).
-    reviewedOn: null,
+    // Relu par Clément le 2026-12-24.
+    reviewedOn: '2026-12-24',
     related: { label: 'L’assistance avec PLUKA', href: '/assistance' },
   },
   {
