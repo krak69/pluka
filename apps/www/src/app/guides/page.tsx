@@ -1,9 +1,12 @@
 import type { Metadata } from 'next';
 import { GuideCards } from '@/components/guide-cards';
 import { Band, PageHero, ProductCta, ProductShell } from '@/components/product-page';
-import { publishedGuides } from '@/content/guides';
+import { siteGuides } from '@/lib/site-guides';
 
 import '../race-page.css';
+
+/** Les guides se lisent en base, en cache une heure au plus (0178). */
+export const revalidate = 3600;
 
 /**
  * Liste des guides — brief SEO du 2026-12-22, §2 et §6 (lot 5).
@@ -17,8 +20,8 @@ const TITLE = 'Guides pour préparer sa course de trail – PLUKA';
 const DESCRIPTION =
   'Temps de passage, barrières horaires, nutrition, assistance, sacs : des guides pratiques, avec des exemples chiffrés, pour préparer ta course de trail ou d’ultra-trail.';
 
-export function generateMetadata(): Metadata {
-  const empty = publishedGuides().length === 0;
+export async function generateMetadata(): Promise<Metadata> {
+  const empty = (await siteGuides()).length === 0;
   return {
     title: { absolute: TITLE },
     description: DESCRIPTION,
@@ -28,8 +31,8 @@ export function generateMetadata(): Metadata {
   };
 }
 
-export default function GuidesPage() {
-  const guides = publishedGuides();
+export default async function GuidesPage() {
+  const guides = await siteGuides();
 
   return (
     <ProductShell>

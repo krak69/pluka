@@ -1,7 +1,7 @@
 import Link from 'next/link';
 
 import { Icon } from '@/components/icon';
-import { type Guide, guidePath } from '@/content/guides';
+import { guidePath } from '@/content/guides';
 import { formatDay } from '@/lib/race-page';
 
 /**
@@ -12,7 +12,12 @@ export function GuideCards({
   guides,
   headingLevel = 'h3',
 }: {
-  readonly guides: readonly Guide[];
+  readonly guides: readonly {
+    readonly slug: string;
+    readonly h1: string;
+    readonly description: string;
+    readonly reviewedOn: string | null;
+  }[];
   /** `h2` sur `/guides`, où les cartes sont le premier niveau sous le h1. */
   readonly headingLevel?: 'h2' | 'h3';
 }) {

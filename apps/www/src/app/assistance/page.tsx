@@ -65,6 +65,9 @@ function LinkExample() {
   );
 }
 
+/** Les guides se lisent en base, en cache une heure au plus (0178). */
+export const revalidate = 3600;
+
 export default function AssistancePage() {
   return (
     <ProductShell>

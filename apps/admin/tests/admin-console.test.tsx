@@ -185,8 +185,10 @@ describe('libellés de statut', () => {
 });
 
 describe('navigation', () => {
-  it('porte les destinations du prototype, moins le journal rangé sous Paramètres', () => {
-    expect(ADMIN_NAV).toHaveLength(9);
+  it('porte les destinations du prototype, moins le journal rangé sous Paramètres, plus les guides', () => {
+    // « Guides » s'ajoute au prototype (décision de Clément du 2026-12-24, 0178).
+    expect(ADMIN_NAV).toHaveLength(10);
+    expect(ADMIN_NAV.map((destination) => destination.href)).toContain('/guides');
     expect(ADMIN_NAV.map((destination) => destination.href)).not.toContain('/journal');
 
     // `/courses/[raceId]` n'en fait pas partie : l'administration d'une épreuve

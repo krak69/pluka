@@ -67,6 +67,8 @@ export const ADMIN_NAV: readonly AdminDestination[] = [
   { href: '/evenements', label: 'Événements', icon: 'CalendarDots' },
   { href: '/sources', label: 'Sources', icon: 'Files' },
   { href: '/produits', label: 'Produits nutrition', icon: 'Package' },
+  // Hors prototype (décision du 2026-12-24) : les guides du site public, `pluka_admin` seul.
+  { href: '/guides', label: 'Guides', icon: 'BookOpenText' },
   { href: '/signalements', label: 'Signalements', icon: 'Flag' },
   { href: '/utilisateurs', label: 'Utilisateurs', icon: 'UserList' },
   { href: '/traitements', label: 'Imports et traitements', icon: 'ArrowsClockwise' },

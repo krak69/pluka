@@ -66,7 +66,7 @@ describe('barre latérale', () => {
     expect(aside).toContain('Équipe PLUKA · toutes organisations');
   });
 
-  it('porte les neuf sections et Paramètres, chacune libellée et munie d’une icône décorative', () => {
+  it('porte les dix sections et Paramètres, chacune libellée et munie d’une icône décorative', () => {
     const aside = sidebar(render(null));
 
     for (const destination of ADMIN_NAV) {
@@ -74,8 +74,8 @@ describe('barre latérale', () => {
       expect(aside).toContain(destination.label);
     }
 
-    expect(aside.match(/class="pk-nav-item[^"]*pk-nav-item-on-dark"/g)).toHaveLength(10);
-    expect(aside.match(/<span aria-hidden="true" class="pk-nav-item-icon">/g)).toHaveLength(10);
+    expect(aside.match(/class="pk-nav-item[^"]*pk-nav-item-on-dark"/g)).toHaveLength(11);
+    expect(aside.match(/<span aria-hidden="true" class="pk-nav-item-icon">/g)).toHaveLength(11);
   });
 
   it('marque l’entrée active, et elle seule', () => {
@@ -145,12 +145,12 @@ describe('bandeau du haut', () => {
 });
 
 describe('variante étroite', () => {
-  it('rend aussi les neuf sections et Paramètres en onglets, sans icône', () => {
+  it('rend aussi les dix sections et Paramètres en onglets, sans icône', () => {
     const markup = render(null);
     const tabs = /<nav[^>]*class="pk-tabs ad-mobile-nav"[^>]*>([\s\S]*?)<\/nav>/.exec(markup)?.[1];
 
     expect(tabs).toBeDefined();
-    expect(tabs?.match(/class="pk-tab[ "]/g)).toHaveLength(10);
+    expect(tabs?.match(/class="pk-tab[ "]/g)).toHaveLength(11);
     expect(tabs).not.toContain('<svg');
   });
 
@@ -209,7 +209,7 @@ describe('contenu', () => {
     ]) {
       expect(support).toContain(`href="${href}"`);
     }
-    for (const href of ['/validation', '/sources', '/produits', '/signalements']) {
+    for (const href of ['/validation', '/sources', '/produits', '/guides', '/signalements']) {
       expect(support).not.toContain(`href="${href}"`);
     }
   });

@@ -6,7 +6,8 @@
     "NEXT_PUBLIC_SUPABASE_ANON_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
     "DATABASE_URL",
-    "SENTRY_DSN"
+    "SENTRY_DSN",
+    "GUIDES_REVALIDATE_SECRET"
   ],
   "tasks": {
     "build": {

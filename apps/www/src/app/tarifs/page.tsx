@@ -33,6 +33,9 @@ export const metadata: Metadata = {
   openGraph: { title: c.title, description: c.description, url: '/tarifs', type: 'website' },
 };
 
+/** Les guides se lisent en base, en cache une heure au plus (0178). */
+export const revalidate = 3600;
+
 export default function PricingPage() {
   return (
     <ProductShell>

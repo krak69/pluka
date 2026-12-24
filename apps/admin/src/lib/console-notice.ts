@@ -19,6 +19,11 @@ function count(params: ConsoleNoticeParams): number | null {
   return value > 0 ? value : null;
 }
 
+/** Le site n'a pas confirmé le rafraîchissement : son cache expire dans l'heure. */
+function siteLater(params: ConsoleNoticeParams): string {
+  return params['site'] === 'plus-tard' ? ' Le site se mettra à jour dans l’heure.' : '';
+}
+
 export function consoleNotice(params: ConsoleNoticeParams): string | null {
   const n = count(params);
 
@@ -55,6 +60,16 @@ export function consoleNotice(params: ConsoleNoticeParams): string | null {
       return 'Information restaurée : elle est de nouveau visible.';
     case 'archive':
       return 'Fiche archivée : elle n’est plus proposée aux coureurs.';
+    case 'guide-cree':
+      return 'Guide créé, en brouillon : il n’apparaît pas sur le site.';
+    case 'guide-enregistre':
+      return `Guide enregistré. S’il est publié, le site affiche la nouvelle version.${siteLater(params)}`;
+    case 'guide-publie':
+      return `Guide publié : il est en ligne, dans la liste des guides et dans le plan du site.${siteLater(params)}`;
+    case 'guide-depublie':
+      return `Guide dépublié : il n’est plus visible sur le site.${siteLater(params)}`;
+    case 'guide-supprime':
+      return 'Brouillon supprimé.';
     case 'organisation':
       return 'Organisation créée. Elle n’a encore aucun membre.';
     case 'organisation-modifiee':

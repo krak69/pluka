@@ -950,3 +950,71 @@
 .pp-article .gd-callout-body .rp-p + .rp-p {
   margin-top: var(--space-2);
 }
+
+/* Guides de l'administration (0178) : sommaire, citation, image, tableau, séparateur. */
+.pp-article .gd-toc {
+  margin: 0 0 var(--space-6);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--pk-hairline);
+  border-left: 3px solid var(--pk-forest);
+  border-radius: var(--radius-sm);
+  background: var(--pk-surface);
+}
+
+.pp-article .gd-toc-title {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--pk-text-secondary);
+}
+
+.pp-article .gd-toc ol {
+  margin: 0;
+  padding-left: 1.3em;
+  display: grid;
+  gap: var(--space-1);
+}
+
+.pp-article .gd-toc a {
+  color: var(--pk-forest);
+}
+
+.pp-article .gd-quote {
+  margin: var(--space-5) 0;
+  padding-left: var(--space-4);
+  border-left: 3px solid var(--pk-hairline);
+  color: var(--pk-text-secondary);
+}
+
+.pp-article .gd-figure-image {
+  margin: var(--space-6) 0;
+}
+
+.pp-article .gd-figure-image img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-sm);
+}
+
+.pp-article .gd-table-scroll {
+  overflow-x: auto;
+  margin: var(--space-5) 0;
+}
+
+.pp-article .gd-table-scroll .rp-table {
+  margin: 0;
+}
+
+.pp-article .gd-rule {
+  margin: var(--space-8) 0;
+  border: 0;
+  border-top: 1px solid var(--pk-hairline);
+}
+
+.pp-article h2[id],
+.pp-article h3[id] {
+  scroll-margin-top: var(--space-8);
+}

@@ -10,7 +10,7 @@ import { PricingCards } from '@/components/pricing-cards';
 import { Profile } from '@/components/profile';
 import { SectionHead } from '@/components/section-head';
 import { SiteFooter } from '@/components/site-footer';
-import { publishedGuides } from '@/content/guides';
+import { siteGuides } from '@/lib/site-guides';
 import * as c from '@/content/homepage';
 import { publicEnv } from '@/lib/env';
 
@@ -167,7 +167,11 @@ function HeroPlan() {
   );
 }
 
-export default function HomePage() {
+/** Les guides se lisent en base, en cache une heure au plus (0178). */
+export const revalidate = 3600;
+
+export default async function HomePage() {
+  const guides = await siteGuides();
   const env = publicEnv();
   const app = env.NEXT_PUBLIC_APP_URL;
   const site = env.NEXT_PUBLIC_SITE_URL;
@@ -519,7 +523,7 @@ export default function HomePage() {
         </section>
 
         {/* ═══ Guides : dès qu'un guide est relu (brief SEO §6) ═══ */}
-        {publishedGuides().length === 0 ? null : (
+        {guides.length === 0 ? null : (
           <section id="ressources" className="lp-section" aria-labelledby="ressources-title">
             <div className="lp-wrap">
               <SectionHead
@@ -528,7 +532,7 @@ export default function HomePage() {
                 title={c.guides.title}
                 lede={c.guides.lede}
               />
-              <GuideCards guides={publishedGuides().slice(0, 3)} />
+              <GuideCards guides={guides.slice(0, 3)} />
               <p className="lp-guides-more">
                 <Link href="/guides" className="lp-guide-link">
                   {c.guides.more}

@@ -1,9 +1,10 @@
 import type { MetadataRoute } from 'next';
 
-import { guidePath, publishedGuides } from '@/content/guides';
+import { guidePath } from '@/content/guides';
 import { RACE_PAGES, racePagesOfEvent } from '@/content/race-pages';
 import { publicEnv } from '@/lib/env';
 import { eventPath, isEventIndexable, isIndexable, racePath } from '@/lib/race-page';
+import { siteGuides } from '@/lib/site-guides';
 
 /**
  * Pages indexables du site public — brief SEO du 2026-12-22, §5.
@@ -42,14 +43,17 @@ function coursePaths(): string[] {
 }
 
 /** Guides relus seulement, et leur liste dès qu'il y en a un (brief §6). */
-function guidePaths(): string[] {
-  const guides = publishedGuides();
+async function guidePaths(): Promise<string[]> {
+  const guides = await siteGuides();
   return guides.length === 0 ? [] : ['/guides', ...guides.map(guidePath)];
 }
 
-export default function sitemap(): MetadataRoute.Sitemap {
+/** Les guides se lisent en base, en cache une heure au plus (0178). */
+export const revalidate = 3600;
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const site = publicEnv().NEXT_PUBLIC_SITE_URL.replace(/\/$/, '');
-  return [...PAGES, ...coursePaths(), ...guidePaths()].map((path) => ({
+  return [...PAGES, ...coursePaths(), ...(await guidePaths())].map((path) => ({
     url: `${site}${path === '/' ? '/' : path}`,
   }));
 }
