@@ -51,3 +51,15 @@ export function sellerComplete(): boolean {
     SELLER.mediator !== null
   );
 }
+
+/**
+ * Les CGV sont masquées tant que le vendeur n'existe pas (décision du
+ * 2026-12-24 : la société n'est pas encore créée). /cgv répond 404 et aucun
+ * lien n'y mène ; elles réapparaissent dès que `SELLER` est complet.
+ */
+export const CGV_PUBLISHED = sellerComplete();
+
+/** Le lien « CGV » des pieds de page, seulement quand elles sont publiées. */
+export const CGV_FOOTER_LINKS: readonly { label: string; href: string }[] = CGV_PUBLISHED
+  ? [{ label: 'CGV', href: '/cgv' }]
+  : [];

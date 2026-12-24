@@ -3,8 +3,11 @@ import { join, relative, sep } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
+import * as home from '@/content/homepage';
 import { faq } from '@/content/homepage';
+import { CGV_PUBLISHED, sellerComplete } from '@/content/legal';
 import { OFFERS } from '@/content/offers';
+import * as org from '@/content/organisateurs';
 import { assistancePage, planPage, preparationPage, pricingPage } from '@/content/product-pages';
 import { pickFaq } from '@/lib/faq';
 
@@ -76,5 +79,15 @@ describe('pages Préparation et Assistance', () => {
     const text = JSON.stringify(assistancePage);
     expect(text).toContain('Pas de suivi en direct');
     expect(text).not.toMatch(/en temps réel|live tracking|position en direct/i);
+  });
+});
+
+describe('CGV masquées tant que le vendeur manque (décision du 2026-12-24)', () => {
+  it('aucun pied de page ne mène à /cgv quand le vendeur est incomplet', () => {
+    const hrefs = [...home.footerColumns, ...org.footerColumns].flatMap((column) =>
+      column.links.map((link) => link.href),
+    );
+    expect(hrefs.includes('/cgv')).toBe(CGV_PUBLISHED);
+    expect(CGV_PUBLISHED).toBe(sellerComplete());
   });
 });

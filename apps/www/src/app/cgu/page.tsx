@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { RunnerHeader } from '@/components/page-headers';
 import { SiteFooter } from '@/components/site-footer';
 import * as home from '@/content/homepage';
-import { LEGAL, legalComplete } from '@/content/legal';
+import { CGV_PUBLISHED, LEGAL, legalComplete } from '@/content/legal';
 
 /**
  * Conditions générales d'utilisation — version bêta.
@@ -91,8 +91,14 @@ export default function TermsPage() {
           marges, la modification de votre objectif et de vos arrêts, et le partage de vos temps de
           passage. Les fonctions avancées demandent un Race Pass pour une course, un Pass Saison
           pour toutes vos courses et vos sorties, ou un Pass Édition, par lequel l’organisation vous
-          offre la préparation de sa course. Les achats sont régis par les{' '}
-          <Link href="/cgv">conditions générales de vente</Link>.
+          offre la préparation de sa course.{' '}
+          {CGV_PUBLISHED ? (
+            <>
+              Les achats sont régis par les <Link href="/cgv">conditions générales de vente</Link>.
+            </>
+          ) : (
+            'Les achats seront régis par des conditions générales de vente, publiées à l’ouverture des ventes.'
+          )}
         </p>
         <p>
           Pendant la bêta, aucun paiement n’est possible ; les testeurs invités ont l’accès complet

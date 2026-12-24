@@ -205,7 +205,7 @@ Règles :
 /mentions-legales        Mentions légales
 /faq                     Questions des deux landings réunies — non indexée (§12.9)
 /a-propos                À propos, provisoire — non indexée (§12.9)
-/cgv                     Conditions générales de vente (2026-12-22)
+/cgv                     Conditions générales de vente (2026-12-22) — masquées (404, aucun lien) tant que le vendeur n’existe pas (décision du 2026-12-24)
 /blog                    Bientôt — non indexée
 /courses                 Liste des courses avec recherche — non indexée tant qu'aucune course ne l'est (§12.11)
 /courses/[event]         Un événement et ses formats ; un seul format redirige vers la course — même règle

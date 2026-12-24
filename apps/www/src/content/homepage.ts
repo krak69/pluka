@@ -18,6 +18,7 @@
 import type { FaqEntry } from '@/components/faq-list';
 import type { FooterColumn } from '@/components/site-footer';
 import type { NavLink } from '@/components/site-header';
+import { CGV_FOOTER_LINKS } from '@/content/legal';
 import { publishedGuides } from '@/content/guides';
 import { OFFERS } from '@/content/offers';
 
@@ -493,7 +494,7 @@ export const footerColumns: readonly FooterColumn[] = [
       { label: 'Contact', href: '/contact' },
       { label: 'Confidentialité', href: '/confidentialite' },
       { label: 'CGU', href: '/cgu' },
-      { label: 'CGV', href: '/cgv' },
+      ...CGV_FOOTER_LINKS,
       { label: 'Mentions légales', href: '/mentions-legales' },
     ],
   },

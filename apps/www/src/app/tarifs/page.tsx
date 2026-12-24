@@ -14,6 +14,7 @@ import {
 } from '@/components/product-page';
 import { RelatedGuides } from '@/components/related-guides';
 import { pricing } from '@/content/homepage';
+import { CGV_PUBLISHED } from '@/content/legal';
 import { OFFERS } from '@/content/offers';
 import { pricingPage as c } from '@/content/product-pages';
 
@@ -95,14 +96,16 @@ export default function PricingPage() {
         <div className="lp-card pp-terms">
           <CheckList points={c.terms.points} />
         </div>
-        <ul className="pp-links">
-          <li>
-            <Link href={c.terms.cgv.href} className="pp-link">
-              {c.terms.cgv.label}
-              <Icon name="ArrowRight" size={18} />
-            </Link>
-          </li>
-        </ul>
+        {CGV_PUBLISHED ? (
+          <ul className="pp-links">
+            <li>
+              <Link href={c.terms.cgv.href} className="pp-link">
+                {c.terms.cgv.label}
+                <Icon name="ArrowRight" size={18} />
+              </Link>
+            </li>
+          </ul>
+        ) : null}
       </Band>
 
       <FaqBand entries={c.faq} tone="plain" />

@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { notFound } from 'next/navigation';
 
 import { RunnerHeader } from '@/components/page-headers';
 import { SiteFooter } from '@/components/site-footer';
 import * as home from '@/content/homepage';
-import { LEGAL, SELLER, sellerComplete } from '@/content/legal';
+import { CGV_PUBLISHED, LEGAL, SELLER, sellerComplete } from '@/content/legal';
 import { OFFERS } from '@/content/offers';
 
 /**
@@ -40,6 +41,7 @@ function day(date: string): string {
 }
 
 export default function SalesTermsPage() {
+  if (!CGV_PUBLISHED) notFound();
   const email = LEGAL.privacyEmail;
   const mail = email === null ? TODO : <a href={`mailto:${email}`}>{email}</a>;
   const { racePass, season } = OFFERS;
