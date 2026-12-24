@@ -12,6 +12,7 @@ import {
   formatGap,
   kmEffort,
 } from '@/lib/passage-example';
+import { bagRows, formatDuration, portionsFor } from '@/lib/bags-example';
 
 const GUIDES_DIR = join(import.meta.dirname, '..', 'src', 'content', 'guides');
 
@@ -87,5 +88,33 @@ describe('exemple du guide « temps de passage »', () => {
 
   it('passe minuit sans repartir en arrière', () => {
     expect(clockAfter('22:30', 120)).toBe('00:30');
+  });
+});
+
+describe('exemple du guide « sacs »', () => {
+  const rows = bagRows();
+
+  it('répond à la question dès le premier paragraphe (brief §6)', () => {
+    const body = readFileSync(join(GUIDES_DIR, 'sacs-ultra-trail.mdx'), 'utf8');
+    const firstParagraph = body.split(/\r?\n\r?\n/).find((block) => !block.startsWith('import'));
+    expect(firstParagraph).toMatch(/^Pour préparer tes sacs d’ultra-trail/);
+  });
+
+  it('compte la durée de course après l’arrêt, jusqu’au sac suivant', () => {
+    expect(rows.map((row) => [row.bag, formatDuration(row.minutes), row.portions])).toEqual([
+      ['Sac porté', '4\u00a0h\u00a030', 12],
+      ['Sac d’assistance', '5\u00a0h\u00a050', 15],
+      ['Drop bag', '6\u00a0h', 16],
+    ]);
+  });
+
+  it('arrondit au-dessus avant d’ajouter la réserve', () => {
+    expect(portionsFor(270, 60, 25, 1)).toBe(12);
+    expect(portionsFor(250, 60, 25, 0)).toBe(10);
+  });
+
+  it('le texte reprend les portions calculées', () => {
+    const body = readFileSync(join(GUIDES_DIR, 'sacs-ultra-trail.mdx'), 'utf8');
+    for (const row of rows) expect(body).toContain(`${String(row.portions)} portions`);
   });
 });

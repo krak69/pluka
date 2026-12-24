@@ -34,6 +34,19 @@ export const GUIDES: readonly Guide[] = [
     reviewedOn: '2026-12-23',
     related: { label: 'Le plan de course PLUKA', href: '/plan-de-course' },
   },
+  {
+    // Guide 5 du brief, rédigé le 2026-12-24 pour remplacer /preparation-trail.
+    // Lien vers /preparation plutôt que /plan-de-course : la page n'existait pas
+    // quand le brief a été écrit.
+    slug: 'sacs-ultra-trail',
+    title: 'Préparer ses sacs pour un ultra-trail',
+    h1: 'Préparer ses sacs pour un ultra-trail',
+    description:
+      'Sac porté, assistance, drop bag, arrivée : une liste par sac et par moment, et le calcul des portions d’après tes heures de passage, avec un exemple complet sur 80 km.',
+    // Brouillon : à relire par Clément avant publication (brief §6).
+    reviewedOn: null,
+    related: { label: 'Matériel et sacs avec PLUKA', href: '/preparation' },
+  },
 ];
 
 export function findGuide(slug: string): Guide | undefined {

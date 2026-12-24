@@ -24,6 +24,7 @@ type Params = { readonly slug: string };
 /** Chaque guide et son texte ; un import statique par fichier, vérifié au build. */
 const BODIES: Record<string, () => Promise<{ default: ComponentType }>> = {
   'temps-de-passage-trail': () => import('@/content/guides/temps-de-passage-trail.mdx'),
+  'sacs-ultra-trail': () => import('@/content/guides/sacs-ultra-trail.mdx'),
 };
 
 export const dynamicParams = false;
