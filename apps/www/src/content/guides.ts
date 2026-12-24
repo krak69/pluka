@@ -42,8 +42,8 @@ export const GUIDES: readonly Guide[] = [
     h1: 'Barrières horaires en trail : calculer sa marge',
     description:
       'Arrivée ou départ du ravito, heure ou temps de course : lire une barrière dans le règlement, calculer sa marge à chaque point, avec un exemple complet où l’arrêt change tout.',
-    // Brouillon : à relire par Clément avant publication (brief §6).
-    reviewedOn: null,
+    // Relu par Clément le 2026-12-24.
+    reviewedOn: '2026-12-24',
     related: { label: 'Le plan de course PLUKA', href: '/plan-de-course' },
   },
   {
