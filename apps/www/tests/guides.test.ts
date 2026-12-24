@@ -35,6 +35,7 @@ describe('guides', () => {
   it('seuls les guides relus par Clément sont publiés (brief §6)', () => {
     // Un nouveau guide entre ici avec sa date de relecture, jamais avant.
     expect(publishedGuides().map(guidePath)).toEqual([
+      '/guides/nutrition-ultra-trail',
       '/guides/assistance-ultra-trail',
       '/guides/barrieres-horaires-trail',
       '/guides/sacs-ultra-trail',

@@ -43,7 +43,7 @@ export const GUIDES: readonly Guide[] = [
     description:
       'Glucides, boisson, sodium et caféine : les repères par heure de l’ISSN, puis la méthode pour passer d’une cible par heure à une liste par ravitaillement, avec un exemple complet sur 80 km.',
     // Brouillon : à relire par Clément avant publication (brief §6).
-    reviewedOn: null,
+    reviewedOn: '2026-12-24',
     related: { label: 'La nutrition avec PLUKA', href: '/nutrition' },
   },
   {
