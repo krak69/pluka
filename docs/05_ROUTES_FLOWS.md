@@ -210,7 +210,7 @@ Règles :
 /courses                 Liste des courses avec recherche — non indexée tant qu'aucune course ne l'est (§12.11)
 /courses/[event]         Un événement et ses formats ; un seul format redirige vers la course — même règle
 /courses/[event]/[race]  Page de course, gabarit sur une course fictive — non indexée (§12.11)
-/preparation-trail       Bientôt — non indexée
+/preparation-trail       Redirection permanente vers /guides/sacs-ultra-trail (décision du 2026-12-24)
 /plan-de-course          Page produit Plan de course (brief SEO 2026-12-22, lot 4)
 /nutrition               Page produit Nutrition (lot 4)
 /preparation             Page produit Préparation : matériel obligatoire, matériel personnel, sacs, tâches (décision du 2026-12-23)

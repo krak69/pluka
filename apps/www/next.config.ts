@@ -14,8 +14,13 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
 
   // Liens courts de l'ancienne page d'attente, avec leurs UTM (src/lib/short-links.ts).
+  // /preparation-trail, page « Bientôt », est remplacée par le guide des sacs
+  // (décision du 2026-12-24) : redirection permanente.
   async redirects() {
-    return SHORT_LINKS.map((link) => ({ ...link }));
+    return [
+      ...SHORT_LINKS.map((link) => ({ ...link })),
+      { source: '/preparation-trail', destination: '/guides/sacs-ultra-trail', permanent: true },
+    ];
   },
 
   async headers() {

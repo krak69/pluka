@@ -43,8 +43,8 @@ export const GUIDES: readonly Guide[] = [
     h1: 'Préparer ses sacs pour un ultra-trail',
     description:
       'Sac porté, assistance, drop bag, arrivée : une liste par sac et par moment, et le calcul des portions d’après tes heures de passage, avec un exemple complet sur 80 km.',
-    // Brouillon : à relire par Clément avant publication (brief §6).
-    reviewedOn: null,
+    // Relu par Clément le 2026-12-24.
+    reviewedOn: '2026-12-24',
     related: { label: 'Matériel et sacs avec PLUKA', href: '/preparation' },
   },
 ];
