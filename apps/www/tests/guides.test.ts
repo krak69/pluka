@@ -12,6 +12,7 @@ import {
   formatGap,
   kmEffort,
 } from '@/lib/passage-example';
+import { passageWindow } from '@/lib/assistance-example';
 import { bagRows, formatDuration, portionsFor } from '@/lib/bags-example';
 import { cutoffRows, formatMargin, marginStatus } from '@/lib/cutoff-example';
 
@@ -164,6 +165,41 @@ describe('exemple du guide « barrières horaires »', () => {
 
   it('le texte reprend les chiffres calculés', () => {
     for (const text of ['10:07', '10:17', '28 minutes', '38 minutes', '10:06', '39 minutes']) {
+      expect(body).toContain(text);
+    }
+  });
+});
+
+describe('exemple du guide « assistance »', () => {
+  const body = readFileSync(join(GUIDES_DIR, 'assistance-ultra-trail.mdx'), 'utf8');
+
+  it('répond à la question dès le premier paragraphe (brief §6)', () => {
+    const firstParagraph = body.split(/\r?\n\r?\n/).find((block) => !block.startsWith('import'));
+    expect(firstParagraph).toMatch(/^Pour bien briefer tes proches sur un ultra-trail/);
+  });
+
+  it('ouvre la fenêtre de 10 % du temps écoulé, de chaque côté', () => {
+    expect(passageWindow()).toEqual({
+      elapsed: 270,
+      halfWidth: 27,
+      earliest: '08:03',
+      latest: '08:57',
+      beThereBy: '07:43',
+    });
+  });
+
+  it('passe minuit sur un ultra de nuit', () => {
+    const window = passageWindow({
+      start: '22:00',
+      arrival: '02:00',
+      windowShare: 0.1,
+      accessMinutes: 20,
+    });
+    expect([window.elapsed, window.earliest, window.latest]).toEqual([240, '01:36', '02:24']);
+  });
+
+  it('le texte reprend les chiffres calculés', () => {
+    for (const text of ['270 minutes', '27 minutes', '08:03', '08:57', '07:43']) {
       expect(body).toContain(text);
     }
   });

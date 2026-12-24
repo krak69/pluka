@@ -35,6 +35,17 @@ export const GUIDES: readonly Guide[] = [
     related: { label: 'Le plan de course PLUKA', href: '/plan-de-course' },
   },
   {
+    // Guide 4 du brief, rédigé le 2026-12-24.
+    slug: 'assistance-ultra-trail',
+    title: 'Assistance en ultra-trail : bien briefer ses proches',
+    h1: 'Assistance en ultra-trail : bien briefer ses proches',
+    description:
+      'Lieu et accès, heure de passage et fenêtre, ce qu’il faut t’apporter et quoi faire en cas de retard : un modèle de brief à recopier pour ton assistance, avec un exemple complet.',
+    // Brouillon : à relire par Clément avant publication (brief §6).
+    reviewedOn: null,
+    related: { label: 'L’assistance avec PLUKA', href: '/assistance' },
+  },
+  {
     // Guide 2 du brief, rédigé le 2026-12-24. Le brief prévoit aussi des liens
     // vers 3 pages de course : à ajouter quand des courses réelles seront publiées.
     slug: 'barrieres-horaires-trail',
