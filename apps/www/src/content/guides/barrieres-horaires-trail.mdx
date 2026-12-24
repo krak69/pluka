@@ -1,0 +1,51 @@
+import { CutoffExample } from '@/components/guides/cutoff-example';
+
+Pour calculer ta marge à une barrière horaire, lis d’abord dans le règlement si l’heure s’applique à ton arrivée au point ou à ton départ du point. Prends ensuite ton heure prévue à ce moment-là, arrêt compris si la barrière porte sur le départ, et soustrais-la de l’heure de la barrière. Fais-le à chaque barrière : c’est la plus petite marge qui compte, et elle se trouve rarement à l’arrivée.
+
+## Lire la barrière dans le règlement
+
+Une barrière horaire est l’heure limite à laquelle tu dois avoir atteint ou quitté un point du parcours. Au-delà, l’organisation peut t’arrêter. Avant de calculer quoi que ce soit, trois questions :
+
+1. **Arrivée ou départ ?** « Pointage avant 10:45 » ou « arrivée au ravitaillement avant 10:45 » porte sur ton arrivée. « Départ du ravitaillement avant 10:45 » ou « les coureurs doivent avoir quitté le poste avant 10:45 » porte sur ton départ : ton arrêt se joue alors avant la barrière. Si le texte dit seulement « barrière à 10:45 au ravitaillement », pose la question à l’organisation.
+2. **Heure ou temps de course ?** Certaines courses donnent une heure (« 10:45 »), d’autres un temps écoulé depuis le départ (« 3 h 45 de course »). Convertis tout dans la même unité avant de comparer, et vérifie à quel départ se rapporte le temps si la course part en plusieurs vagues.
+3. **Quel jour ?** Sur un ultra qui dure plus d’une nuit, une barrière à 02:00 tombe le lendemain du départ. Note la date avec l’heure.
+
+Relis aussi les annonces de l’organisation avant le départ : une barrière peut être avancée ou déplacée, par exemple quand les conditions changent.
+
+## Calculer la marge
+
+La marge est l’écart entre l’heure de la barrière et ton heure de référence :
+
+- **barrière à l’arrivée :** marge = heure de la barrière − ton heure d’arrivée prévue au point ;
+- **barrière au départ :** marge = heure de la barrière − ton heure de départ prévue, c’est-à-dire ton arrivée plus ton arrêt.
+
+Tes heures prévues viennent de ton plan. Calcule-les selon le relief plutôt qu’à allure constante : la méthode est dans le guide pour [calculer tes temps de passage](/guides/temps-de-passage-trail).
+
+## Un exemple complet
+
+Reprenons la course fictive du guide sur les temps de passage : 42 km et 2 400 m de dénivelé positif, départ à 07:00, objectif de 7 heures avec 5 minutes d’arrêt au Moulin, 10 à la Crête et 5 au Lac. Le règlement fixe quatre barrières ; celle de la Crête porte sur le départ du ravitaillement.
+
+<CutoffExample />
+
+À la Crête, tu arrives à 10:07 et tu repars à 10:17 après ton arrêt de 10 minutes. La barrière porte sur le départ : 10:45 − 10:17 = 28 minutes. Lue à tort comme une barrière d’arrivée, elle t’aurait donné 38 minutes. Les dix minutes d’arrêt suffisent à changer de catégorie.
+
+Le calcul à allure constante se trompe aussi d’endroit. Il te fait repartir de la Crête à 10:06, avec 39 minutes de marge, et place ton point le plus serré au Lac. Selon le relief, c’est la Crête, au sommet de la grande montée, qui demande de la vigilance.
+
+## Ce que la marge te dit
+
+Les repères utilisés dans le tableau sont ceux de PLUKA :
+
+- **60 minutes et plus :** marge confortable ;
+- **de 30 à 59 minutes :** à surveiller ;
+- **de 0 à 29 minutes :** marge critique ;
+- **négative :** ton plan te fait passer après la barrière.
+
+Une marge critique ne veut pas dire que tu seras arrêté : elle veut dire qu’un imprévu, une crampe, un passage plus lent ou un arrêt qui s’allonge peut suffire. Tu peux alors réduire l’arrêt qui précède la barrière, revoir ton objectif, ou au moins le savoir avant de partir et le dire à ton assistance.
+
+## Les limites de cette méthode
+
+Ta marge n’est pas plus juste que tes heures prévues. Si ton plan est optimiste, toutes tes marges le sont aussi. Et le jour de la course, ce qui compte est ton heure réelle à chaque point : ta marge prévue te dit seulement où le risque se concentre.
+
+## Avec PLUKA
+
+PLUKA lit les barrières dans le règlement de ta course, avec leur source, et note si chacune porte sur l’arrivée ou sur le départ. Il calcule ta marge à chaque barrière depuis ton plan, arrêts compris, et la recalcule quand tu modifies une section, un arrêt ou ton objectif. Une barrière dépassée s’affiche clairement, mais PLUKA ne décide pas à ta place si tu finiras.

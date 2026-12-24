@@ -35,6 +35,18 @@ export const GUIDES: readonly Guide[] = [
     related: { label: 'Le plan de course PLUKA', href: '/plan-de-course' },
   },
   {
+    // Guide 2 du brief, rédigé le 2026-12-24. Le brief prévoit aussi des liens
+    // vers 3 pages de course : à ajouter quand des courses réelles seront publiées.
+    slug: 'barrieres-horaires-trail',
+    title: 'Barrières horaires en trail : calculer sa marge',
+    h1: 'Barrières horaires en trail : calculer sa marge',
+    description:
+      'Arrivée ou départ du ravito, heure ou temps de course : lire une barrière dans le règlement, calculer sa marge à chaque point, avec un exemple complet où l’arrêt change tout.',
+    // Brouillon : à relire par Clément avant publication (brief §6).
+    reviewedOn: null,
+    related: { label: 'Le plan de course PLUKA', href: '/plan-de-course' },
+  },
+  {
     // Guide 5 du brief, rédigé le 2026-12-24 pour remplacer /preparation-trail.
     // Lien vers /preparation plutôt que /plan-de-course : la page n'existait pas
     // quand le brief a été écrit.

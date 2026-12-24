@@ -13,6 +13,7 @@ import {
   kmEffort,
 } from '@/lib/passage-example';
 import { bagRows, formatDuration, portionsFor } from '@/lib/bags-example';
+import { cutoffRows, formatMargin, marginStatus } from '@/lib/cutoff-example';
 
 const GUIDES_DIR = join(import.meta.dirname, '..', 'src', 'content', 'guides');
 
@@ -119,5 +120,50 @@ describe('exemple du guide « sacs »', () => {
   it('le texte reprend les portions calculées', () => {
     const body = readFileSync(join(GUIDES_DIR, 'sacs-ultra-trail.mdx'), 'utf8');
     for (const row of rows) expect(body).toContain(`${String(row.portions)} portions`);
+  });
+});
+
+describe('exemple du guide « barrières horaires »', () => {
+  const body = readFileSync(join(GUIDES_DIR, 'barrieres-horaires-trail.mdx'), 'utf8');
+
+  it('répond à la question dès le premier paragraphe (brief §6)', () => {
+    const firstParagraph = body.split(/\r?\n\r?\n/).find((block) => !block.startsWith('import'));
+    expect(firstParagraph).toMatch(/^Pour calculer ta marge à une barrière horaire/);
+  });
+
+  it('suit les seuils de PLAN_ENGINE §26', () => {
+    expect([60, 59, 30, 29, 0, -1].map(marginStatus)).toEqual([
+      'comfortable',
+      'watch',
+      'watch',
+      'critical',
+      'critical',
+      'exceeded',
+    ]);
+  });
+
+  it('compte l’arrêt seulement quand la barrière porte sur le départ', () => {
+    expect(
+      cutoffRows().map((row) => [row.point, row.reference, formatMargin(row.margin), row.status]),
+    ).toEqual([
+      ['Ravito du Moulin', '08:19', '1\u00a0h\u00a011', 'comfortable'],
+      ['Ravito de la Crête', '10:17', '28\u00a0min', 'critical'],
+      ['Ravito du Lac', '11:54', '36\u00a0min', 'watch'],
+      ['Arrivée', '14:00', '30\u00a0min', 'watch'],
+    ]);
+    expect(cutoffRows().find((row) => row.basis === 'departure')?.marginIfArrival).toBe(38);
+  });
+
+  it('à allure constante, le point le plus serré change de place', () => {
+    const constant = cutoffRows('constant');
+    const tightest = constant.reduce((min, row) => (row.margin < min.margin ? row : min));
+    expect(tightest.point).toBe('Ravito du Lac');
+    expect(constant.find((row) => row.point === 'Ravito de la Crête')?.margin).toBe(39);
+  });
+
+  it('le texte reprend les chiffres calculés', () => {
+    for (const text of ['10:07', '10:17', '28 minutes', '38 minutes', '10:06', '39 minutes']) {
+      expect(body).toContain(text);
+    }
   });
 });
